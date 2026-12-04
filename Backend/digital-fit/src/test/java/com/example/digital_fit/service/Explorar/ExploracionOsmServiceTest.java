@@ -3,24 +3,37 @@ package com.example.digital_fit.service.Explorar;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.net.URLDecoder;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Flow;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
+import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
 import com.example.digital_fit.model.Enums.TipoLugarPublico;
+import com.example.digital_fit.model.Enums.TipoElementoOsm;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
 import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
@@ -213,6 +226,7 @@ class ExploracionOsmServiceTest {
                 .orElse(null);
         assertNotNull(osmGym);
         assertEquals("Fitness Park Valencia", osmGym.getNombre());
+        assertEquals(TipoElementoOsm.NODE, osmGym.getOsmTipo());
         assertEquals("GIMNASIO", osmGym.getCategoria());
         assertEquals("Calle Ruzafa 5, Valencia", osmGym.getDireccion());
         assertEquals("963000111", osmGym.getTelefono());
@@ -223,6 +237,231 @@ class ExploracionOsmServiceTest {
                 .orElse(null);
         assertNotNull(osmCalistenia);
         assertTrue(osmCalistenia.getNombre().contains("calistenia"));
+        assertEquals(TipoElementoOsm.WAY, osmCalistenia.getOsmTipo());
         assertEquals("CALISTENIA", osmCalistenia.getCategoria());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void conservaSitiosConElMismoNombreYNumeroDeDistintoTipoSinDuplicarLaMismaReferencia() throws Exception {
+        String jsonOverpass = """
+                {
+                  "elements": [
+                    {"type":"node","id":123,"lat":39.4699,"lon":-0.3763,
+                     "tags":{"name":"Pista Central","leisure":"pitch"}},
+                    {"type":"way","id":123,"center":{"lat":39.4700,"lon":-0.3764},
+                     "tags":{"name":"Pista Central","leisure":"pitch"}},
+                    {"type":"relation","id":124,"center":{"lat":39.4701,"lon":-0.3765},
+                     "tags":{"name":"Pista Central","leisure":"pitch"}},
+                    {"type":"node","id":123,"lat":39.4699,"lon":-0.3763,
+                     "tags":{"name":"Pista Central","leisure":"pitch"}},
+                    {"type":"unknown","id":125,"lat":39.4699,"lon":-0.3763,
+                     "tags":{"name":"Pista Central","leisure":"pitch"}},
+                    {"type":"node","id":0,"lat":39.4699,"lon":-0.3763,
+                     "tags":{"name":"Pista Central","leisure":"pitch"}}
+                  ]
+                }
+                """;
+        HttpResponse<String> mockResponse = mock(HttpResponse.class);
+        when(mockResponse.statusCode()).thenReturn(200);
+        when(mockResponse.body()).thenReturn(jsonOverpass);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(mockResponse);
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> resultado = exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TODOS");
+
+        assertEquals(3, resultado.size());
+        assertTrue(resultado.stream().anyMatch(l -> l.getOsmTipo() == TipoElementoOsm.NODE && l.getOsmId() == 123L));
+        assertTrue(resultado.stream().anyMatch(l -> l.getOsmTipo() == TipoElementoOsm.WAY && l.getOsmId() == 123L));
+        assertTrue(resultado.stream().anyMatch(l -> l.getOsmTipo() == TipoElementoOsm.RELATION && l.getOsmId() == 124L));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void mantieneUnSitioLocalYUnoOsmAunqueCompartanNombre() throws Exception {
+        String jsonOverpass = """
+                {"elements":[{"type":"node","id":888,"lat":39.4699,"lon":-0.3763,
+                  "tags":{"name":"Gym Valencia Centro","leisure":"fitness_centre"}}]}
+                """;
+        HttpResponse<String> mockResponse = mock(HttpResponse.class);
+        when(mockResponse.statusCode()).thenReturn(200);
+        when(mockResponse.body()).thenReturn(jsonOverpass);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(mockResponse);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of(gymTest));
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> resultado = exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TODOS");
+
+        assertEquals(2, resultado.size());
+        assertTrue(resultado.stream().anyMatch(l -> "LOCAL_PRIVADO".equals(l.getTipoOrigen()) && l.getOsmTipo() == null));
+        assertTrue(resultado.stream().anyMatch(l -> "OSM".equals(l.getTipoOrigen()) && l.getOsmTipo() == TipoElementoOsm.NODE));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void clasificaActividadesAprobadasYExcluyeTiendasYJuegosDeMesa() throws Exception {
+        String jsonOverpass = """
+                {
+                  "elements": [
+                    {"type":"node","id":201,"lat":39.4699,"lon":-0.3763,
+                     "tags":{"leisure":"pitch","sport":"table_tennis","access":"yes"}},
+                    {"type":"way","id":202,"center":{"lat":39.4701,"lon":-0.3765},
+                     "tags":{"name":"Club Padel","leisure":"pitch","sport":"padel","access":"private"}},
+                    {"type":"node","id":203,"lat":39.4702,"lon":-0.3766,
+                     "tags":{"name":"Pista Tenis","leisure":"pitch","sport":"tennis"}},
+                    {"type":"way","id":204,"center":{"lat":39.4703,"lon":-0.3767},
+                     "tags":{"name":"Skatepark Rio","leisure":"pitch","sport":"skateboard"}},
+                    {"type":"node","id":205,"lat":39.4704,"lon":-0.3768,
+                     "tags":{"name":"Rocodromo","leisure":"sports_centre","sport":"climbing"}},
+                    {"type":"node","id":206,"lat":39.4705,"lon":-0.3769,
+                     "tags":{"name":"Tienda Skate","shop":"sports","sport":"skateboard"}},
+                    {"type":"node","id":207,"lat":39.4706,"lon":-0.3770,
+                     "tags":{"name":"Tienda Juegos","shop":"games","board_game":"yes"}}
+                  ]
+                }
+                """;
+        HttpResponse<String> mockResponse = mock(HttpResponse.class);
+        when(mockResponse.statusCode()).thenReturn(200);
+        when(mockResponse.body()).thenReturn(jsonOverpass);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(mockResponse);
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> todos = exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TODOS");
+
+        assertEquals(5, todos.size());
+        assertFalse(todos.stream().anyMatch(l -> l.getOsmId() == 206L || l.getOsmId() == 207L));
+
+        LugarExploracionDTO pingPong = todos.stream().filter(l -> l.getOsmId() == 201L).findFirst().orElseThrow();
+        assertEquals("PING_PONG", pingPong.getCategoria());
+        assertTrue(pingPong.getActividades().contains("PING_PONG"));
+        assertTrue(pingPong.getActividades().contains("POLIDEPORTIVO"));
+        assertEquals("yes", pingPong.getAcceso());
+        assertTrue(pingPong.getNombre().contains("ping-pong"));
+        assertEquals("Coordenadas OpenStreetMap", pingPong.getDireccion());
+
+        LugarExploracionDTO padel = todos.stream().filter(l -> l.getOsmId() == 202L).findFirst().orElseThrow();
+        assertEquals("PADEL", padel.getCategoria());
+        assertEquals("private", padel.getAcceso());
+
+        // Filtrado por actividad específica en la misma zona (usa caché)
+        assertEquals(1, exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TENIS").size());
+        assertEquals(1, exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "SKATE").size());
+        assertEquals(1, exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "ESCALADA").size());
+        // Ping-pong tiene también POLIDEPORTIVO como actividad secundaria
+        assertEquals(5, exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "POLIDEPORTIVO").size());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void consultaOverpassIncluyeEtiquetasAprobadasUserAgentYNoJuegosDeMesa() throws Exception {
+        HttpResponse<String> mockResponse = mock(HttpResponse.class);
+        when(mockResponse.statusCode()).thenReturn(200);
+        when(mockResponse.body()).thenReturn("{\"elements\":[]}");
+        ArgumentCaptor<HttpRequest> requestCaptor = ArgumentCaptor.forClass(HttpRequest.class);
+        when(mockHttpClient.send(requestCaptor.capture(), any(HttpResponse.BodyHandler.class))).thenReturn(mockResponse);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of());
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        exploracionOsmService.explorar(38.9904, -0.5207, 3.0, "TODOS");
+
+        HttpRequest enviada = requestCaptor.getValue();
+        String userAgent = enviada.headers().firstValue("User-Agent").orElse("");
+        assertTrue(userAgent.contains("Digital-FIT/2.0"));
+        assertEquals("https://overpass-api.de/api/interpreter", enviada.uri().toString());
+
+        String body = leerCuerpo(enviada);
+        String queryDecodificada = URLDecoder.decode(body.replaceFirst("^data=", ""), StandardCharsets.UTF_8);
+        assertTrue(queryDecodificada.contains("[sport=table_tennis]"));
+        assertTrue(queryDecodificada.contains("[sport=padel]"));
+        assertTrue(queryDecodificada.contains("[sport=tennis]"));
+        assertTrue(queryDecodificada.contains("[sport=skateboard]"));
+        assertTrue(queryDecodificada.contains("[sport=climbing]"));
+        assertFalse(queryDecodificada.contains("shop=games"));
+        assertFalse(queryDecodificada.contains("club=games"));
+        assertFalse(queryDecodificada.contains("amusement_arcade"));
+        assertFalse(queryDecodificada.contains("board_game"));
+        verify(mockHttpClient, times(1)).send(any(), any());
+    }
+
+    private String leerCuerpo(HttpRequest request) throws Exception {
+        CompletableFuture<String> futuro = new CompletableFuture<>();
+        request.bodyPublisher().orElseThrow().subscribe(new Flow.Subscriber<>() {
+            private final StringBuilder sb = new StringBuilder();
+
+            @Override
+            public void onSubscribe(Flow.Subscription subscription) {
+                subscription.request(Long.MAX_VALUE);
+            }
+
+            @Override
+            public void onNext(ByteBuffer item) {
+                sb.append(StandardCharsets.UTF_8.decode(item));
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                futuro.completeExceptionally(throwable);
+            }
+
+            @Override
+            public void onComplete() {
+                futuro.complete(sb.toString());
+            }
+        });
+        return futuro.get();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void noCacheaFalloDeOverpassYDegradaConLugaresLocales() throws Exception {
+        HttpResponse<String> fallo503 = mock(HttpResponse.class);
+        when(fallo503.statusCode()).thenReturn(503);
+        HttpResponse<String> ok200 = mock(HttpResponse.class);
+        when(ok200.statusCode()).thenReturn(200);
+        when(ok200.body()).thenReturn("""
+                {"elements":[{"type":"node","id":500,"lat":39.4700,"lon":-0.3760,
+                  "tags":{"name":"Padel Turia","sport":"padel"}}]}
+                """);
+
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(fallo503, ok200);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of(gymTest));
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> primerIntento = exploracionOsmService.explorar(39.4700, -0.3760, 5.0, "TODOS");
+        assertEquals(1, primerIntento.size());
+        assertEquals("LOCAL_PRIVADO", primerIntento.get(0).getTipoOrigen());
+
+        List<LugarExploracionDTO> segundoIntento = exploracionOsmService.explorar(39.4700, -0.3760, 5.0, "TODOS");
+        assertEquals(2, segundoIntento.size());
+        assertTrue(segundoIntento.stream().anyMatch(l -> l.getOsmId() != null && l.getOsmId() == 500L));
+        verify(mockHttpClient, times(2)).send(any(), any());
+    }
+
+    @Test
+    void rechazaParametrosFueraDeRangoOActividadNoAdmitida() {
+        assertThrows(ErrorArgumentoException.class, () -> exploracionOsmService.explorar(91.0, 0.0, 5.0, null));
+        assertThrows(ErrorArgumentoException.class, () -> exploracionOsmService.explorar(39.4, -181.0, 5.0, null));
+        assertThrows(ErrorArgumentoException.class, () -> exploracionOsmService.explorar(39.4, -0.3, 0.0, null));
+        assertThrows(ErrorArgumentoException.class, () -> exploracionOsmService.explorar(39.4, -0.3, 25.0, null));
+        assertThrows(ErrorArgumentoException.class, () -> exploracionOsmService.explorar(39.4, -0.3, 5.0, "JUEGOS_MESA"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void direccionOsmSinCiudadNoInventaValencia() throws Exception {
+        String jsonOverpass = """
+                {"elements":[{"type":"node","id":701,"lat":38.9904,"lon":-0.5207,
+                  "tags":{"name":"Pista Xativa","leisure":"pitch","sport":"padel","addr:street":"Calle Mayor","addr:housenumber":"12"}}]}
+                """;
+        HttpResponse<String> mockResponse = mock(HttpResponse.class);
+        when(mockResponse.statusCode()).thenReturn(200);
+        when(mockResponse.body()).thenReturn(jsonOverpass);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(mockResponse);
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> res = exploracionOsmService.explorar(38.9904, -0.5207, 3.0, "PADEL");
+        assertEquals(1, res.size());
+        assertEquals("Calle Mayor 12", res.get(0).getDireccion());
+        assertNull(res.get(0).getAcceso());
     }
 }

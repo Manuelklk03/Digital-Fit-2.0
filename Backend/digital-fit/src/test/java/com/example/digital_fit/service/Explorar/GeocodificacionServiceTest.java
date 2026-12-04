@@ -6,12 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
 import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -137,7 +140,7 @@ class GeocodificacionServiceTest {
                 .longitud(-0.3700)
                 .tipo("calle")
                 .build();
-        String claveCache = String.format("%.4f_%.4f", 39.4700, -0.3700);
+        String claveCache = String.format(Locale.US, "%.4f_%.4f", 39.4700, -0.3700);
         cache.put(claveCache, dto);
 
         GeocodificacionResultadoDTO resultado = geocodificacionService.reversa(39.4700, -0.3700);
@@ -166,5 +169,26 @@ class GeocodificacionServiceTest {
 
         assertNotNull(resultados);
         assertTrue(resultados.isEmpty());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testBuscarNoCacheaSiNominatimResponde503() throws Exception {
+        HttpResponse<String> error503 = mock(HttpResponse.class);
+        when(error503.statusCode()).thenReturn(503);
+        HttpResponse<String> ok200 = mock(HttpResponse.class);
+        when(ok200.statusCode()).thenReturn(200);
+        when(ok200.body()).thenReturn("""
+                [{"lat":"39.4699","lon":"-0.3763","name":"Xativa","display_name":"Xativa, Valencia","type":"city"}]
+                """);
+
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(error503, ok200);
+
+        List<GeocodificacionResultadoDTO> primero = geocodificacionService.buscar("Xativa");
+        assertTrue(primero.isEmpty());
+
+        List<GeocodificacionResultadoDTO> segundo = geocodificacionService.buscar("Xativa");
+        assertEquals(1, segundo.size());
+        verify(mockHttpClient, times(2)).send(any(), any());
     }
 }
