@@ -8,6 +8,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Tipo de objeto OSM en la respuesta de Explorar (`osmTipo`), lista de actividades detectadas (`actividades`), dato de acceso (`acceso`) y referencia validada por tipo e ID (`ReferenciaOsm`) para distinguir objetos con números iguales.
+- Filtros por actividad aprobados en 8.M1 (`PING_PONG`, `PADEL`, `TENIS`, `SKATE` y `ESCALADA`) en `/api/explorar/lugares` (parámetro `actividad` con alias `categoria`), excluyendo comercios `shop=*` sin instalación y sin filtro de juegos de mesa.
+- Validación de parámetros requeridos, rangos geográficos y tipos de parámetro HTTP con respuestas uniformes `400 ProblemDetail` (`urn:problem-type:parametro-requerido` y `argumento-invalido`).
 - Página para URLs inexistentes con mensaje y enlace de vuelta al inicio; se marca como no indexable.
 - Guía inicial opcional en el Dashboard, con accesos a Explorar, catálogo de rutinas y Progreso; se puede omitir y recuperar desde Dashboard o Perfil. La preferencia se guarda por cuenta en el navegador.
 - Vistas privadas `/entrenar`, `/progreso` y `/perfil`: acceso a rutinas existentes, resumen real de actividad, datos de cuenta e idioma de la interfaz en cuatro idiomas.
@@ -15,6 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- Explorar deja de deduplicar sitios locales y OSM por nombre, devuelve `precioMensual: null` cuando falta el dato en origen (sin asumir acceso gratuito), evita almacenar en caché fallos o timeouts de Overpass/Nominatim y sincroniza el límite de ritmo de 1 petición/segundo.
 - Las rutas privadas conservan el destino durante login y registro, con validación de URL interna y control por rol. El pie presenta enlaces acordes con la sesión.
 - La navegación principal de usuarios reúne Dashboard, Entrenar, Explorar, Progreso y Perfil; tras iniciar sesión, el usuario entra en el Dashboard.
 - Piezas genéricas de página (estado de carga y avisos, estados de listado, encabezado, paginador y `pagina.css`) movidas de `pages/entrenamientos/compartido/` a `src/app/compartido/`, porque ya las usaban lugares, valoraciones, estadísticas y administración. Sin cambios de comportamiento.
