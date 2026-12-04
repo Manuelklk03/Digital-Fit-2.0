@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,7 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 public class GeocodificacionService {
 
     private static final Logger log = LoggerFactory.getLogger(GeocodificacionService.class);
-    private static final String USER_AGENT = "Digital-FIT/2.0 (contacto: soporte@digitalfit.local; https://github.com/Manuelklk03/Digital-Fit-2.0)";
+    private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
 
     private final HttpClient httpClient;
@@ -96,12 +97,11 @@ public class GeocodificacionService {
                                 .build());
                     }
                 }
+                if (cacheBusqueda.size() > 200) {
+                    cacheBusqueda.clear();
+                }
+                cacheBusqueda.put(claveCache, resultados);
             }
-
-            if (cacheBusqueda.size() > 200) {
-                cacheBusqueda.clear();
-            }
-            cacheBusqueda.put(claveCache, resultados);
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -118,7 +118,7 @@ public class GeocodificacionService {
             return null;
         }
 
-        String claveCache = String.format("%.4f_%.4f", latitud, longitud);
+        String claveCache = String.format(Locale.US, "%.4f_%.4f", latitud, longitud);
         if (cacheInversa.containsKey(claveCache)) {
             return cacheInversa.get(claveCache);
         }
@@ -126,7 +126,7 @@ public class GeocodificacionService {
         aplicarRateLimit();
 
         try {
-            String url = String.format(
+            String url = String.format(Locale.US,
                     "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=%s&lon=%s&addressdetails=1",
                     URLEncoder.encode(String.valueOf(latitud), StandardCharsets.UTF_8),
                     URLEncoder.encode(String.valueOf(longitud), StandardCharsets.UTF_8));
@@ -172,7 +172,7 @@ public class GeocodificacionService {
         return null;
     }
 
-    private void aplicarRateLimit() {
+    private synchronized void aplicarRateLimit() {
         long ahora = System.currentTimeMillis();
         long anterior = ultimaPeticionMs.get();
         long transcurrido = ahora - anterior;
