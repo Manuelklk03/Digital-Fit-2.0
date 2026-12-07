@@ -27,11 +27,13 @@ import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 
 export type CategoriaLugar = 'GIMNASIO' | 'CALISTENIA' | 'POLIDEPORTIVO' | 'PISCINA' | 'OTRO';
+export type TipoElementoOsm = 'NODE' | 'WAY' | 'RELATION';
 
 /** `LugarExploracionDTO` de `/api/explorar/lugares`. */
 interface LugarExploracionDTO {
   id: number | null;
   osmId: number | null;
+  osmTipo?: TipoElementoOsm | null;
   nombre: string;
   categoria: string | null;
   tipoOrigen: 'LOCAL_PRIVADO' | 'LOCAL_PUBLICO' | 'OSM';
@@ -55,6 +57,7 @@ const ORIGEN: Record<LugarExploracionDTO['tipoOrigen'], LugarDeportivo['tipoOrig
 export interface LugarDeportivo {
   id?: number;
   osmId?: number;
+  osmTipo?: TipoElementoOsm;
   nombre: string;
   categoria: CategoriaLugar;
   tipoOrigen: 'PRIVADO' | 'PUBLICO' | 'OSM';
@@ -105,6 +108,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly radioFiltroKm = signal<number>(5);
   readonly ubicacionUsuario = signal<{ lat: number; lng: number } | null>(null);
   readonly lugarSeleccionado = signal<LugarDeportivo | null>(null);
+  readonly claveSeleccionada = computed(() => {
+    const seleccionado = this.lugarSeleccionado();
+    return seleccionado ? this.claveLugar(seleccionado) : null;
+  });
   readonly cargando = signal(true);
   readonly geolocalizando = signal(false);
   readonly mostrarBotonZona = signal(false);
@@ -135,6 +142,16 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         return 0;
       });
   });
+
+  claveLugar(lugar: LugarDeportivo): string {
+    if (lugar.tipoOrigen === 'OSM' && lugar.osmTipo && lugar.osmId) {
+      return `OSM:${lugar.osmTipo}:${lugar.osmId}`;
+    }
+    if (lugar.tipoOrigen !== 'OSM' && lugar.id !== undefined) {
+      return `${lugar.tipoOrigen}:${lugar.id}`;
+    }
+    return `${lugar.tipoOrigen}:${lugar.osmId ?? 'SIN_ID'}:${lugar.latitud}:${lugar.longitud}:${lugar.nombre}`;
+  }
 
   ngOnInit(): void {
     this.cargarDatosIniciales();
@@ -277,13 +294,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const marker = L.marker([lugar.latitud, lugar.longitud], { icon });
 
-      marker.bindPopup(`
-        <div class="popup-contenido">
-          <strong>${lugar.nombre}</strong>
-          <p>${lugar.direccion}</p>
-          ${lugar.precioMensual ? `<p class="popup-precio">${lugar.precioMensual} €/mes</p>` : '<p class="popup-gratis">Acceso libre</p>'}
-        </div>
-      `);
+      marker.bindPopup(() => this.crearContenidoPopup(lugar));
 
       marker.on('click', () => {
         this.lugarSeleccionado.set(lugar);
@@ -291,6 +302,34 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.markersLayer?.addLayer(marker);
     });
+  }
+
+  crearContenidoPopup(lugar: LugarDeportivo): HTMLElement {
+    const contenido = document.createElement('div');
+    contenido.className = 'popup-contenido';
+
+    const nombre = document.createElement('strong');
+    nombre.textContent = lugar.nombre;
+    contenido.appendChild(nombre);
+
+    const direccion = document.createElement('p');
+    direccion.textContent = lugar.direccion;
+    contenido.appendChild(direccion);
+
+    const precio = document.createElement('p');
+    if (lugar.precioMensual === undefined) {
+      precio.className = 'popup-gratis';
+      precio.textContent = this.i18n.t().comun.precioNoIndicado;
+    } else if (lugar.precioMensual === 0) {
+      precio.className = 'popup-gratis';
+      precio.textContent = this.i18n.t().comun.gratis;
+    } else {
+      precio.className = 'popup-precio';
+      precio.textContent = `${lugar.precioMensual} ${this.i18n.t().comun.precioMensualUnidad}`;
+    }
+    contenido.appendChild(precio);
+
+    return contenido;
   }
 
   seleccionarLugar(lugar: LugarDeportivo): void {
@@ -373,8 +412,9 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (res) => {
         if (Array.isArray(res) && res.length > 0) {
           const nuevos: LugarDeportivo[] = res.map((r) => ({
-            id: r.id ?? r.osmId ?? undefined,
+            id: r.id ?? undefined,
             osmId: r.osmId ?? undefined,
+            osmTipo: r.osmTipo ?? undefined,
             nombre: r.nombre,
             categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
             tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
