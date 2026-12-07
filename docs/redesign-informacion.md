@@ -206,13 +206,12 @@ Especificación estable implementada en el backend para consumo directo desde el
 - **Si Overpass no responde o devuelve HTTP != 2xx (como ocurrió con la instancia principal durante la medición del 29/11):** El servicio captura el error/timeout, registra un `WARN` en los logs, **no guarda ese fallo en caché** (para que la siguiente petición vuelva a intentarlo) y degrada devolviendo únicamente los registros locales disponibles dentro del radio (o `[]` si no hay), sin lanzar error `500` ni bloquear el mapa.
 - **Límite de ritmo y caché:** Tanto `ExploracionOsmService` (Overpass) como `GeocodificacionService` (Nominatim) aplican un límite de ritmo sincronizado de **1 petición/segundo** (`RATE_LIMIT_MS = 1000`) y caché en memoria (50 zonas en Overpass y 200 consultas en Nominatim), cacheando únicamente respuestas HTTP `2xx` válidas.
 
-### Propuesta de modelo de «Mis sitios» (8.M2 — solo propuesta sin migraciones)
+### Modelo de «Mis sitios» y migración `V7__mis_sitios_osm.sql` (8.M2)
 
-**Estado:** propuesta sujeta a aprobación expresa de Manuel antes de crear migración Flyway o entidades JPA (`8.M6` decide el futuro del legado). **No se ha creado ninguna migración SQL ni alterado tablas existentes.**
+**Estado:** aprobado e implementado en backend (`V7__mis_sitios_osm.sql`, entidad `MiSitioOsm`, enum `EstadoMiSitio` y API `/api/mis-sitios` en la rama `feature/mis-sitios-osm`). Las tablas heredadas de centros y lugares se conservan intactas en modo lectura/compatibilidad hasta `8.M6`.
 
 ```sql
--- Propuesta de futura migración Flyway (NO creada todavía)
-CREATE TABLE mis_sitios_osm (
+CREATE TABLE IF NOT EXISTS mis_sitios_osm (
     id BIGSERIAL PRIMARY KEY,
     usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     osm_tipo VARCHAR(16) NOT NULL CHECK (osm_tipo IN ('NODE', 'WAY', 'RELATION')),
@@ -232,13 +231,85 @@ CREATE TABLE mis_sitios_osm (
 );
 ```
 
-- **Reglas del modelo propuesto:**
+- **Reglas del modelo implementado:**
   - La identidad externa real es `(osm_tipo, osm_id)`, impidiendo colisiones si un `NODE` y un `WAY` comparten número.
-  - `usuario_id` se extrae siempre de la sesión autenticada en backend (nunca del cuerpo enviado por el cliente), y toda lectura/modificación/borrado comprueba propiedad en el servicio.
-  - No se duplica el catálogo completo de OSM en nuestra base de datos: solo se guarda una instantánea mínima por sitio guardado junto con `fecha_actualizacion_osm` para avisar si los datos tienen antigüedad cuando OSM no responde.
+  - `usuario_id` se extrae siempre de la sesión autenticada en backend (nunca del cuerpo enviado por el cliente), y toda lectura/modificación/borrado comprueba propiedad en el servicio (`OperacionNoPermitida` → `403`).
+  - No se duplica el catálogo completo de OSM en nuestra base de datos: solo se guarda una instantánea mínima por sitio guardado rellenada por el servidor tras consultar puntualmente Overpass (`<tipo>(<id>); out center tags;`, sin usar caché sin TTL para garantizar una `fechaActualizacionOsm` honesta).
 - **Qué ocurre con las tablas actuales (`centros_privados_base`, `centros_privados_usuario`, `lugares_publicos_base`, `lugares_publicos_usuario`):**
   - Se mantienen **intactas y sin borrar ni alterar** en **modo lectura / compatibilidad** para no romper historiales existentes (`historial_entrenamientos`), valoraciones (`valoraciones`) ni enlaces heredados (`/privados/:id`, `/publicos/:id`, `/mis-centros/:id`, `/mis-lugares/:id`).
   - La decisión de inventario, migración reversible o archivo definitivo pertenece exclusivamente a **`8.M6`** previa aprobación de Manuel.
+
+### Contrato cerrado de «Mis sitios» (`/api/mis-sitios`)
+
+Todos los endpoints de `/api/mis-sitios` requieren sesión autenticada (`JSESSIONID`). Las operaciones mutantes (`POST`, `PUT`, `DELETE`) exigen cabecera CSRF `X-XSRF-TOKEN` conforme al flujo SPA. Sin sesión responden `401 Unauthorized`.
+
+#### 1. Rutas y parámetros
+
+| Método y ruta | Parámetros | Cuerpo de entrada | Respuesta éxito | Errores posibles (`ProblemDetail`) |
+|---|---|---|---|---|
+| `GET /api/mis-sitios` | `estado` (`FAVORITO \| HABITUAL \| PENDIENTE`, opcional), `page` (`0+`, def. `0`), `size` (`1..100`, def. `20`), `sort` (def. `fechaCreacion,desc`) | — | `200 OK` (`PaginaResponse<MiSitioOsmDTO>`) | `400` (`estado` inválido o `sort` fuera de `{fechaCreacion, fechaActualizacionOsm, nombreSnapshot, estado, id}`), `401` |
+| `GET /api/mis-sitios/{id}` | Path: `id` (`Long`) | — | `200 OK` (`MiSitioOsmDTO`) | `400`, `401`, `403` (ajeno), `404` (no existe) |
+| `POST /api/mis-sitios` | — | `CrearMiSitioOsmDTO` JSON | `201 Created` (`MiSitioOsmDTO`) | `400` (campos/enum inválidos), `401`, `404` (sitio OSM no encontrado en Overpass), `409` (ya guardado), `503` (Overpass no disponible) |
+| `PUT /api/mis-sitios/{id}` | Path: `id` (`Long`) | `ActualizarMiSitioOsmDTO` JSON | `200 OK` (`MiSitioOsmDTO`) | `400` (campos/enum inválidos), `401`, `403` (ajeno), `404` (no existe) |
+| `DELETE /api/mis-sitios/{id}` | Path: `id` (`Long`) | — | `204 No Content` | `400`, `401`, `403` (ajeno), `404` (no existe) |
+
+#### 2. Cuerpos de entrada y validación (Bean Validation)
+
+**`POST /api/mis-sitios` (`CrearMiSitioOsmDTO`):**
+```json
+{
+  "osmTipo": "WAY",
+  "osmId": 123456789,
+  "estado": "FAVORITO",
+  "notaPrivada": "Pistas cubiertas y buen vestuario"
+}
+```
+- `osmTipo`: obligatorio (`"NODE" | "WAY" | "RELATION"`).
+- `osmId`: obligatorio, entero positivo (`> 0`).
+- `estado`: obligatorio (`"FAVORITO" | "HABITUAL" | "PENDIENTE"`).
+- `notaPrivada`: opcional, máximo `1000` caracteres (espacios extremos recortados; cadena vacía se guarda como `null`).
+- El cliente **no** envía `usuarioId` ni datos de instantánea (`nombre`, coordenadas, dirección, actividades, acceso).
+
+**`PUT /api/mis-sitios/{id}` (`ActualizarMiSitioOsmDTO`):**
+```json
+{
+  "estado": "HABITUAL",
+  "notaPrivada": "Horario ampliado los sábados"
+}
+```
+- `estado`: obligatorio (`"FAVORITO" | "HABITUAL" | "PENDIENTE"`).
+- `notaPrivada`: opcional, máximo `1000` caracteres. **Si se omite en el JSON, llega `null` o llega en blanco, borra la nota privada previa** (se guarda `null` en BD).
+
+#### 3. Forma exacta de la respuesta (`MiSitioOsmDTO`)
+
+```json
+{
+  "id": 7,
+  "osmTipo": "WAY",
+  "osmId": 123456789,
+  "estado": "FAVORITO",
+  "notaPrivada": "Pistas cubiertas y buen vestuario",
+  "nombre": "Club Padel Turia",
+  "latitud": 39.4699,
+  "longitud": -0.3763,
+  "direccion": "Calle Mayor 12, Valencia",
+  "actividades": ["PADEL", "POLIDEPORTIVO"],
+  "acceso": "private",
+  "fechaActualizacionOsm": "2026-12-07T01:55:12",
+  "fechaCreacion": "2026-12-07T01:55:12"
+}
+```
+
+#### 4. Errores (`ProblemDetail` RFC 7807)
+
+| Código HTTP | `type` | Motivo |
+|---|---|---|
+| `400 Bad Request` | `urn:problem-type:validacion-datos` / `argumento-invalido` | `osmTipo`/`osmId`/`estado` nulos o inválidos, `osmId <= 0`, `notaPrivada > 1000`, `sort` no permitido o JSON ilegible. |
+| `401 Unauthorized` | (Spring Security EntryPoint) | Petición sin sesión autenticada. |
+| `403 Forbidden` | `urn:problem-type:operacion-no-permitida` | El registro `id` pertenece a otro usuario (ni se lee ni se modifica ni se borra), o falta/es inválido el token CSRF. |
+| `404 Not Found` | `urn:problem-type:recurso-no-encontrado` | El `id` en `/api/mis-sitios/{id}` no existe, o en `POST` el objeto `(osmTipo, osmId)` no existe / no es deportivo válido en Overpass. |
+| `409 Conflict` | `urn:problem-type:recurso-duplicado` | El usuario ya tiene guardado `(osmTipo, osmId)` (tanto en comprobación previa como por concurrencia sobre `uk_mis_sitios_usuario_osm`). |
+| `503 Service Unavailable` | `urn:problem-type:servicio-externo-no-disponible` | Overpass API no respondió, agotó el tiempo de espera o devolvió error HTTP al verificar el sitio en `POST`. |
 
 **Contratos siguientes, pendientes de implementación y revisión antes de crear tablas:**
 

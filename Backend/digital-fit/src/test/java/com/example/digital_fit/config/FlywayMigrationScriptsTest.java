@@ -83,4 +83,15 @@ class FlywayMigrationScriptsTest {
         assertTrue(sql.contains("ALTER TABLE lugares_publicos_usuario ALTER COLUMN descripcion TYPE VARCHAR(1500)"), "Debe ampliar lugares_publicos_usuario");
         assertTrue(sql.contains("ALTER TABLE valoraciones ALTER COLUMN comentario TYPE VARCHAR(1500)"), "Debe ampliar valoraciones");
     }
+
+    @Test
+    @DisplayName("V7__mis_sitios_osm.sql crea la tabla mis_sitios_osm con unicidad y checks")
+    void testV7MisSitiosOsm() throws Exception {
+        String sql = readMigrationScript("V7__mis_sitios_osm.sql");
+        assertTrue(sql.contains("CREATE TABLE IF NOT EXISTS mis_sitios_osm"), "Debe crear tabla mis_sitios_osm");
+        assertTrue(sql.contains("CHECK (osm_tipo IN ('NODE', 'WAY', 'RELATION'))"), "Debe validar tipos OSM");
+        assertTrue(sql.contains("CHECK (osm_id > 0)"), "Debe exigir osm_id positivo");
+        assertTrue(sql.contains("CHECK (estado IN ('FAVORITO', 'HABITUAL', 'PENDIENTE'))"), "Debe validar estado personal");
+        assertTrue(sql.contains("CONSTRAINT uk_mis_sitios_usuario_osm UNIQUE (usuario_id, osm_tipo, osm_id)"), "Debe garantizar unicidad usuario-objeto OSM");
+    }
 }
