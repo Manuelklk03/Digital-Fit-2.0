@@ -13,6 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -25,7 +26,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.example.digital_fit.exception.EmailYaExisteException;
 import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
+import com.example.digital_fit.exception.RecursoDuplicadoException;
 import com.example.digital_fit.exception.RecursoNoEncontradoException;
+import com.example.digital_fit.exception.ServicioExternoNoDisponibleException;
 import com.example.digital_fit.exception.UsernameYaExiste;
 
 /**
@@ -70,6 +73,35 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Correo electrónico duplicado");
         problem.setType(URI.create("urn:problem-type:email-duplicado"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(RecursoDuplicadoException.class)
+    public ProblemDetail handleRecursoDuplicado(RecursoDuplicadoException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Recurso duplicado");
+        problem.setType(URI.create("urn:problem-type:recurso-duplicado"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(ServicioExternoNoDisponibleException.class)
+    public ProblemDetail handleServicioExternoNoDisponible(ServicioExternoNoDisponibleException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        problem.setTitle("Servicio externo no disponible");
+        problem.setType(URI.create("urn:problem-type:servicio-externo-no-disponible"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleMensajeNoLegible(HttpMessageNotReadableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "El cuerpo de la petición es inválido o contiene valores no admitidos");
+        problem.setTitle("Cuerpo de petición inválido");
+        problem.setType(URI.create("urn:problem-type:argumento-invalido"));
         problem.setProperty("timestamp", Instant.now());
         return problem;
     }
