@@ -124,12 +124,12 @@
             }
           </div>
         }
-        @for (lugar of lugaresFiltrados(); track lugar.id) {
+        @for (lugar of lugaresFiltrados(); track claveLugar(lugar)) {
           <article
             df-card
             [interactive]="true"
             class="tarjeta-lugar-item"
-            [class.tarjeta-seleccionada]="lugarSeleccionado()?.id === lugar.id"
+            [class.tarjeta-seleccionada]="claveSeleccionada() === claveLugar(lugar)"
             (click)="seleccionarLugar(lugar)"
             tabindex="0"
             (keydown.enter)="seleccionarLugar(lugar)"
@@ -156,10 +156,16 @@
             }
 
             <div class="tarjeta-lugar-footer">
-              @if (lugar.precioMensual) {
-                <span class="precio-texto">{{ lugar.precioMensual }} €/mes</span>
+              @if (lugar.precioMensual !== undefined) {
+                <span class="precio-texto">
+                  {{
+                    lugar.precioMensual === 0
+                      ? i18n.t().comun.gratis
+                      : lugar.precioMensual + ' ' + i18n.t().comun.precioMensualUnidad
+                  }}
+                </span>
               } @else {
-                <span class="gratis-texto">Acceso público gratuito</span>
+                <span class="gratis-texto">{{ i18n.t().comun.precioNoIndicado }}</span>
               }
 
               <button

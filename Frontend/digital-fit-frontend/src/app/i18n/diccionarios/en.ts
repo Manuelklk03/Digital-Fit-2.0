@@ -121,6 +121,9 @@ export const diccionarioEn: DiccionarioTraduccion = {
     errorNoEncontrado: 'Not found: it may have been deleted or the link may be wrong.',
     errorSinPermiso: 'You do not have permission to view this content.',
     errorConexion: 'Could not load. Check your connection and try again.',
+    gratis: 'Free',
+    precioNoIndicado: 'Price not specified',
+    precioMensualUnidad: '€/month',
   },
   auth: {
     loginBadge: 'SIGN IN • DIGITAL-FIT',

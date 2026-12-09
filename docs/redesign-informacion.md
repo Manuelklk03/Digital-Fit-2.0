@@ -92,27 +92,29 @@ Actualmente el backend expone `/api/explorar/lugares`, `/api/explorar/geocodific
 
 ### Catálogo y medición 8.M1
 
-**Medición no completada.** El 2026-11-26 se preparó un script temporal con `nwr(around:R,lat,lon)[etiqueta];out count;`, `[timeout:25]`, consultas secuenciales y pausa de 2 s. La salida HTTP del entorno falló con «Error al enviar la solicitud» en las primeras ocho consultas de Valencia; se detuvo la pasada. No hubo respuesta de Overpass ni recuentos. Xàtiva y las demás etiquetas quedaron sin consultar. «No medido» significa **sin respuesta**, nunca cero objetos. El script y su salida quedaron en el directorio temporal del sistema, fuera del repositorio; no se incorporan al producto.
+**Medición realizada el 2026-11-29.** La instancia principal y una consulta posterior a Private.coffee agotaron el tiempo de espera; una primera respuesta aislada de `overpass.kumi.systems` no se mezcla con la tabla porque procede de otra instancia. La tabla usa exclusivamente `https://ovp.dresel.systems/api/interpreter` (extracto europeo con actualizaciones diarias): dos consultas agrupadas, una por zona, con cada etiqueta medida mediante `nwr(around:R,lat,lon)[etiqueta];out count;`. Se recibieron 30 recuentos; la salida estructurada y las muestras se conservaron en archivos temporales fuera del repositorio. Los números son objetos OSM, **no sitios distintos, públicos ni accesibles**; varias pistas o piscinas pueden pertenecer al mismo centro.
 
 | Actividad o etiqueta candidata | Valencia centro: 39.4699, -0.3763, 5 km | Xàtiva: 38.9904, -0.5207, 3 km | Uso propuesto mientras falta medición |
 |---|---:|---:|---|
-| `leisure=fitness_station` (calistenia) | No medido | No medido | Candidato; ya se consulta en la app. |
-| `sport=calisthenics` | No medido | No medido | Candidato complementario. |
-| `sport=table_tennis` (ping-pong) | No medido | No medido | Cobertura sin verificar; no prometer filtro útil. |
-| `leisure=pitch` + `sport=table_tennis` | No medido | No medido | Intersección, no suma; cobertura sin verificar. |
-| `shop=games` (tienda de juegos) | No medido | No medido | No equivale necesariamente a lugar para jugar. |
-| `club=games` | No medido | No medido | Candidato de juegos de mesa; cobertura sin verificar. |
-| `leisure=amusement_arcade` | No medido | No medido | Arcade, no necesariamente juegos de mesa. |
-| `board_game=yes` | No medido | No medido | Candidato de juegos de mesa; cobertura sin verificar. |
-| `sport=padel` | No medido | No medido | Candidato; distinguir pistas de complejos. |
-| `sport=tennis` | No medido | No medido | Candidato; distinguir pistas de complejos. |
-| `leisure=fitness_centre` (gimnasio) | No medido | No medido | Candidato; ya se consulta en la app. |
-| `leisure=swimming_pool` (piscina) | No medido | No medido | Candidato; ya se consulta en la app. |
-| `leisure=pitch` | No medido | No medido | Etiqueta genérica; requiere `sport` para filtrar actividad. |
-| `sport=skateboard` (skatepark) | No medido | No medido | Candidato; revisar etiquetas de instalaciones. |
-| `sport=climbing` (escalada) | No medido | No medido | Candidato; revisar etiquetas de instalaciones. |
+| `leisure=fitness_station` (calistenia) | 79 | 0 | Equipamiento de ejercicio; la muestra no tenía nombre ni `sport=calisthenics`. |
+| `sport=calisthenics` | 0 | 0 | La etiqueta específica no aporta cobertura en estas zonas. |
+| `sport=table_tennis` (ping-pong) | 38 | 3 | Las muestras son pistas sin nombre; comprobar acceso en el detalle. |
+| `leisure=pitch` + `sport=table_tennis` | 38 | 3 | Misma cobertura aquí: es intersección, no se suma a la fila anterior. |
+| `shop=games` (tienda de juegos) | 7 | 0 | La muestra son tiendas; no demuestra espacio para jugar. |
+| `club=games` | 0 | 0 | Sin cobertura observada en estas zonas. |
+| `leisure=amusement_arcade` | 2 | 0 | Arcade, no juegos de mesa. |
+| `board_game=yes` | 0 | 0 | Sin cobertura observada en estas zonas. |
+| `sport=padel` | 53 | 4 | Pistas individuales; una muestra tenía `access=private`. |
+| `sport=tennis` | 174 | 16 | Principalmente pistas individuales sin nombre en la muestra. |
+| `leisure=fitness_centre` (gimnasio) | 75 | 2 | Muestra con gimnasios identificables; ya se consulta en la app. |
+| `leisure=swimming_pool` (piscina) | 446 | 124 | Mezcla de piscinas municipales y objetos sin nombre o acceso; el total no equivale a oferta pública. |
+| `leisure=pitch` | 937 | 85 | Etiqueta genérica; requiere actividad y agrupación para no duplicar centros. |
+| `sport=skateboard` (skatepark) | 25 | 1 | La muestra incluye skateparks y una tienda: se requiere validar tipo de lugar. |
+| `sport=climbing` (escalada) | 7 | 0 | Muestra valenciana con centros; cobertura local escasa. |
 
-**Conclusión provisional:** ningún filtro nuevo puede declararse de cobertura suficiente o marginal a partir de esta medición. Gimnasio, piscina y calistenia tienen soporte funcional actual en el servicio, pero eso tampoco prueba cobertura en estas dos zonas. Ping-pong y juegos de mesa son posibles filtros marginales, **hipótesis pendiente de datos**. El filtro «juegos de mesa» necesita además validación semántica: una tienda o un arcade no garantiza un sitio donde jugar. La decisión de filtros visibles se toma en 8.M1 tras medir y revisar una muestra de objetos.
+**Conclusión de la medición:** ping-pong, pádel y tenis tienen objetos en ambas zonas, pero requieren control de acceso y agrupación por centro; skatepark y escalada tienen cobertura desigual. Gimnasio y calistenia conservan el soporte actual, aunque Xàtiva no devuelve estaciones de ejercicio en este radio. Piscina necesita distinguir instalaciones utilizables de piscinas privadas o sin datos. No hay base para ofrecer «juegos de mesa» como filtro de lugares donde jugar. Un cero solo describe esta etiqueta, radio, zona, instancia y fecha; no demuestra que la actividad no exista.
+
+**Decisión de Manuel (2026-11-29): ampliación gradual.** Mantener los filtros actuales y añadir ping-pong, pádel y tenis; skate y escalada solo donde la búsqueda devuelva resultados. No añadir «juegos de mesa» como filtro de sitios verificados. Los resultados sin datos de acceso no se presentarán como públicos ni disponibles para reservar. La implementación espera al contrato de 8.M2 y a la búsqueda de 8.M3: esta decisión no implica que la interfaz actual ya filtre por esas actividades.
 
 ### Modelo de «Mis sitios» y legado
 
@@ -121,6 +123,133 @@ Propuesta conceptual: una asociación **usuario ↔ sitio OSM** con ID interno, 
 Un **aviso de sitio ausente** tiene identidad y ciclo de vida propios (`SIN_VERIFICAR`, `EN_REVISION`, `RESUELTO` o `RECHAZADO`, nombres provisionales). Guarda punto y datos mínimos, autor para moderación, fecha y referencia a una eventual nota u objeto OSM. El aviso visible no revela identidad ni nota privada del autor. Puede añadirse a «Mis sitios», pero la asociación utiliza el ID interno del aviso, nunca un `osmId` ficticio. Al resolverse contra un objeto OSM, se enlazan los guardados y se evita perderlos. Hay que limitar frecuencia, detectar duplicados, permitir reportar abusos y moderar aportaciones. Este modelo no añade automáticamente lugares a OSM.
 
 Una **actividad** es el registro común al historial, estadísticas, visitas, metas y retos. Puede enlazar un sitio OSM verificado; una visita sin rutina es también actividad. Una sesión de entrenamiento vinculada a un sitio produce una actividad con ambas dimensiones, no dos registros que se sumen. Los borradores incompletos, correcciones y eliminaciones necesitan estados y trazabilidad. Las reglas de puntos y clasificaciones deben evitar duplicados y efectos inconsistentes al corregir datos.
+
+### Contrato incremental de 8.M2
+
+**Identidad aplicada en la primera entrega:** `ReferenciaOsm` reúne `TipoElementoOsm` (`NODE`, `WAY`, `RELATION`) e ID positivo. `GET /api/explorar/lugares` añade `osmTipo` a los resultados OSM y mantiene `osmId`; ambos son nulos en registros locales cuyo tipo OSM no se conoce. La pareja `(osmTipo, osmId)` diferencia objetos aunque compartan número o nombre. La deduplicación por nombre se retira: un registro local y uno OSM con el mismo nombre se conservan hasta que el inventario del legado permita relacionarlos con pruebas. No se infiere el tipo a partir del número antiguo ni se cambia un ID interno por UUID.
+
+### Contrato cerrado de Exploración (`/api/explorar`)
+
+Especificación estable implementada en el backend para consumo directo desde el frontend:
+
+#### 1. Endpoints y parámetros
+
+| Endpoint | Método | Parámetros query | Reglas y límites |
+|---|---|---|---|
+| `/api/explorar/lugares` | `GET` | `lat` (`Double`, **obligatorio**), `lon` (`Double`, **obligatorio**), `radioKm` (`Double`, opcional, defecto `5.0`), `actividad` (`String`, opcional, defecto `TODOS`; alias heredado `categoria`) | `lat` en `[-90.0, 90.0]`; `lon` en `[-180.0, 180.0]`; `radioKm` en `(0, 20.0]`. Máximo **80 resultados** ordenados por `distanciaKm` ascendente. Si vienen `actividad` y `categoria`, prevalece `actividad`. |
+| `/api/explorar/geocodificar` | `GET` | `q` (`String`, **obligatorio**) | Entre **3 y 200 caracteres** útiles (sin contar espacios extremos). Busca en Nominatim (`limit=5`, `countrycodes=es`). Rechaza `< 3` caracteres para impedir autocompletado pulsación a pulsación. |
+| `/api/explorar/geocodificar/inversa` | `GET` | `lat` (`Double`, **obligatorio**), `lon` (`Double`, **obligatorio**) | `lat` en `[-90.0, 90.0]`; `lon` en `[-180.0, 180.0]`. Devuelve `200 OK` con `GeocodificacionResultadoDTO` o `204 No Content` si no hay dirección. |
+
+#### 2. Códigos de actividad admitidos (`actividad`)
+
+| Código estable | Origen / etiquetas OSM mapeadas | Notas de contrato |
+|---|---|---|
+| `TODOS` | Todas las actividades admitidas (valor por defecto) | No consulta juegos de mesa ni tiendas comerciales. |
+| `GIMNASIO` | `leisure=fitness_centre`, `amenity=gym` + `CentroPrivadoBase` | Incluye gimnasios locales y de OSM. |
+| `CALISTENIA` | `leisure=fitness_station`, `sport=calisthenics` + locales | Conserva soporte actual. |
+| `POLIDEPORTIVO` | `leisure=sports_centre`, `leisure=stadium`, `leisure=pitch`, `leisure=track` + locales | Incluye centros y pistas genéricas. |
+| `PISCINA` | `leisure=swimming_pool`, `sport=swimming` + locales | No garantiza acceso público si `acceso == null` o `"private"`. |
+| `PING_PONG` | `sport=table_tennis` | Aprobado en `8.M1`. |
+| `PADEL` | `sport=padel` | Aprobado en `8.M1`. |
+| `TENIS` | `sport=tennis` | Aprobado en `8.M1`. |
+| `SKATE` | `sport=skateboard` (excluyendo `shop=*` sin `leisure`) | Solo mostrar filtro en UI cuando la búsqueda devuelva resultados en la zona. |
+| `ESCALADA` | `sport=climbing` (excluyendo `shop=*` sin `leisure`) | Solo mostrar filtro en UI cuando la búsqueda devuelva resultados en la zona. |
+| `OTRO` | Otros tipos locales no cubiertos arriba | Fallback de compatibilidad. |
+
+- **Exclusión expresa de juegos de mesa:** El backend no consulta `shop=games`, `club=games`, `leisure=amusement_arcade` ni `board_game=yes`. Solicitar `JUEGOS_MESA` o un código desconocido devuelve `400 Bad Request`.
+- **Exclusión de tiendas:** Cualquier nodo/vía OSM con etiqueta `shop=*` sin `leisure` ni `amenity=gym` se descarta en backend para evitar listar comercios como instalaciones.
+- **Advertencia sobre cifras de 8.M1:** Los recuentos de `8.M1` representan objetos OSM individuales y no centros distintos ni acceso garantizado; la API no promete conteos previos ni asume acceso público si `acceso` es `null`.
+
+#### 3. Forma exacta de la respuesta (`LugarExploracionDTO`)
+
+```json
+[
+  {
+    "id": null,
+    "osmId": 123456789,
+    "osmTipo": "WAY",
+    "nombre": "Club Padel Turia",
+    "categoria": "PADEL",
+    "actividades": ["PADEL", "POLIDEPORTIVO"],
+    "tipoOrigen": "OSM",
+    "direccion": "Calle Mayor 12, Valencia",
+    "latitud": 39.4699,
+    "longitud": -0.3763,
+    "telefono": "963000111",
+    "horario": "Mo-Su 08:00-22:00",
+    "precioMensual": null,
+    "equipamiento": "padel",
+    "acceso": "private",
+    "distanciaKm": 0.4
+  }
+]
+```
+
+- `id` (`Long | null`): ID interno solo cuando `tipoOrigen` es `"LOCAL_PRIVADO"` o `"LOCAL_PUBLICO"`.
+- `osmTipo` (`"NODE" | "WAY" | "RELATION" | null`) y `osmId` (`Long | null`): pareja identificadora única para sitios OSM (`tipoOrigen = "OSM"`). En registros locales `osmTipo` permanece `null`.
+- `categoria` (`String`): actividad principal (priorizando actividades específicas sobre `POLIDEPORTIVO`).
+- `actividades` (`String[]`): lista sin duplicados de códigos de actividad detectados en ese sitio (si un sitio combina `leisure=pitch` + `sport=padel`, contiene `["PADEL", "POLIDEPORTIVO"]`).
+- `precioMensual` (`Double | null`): `null` en OSM y en sitios locales sin tarifa; el frontend debe mostrar «Precio no indicado» cuando sea `null`.
+- `acceso` (`String | null`): valor en minúsculas de la etiqueta OSM `access` (`"yes"`, `"public"`, `"private"`, `"customers"`, etc.) o `null` si no existe.
+
+#### 4. Errores (`ProblemDetail` RFC 7807)
+
+| Código HTTP | `type` | Cuándo ocurre |
+|---|---|---|
+| `400 Bad Request` | `urn:problem-type:parametro-requerido` | Falta un parámetro obligatorio (`lat`, `lon` o `q`). |
+| `400 Bad Request` | `urn:problem-type:argumento-invalido` | Formato inválido (`lat=abc`), coordenadas fuera de rango, `radioKm <= 0` o `> 20.0`, `actividad` no admitida (incluido `JUEGOS_MESA`), o `q` con menos de 3 o más de 200 caracteres. |
+| `405 Method Not Allowed` | `urn:problem-type:metodo-no-permitido` | Método HTTP distinto de `GET` (incluye cabecera `Allow`). |
+
+#### 5. Instancia Overpass, Nominatim y comportamiento ante fallos
+
+- **Instancia de Overpass en backend:** `ExploracionOsmService` consulta por defecto `https://overpass-api.de/api/interpreter` (configurable mediante la propiedad `app.osm.overpass-url`), con `connectTimeout = 6 s`, `timeout = 15 s`, consulta `[out:json][timeout:15]` acotada por `around` y cabecera `User-Agent: Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)`.
+- **Si Overpass no responde o devuelve HTTP != 2xx (como ocurrió con la instancia principal durante la medición del 29/11):** El servicio captura el error/timeout, registra un `WARN` en los logs, **no guarda ese fallo en caché** (para que la siguiente petición vuelva a intentarlo) y degrada devolviendo únicamente los registros locales disponibles dentro del radio (o `[]` si no hay), sin lanzar error `500` ni bloquear el mapa.
+- **Límite de ritmo y caché:** Tanto `ExploracionOsmService` (Overpass) como `GeocodificacionService` (Nominatim) aplican un límite de ritmo sincronizado de **1 petición/segundo** (`RATE_LIMIT_MS = 1000`) y caché en memoria (50 zonas en Overpass y 200 consultas en Nominatim), cacheando únicamente respuestas HTTP `2xx` válidas.
+
+### Propuesta de modelo de «Mis sitios» (8.M2 — solo propuesta sin migraciones)
+
+**Estado:** propuesta sujeta a aprobación expresa de Manuel antes de crear migración Flyway o entidades JPA (`8.M6` decide el futuro del legado). **No se ha creado ninguna migración SQL ni alterado tablas existentes.**
+
+```sql
+-- Propuesta de futura migración Flyway (NO creada todavía)
+CREATE TABLE mis_sitios_osm (
+    id BIGSERIAL PRIMARY KEY,
+    usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    osm_tipo VARCHAR(16) NOT NULL CHECK (osm_tipo IN ('NODE', 'WAY', 'RELATION')),
+    osm_id BIGINT NOT NULL CHECK (osm_id > 0),
+    estado VARCHAR(24) NOT NULL CHECK (estado IN ('FAVORITO', 'HABITUAL', 'PENDIENTE')),
+    nota_privada VARCHAR(1000),
+    -- Instantánea mínima para renderizar sin saturar Overpass si el servicio externo falla
+    nombre_snapshot VARCHAR(255) NOT NULL,
+    latitud_snapshot DOUBLE PRECISION NOT NULL,
+    longitud_snapshot DOUBLE PRECISION NOT NULL,
+    direccion_snapshot VARCHAR(255),
+    actividades_snapshot VARCHAR(500),
+    acceso_snapshot VARCHAR(64),
+    fecha_actualizacion_osm TIMESTAMP NOT NULL,
+    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_mis_sitios_usuario_osm UNIQUE (usuario_id, osm_tipo, osm_id)
+);
+```
+
+- **Reglas del modelo propuesto:**
+  - La identidad externa real es `(osm_tipo, osm_id)`, impidiendo colisiones si un `NODE` y un `WAY` comparten número.
+  - `usuario_id` se extrae siempre de la sesión autenticada en backend (nunca del cuerpo enviado por el cliente), y toda lectura/modificación/borrado comprueba propiedad en el servicio.
+  - No se duplica el catálogo completo de OSM en nuestra base de datos: solo se guarda una instantánea mínima por sitio guardado junto con `fecha_actualizacion_osm` para avisar si los datos tienen antigüedad cuando OSM no responde.
+- **Qué ocurre con las tablas actuales (`centros_privados_base`, `centros_privados_usuario`, `lugares_publicos_base`, `lugares_publicos_usuario`):**
+  - Se mantienen **intactas y sin borrar ni alterar** en **modo lectura / compatibilidad** para no romper historiales existentes (`historial_entrenamientos`), valoraciones (`valoraciones`) ni enlaces heredados (`/privados/:id`, `/publicos/:id`, `/mis-centros/:id`, `/mis-lugares/:id`).
+  - La decisión de inventario, migración reversible o archivo definitivo pertenece exclusivamente a **`8.M6`** previa aprobación de Manuel.
+
+**Contratos siguientes, pendientes de implementación y revisión antes de crear tablas:**
+
+| Recurso | Entrada y salida previstas | Invariantes que deberán probarse |
+|---|---|---|
+| Mi sitio OSM | Entrada: `osmTipo`, `osmId`, estado personal y nota privada opcional. Salida: ID propio, referencia, estado, instantánea mínima y fecha de actualización. | Usuario obtenido de la sesión; unicidad `(usuario, osmTipo, osmId)` en base de datos; propiedad comprobada en servicio. La instantánea procede del servidor y se marca obsoleta si OSM no responde. |
+| Aviso de sitio ausente | Entrada: nombre, actividad y punto confirmado. Salida pública: ID propio, estado `SIN_VERIFICAR` o `EN_REVISION`, sin identidad ni nota privada del autor. Administración: `RESUELTO` o `RECHAZADO` con trazabilidad. | No inventar un `osmId`, no crear automáticamente objetos o notas OSM, limitar abusos y duplicados; resolver sin perder guardados. |
+| Actividad | Una entrada con modalidad, estado y referencias opcionales a rutina y sitio verificado; una visita sin rutina sigue siendo una actividad. | Guardar un sitio no crea actividad. Una sesión con rutina y sitio se cuenta una vez. Solo actividades completadas entran en estadísticas; reintentos y correcciones no duplican resultados. |
+| Catálogo de actividades | Código estable de actividad y etiquetas visibles separadas de las etiquetas OSM concretas. | Mantener gimnasios, calistenia y piscinas; añadir ping-pong, pádel y tenis. Skate y escalada solo con resultados de la zona. No presentar tiendas o arcades como juegos de mesa. |
+
+**Decisiones aún necesarias:** al resolver un aviso que el usuario y el objeto OSM ya tienen guardados, conservar ambos estados y notas hasta definir una combinación automática sin pérdida. Antes de escribir actividades nuevas, definir convivencia con `HistorialEntrenamientos` para que historial y estadísticas no sumen dos registros de una sesión. Los contratos de petición/respuesta y las migraciones de estas funciones se desarrollarán en sus bloques funcionales; esta primera entrega solo altera la identidad y la presentación de Explorar.
 
 **Decisión de Manuel sobre el legado:** conservar las tablas actuales de centros y lugares base y de usuario en **modo lectura** mientras se inventarían datos, valoraciones y enlaces. No se migran ni borran en esta propuesta. La eventual migración de referencias OSM exige ensayo reversible, informe de excepciones y aprobación expresa. Las pantallas y rutas antiguas también permanecen temporalmente para enlaces existentes.
 
@@ -131,7 +260,7 @@ Manuel quiere estudiar **UUID** para enlaces públicos y futuros clientes sin ex
 ## 6. Límites y riesgos
 
 - **Nominatim público:** máximo absoluto de 1 petición/s para toda la aplicación, identificación por `User-Agent` o `Referer`, atribución visible, caché y posibilidad de cambiar de proveedor. Sin autocompletado mientras se escribe ni consultas sistemáticas de POI. El proxy backend existente es el lugar para aplicar límites globales; confirmar su comportamiento al ampliar el flujo. [Política oficial](https://operations.osmfoundation.org/policies/nominatim/).
-- **Overpass público:** usar consultas acotadas, caché, límites de frecuencia y degradación cuando falle; no depender de la instancia pública como backend sin revisar capacidad. La medición 8.M1 pendiente impide prometer cobertura. [Manual de Overpass](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html).
+- **Overpass público:** usar consultas acotadas, caché, límites de frecuencia y degradación cuando falle; no depender de la instancia pública como backend sin revisar capacidad. La medición 8.M1 es una muestra de dos zonas y no garantiza cobertura ni disponibilidad en otras búsquedas. [Manual de Overpass](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html).
 - **Datos OSM:** objetos incompletos, etiquetas inconsistentes, cambios o borrados. Mostrar fuente y atribución, revisar la licencia ODbL para los datos almacenados y manejar «sin resultados». No convertir tiendas de juegos en instalaciones deportivas sin validación.
 - **Avisos OSM:** la publicación automática de objetos cartográficos no forma parte del flujo. La política de [ediciones automatizadas](https://wiki.openstreetmap.org/wiki/Mechanical_Edit_Policy) exige cautela y revisión; la [API de notas](https://wiki.openstreetmap.org/wiki/Api06) advierte contra la generación masiva por scripts o agentes. Un aviso visible en Digital-Fit sigue sin verificar aunque se haya enviado una nota a OSM. Controlar abusos, datos falsos, duplicados y exposición de datos personales.
 - **Privacidad y seguridad social:** cuenta privada por defecto, preferencia general y decisión por contenido. Si el usuario activa compartir actividad con amigos, puede incluir estadísticas y sitio; cada entrada puede ocultarse. Perfil público configurable por campo; correo y datos de cuenta nunca públicos. Sugerencias por ubicación aproximada solo con consentimiento explícito, sin mostrar distancias. Los enlaces externos son accesibles a quien los posea y revocables; bloqueo impide búsqueda, contacto y acceso a contenido de amigos, y se revisan interacciones previas. Comprobar permisos de lectura y escritura en servidor, no solo guards.
@@ -150,7 +279,7 @@ La aprobación de esta arquitectura precede a cualquier implementación. Cada pa
 
 | Paso | Responsable | Entrega | Criterio de comprobación |
 |---|---|---|---|
-| **8.M1** | Manuel decide; Antigravity apoya medición | Conteos por etiqueta en Valencia y Xàtiva, más revisión de muestras. | Una consulta por etiqueta y zona, resultados y errores registrados; decisión de filtros basada en datos. **Pendiente por fallo de conexión.** |
+| **8.M1** | Manuel decide; Antigravity apoya medición | Conteos por etiqueta en Valencia y Xàtiva, más revisión de muestras. | Medición, revisión y decisión de ampliación gradual completadas el 2026-11-29. |
 | **8.1** | Manuel decide; Codex estructura | Aprobar mapa de rutas, recorridos, permisos y tres prototipos de navegación. | Tabla de 25 entradas y comodín revisados; elegir una navegación tras verla en móvil/escritorio y resolver colisiones de IDs. |
 | **8.S1** | Manuel decide; Codex analiza; Antigravity si se encarga implementación | Modelo de amenazas y decisión sobre sesión actual, móvil, API externa e identificadores públicos. | Comparativa documentada; pruebas de revocación, CSRF y permisos definidas antes de modificar autenticación. |
 | **8.2** | Claude (frontend), guiado o por encargo de Manuel | Navegación de cinco vistas, Dashboard breve, Perfil estructural y guía inicial opcional. | Escritorio/móvil, teclado, guards, enlaces directos y guía saltable/recuperable; rutas públicas intactas. |
@@ -173,7 +302,7 @@ Dependencias: 8.M1 alimenta 8.M2 y los filtros de 8.M3; 8.S1 precede a cualquier
 
 | Tema | Estado y siguiente comprobación |
 |---|---|
-| Cobertura OSM | 8.M1 sigue sin cifras; medir antes de decidir qué filtros mostrar. |
+| Cobertura OSM | 8.M1 completada: ampliación gradual, sin filtro de juegos de mesa. Implementación de filtros pendiente de 8.M2 y 8.M3. |
 | Navegación | Manuel pidió comparar tres estructuras visuales; ninguna está elegida. |
 | Avisos de sitios | Definir moderación, límites de abuso y cuándo una nota OSM aporta valor; validar contra normas OSM antes de integrar. |
 | Identificadores | Diseñar UUID público o migración interna a partir de casos reales y compatibilidad con rutas legadas. |
@@ -182,4 +311,4 @@ Dependencias: 8.M1 alimenta 8.M2 y los filtros de 8.M3; 8.S1 precede a cualquier
 | Datos legados | Inventariar relaciones y mantener modo lectura; ninguna eliminación aprobada. |
 | Auditoría externa | Manuel la desea antes de publicar; alcance y disponibilidad aún sin confirmar. |
 
-**Punto de parada:** esta propuesta incorpora las decisiones del cuestionario y queda preparada para revisión. No se modifica `docs/STATUS.md`, no se implementa la fase 8 y no se hace commit ni PR solo de documentación.
+**Punto de parada actual:** 8.M1 completada y contrato OSM de 8.M2 cerrado e implementado en el backend (`feature/osm-contracts`). La propuesta del modelo `mis_sitios_osm` queda redactada sin crear migraciones ni modificar tablas legadas a la espera de aprobación de Manuel. El relevo de contrato OSM queda libre para Claude (`8.M4`).

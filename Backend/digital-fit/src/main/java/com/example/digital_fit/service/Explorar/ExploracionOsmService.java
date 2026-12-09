@@ -10,21 +10,27 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
+import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
+import com.example.digital_fit.model.Enums.TipoElementoOsm;
 import com.example.digital_fit.model.Enums.TipoLugarPublico;
+import com.example.digital_fit.model.Explorar.ReferenciaOsm;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
 import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
@@ -35,58 +41,81 @@ import tools.jackson.databind.ObjectMapper;
 public class ExploracionOsmService {
 
     private static final Logger log = LoggerFactory.getLogger(ExploracionOsmService.class);
-    private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
-    private static final String USER_AGENT = "Digital-FIT/2.0 (contacto: soporte@digitalfit.local; https://github.com/Manuelklk03/Digital-Fit-2.0)";
+    private static final String DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+    private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
+    public static final double RADIO_DEFECTO_KM = 5.0;
+    public static final double RADIO_MAX_KM = 20.0;
+    public static final int MAX_RESULTADOS = 80;
 
     public static final String CAT_GIMNASIO = "GIMNASIO";
     public static final String CAT_CALISTENIA = "CALISTENIA";
     public static final String CAT_POLIDEPORTIVO = "POLIDEPORTIVO";
     public static final String CAT_PISCINA = "PISCINA";
+    public static final String CAT_PING_PONG = "PING_PONG";
+    public static final String CAT_PADEL = "PADEL";
+    public static final String CAT_TENIS = "TENIS";
+    public static final String CAT_SKATE = "SKATE";
+    public static final String CAT_ESCALADA = "ESCALADA";
     public static final String CAT_OTRO = "OTRO";
+
+    public static final Set<String> ACTIVIDADES_VALIDAS = Set.of(
+            CAT_GIMNASIO, CAT_CALISTENIA, CAT_POLIDEPORTIVO, CAT_PISCINA,
+            CAT_PING_PONG, CAT_PADEL, CAT_TENIS, CAT_SKATE, CAT_ESCALADA, CAT_OTRO);
 
     private final CentroPrivadoBaseRepository centroPrivadoBaseRepository;
     private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
     private final HttpClient httpClient;
+    private final String overpassUrl;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Caché geográfica en memoria para evitar saturar Overpass
     private final Map<String, List<LugarExploracionDTO>> cacheOverpass = new ConcurrentHashMap<>();
     private final AtomicLong ultimaPeticionOverpassMs = new AtomicLong(0);
+    private final ReentrantLock rateLimitLock = new ReentrantLock();
 
     @Autowired
     public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
-                                 LugarPublicoBaseRepository lugarPublicoBaseRepository) {
+                                 LugarPublicoBaseRepository lugarPublicoBaseRepository,
+                                 @Value("${app.osm.overpass-url:" + DEFAULT_OVERPASS_URL + "}") String overpassUrl) {
         this(centroPrivadoBaseRepository, lugarPublicoBaseRepository,
-                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build());
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build(),
+                overpassUrl);
     }
 
     public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
                                  LugarPublicoBaseRepository lugarPublicoBaseRepository,
                                  HttpClient httpClient) {
+        this(centroPrivadoBaseRepository, lugarPublicoBaseRepository, httpClient, DEFAULT_OVERPASS_URL);
+    }
+
+    public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
+                                 LugarPublicoBaseRepository lugarPublicoBaseRepository,
+                                 HttpClient httpClient,
+                                 String overpassUrl) {
         this.centroPrivadoBaseRepository = centroPrivadoBaseRepository;
         this.lugarPublicoBaseRepository = lugarPublicoBaseRepository;
         this.httpClient = httpClient;
+        this.overpassUrl = (overpassUrl == null || overpassUrl.isBlank()) ? DEFAULT_OVERPASS_URL : overpassUrl;
     }
 
     public List<LugarExploracionDTO> explorar(Double latitud, Double longitud, Double radioKm, String categoriaFiltro) {
         if (latitud == null || longitud == null) {
             return List.of();
         }
+        validarCoordenadas(latitud, longitud);
 
-        double radio = (radioKm == null || radioKm <= 0) ? 5.0 : Math.min(radioKm, 20.0);
-        String categoria = (categoriaFiltro == null || categoriaFiltro.trim().equalsIgnoreCase("TODOS"))
-                ? null
-                : categoriaFiltro.trim().toUpperCase(Locale.ROOT);
+        double radio = validarYResolverRadio(radioKm);
+        String categoria = validarYNormalizarActividad(categoriaFiltro);
 
         List<LugarExploracionDTO> resultados = new ArrayList<>();
-        Set<String> nombresUnicos = new HashSet<>();
+        Set<ReferenciaOsm> referenciasOsm = new HashSet<>();
 
         // 1. Incorporar lugares propios de la base de datos local
-        agregarLugaresLocales(latitud, longitud, radio, categoria, resultados, nombresUnicos);
+        agregarLugaresLocales(latitud, longitud, radio, categoria, resultados);
 
         // 2. Incorporar puntos de OpenStreetMap (Overpass) con caché
-        agregarLugaresOsm(latitud, longitud, radio, categoria, resultados, nombresUnicos);
+        agregarLugaresOsm(latitud, longitud, radio, categoria, resultados, referenciasOsm);
 
         // 3. Ordenar por distancia geodésica ascendente
         resultados.sort(Comparator.comparing(
@@ -94,15 +123,48 @@ public class ExploracionOsmService {
                 Comparator.nullsLast(Double::compareTo)));
 
         // Limitar a máximo 80 resultados para mantener la respuesta ligera
-        if (resultados.size() > 80) {
-            return resultados.subList(0, 80);
+        if (resultados.size() > MAX_RESULTADOS) {
+            return resultados.subList(0, MAX_RESULTADOS);
         }
 
         return resultados;
     }
 
+    private void validarCoordenadas(double latitud, double longitud) {
+        if (!Double.isFinite(latitud) || latitud < -90.0 || latitud > 90.0) {
+            throw new ErrorArgumentoException("La latitud debe estar entre -90 y 90 grados");
+        }
+        if (!Double.isFinite(longitud) || longitud < -180.0 || longitud > 180.0) {
+            throw new ErrorArgumentoException("La longitud debe estar entre -180 y 180 grados");
+        }
+    }
+
+    private double validarYResolverRadio(Double radioKm) {
+        if (radioKm == null) {
+            return RADIO_DEFECTO_KM;
+        }
+        if (!Double.isFinite(radioKm) || radioKm <= 0.0 || radioKm > RADIO_MAX_KM) {
+            throw new ErrorArgumentoException("El radio de búsqueda debe ser mayor que 0 y como máximo " + RADIO_MAX_KM + " km");
+        }
+        return radioKm;
+    }
+
+    private String validarYNormalizarActividad(String actividadFiltro) {
+        if (actividadFiltro == null || actividadFiltro.trim().isEmpty()) {
+            return null;
+        }
+        String normalizada = actividadFiltro.trim().toUpperCase(Locale.ROOT);
+        if ("TODOS".equals(normalizada)) {
+            return null;
+        }
+        if (!ACTIVIDADES_VALIDAS.contains(normalizada)) {
+            throw new ErrorArgumentoException("Actividad de exploración no admitida: " + actividadFiltro.trim());
+        }
+        return normalizada;
+    }
+
     private void agregarLugaresLocales(Double centroLat, Double centroLon, double radioKm, String categoria,
-            List<LugarExploracionDTO> resultados, Set<String> nombresUnicos) {
+            List<LugarExploracionDTO> resultados) {
 
         // Centros privados locales
         if (categoria == null || categoria.equals(CAT_GIMNASIO)) {
@@ -111,12 +173,12 @@ public class ExploracionOsmService {
                 if (cp.getLatitud() != null && cp.getLongitud() != null) {
                     double dist = calcularDistanciaKm(centroLat, centroLon, cp.getLatitud(), cp.getLongitud());
                     if (dist <= radioKm) {
-                        nombresUnicos.add(normalizarNombre(cp.getNombre()));
                         resultados.add(LugarExploracionDTO.builder()
                                 .id(cp.getId())
                                 .osmId(cp.getOsmId())
                                 .nombre(cp.getNombre())
                                 .categoria(CAT_GIMNASIO)
+                                .actividades(List.of(CAT_GIMNASIO))
                                 .tipoOrigen("LOCAL_PRIVADO")
                                 .direccion(cp.getDireccion())
                                 .latitud(cp.getLatitud())
@@ -139,12 +201,12 @@ public class ExploracionOsmService {
                 if (categoria == null || categoria.equals(catPublico)) {
                     double dist = calcularDistanciaKm(centroLat, centroLon, lp.getLatitud(), lp.getLongitud());
                     if (dist <= radioKm) {
-                        nombresUnicos.add(normalizarNombre(lp.getNombre()));
                         resultados.add(LugarExploracionDTO.builder()
                                 .id(lp.getId())
                                 .osmId(lp.getOsmId())
                                 .nombre(lp.getNombre())
                                 .categoria(catPublico)
+                                .actividades(List.of(catPublico))
                                 .tipoOrigen("LOCAL_PUBLICO")
                                 .direccion(lp.getDireccion())
                                 .latitud(lp.getLatitud())
@@ -161,49 +223,68 @@ public class ExploracionOsmService {
     }
 
     private void agregarLugaresOsm(Double latitud, Double longitud, double radioKm, String categoria,
-            List<LugarExploracionDTO> resultados, Set<String> nombresUnicos) {
+            List<LugarExploracionDTO> resultados, Set<ReferenciaOsm> referenciasOsm) {
 
         String claveCache = String.format(Locale.US, "%.2f_%.2f_%.1f", latitud, longitud, radioKm);
         List<LugarExploracionDTO> lugaresOsm = cacheOverpass.get(claveCache);
 
         if (lugaresOsm == null) {
-            lugaresOsm = consultarOverpass(latitud, longitud, radioKm);
-            if (cacheOverpass.size() > 50) {
-                cacheOverpass.clear();
+            ResultadoOverpass respuestaOverpass = consultarOverpass(latitud, longitud, radioKm);
+            lugaresOsm = respuestaOverpass.lugares();
+            if (respuestaOverpass.exito()) {
+                if (cacheOverpass.size() > 50) {
+                    cacheOverpass.clear();
+                }
+                cacheOverpass.put(claveCache, lugaresOsm);
             }
-            cacheOverpass.put(claveCache, lugaresOsm);
         }
 
         for (LugarExploracionDTO osm : lugaresOsm) {
-            if (categoria != null && !categoria.equals(osm.getCategoria())) {
+            if (!coincideActividad(osm, categoria)) {
                 continue;
             }
 
-            String normalizado = normalizarNombre(osm.getNombre());
-            if (!nombresUnicos.contains(normalizado)) {
-                nombresUnicos.add(normalizado);
-                double dist = calcularDistanciaKm(latitud, longitud, osm.getLatitud(), osm.getLongitud());
-                if (dist <= radioKm) {
-                    LugarExploracionDTO copia = LugarExploracionDTO.builder()
-                            .osmId(osm.getOsmId())
-                            .nombre(osm.getNombre())
-                            .categoria(osm.getCategoria())
-                            .tipoOrigen(osm.getTipoOrigen())
-                            .direccion(osm.getDireccion())
-                            .latitud(osm.getLatitud())
-                            .longitud(osm.getLongitud())
-                            .telefono(osm.getTelefono())
-                            .horario(osm.getHorario())
-                            .equipamiento(osm.getEquipamiento())
-                            .distanciaKm(dist)
-                            .build();
-                    resultados.add(copia);
-                }
+            if (osm.getOsmTipo() == null || osm.getOsmId() == null) {
+                continue;
+            }
+            ReferenciaOsm referencia = new ReferenciaOsm(osm.getOsmTipo(), osm.getOsmId());
+            double dist = calcularDistanciaKm(latitud, longitud, osm.getLatitud(), osm.getLongitud());
+            if (dist <= radioKm && referenciasOsm.add(referencia)) {
+                LugarExploracionDTO copia = LugarExploracionDTO.builder()
+                        .osmTipo(osm.getOsmTipo())
+                        .osmId(osm.getOsmId())
+                        .nombre(osm.getNombre())
+                        .categoria(osm.getCategoria())
+                        .actividades(osm.getActividades())
+                        .tipoOrigen(osm.getTipoOrigen())
+                        .direccion(osm.getDireccion())
+                        .latitud(osm.getLatitud())
+                        .longitud(osm.getLongitud())
+                        .telefono(osm.getTelefono())
+                        .horario(osm.getHorario())
+                        .equipamiento(osm.getEquipamiento())
+                        .acceso(osm.getAcceso())
+                        .distanciaKm(dist)
+                        .build();
+                resultados.add(copia);
             }
         }
     }
 
-    private List<LugarExploracionDTO> consultarOverpass(Double latitud, Double longitud, double radioKm) {
+    private boolean coincideActividad(LugarExploracionDTO lugar, String actividad) {
+        if (actividad == null) {
+            return true;
+        }
+        if (actividad.equals(lugar.getCategoria())) {
+            return true;
+        }
+        return lugar.getActividades() != null && lugar.getActividades().contains(actividad);
+    }
+
+    private record ResultadoOverpass(boolean exito, List<LugarExploracionDTO> lugares) {
+    }
+
+    private ResultadoOverpass consultarOverpass(Double latitud, Double longitud, double radioKm) {
         aplicarRateLimit();
         List<LugarExploracionDTO> encontrados = new ArrayList<>();
         int radioMetros = (int) Math.round(radioKm * 1000);
@@ -218,9 +299,19 @@ public class ExploracionOsmService {
                   nwr(around:%d,%.6f,%.6f)[leisure=swimming_pool];
                   nwr(around:%d,%.6f,%.6f)[leisure=pitch];
                   nwr(around:%d,%.6f,%.6f)[leisure=track];
+                  nwr(around:%d,%.6f,%.6f)[sport=table_tennis];
+                  nwr(around:%d,%.6f,%.6f)[sport=padel];
+                  nwr(around:%d,%.6f,%.6f)[sport=tennis];
+                  nwr(around:%d,%.6f,%.6f)[sport=skateboard];
+                  nwr(around:%d,%.6f,%.6f)[sport=climbing];
                 );
                 out center tags;
                 """,
+                radioMetros, latitud, longitud,
+                radioMetros, latitud, longitud,
+                radioMetros, latitud, longitud,
+                radioMetros, latitud, longitud,
+                radioMetros, latitud, longitud,
                 radioMetros, latitud, longitud,
                 radioMetros, latitud, longitud,
                 radioMetros, latitud, longitud,
@@ -231,7 +322,7 @@ public class ExploracionOsmService {
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(OVERPASS_URL))
+                    .uri(URI.create(overpassUrl))
                     .timeout(Duration.ofSeconds(15))
                     .header("Content-Type", "application/x-www-form-urlencoded")
                     .header("User-Agent", USER_AGENT)
@@ -239,7 +330,7 @@ public class ExploracionOsmService {
                     .build();
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
+            if (response != null && response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
                 JsonNode root = objectMapper.readTree(response.body());
                 JsonNode elements = root.path("elements");
                 if (elements.isArray()) {
@@ -250,6 +341,10 @@ public class ExploracionOsmService {
                         }
                     }
                 }
+                return new ResultadoOverpass(true, encontrados);
+            }
+            if (response != null) {
+                log.warn("Overpass respondió con HTTP {} para ({}, {})", response.statusCode(), latitud, longitud);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -258,7 +353,7 @@ public class ExploracionOsmService {
             log.warn("Fallo consultando Overpass API para ({}, {}): {}", latitud, longitud, e.getMessage());
         }
 
-        return encontrados;
+        return new ResultadoOverpass(false, encontrados);
     }
 
     private LugarExploracionDTO mapearElementoOsm(JsonNode el) {
@@ -266,8 +361,18 @@ public class ExploracionOsmService {
         if (tags.isMissingNode() || tags.isEmpty()) {
             return null;
         }
+        if (esTiendaSinInstalacionDeportiva(tags)) {
+            return null;
+        }
 
-        long osmId = el.path("id").asLong(0L);
+        ReferenciaOsm referencia;
+        try {
+            TipoElementoOsm tipo = TipoElementoOsm.valueOf(
+                    el.path("type").asText("").toUpperCase(Locale.ROOT));
+            referencia = new ReferenciaOsm(tipo, el.path("id").asLong(0L));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
         double lat = el.has("lat") ? el.path("lat").asDouble() : el.path("center").path("lat").asDouble(0.0);
         double lon = el.has("lon") ? el.path("lon").asDouble() : el.path("center").path("lon").asDouble(0.0);
 
@@ -275,11 +380,13 @@ public class ExploracionOsmService {
             return null;
         }
 
+        List<String> actividades = determinarActividades(tags);
+        String categoria = actividades.get(0);
         String nombre = tags.path("name").asText("").trim();
-        String categoria = determinarCategoria(tags);
 
         if (nombre.isBlank()) {
-            nombre = "Zona de " + categoria.toLowerCase(Locale.ROOT) + " (OSM #" + osmId + ")";
+            nombre = "Zona de " + nombreActividadGenerico(categoria) + " (OSM "
+                    + referencia.tipo().name().toLowerCase(Locale.ROOT) + "/" + referencia.id() + ")";
         }
 
         String direccion = construirDireccionDesdeTags(tags);
@@ -290,11 +397,14 @@ public class ExploracionOsmService {
         String equipamiento = primerValorNoVacio(
                 tags.path("sport").asText(""),
                 tags.path("description").asText(""));
+        String acceso = tags.path("access").asText("").trim().toLowerCase(Locale.ROOT);
 
         return LugarExploracionDTO.builder()
-                .osmId(osmId)
+                .osmId(referencia.id())
+                .osmTipo(referencia.tipo())
                 .nombre(nombre)
                 .categoria(categoria)
+                .actividades(actividades)
                 .tipoOrigen("OSM")
                 .direccion(direccion)
                 .latitud(lat)
@@ -302,28 +412,74 @@ public class ExploracionOsmService {
                 .telefono(telefono)
                 .horario(horario)
                 .equipamiento(equipamiento)
+                .acceso(acceso.isBlank() ? null : acceso)
                 .build();
     }
 
-    private String determinarCategoria(JsonNode tags) {
-        String leisure = tags.path("leisure").asText("");
-        String amenity = tags.path("amenity").asText("");
-        String sport = tags.path("sport").asText("");
+    private boolean esTiendaSinInstalacionDeportiva(JsonNode tags) {
+        String shop = tags.path("shop").asText("").trim();
+        if (shop.isBlank()) {
+            return false;
+        }
+        String leisure = tags.path("leisure").asText("").trim();
+        String amenity = tags.path("amenity").asText("").trim();
+        return leisure.isBlank() && !"gym".equalsIgnoreCase(amenity);
+    }
 
-        if (leisure.equalsIgnoreCase("fitness_station") || sport.contains("calisthenics")) {
-            return CAT_CALISTENIA;
+    private String nombreActividadGenerico(String categoria) {
+        return switch (categoria) {
+            case CAT_PING_PONG -> "ping-pong";
+            case CAT_PADEL -> "pádel";
+            default -> categoria.toLowerCase(Locale.ROOT);
+        };
+    }
+
+    private List<String> determinarActividades(JsonNode tags) {
+        String leisure = tags.path("leisure").asText("").trim().toLowerCase(Locale.ROOT);
+        String amenity = tags.path("amenity").asText("").trim().toLowerCase(Locale.ROOT);
+        String sportRaw = tags.path("sport").asText("").trim().toLowerCase(Locale.ROOT);
+
+        Set<String> detectadas = new LinkedHashSet<>();
+
+        if (!sportRaw.isBlank()) {
+            for (String token : sportRaw.split("[;,]")) {
+                String sport = token.trim();
+                if ("calisthenics".equals(sport)) {
+                    detectadas.add(CAT_CALISTENIA);
+                } else if ("table_tennis".equals(sport)) {
+                    detectadas.add(CAT_PING_PONG);
+                } else if ("padel".equals(sport)) {
+                    detectadas.add(CAT_PADEL);
+                } else if ("tennis".equals(sport)) {
+                    detectadas.add(CAT_TENIS);
+                } else if ("climbing".equals(sport)) {
+                    detectadas.add(CAT_ESCALADA);
+                } else if ("skateboard".equals(sport)) {
+                    detectadas.add(CAT_SKATE);
+                } else if ("swimming".equals(sport)) {
+                    detectadas.add(CAT_PISCINA);
+                }
+            }
         }
-        if (leisure.equalsIgnoreCase("fitness_centre") || amenity.equalsIgnoreCase("gym")) {
-            return CAT_GIMNASIO;
+
+        if ("fitness_station".equals(leisure)) {
+            detectadas.add(CAT_CALISTENIA);
         }
-        if (leisure.equalsIgnoreCase("swimming_pool") || sport.contains("swimming")) {
-            return CAT_PISCINA;
+        if ("fitness_centre".equals(leisure) || "gym".equals(amenity)) {
+            detectadas.add(CAT_GIMNASIO);
         }
-        if (leisure.equalsIgnoreCase("sports_centre") || leisure.equalsIgnoreCase("stadium")
-                || leisure.equalsIgnoreCase("pitch") || leisure.equalsIgnoreCase("track")) {
-            return CAT_POLIDEPORTIVO;
+        if ("swimming_pool".equals(leisure)) {
+            detectadas.add(CAT_PISCINA);
         }
-        return CAT_OTRO;
+        if ("sports_centre".equals(leisure) || "stadium".equals(leisure)
+                || "pitch".equals(leisure) || "track".equals(leisure)) {
+            detectadas.add(CAT_POLIDEPORTIVO);
+        }
+
+        if (detectadas.isEmpty()) {
+            detectadas.add(CAT_OTRO);
+        }
+        return List.copyOf(detectadas);
     }
 
     private String mapearTipoPublico(TipoLugarPublico tipo) {
@@ -338,10 +494,11 @@ public class ExploracionOsmService {
     private String construirDireccionDesdeTags(JsonNode tags) {
         String calle = tags.path("addr:street").asText("").trim();
         String numero = tags.path("addr:housenumber").asText("").trim();
-        String ciudad = tags.path("addr:city").asText("Valencia").trim();
+        String ciudad = tags.path("addr:city").asText("").trim();
 
         if (!calle.isBlank()) {
-            return numero.isBlank() ? calle + ", " + ciudad : calle + " " + numero + ", " + ciudad;
+            String base = numero.isBlank() ? calle : calle + " " + numero;
+            return ciudad.isBlank() ? base : base + ", " + ciudad;
         }
         return "Coordenadas OpenStreetMap";
     }
@@ -355,25 +512,22 @@ public class ExploracionOsmService {
         return "";
     }
 
-    private String normalizarNombre(String nombre) {
-        if (nombre == null) return "";
-        return nombre.toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]", "")
-                .trim();
-    }
-
+    // ReentrantLock en lugar de synchronized: dormir con el monitor tomado es un bug (Sonar java:S2276).
     private void aplicarRateLimit() {
-        long ahora = System.currentTimeMillis();
-        long anterior = ultimaPeticionOverpassMs.get();
-        long transcurrido = ahora - anterior;
-        if (transcurrido < RATE_LIMIT_MS) {
-            try {
-                Thread.sleep(RATE_LIMIT_MS - transcurrido);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        rateLimitLock.lock();
+        try {
+            long transcurrido = System.currentTimeMillis() - ultimaPeticionOverpassMs.get();
+            if (transcurrido < RATE_LIMIT_MS) {
+                try {
+                    Thread.sleep(RATE_LIMIT_MS - transcurrido);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
+            ultimaPeticionOverpassMs.set(System.currentTimeMillis());
+        } finally {
+            rateLimitLock.unlock();
         }
-        ultimaPeticionOverpassMs.set(System.currentTimeMillis());
     }
 
     public double calcularDistanciaKm(double lat1, double lon1, double lat2, double lon2) {

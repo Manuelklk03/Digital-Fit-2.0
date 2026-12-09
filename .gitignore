@@ -12,3 +12,8 @@ logs/
 
 # Capturas temporales de Playwright MCP
 .playwright-mcp/
+
+# Recibos y cachés de herramientas de IA (no son parte del proyecto)
+.serena/
+receipts/
+review-receipts/

@@ -19,6 +19,8 @@ Formato de cada línea: `Parada | Estado | Espera a | Qué se necesita | Fecha`.
 
 | Parada | Estado | Espera a | Qué se necesita |
 |---|---|---|---|
+| 8.M4 | LIBRE | Antigravity → Claude | Contrato OSM de `/api/explorar` cerrado en backend (rama `feature/osm-contracts`): actividades aprobadas (`PING_PONG`, `PADEL`, `TENIS`, `SKATE`, `ESCALADA`, sin juegos de mesa), `osmTipo`, `actividades`, `acceso`, validaciones `ProblemDetail` y documentación en `docs/redesign-informacion.md`. Pendiente solo aprobación de Manuel sobre la propuesta de tabla `mis_sitios_osm` (8.M2) antes de crear migración Flyway. |
+| 8.M1 | Resuelta | Antigravity / Codex | Medición de 15 etiquetas en Valencia y Xàtiva, revisión de muestras y decisión de ampliación gradual de Manuel completadas el 2026-11-29. Los recuentos y límites están en `docs/redesign-informacion.md`; contrato cerrado en `8.M2`/`8.M4`. |
 | G13 | Resuelta | Antigravity | Tareas 7.1 (despliegue final y verificación en producción) y 7.2 (README de portfolio) completadas y fusionadas (PR #88, 2026-11-16). 7.3 sigue en G7 |
 | G12 | Resuelta | Antigravity | Verificación empírica completa en producción (Netlify + Render): CSRF, cabeceras perimetrales y prueba inocua de Rate Limiting 429 (Retry-After: 60) al 6º fallo |
 | G11 | Resuelta | Claude → Antigravity | Frontend verificado con CSRF activo por Claude (2026-11-12) y fusionado (PR #81 y #82) |
@@ -38,6 +40,7 @@ Añade aquí cada `BLOQUEADO` y `LIBRE` con fecha.
 
 | Fecha | Parada | Estado | Nota |
 |---|---|---|---|
+| 2026-12-04 | 8.M4 | LIBRE | Antigravity cierra el contrato backend de `/api/explorar` en `feature/osm-contracts` (identidad `ReferenciaOsm`, filtros `PING_PONG`/`PADEL`/`TENIS`/`SKATE`/`ESCALADA`, exclusión de tiendas y juegos de mesa, campos `actividades` y `acceso`, validaciones `ProblemDetail`, no cacheo de fallos Overpass/Nominatim y propuesta SQL de `mis_sitios_osm` sin migraciones). Claude puede revisar los cambios de frontend y avanzar en modo guiado con Manuel; falta aprobación de Manuel para migrar `mis_sitios_osm`. |
 | 2026-11-21 | G7 | Resuelta | Manuel autoriza la release oficial v2.0.0 y la Opción B de G10 punto 2 (límite de Render documentado). Entrada [2.0.0] publicada en CHANGELOG, tag anotado v2.0.0 y GitHub Release |
 | 2026-11-16 | G13 | Resuelta | Antigravity completó 7.1 (despliegue final, verificación de prerender y recorrido 2.4 en producción, rate limit 429 inocuo y Lighthouse) y 7.2 (README de portfolio profesional) en PR #88. G12 resuelta. Queda únicamente 7.3 en G7 |
 | 2026-11-16 | G13 | LIBRE | Claude cierra la 3.9 en `feat/frontend-prerender`. **Cambia el despliegue:** el build ya no genera `index.html` en la raíz sino `index.csr.html` (respaldo para rutas de cliente) e `inicio/`, `login/` y `register/` con su `index.html`; `netlify.toml`, `nginx.conf` y el `Dockerfile` del frontend ya están adaptados y `NetlifyConfigTest` comprueba el nuevo respaldo. Tras desplegar, en 7.1: `curl -s https://digital-fit.netlify.app/inicio \| grep -c '<h1'` debe dar 1, `curl -sI .../inicio` debe dar 200 sin redirigir a `/inicio/` (ya verificado en la vista previa), `curl -s .../mis-centros` debe devolver `index.csr.html` y sigue la cabecera `X-Robots-Tag` en las privadas. Repetir Lighthouse sobre Netlify (resultados locales en `docs/performance-security-audit.md`, sección 5) |

@@ -21,6 +21,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.digital_fit.exception.EmailYaExisteException;
@@ -161,6 +163,31 @@ class GlobalExceptionHandlerTest {
         assertTrue(problem.getDetail().contains("GET"));
         assertEquals("urn:problem-type:metodo-no-permitido", problem.getType().toString());
         assertNotNull(problem.getProperties().get("timestamp"));
+    }
+
+    @Test
+    void testHandleMissingParam() {
+        MissingServletRequestParameterException ex = new MissingServletRequestParameterException("lat", "Double");
+        ProblemDetail problem = handler.handleMissingParam(ex);
+
+        assertNotNull(problem);
+        assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
+        assertEquals("Parámetro obligatorio ausente", problem.getTitle());
+        assertEquals("urn:problem-type:parametro-requerido", problem.getType().toString());
+        assertTrue(problem.getDetail().contains("lat"));
+    }
+
+    @Test
+    void testHandleTypeMismatch() {
+        MethodArgumentTypeMismatchException ex = mock(MethodArgumentTypeMismatchException.class);
+        when(ex.getName()).thenReturn("radioKm");
+        ProblemDetail problem = handler.handleTypeMismatch(ex);
+
+        assertNotNull(problem);
+        assertEquals(HttpStatus.BAD_REQUEST.value(), problem.getStatus());
+        assertEquals("Parámetro inválido", problem.getTitle());
+        assertEquals("urn:problem-type:argumento-invalido", problem.getType().toString());
+        assertTrue(problem.getDetail().contains("radioKm"));
     }
 
     @Test

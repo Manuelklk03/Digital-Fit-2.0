@@ -122,6 +122,9 @@ export const diccionarioFr: DiccionarioTraduccion = {
     errorNoEncontrado: 'Introuvable : il a peut-être été supprimé ou le lien est incorrect.',
     errorSinPermiso: "Vous n'avez pas l'autorisation de voir ce contenu.",
     errorConexion: 'Chargement impossible. Vérifiez votre connexion et réessayez.',
+    gratis: 'Gratuit',
+    precioNoIndicado: 'Prix non indiqué',
+    precioMensualUnidad: '€/mois',
   },
   auth: {
     loginBadge: 'CONNEXION • DIGITAL-FIT',

@@ -122,6 +122,9 @@ export const diccionarioCa: DiccionarioTraduccion = {
     errorNoEncontrado: "No s'ha trobat: potser s'ha esborrat o l'enllaç no és correcte.",
     errorSinPermiso: 'No tens permís per a veure aquest contingut.',
     errorConexion: "No s'ha pogut carregar. Comprova la connexió i torna-ho a provar.",
+    gratis: 'Gratuït',
+    precioNoIndicado: 'Preu no indicat',
+    precioMensualUnidad: '€/mes',
   },
   auth: {
     loginBadge: 'ACCÉS • DIGITAL-FIT',

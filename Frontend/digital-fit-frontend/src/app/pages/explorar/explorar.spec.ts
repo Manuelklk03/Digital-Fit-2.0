@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { ExplorarComponent } from './explorar';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
+import { I18nService } from '../../i18n/i18n.service';
 
 describe('ExplorarComponent', () => {
   let component: ExplorarComponent;
@@ -57,6 +58,8 @@ describe('ExplorarComponent', () => {
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
+
+  afterEach(() => window.localStorage.removeItem('digitalfit_lang'));
 
   it('debe crearse correctamente y cargar lugares combinados', () => {
     expect(component).toBeTruthy();
@@ -196,6 +199,7 @@ describe('ExplorarComponent', () => {
     const mockLugaresBackend = [
       {
         osmId: 999,
+        osmTipo: 'NODE',
         nombre: 'Gimnasio Backend OSM',
         categoria: 'GIMNASIO',
         tipoOrigen: 'OSM',
@@ -205,6 +209,16 @@ describe('ExplorarComponent', () => {
         distanciaKm: 0.3,
       },
       {
+        osmId: 999,
+        osmTipo: 'WAY',
+        nombre: 'Gimnasio Backend OSM',
+        categoria: 'GIMNASIO',
+        tipoOrigen: 'OSM',
+        direccion: 'Otra ubicación',
+        latitud: 39.47,
+        longitud: -0.377,
+      },
+      {
         id: 4,
         nombre: 'Centro de la app',
         categoria: 'GIMNASIO',
@@ -212,6 +226,7 @@ describe('ExplorarComponent', () => {
         direccion: 'Calle Colón 1',
         latitud: 39.47,
         longitud: -0.375,
+        precioMensual: 0,
       },
     ];
 
@@ -223,9 +238,79 @@ describe('ExplorarComponent', () => {
     req.flush(mockLugaresBackend);
 
     expect(component.lugares().some((l) => l.nombre === 'Gimnasio Backend OSM')).toBe(true);
+    const lugaresOsm = component.lugares().filter((l) => l.tipoOrigen === 'OSM');
+    expect(lugaresOsm).toHaveLength(2);
+    expect(component.claveLugar(lugaresOsm[0])).toBe('OSM:NODE:999');
+    expect(component.claveLugar(lugaresOsm[1])).toBe('OSM:WAY:999');
+    component.lugarSeleccionado.set(lugaresOsm[0]);
+    expect(component.claveSeleccionada()).toBe('OSM:NODE:999');
+    expect(component.claveSeleccionada()).not.toBe(component.claveLugar(lugaresOsm[1]));
     // El backend marca los sitios de la app como LOCAL_PRIVADO / LOCAL_PUBLICO.
     expect(component.lugares().find((l) => l.nombre === 'Centro de la app')?.tipoOrigen).toBe(
       'PRIVADO',
+    );
+    const i18n = TestBed.inject(I18nService);
+    i18n.cambiarIdioma('es');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta-lugar-item')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta-seleccionada')).toHaveLength(1);
+    expect(fixture.nativeElement.textContent).toContain('Precio no indicado');
+    expect(fixture.nativeElement.textContent).toContain('Gratis');
+    expect(fixture.nativeElement.textContent).not.toContain('Acceso público gratuito');
+    for (const [idioma, precioDesconocido, gratis] of [
+      ['ca', 'Preu no indicat', 'Gratuït'],
+      ['en', 'Price not specified', 'Free'],
+      ['fr', 'Prix non indiqué', 'Gratuit'],
+    ] as const) {
+      i18n.cambiarIdioma(idioma);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain(precioDesconocido);
+      expect(fixture.nativeElement.textContent).toContain(gratis);
+    }
+  });
+
+  it('debe diferenciar dos registros locales con el mismo ID y un OSM antiguo sin tipo', () => {
+    const privado = component.lugares()[0];
+    const publico = { ...privado, tipoOrigen: 'PUBLICO' as const };
+    const osmAntiguo = { ...privado, tipoOrigen: 'OSM' as const, id: undefined, osmId: 123 };
+    const otroOsmAntiguo = { ...osmAntiguo, osmId: 124 };
+
+    expect(component.claveLugar(privado)).not.toBe(component.claveLugar(publico));
+    expect(component.claveLugar(osmAntiguo)).toContain('OSM:');
+    expect(component.claveLugar(osmAntiguo)).not.toBe(component.claveLugar(privado));
+    expect(component.claveLugar(osmAntiguo)).not.toBe(component.claveLugar(otroOsmAntiguo));
+  });
+
+  it('debe mostrar texto OSM en el popup sin interpretarlo como HTML ni inventar un precio', () => {
+    TestBed.inject(I18nService).cambiarIdioma('es');
+    const lugar = component.lugares()[0];
+    const nombre = '<img src=x onerror=alert(1)>';
+    const direccion = '<script>alert(1)</script>';
+
+    const popup = component.crearContenidoPopup({
+      ...lugar,
+      nombre,
+      direccion,
+      precioMensual: undefined,
+    });
+
+    expect(popup.querySelector('img')).toBeNull();
+    expect(popup.querySelector('script')).toBeNull();
+    expect(popup.textContent).toContain(nombre);
+    expect(popup.textContent).toContain(direccion);
+    expect(popup.textContent).toContain('Precio no indicado');
+    expect(popup.textContent).not.toContain('Acceso libre');
+  });
+
+  it('debe distinguir precio cero de precio positivo en el popup', () => {
+    TestBed.inject(I18nService).cambiarIdioma('es');
+    const lugar = component.lugares()[0];
+
+    expect(component.crearContenidoPopup({ ...lugar, precioMensual: 0 }).textContent).toContain(
+      'Gratis',
+    );
+    expect(component.crearContenidoPopup({ ...lugar, precioMensual: 25 }).textContent).toContain(
+      '25 €/mes',
     );
   });
 });

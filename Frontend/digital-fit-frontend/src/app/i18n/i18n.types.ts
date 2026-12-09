@@ -120,6 +120,9 @@ export interface DiccionarioTraduccion {
     errorNoEncontrado: string;
     errorSinPermiso: string;
     errorConexion: string;
+    gratis: string;
+    precioNoIndicado: string;
+    precioMensualUnidad: string;
   };
   auth: {
     loginBadge: string;
