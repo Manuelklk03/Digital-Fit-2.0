@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,7 @@ public class GeocodificacionService {
     private final Map<String, List<GeocodificacionResultadoDTO>> cacheBusqueda = new ConcurrentHashMap<>();
     private final Map<String, GeocodificacionResultadoDTO> cacheInversa = new ConcurrentHashMap<>();
     private final AtomicLong ultimaPeticionMs = new AtomicLong(0);
+    private final ReentrantLock rateLimitLock = new ReentrantLock();
 
     @Autowired
     public GeocodificacionService() {
@@ -172,17 +174,21 @@ public class GeocodificacionService {
         return null;
     }
 
-    private synchronized void aplicarRateLimit() {
-        long ahora = System.currentTimeMillis();
-        long anterior = ultimaPeticionMs.get();
-        long transcurrido = ahora - anterior;
-        if (transcurrido < RATE_LIMIT_MS) {
-            try {
-                Thread.sleep(RATE_LIMIT_MS - transcurrido);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+    // ReentrantLock en lugar de synchronized: dormir con el monitor tomado es un bug (Sonar java:S2276).
+    private void aplicarRateLimit() {
+        rateLimitLock.lock();
+        try {
+            long transcurrido = System.currentTimeMillis() - ultimaPeticionMs.get();
+            if (transcurrido < RATE_LIMIT_MS) {
+                try {
+                    Thread.sleep(RATE_LIMIT_MS - transcurrido);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
+            ultimaPeticionMs.set(System.currentTimeMillis());
+        } finally {
+            rateLimitLock.unlock();
         }
-        ultimaPeticionMs.set(System.currentTimeMillis());
     }
 }

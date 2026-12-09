@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,6 +72,7 @@ public class ExploracionOsmService {
     // Caché geográfica en memoria para evitar saturar Overpass
     private final Map<String, List<LugarExploracionDTO>> cacheOverpass = new ConcurrentHashMap<>();
     private final AtomicLong ultimaPeticionOverpassMs = new AtomicLong(0);
+    private final ReentrantLock rateLimitLock = new ReentrantLock();
 
     @Autowired
     public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
@@ -510,18 +512,22 @@ public class ExploracionOsmService {
         return "";
     }
 
-    private synchronized void aplicarRateLimit() {
-        long ahora = System.currentTimeMillis();
-        long anterior = ultimaPeticionOverpassMs.get();
-        long transcurrido = ahora - anterior;
-        if (transcurrido < RATE_LIMIT_MS) {
-            try {
-                Thread.sleep(RATE_LIMIT_MS - transcurrido);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+    // ReentrantLock en lugar de synchronized: dormir con el monitor tomado es un bug (Sonar java:S2276).
+    private void aplicarRateLimit() {
+        rateLimitLock.lock();
+        try {
+            long transcurrido = System.currentTimeMillis() - ultimaPeticionOverpassMs.get();
+            if (transcurrido < RATE_LIMIT_MS) {
+                try {
+                    Thread.sleep(RATE_LIMIT_MS - transcurrido);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
+            ultimaPeticionOverpassMs.set(System.currentTimeMillis());
+        } finally {
+            rateLimitLock.unlock();
         }
-        ultimaPeticionOverpassMs.set(System.currentTimeMillis());
     }
 
     public double calcularDistanciaKm(double lat1, double lon1, double lat2, double lon2) {
