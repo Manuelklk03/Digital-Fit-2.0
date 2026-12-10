@@ -1,8 +1,12 @@
 package com.example.digital_fit.util;
 
+import java.util.Set;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+
+import com.example.digital_fit.exception.ErrorArgumentoException;
 
 public final class PaginacionUtil {
 
@@ -36,5 +40,17 @@ public final class PaginacionUtil {
         }
         Sort sort = pageable.getSort().isSorted() ? pageable.getSort() : fallback;
         return PageRequest.of(page, size, sort);
+    }
+
+    public static Pageable normalizar(Pageable pageable, Sort ordenPorDefecto, Set<String> camposOrdenPermitidos) {
+        Pageable normalizado = normalizar(pageable, ordenPorDefecto);
+        if (camposOrdenPermitidos != null && normalizado.getSort().isSorted()) {
+            for (Sort.Order order : normalizado.getSort()) {
+                if (!camposOrdenPermitidos.contains(order.getProperty())) {
+                    throw new ErrorArgumentoException("Campo de ordenación no permitido: " + order.getProperty());
+                }
+            }
+        }
+        return normalizado;
     }
 }

@@ -31,9 +31,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
 import com.example.digital_fit.exception.ErrorArgumentoException;
+import com.example.digital_fit.exception.RecursoNoEncontradoException;
+import com.example.digital_fit.exception.ServicioExternoNoDisponibleException;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
 import com.example.digital_fit.model.Enums.TipoLugarPublico;
 import com.example.digital_fit.model.Enums.TipoElementoOsm;
+import com.example.digital_fit.model.Explorar.ReferenciaOsm;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
 import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
@@ -463,5 +466,61 @@ class ExploracionOsmServiceTest {
         assertEquals(1, res.size());
         assertEquals("Calle Mayor 12", res.get(0).getDireccion());
         assertNull(res.get(0).getAcceso());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void obtenerSitioOsmPorReferenciaConsultaSiempreOverpassIgnorandoCache() throws Exception {
+        String jsonZona = """
+                {"elements":[{"type":"way","id":901,"center":{"lat":39.4700,"lon":-0.3760},
+                  "tags":{"name":"Nombre En Cache","leisure":"pitch","sport":"padel"}}]}
+                """;
+        String jsonPuntualActualizado = """
+                {"elements":[{"type":"way","id":901,"center":{"lat":39.4700,"lon":-0.3760},
+                  "tags":{"name":"Nombre Actualizado En Overpass","leisure":"pitch","sport":"padel","access":"public"}}]}
+                """;
+        HttpResponse<String> respZona = mock(HttpResponse.class);
+        when(respZona.statusCode()).thenReturn(200);
+        when(respZona.body()).thenReturn(jsonZona);
+
+        HttpResponse<String> respPuntual = mock(HttpResponse.class);
+        when(respPuntual.statusCode()).thenReturn(200);
+        when(respPuntual.body()).thenReturn(jsonPuntualActualizado);
+
+        ArgumentCaptor<HttpRequest> captor = ArgumentCaptor.forClass(HttpRequest.class);
+        when(mockHttpClient.send(captor.capture(), any(HttpResponse.BodyHandler.class))).thenReturn(respZona, respPuntual);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of());
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        // 1) Poblar cacheOverpass mediante explorar
+        List<LugarExploracionDTO> zona = exploracionOsmService.explorar(39.4700, -0.3760, 5.0, "TODOS");
+        assertEquals(1, zona.size());
+        assertEquals("Nombre En Cache", zona.get(0).getNombre());
+
+        // 2) obtenerSitioOsmPorReferencia debe ignorar caché y consultar way(901) en Overpass
+        LugarExploracionDTO fresco = exploracionOsmService.obtenerSitioOsmPorReferencia(new ReferenciaOsm(TipoElementoOsm.WAY, 901L));
+        assertEquals("Nombre Actualizado En Overpass", fresco.getNombre());
+        assertEquals("public", fresco.getAcceso());
+
+        verify(mockHttpClient, times(2)).send(any(), any());
+        String bodyPuntual = URLDecoder.decode(leerCuerpo(captor.getAllValues().get(1)).replaceFirst("^data=", ""), StandardCharsets.UTF_8);
+        assertTrue(bodyPuntual.contains("way(901);out center tags;"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void obtenerSitioOsmPorReferenciaLanza503SiOverpassFallaY404SiNoExiste() throws Exception {
+        HttpResponse<String> resp503 = mock(HttpResponse.class);
+        when(resp503.statusCode()).thenReturn(503);
+
+        HttpResponse<String> respVacia = mock(HttpResponse.class);
+        when(respVacia.statusCode()).thenReturn(200);
+        when(respVacia.body()).thenReturn("{\"elements\":[]}");
+
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(resp503, respVacia);
+
+        ReferenciaOsm ref = new ReferenciaOsm(TipoElementoOsm.NODE, 777L);
+        assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
+        assertThrows(RecursoNoEncontradoException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
     }
 }

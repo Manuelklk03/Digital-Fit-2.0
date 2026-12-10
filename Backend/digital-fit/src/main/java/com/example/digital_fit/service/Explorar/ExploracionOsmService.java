@@ -27,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
 import com.example.digital_fit.exception.ErrorArgumentoException;
+import com.example.digital_fit.exception.RecursoNoEncontradoException;
+import com.example.digital_fit.exception.ServicioExternoNoDisponibleException;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
 import com.example.digital_fit.model.Enums.TipoElementoOsm;
 import com.example.digital_fit.model.Enums.TipoLugarPublico;
@@ -284,9 +286,36 @@ public class ExploracionOsmService {
     private record ResultadoOverpass(boolean exito, List<LugarExploracionDTO> lugares) {
     }
 
+    /**
+     * Obtiene la instantánea verificada de un sitio OpenStreetMap concreto por su referencia tipada.
+     * Consulta siempre el elemento puntual en Overpass (sin usar la caché geográfica sin TTL)
+     * para garantizar una instantánea y una fecha de actualización honestas al momento de guardar.
+     */
+    public LugarExploracionDTO obtenerSitioOsmPorReferencia(ReferenciaOsm referencia) {
+        if (referencia == null) {
+            throw new ErrorArgumentoException("La referencia OSM es obligatoria");
+        }
+
+        String tipoOverpass = referencia.tipo().name().toLowerCase(Locale.ROOT);
+        String query = String.format(Locale.US, "[out:json][timeout:15];%s(%d);out center tags;", tipoOverpass, referencia.id());
+        ResultadoOverpass respuesta = ejecutarConsultaOverpass(query, referencia.tipo() + "/" + referencia.id());
+
+        if (!respuesta.exito()) {
+            throw new ServicioExternoNoDisponibleException(
+                    "OpenStreetMap no respondió al verificar el sitio solicitado. Inténtalo de nuevo más tarde.");
+        }
+
+        return respuesta.lugares().stream()
+                .filter(dto -> referencia.tipo() == dto.getOsmTipo()
+                        && dto.getOsmId() != null
+                        && dto.getOsmId().longValue() == referencia.id())
+                .findFirst()
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontró en OpenStreetMap un sitio deportivo válido para "
+                                + referencia.tipo() + "/" + referencia.id()));
+    }
+
     private ResultadoOverpass consultarOverpass(Double latitud, Double longitud, double radioKm) {
-        aplicarRateLimit();
-        List<LugarExploracionDTO> encontrados = new ArrayList<>();
         int radioMetros = (int) Math.round(radioKm * 1000);
 
         String query = String.format(Locale.US, """
@@ -320,6 +349,13 @@ public class ExploracionOsmService {
                 radioMetros, latitud, longitud,
                 radioMetros, latitud, longitud);
 
+        return ejecutarConsultaOverpass(query, "(" + latitud + ", " + longitud + ")");
+    }
+
+    private ResultadoOverpass ejecutarConsultaOverpass(String query, String contextoLog) {
+        aplicarRateLimit();
+        List<LugarExploracionDTO> encontrados = new ArrayList<>();
+
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(overpassUrl))
@@ -344,13 +380,13 @@ public class ExploracionOsmService {
                 return new ResultadoOverpass(true, encontrados);
             }
             if (response != null) {
-                log.warn("Overpass respondió con HTTP {} para ({}, {})", response.statusCode(), latitud, longitud);
+                log.warn("Overpass respondió con HTTP {} para {}", response.statusCode(), contextoLog);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("Petición Overpass interrumpida para ({}, {}): {}", latitud, longitud, e.getMessage());
+            log.warn("Petición Overpass interrumpida para {}: {}", contextoLog, e.getMessage());
         } catch (Exception e) {
-            log.warn("Fallo consultando Overpass API para ({}, {}): {}", latitud, longitud, e.getMessage());
+            log.warn("Fallo consultando Overpass API para {}: {}", contextoLog, e.getMessage());
         }
 
         return new ResultadoOverpass(false, encontrados);

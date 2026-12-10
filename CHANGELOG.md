@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Migración Flyway `V7__mis_sitios_osm.sql`, entidad `MiSitioOsm` (`EstadoMiSitio`: `FAVORITO`, `HABITUAL`, `PENDIENTE`) y API REST `/api/mis-sitios` (`GET` paginado con `sort` restringido, detalle `GET /{id}`, `POST` con verificación e instantánea puntual en Overpass desde el servidor y control de duplicados `409`, `PUT /{id}` y `DELETE /{id}` con aislamiento por usuario `403`).
 - Tipo de objeto OSM en la respuesta de Explorar (`osmTipo`), lista de actividades detectadas (`actividades`), dato de acceso (`acceso`) y referencia validada por tipo e ID (`ReferenciaOsm`) para distinguir objetos con números iguales.
 - Filtros por actividad aprobados en 8.M1 (`PING_PONG`, `PADEL`, `TENIS`, `SKATE` y `ESCALADA`) en `/api/explorar/lugares` (parámetro `actividad` con alias `categoria`), excluyendo comercios `shop=*` sin instalación y sin filtro de juegos de mesa.
 - Validación de parámetros requeridos, rangos geográficos y tipos de parámetro HTTP con respuestas uniformes `400 ProblemDetail` (`urn:problem-type:parametro-requerido` y `argumento-invalido`).

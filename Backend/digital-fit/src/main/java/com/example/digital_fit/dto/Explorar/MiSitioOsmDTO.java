@@ -1,0 +1,36 @@
+package com.example.digital_fit.dto.Explorar;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.example.digital_fit.model.Enums.EstadoMiSitio;
+import com.example.digital_fit.model.Enums.TipoElementoOsm;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Representación de salida de un sitio OpenStreetMap guardado en «Mis sitios».
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class MiSitioOsmDTO {
+
+    private Long id;
+    private TipoElementoOsm osmTipo;
+    private Long osmId;
+    private EstadoMiSitio estado;
+    private String notaPrivada;
+    private String nombre;
+    private Double latitud;
+    private Double longitud;
+    private String direccion;
+    private List<String> actividades;
+    private String acceso;
+    private LocalDateTime fechaActualizacionOsm;
+    private LocalDateTime fechaCreacion;
+}
