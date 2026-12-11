@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- CI «Tamaño de la PR» (`.github/workflows/tamano-pr.yml` y `.github/scripts/tamano-pr.sh`): rechaza las PR que cambian más de 1500 líneas sin contar tests (`src/test/`, `*.spec.ts`, `e2e/` y `package-lock.json`). El script tiene su propia prueba (`tamano-pr.test.sh`) y se puede ejecutar en local.
 - Migración Flyway `V8__avisos_sitios_sin_verificar.sql`, entidad `AvisoSitio` (`SIN_VERIFICAR`, `EN_REVISION`, `RESUELTO`, `RECHAZADO`, `DUPLICADO`), `ReporteAbusoAviso`, API pública/usuario `/api/avisos-sitios` (lectura sin identidad del autor, alta con campos mínimos, retirada por autor y reporte de abuso) y moderación exclusiva `ADMIN` bajo `/api/admin/avisos-sitios` (aprobar contra OSM enlazando guardados sin sobrescribir conflictos, rechazar marcando referencias obsoletas y fusionar duplicados).
 - Control de frecuencia por usuario (`RateLimiterAccionUsuarioService`) en `POST /api/avisos-sitios`, `POST /api/avisos-sitios/{id}/reportar`, `POST /api/mis-sitios` y `POST /api/mis-sitios/{id}/refrescar` (HTTP `429` con `Retry-After`), además del máximo de avisos abiertos y detección de duplicados cercanos (`<= 100 m`).
 - Guardado de avisos sin verificar en `/api/mis-sitios` mediante `avisoId` (sin inventar `osmId`) y endpoint `POST /api/mis-sitios/{id}/refrescar` con gestión de referencia obsoleta conservando la última instantánea conocida.

@@ -1,0 +1,36 @@
+# Limita el tamaño de cada PR: como máximo 1500 líneas cambiadas sin contar tests.
+# El cálculo está en .github/scripts/tamano-pr.sh (con su prueba tamano-pr.test.sh).
+name: Tamaño de la PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tamano-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Límite de líneas (añadidas + borradas) sin contar tests.
+  LIMITE_LINEAS: 1500
+
+jobs:
+  tamano:
+    name: Tamaño de la PR (máx. 1500 líneas sin tests)
+    runs-on: ubuntu-latest
+    steps:
+      # Historial completo: hace falta el ancestro común con la rama base.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Comprobar el script con su prueba
+        run: bash .github/scripts/tamano-pr.test.sh
+
+      - name: Contar líneas de la PR
+        env:
+          RAMA_BASE: ${{ github.base_ref }}
+        run: bash .github/scripts/tamano-pr.sh "origin/${RAMA_BASE}" "${LIMITE_LINEAS}"
