@@ -207,6 +207,13 @@
             </button>
           </div>
         }
+        <app-avisos-zona
+          [lat]="zonaBusqueda().lat"
+          [lon]="zonaBusqueda().lon"
+          [radioKm]="radioFiltroKm()"
+          [filtroActividad]="categoriaFiltro()"
+          [sesion]="sesionIniciada() === true"
+        />
       </div>
     </aside>
 
