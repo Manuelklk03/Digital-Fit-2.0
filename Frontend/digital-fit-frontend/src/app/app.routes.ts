@@ -156,6 +156,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'mis-sitios',
+    loadComponent: () => import('./pages/mis-sitios/mis-sitios').then((m) => m.MisSitiosComponent),
+    canActivate: [userGuard],
+    data: { tituloNav: 'misSitios', migas: ['misSitios'] },
+  },
+  {
     path: 'mis-lugares',
     loadComponent: () =>
       import('./pages/publicos/mis-lugares/mis-lugares').then((m) => m.MisLugaresComponent),
