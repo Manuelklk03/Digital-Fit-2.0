@@ -94,4 +94,18 @@ class FlywayMigrationScriptsTest {
         assertTrue(sql.contains("CHECK (estado IN ('FAVORITO', 'HABITUAL', 'PENDIENTE'))"), "Debe validar estado personal");
         assertTrue(sql.contains("CONSTRAINT uk_mis_sitios_usuario_osm UNIQUE (usuario_id, osm_tipo, osm_id)"), "Debe garantizar unicidad usuario-objeto OSM");
     }
+
+    @Test
+    @DisplayName("V8__avisos_sitios_sin_verificar.sql crea tablas de avisos y adapta mis_sitios_osm")
+    void testV8AvisosSitiosSinVerificar() throws Exception {
+        String sql = readMigrationScript("V8__avisos_sitios_sin_verificar.sql");
+        assertTrue(sql.contains("CREATE TABLE IF NOT EXISTS avisos_sitios"), "Debe crear tabla avisos_sitios");
+        assertTrue(sql.contains("CHECK (estado IN ('SIN_VERIFICAR', 'EN_REVISION', 'RESUELTO', 'RECHAZADO', 'DUPLICADO'))"),
+                "Debe validar estados del aviso");
+        assertTrue(sql.contains("CREATE TABLE IF NOT EXISTS reportes_abuso_aviso"), "Debe crear tabla reportes_abuso_aviso");
+        assertTrue(sql.contains("ADD COLUMN IF NOT EXISTS aviso_sitio_id"), "Debe enlazar mis_sitios_osm con avisos");
+        assertTrue(sql.contains("ADD COLUMN IF NOT EXISTS referencia_obsoleta BOOLEAN NOT NULL DEFAULT FALSE"),
+                "Debe incluir indicador de referencia obsoleta");
+        assertTrue(sql.contains("CONSTRAINT chk_mis_sitios_referencia_valida"), "Debe exigir referencia OSM, aviso o marca obsoleta");
+    }
 }

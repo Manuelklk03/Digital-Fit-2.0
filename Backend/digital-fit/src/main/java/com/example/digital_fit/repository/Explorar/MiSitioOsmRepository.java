@@ -1,5 +1,6 @@
 package com.example.digital_fit.repository.Explorar;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -10,10 +11,11 @@ import org.springframework.stereotype.Repository;
 import com.example.digital_fit.model.Auth.Usuario;
 import com.example.digital_fit.model.Enums.EstadoMiSitio;
 import com.example.digital_fit.model.Enums.TipoElementoOsm;
+import com.example.digital_fit.model.Explorar.AvisoSitio;
 import com.example.digital_fit.model.Explorar.MiSitioOsm;
 
 /**
- * Repositorio JPA para gestionar los sitios OpenStreetMap guardados por cada usuario.
+ * Repositorio JPA para gestionar los sitios OpenStreetMap y avisos guardados por cada usuario.
  */
 @Repository
 public interface MiSitioOsmRepository extends JpaRepository<MiSitioOsm, Long> {
@@ -25,4 +27,8 @@ public interface MiSitioOsmRepository extends JpaRepository<MiSitioOsm, Long> {
     Optional<MiSitioOsm> findByUsuarioAndOsmTipoAndOsmId(Usuario usuario, TipoElementoOsm osmTipo, Long osmId);
 
     boolean existsByUsuarioAndOsmTipoAndOsmId(Usuario usuario, TipoElementoOsm osmTipo, Long osmId);
+
+    boolean existsByUsuarioAndAvisoSitio(Usuario usuario, AvisoSitio avisoSitio);
+
+    List<MiSitioOsm> findByAvisoSitio(AvisoSitio avisoSitio);
 }
