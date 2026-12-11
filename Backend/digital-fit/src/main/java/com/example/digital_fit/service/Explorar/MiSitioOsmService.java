@@ -7,6 +7,8 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,31 +16,40 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
 import com.example.digital_fit.dto.Explorar.ActualizarMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.CrearMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
 import com.example.digital_fit.dto.Explorar.MiSitioOsmDTO;
 import com.example.digital_fit.dto.comun.PaginaResponse;
+import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.exception.RecursoDuplicadoException;
 import com.example.digital_fit.exception.RecursoNoEncontradoException;
+import com.example.digital_fit.exception.ServicioExternoNoDisponibleException;
 import com.example.digital_fit.model.Auth.Usuario;
+import com.example.digital_fit.model.Enums.EstadoAvisoSitio;
 import com.example.digital_fit.model.Enums.EstadoMiSitio;
+import com.example.digital_fit.model.Explorar.AvisoSitio;
 import com.example.digital_fit.model.Explorar.MiSitioOsm;
 import com.example.digital_fit.model.Explorar.ReferenciaOsm;
 import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Explorar.AvisoSitioRepository;
 import com.example.digital_fit.repository.Explorar.MiSitioOsmRepository;
 import com.example.digital_fit.util.LogSanitizer;
 import com.example.digital_fit.util.PaginacionUtil;
 
 /**
- * Servicio de negocio para gestionar los sitios OpenStreetMap guardados en «Mis sitios».
- * Obtiene siempre el usuario de la sesión autenticada y la instantánea del sitio desde el servidor.
+ * Servicio de negocio para gestionar los sitios OpenStreetMap y avisos sin verificar guardados en «Mis sitios».
+ * Obtiene siempre el usuario de la sesión autenticada, aplica límite de frecuencia por usuario
+ * antes de consultar Overpass y conserva la última instantánea conocida ante referencias obsoletas.
  */
 @Service
 public class MiSitioOsmService {
 
     private static final Logger log = LoggerFactory.getLogger(MiSitioOsmService.class);
+
+    public static final String ACCION_RATE_LIMIT_OVERPASS = "MIS_SITIOS_ESCRITURA";
 
     public static final Set<String> CAMPOS_ORDEN_PERMITIDOS = Set.of(
             "fechaCreacion",
@@ -55,24 +66,67 @@ public class MiSitioOsmService {
     private static final int MAX_ACCESO = 64;
 
     private final MiSitioOsmRepository miSitioOsmRepository;
+    private final AvisoSitioRepository avisoSitioRepository;
     private final UsuarioRepository usuarioRepository;
     private final ExploracionOsmService exploracionOsmService;
+    private final RateLimiterAccionUsuarioService rateLimiterService;
+    private final int maxPeticionesPorVentana;
+    private final int ventanaSegundos;
+
+    @Autowired
+    public MiSitioOsmService(
+            MiSitioOsmRepository miSitioOsmRepository,
+            AvisoSitioRepository avisoSitioRepository,
+            UsuarioRepository usuarioRepository,
+            ExploracionOsmService exploracionOsmService,
+            RateLimiterAccionUsuarioService rateLimiterService,
+            @Value("${app.rate-limit.mis-sitios.max-peticiones:10}") int maxPeticionesPorVentana,
+            @Value("${app.rate-limit.mis-sitios.ventana-segundos:60}") int ventanaSegundos) {
+        this.miSitioOsmRepository = miSitioOsmRepository;
+        this.avisoSitioRepository = avisoSitioRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.exploracionOsmService = exploracionOsmService;
+        this.rateLimiterService = rateLimiterService != null ? rateLimiterService : new RateLimiterAccionUsuarioService();
+        this.maxPeticionesPorVentana = maxPeticionesPorVentana;
+        this.ventanaSegundos = ventanaSegundos;
+    }
 
     public MiSitioOsmService(
             MiSitioOsmRepository miSitioOsmRepository,
             UsuarioRepository usuarioRepository,
             ExploracionOsmService exploracionOsmService) {
-        this.miSitioOsmRepository = miSitioOsmRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.exploracionOsmService = exploracionOsmService;
+        this(
+                miSitioOsmRepository,
+                null,
+                usuarioRepository,
+                exploracionOsmService,
+                new RateLimiterAccionUsuarioService(),
+                10,
+                60);
     }
 
     /**
-     * Guarda un sitio OSM en «Mis sitios» sin mantener transacción abierta durante la llamada a Overpass:
-     * 1) verifica usuario y duplicado, 2) consulta Overpass, 3) persiste con saveAndFlush (transaccional por sí mismo).
+     * Guarda un sitio OSM o un aviso sin verificar en «Mis sitios» sin mantener transacción
+     * abierta durante la llamada externa a Overpass. Aplica control de frecuencia por usuario.
      */
     public MiSitioOsmDTO guardar(CrearMiSitioOsmDTO dto, String username) {
         Usuario usuario = obtenerUsuarioAutenticado(username);
+
+        rateLimiterService.verificarYRegistrar(
+                ACCION_RATE_LIMIT_OVERPASS,
+                username,
+                maxPeticionesPorVentana,
+                ventanaSegundos,
+                "Has realizado demasiadas peticiones sobre «Mis sitios». Espera unos segundos.");
+
+        if (dto.getAvisoId() != null) {
+            return guardarDesdeAviso(dto, usuario, username);
+        }
+
+        if (dto.getOsmTipo() == null || dto.getOsmId() == null) {
+            throw new ErrorArgumentoException("Debes indicar una referencia OSM completa o un avisoId");
+        }
+
         ReferenciaOsm referencia = new ReferenciaOsm(dto.getOsmTipo(), dto.getOsmId());
 
         if (miSitioOsmRepository.existsByUsuarioAndOsmTipoAndOsmId(usuario, referencia.tipo(), referencia.id())) {
@@ -94,6 +148,8 @@ public class MiSitioOsmService {
                 .direccionSnapshot(truncar(snapshot.getDireccion(), MAX_DIRECCION))
                 .actividadesSnapshot(serializarActividades(snapshot.getActividades()))
                 .accesoSnapshot(truncar(snapshot.getAcceso(), MAX_ACCESO))
+                .referenciaObsoleta(false)
+                .motivoObsolescencia(null)
                 .fechaActualizacionOsm(ahora)
                 .fechaCreacion(ahora)
                 .build();
@@ -102,8 +158,6 @@ public class MiSitioOsmService {
         try {
             guardado = miSitioOsmRepository.saveAndFlush(entidad);
         } catch (DataIntegrityViolationException ex) {
-            // Los demás campos y longitudes vienen validados/truncados desde servidor y DTO;
-            // la violación de integridad esperada aquí corresponde a uk_mis_sitios_usuario_osm en concurrencia.
             throw new RecursoDuplicadoException("Ya tienes guardado este sitio en «Mis sitios»");
         }
 
@@ -111,6 +165,133 @@ public class MiSitioOsmService {
                 referencia.tipo(), referencia.id(), guardado.getId(), LogSanitizer.sanitize(username));
 
         return entityToDto(guardado);
+    }
+
+    private MiSitioOsmDTO guardarDesdeAviso(CrearMiSitioOsmDTO dto, Usuario usuario, String username) {
+        if (avisoSitioRepository == null) {
+            throw new IllegalStateException("Repositorio de avisos no configurado");
+        }
+
+        AvisoSitio aviso = avisoSitioRepository.findById(dto.getAvisoId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
+
+        if (aviso.getEstado() == EstadoAvisoSitio.RECHAZADO) {
+            throw new RecursoNoEncontradoException("Aviso de sitio no encontrado");
+        }
+        if (aviso.getEstado() == EstadoAvisoSitio.RESUELTO
+                && aviso.getOsmResueltoTipo() != null
+                && aviso.getOsmResueltoId() != null) {
+            throw new ErrorArgumentoException("Este aviso ya fue resuelto en OpenStreetMap ("
+                    + aviso.getOsmResueltoTipo() + "/" + aviso.getOsmResueltoId()
+                    + "); guárdalo mediante su referencia OSM");
+        }
+        if (aviso.getEstado() == EstadoAvisoSitio.DUPLICADO) {
+            throw new ErrorArgumentoException("Este aviso fue marcado como duplicado; guarda la referencia canónica correspondiente");
+        }
+
+        if (miSitioOsmRepository.existsByUsuarioAndAvisoSitio(usuario, aviso)) {
+            throw new RecursoDuplicadoException("Ya tienes guardado este aviso en «Mis sitios»");
+        }
+
+        LocalDateTime ahora = LocalDateTime.now();
+        MiSitioOsm entidad = MiSitioOsm.builder()
+                .usuario(usuario)
+                .osmTipo(null)
+                .osmId(null)
+                .avisoSitio(aviso)
+                .estado(dto.getEstado())
+                .notaPrivada(normalizarNota(dto.getNotaPrivada()))
+                .nombreSnapshot(truncar(aviso.getNombre(), MAX_NOMBRE))
+                .latitudSnapshot(aviso.getLatitud())
+                .longitudSnapshot(aviso.getLongitud())
+                .direccionSnapshot(truncar(aviso.getDireccionAproximada(), MAX_DIRECCION))
+                .actividadesSnapshot(truncar(aviso.getActividad(), MAX_ACTIVIDADES))
+                .accesoSnapshot(null)
+                .referenciaObsoleta(false)
+                .motivoObsolescencia(null)
+                .fechaActualizacionOsm(aviso.getFechaCreacion() != null ? aviso.getFechaCreacion() : ahora)
+                .fechaCreacion(ahora)
+                .build();
+
+        MiSitioOsm guardado;
+        try {
+            guardado = miSitioOsmRepository.saveAndFlush(entidad);
+        } catch (DataIntegrityViolationException ex) {
+            throw new RecursoDuplicadoException("Ya tienes guardado este aviso en «Mis sitios»");
+        }
+
+        log.info("Aviso sin verificar {} guardado en «Mis sitios» con id {} para usuario {}",
+                aviso.getId(), guardado.getId(), LogSanitizer.sanitize(username));
+
+        return entityToDto(guardado);
+    }
+
+    /**
+     * Comprueba y refresca la instantánea contra Overpass o contra el estado del aviso asociado.
+     * Si OSM retiró el sitio (404) o no responde (503), conserva la última instantánea conocida
+     * y la marca como obsoleta para advertir al usuario y permitir eliminarla.
+     */
+    public MiSitioOsmDTO refrescar(Long id, String username) {
+        Usuario usuario = obtenerUsuarioAutenticado(username);
+        MiSitioOsm sitio = buscarYComprobarPropiedad(id, usuario, username);
+
+        if (sitio.getOsmTipo() != null && sitio.getOsmId() != null) {
+            rateLimiterService.verificarYRegistrar(
+                    ACCION_RATE_LIMIT_OVERPASS,
+                    username,
+                    maxPeticionesPorVentana,
+                    ventanaSegundos,
+                    "Has realizado demasiadas peticiones de actualización. Espera unos segundos.");
+
+            try {
+                LugarExploracionDTO snapshot = exploracionOsmService.obtenerSitioOsmPorReferencia(
+                        new ReferenciaOsm(sitio.getOsmTipo(), sitio.getOsmId()));
+
+                // La llamada externa puede tardar: se relee para no pisar cambios del usuario (estado o nota) hechos mientras tanto.
+                sitio = buscarYComprobarPropiedad(id, usuario, username);
+                sitio.setNombreSnapshot(truncar(snapshot.getNombre(), MAX_NOMBRE));
+                sitio.setLatitudSnapshot(snapshot.getLatitud());
+                sitio.setLongitudSnapshot(snapshot.getLongitud());
+                sitio.setDireccionSnapshot(truncar(snapshot.getDireccion(), MAX_DIRECCION));
+                sitio.setActividadesSnapshot(serializarActividades(snapshot.getActividades()));
+                sitio.setAccesoSnapshot(truncar(snapshot.getAcceso(), MAX_ACCESO));
+                sitio.setFechaActualizacionOsm(LocalDateTime.now());
+                sitio.setReferenciaObsoleta(false);
+                sitio.setMotivoObsolescencia(null);
+
+                return entityToDto(miSitioOsmRepository.save(sitio));
+            } catch (RecursoNoEncontradoException ex) {
+                sitio = buscarYComprobarPropiedad(id, usuario, username);
+                sitio.setReferenciaObsoleta(true);
+                sitio.setMotivoObsolescencia("El sitio ya no aparece en OpenStreetMap o fue retirado");
+                MiSitioOsm marcado = miSitioOsmRepository.save(sitio);
+                log.info("Sitio guardado {} marcado con referencia obsoleta (ausente en OSM)", id);
+                return entityToDto(marcado);
+            } catch (ServicioExternoNoDisponibleException ex) {
+                log.warn("OpenStreetMap no respondió al refrescar sitio guardado {}: se conserva la última instantánea", id);
+                MiSitioOsmDTO dto = entityToDto(sitio);
+                dto.setReferenciaObsoleta(true);
+                dto.setMotivoObsolescencia("OpenStreetMap no respondió al comprobar la vigencia; se conserva la última instantánea conocida");
+                return dto;
+            }
+        }
+
+        if (sitio.getAvisoSitio() != null) {
+            AvisoSitio aviso = sitio.getAvisoSitio();
+            if (aviso.getEstado() == EstadoAvisoSitio.RECHAZADO) {
+                sitio.setReferenciaObsoleta(true);
+                sitio.setMotivoObsolescencia("El aviso fue rechazado por moderación");
+            } else {
+                sitio.setNombreSnapshot(truncar(aviso.getNombre(), MAX_NOMBRE));
+                sitio.setLatitudSnapshot(aviso.getLatitud());
+                sitio.setLongitudSnapshot(aviso.getLongitud());
+                sitio.setDireccionSnapshot(truncar(aviso.getDireccionAproximada(), MAX_DIRECCION));
+                sitio.setActividadesSnapshot(truncar(aviso.getActividad(), MAX_ACTIVIDADES));
+            }
+            return entityToDto(miSitioOsmRepository.save(sitio));
+        }
+
+        return entityToDto(sitio);
     }
 
     public PaginaResponse<MiSitioOsmDTO> listar(String username, EstadoMiSitio estado, Pageable pageable) {
@@ -171,10 +352,22 @@ public class MiSitioOsmService {
     }
 
     private MiSitioOsmDTO entityToDto(MiSitioOsm sitio) {
+        boolean esOsm = sitio.getOsmTipo() != null && sitio.getOsmId() != null;
+        AvisoSitio aviso = sitio.getAvisoSitio();
+
+        String tipoReferencia = esOsm ? "OSM" : AvisoSitioService.TIPO_ORIGEN_AVISO;
+        boolean verificado = esOsm || (aviso != null && aviso.getEstado() == EstadoAvisoSitio.RESUELTO);
+        String marca = esOsm ? null : resolverMarcaAviso(aviso);
+
         return MiSitioOsmDTO.builder()
                 .id(sitio.getId())
+                .tipoReferencia(tipoReferencia)
+                .verificado(verificado)
+                .marca(marca)
                 .osmTipo(sitio.getOsmTipo())
                 .osmId(sitio.getOsmId())
+                .avisoId(aviso != null ? aviso.getId() : null)
+                .estadoAviso(aviso != null ? aviso.getEstado() : null)
                 .estado(sitio.getEstado())
                 .notaPrivada(sitio.getNotaPrivada())
                 .nombre(sitio.getNombreSnapshot())
@@ -183,9 +376,23 @@ public class MiSitioOsmService {
                 .direccion(sitio.getDireccionSnapshot())
                 .actividades(deserializarActividades(sitio.getActividadesSnapshot()))
                 .acceso(sitio.getAccesoSnapshot())
+                .referenciaObsoleta(sitio.isReferenciaObsoleta())
+                .motivoObsolescencia(sitio.getMotivoObsolescencia())
                 .fechaActualizacionOsm(sitio.getFechaActualizacionOsm())
                 .fechaCreacion(sitio.getFechaCreacion())
                 .build();
+    }
+
+    private String resolverMarcaAviso(AvisoSitio aviso) {
+        if (aviso == null) {
+            return AvisoSitioService.MARCA_SIN_VERIFICAR;
+        }
+        return switch (aviso.getEstado()) {
+            case SIN_VERIFICAR, EN_REVISION -> AvisoSitioService.MARCA_SIN_VERIFICAR;
+            case RESUELTO -> "Resuelto en OSM";
+            case DUPLICADO -> "Duplicado";
+            case RECHAZADO -> "Rechazado";
+        };
     }
 
     private String normalizarNota(String notaPrivada) {

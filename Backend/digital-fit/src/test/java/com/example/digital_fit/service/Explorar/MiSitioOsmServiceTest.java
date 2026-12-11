@@ -11,6 +11,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
@@ -33,22 +34,28 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
 import com.example.digital_fit.dto.Explorar.ActualizarMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.CrearMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.LugarExploracionDTO;
 import com.example.digital_fit.dto.Explorar.MiSitioOsmDTO;
 import com.example.digital_fit.dto.comun.PaginaResponse;
+import com.example.digital_fit.exception.DemasiadasPeticionesException;
 import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.exception.RecursoDuplicadoException;
+import com.example.digital_fit.exception.RecursoNoEncontradoException;
 import com.example.digital_fit.exception.ServicioExternoNoDisponibleException;
 import com.example.digital_fit.model.Auth.Usuario;
+import com.example.digital_fit.model.Enums.EstadoAvisoSitio;
 import com.example.digital_fit.model.Enums.EstadoMiSitio;
 import com.example.digital_fit.model.Enums.Rol;
 import com.example.digital_fit.model.Enums.TipoElementoOsm;
+import com.example.digital_fit.model.Explorar.AvisoSitio;
 import com.example.digital_fit.model.Explorar.MiSitioOsm;
 import com.example.digital_fit.model.Explorar.ReferenciaOsm;
 import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Explorar.AvisoSitioRepository;
 import com.example.digital_fit.repository.Explorar.MiSitioOsmRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -285,5 +292,133 @@ class MiSitioOsmServiceTest {
                 PageRequest.of(0, 20, Sort.by("nombreSnapshot")));
         assertEquals(1, res.totalElements());
         assertEquals("Club Padel Turia", res.content().get(0).getNombre());
+    }
+
+    @Test
+    void guardarAplicaLimiteDeFrecuenciaPorUsuarioAntesDeLlamarAOverpass() {
+        AvisoSitioRepository avisoRepo = org.mockito.Mockito.mock(AvisoSitioRepository.class);
+        RateLimiterAccionUsuarioService limiter = new RateLimiterAccionUsuarioService();
+        MiSitioOsmService servicioLimitado = new MiSitioOsmService(
+                miSitioOsmRepository,
+                avisoRepo,
+                usuarioRepository,
+                exploracionOsmService,
+                limiter,
+                2,
+                60);
+
+        when(usuarioRepository.findByUsername("usuarioA")).thenReturn(Optional.of(usuarioA));
+        when(miSitioOsmRepository.existsByUsuarioAndOsmTipoAndOsmId(any(), any(), any())).thenReturn(false);
+        when(exploracionOsmService.obtenerSitioOsmPorReferencia(any())).thenReturn(snapshotOsm);
+        when(miSitioOsmRepository.saveAndFlush(any(MiSitioOsm.class))).thenAnswer(inv -> {
+            MiSitioOsm s = inv.getArgument(0);
+            s.setId(50L);
+            return s;
+        });
+
+        CrearMiSitioOsmDTO entrada1 = CrearMiSitioOsmDTO.builder()
+                .osmTipo(TipoElementoOsm.WAY).osmId(101L).estado(EstadoMiSitio.FAVORITO).build();
+        CrearMiSitioOsmDTO entrada2 = CrearMiSitioOsmDTO.builder()
+                .osmTipo(TipoElementoOsm.WAY).osmId(102L).estado(EstadoMiSitio.HABITUAL).build();
+        CrearMiSitioOsmDTO entrada3 = CrearMiSitioOsmDTO.builder()
+                .osmTipo(TipoElementoOsm.WAY).osmId(103L).estado(EstadoMiSitio.PENDIENTE).build();
+
+        servicioLimitado.guardar(entrada1, "usuarioA");
+        servicioLimitado.guardar(entrada2, "usuarioA");
+
+        DemasiadasPeticionesException ex = assertThrows(DemasiadasPeticionesException.class,
+                () -> servicioLimitado.guardar(entrada3, "usuarioA"));
+        assertTrue(ex.getRetryAfterSeconds() > 0);
+        verifyNoMoreInteractions(exploracionOsmService);
+    }
+
+    @Test
+    void guardarAvisoSinVerificarNoInventaOsmIdYMantieneMarcaSinVerificar() {
+        AvisoSitioRepository avisoRepo = org.mockito.Mockito.mock(AvisoSitioRepository.class);
+        MiSitioOsmService servicioConAvisos = new MiSitioOsmService(
+                miSitioOsmRepository,
+                avisoRepo,
+                usuarioRepository,
+                exploracionOsmService,
+                new RateLimiterAccionUsuarioService(),
+                10,
+                60);
+
+        AvisoSitio aviso = AvisoSitio.builder()
+                .id(77L)
+                .autor(usuarioB)
+                .nombre("Pista Calistenia Barrio")
+                .actividad("CALISTENIA")
+                .latitud(39.471)
+                .longitud(-0.371)
+                .direccionAproximada("Plaza Nueva")
+                .estado(EstadoAvisoSitio.SIN_VERIFICAR)
+                .fechaCreacion(LocalDateTime.now())
+                .build();
+
+        when(usuarioRepository.findByUsername("usuarioA")).thenReturn(Optional.of(usuarioA));
+        when(avisoRepo.findById(77L)).thenReturn(Optional.of(aviso));
+        when(miSitioOsmRepository.existsByUsuarioAndAvisoSitio(usuarioA, aviso)).thenReturn(false);
+        when(miSitioOsmRepository.saveAndFlush(any(MiSitioOsm.class))).thenAnswer(inv -> {
+            MiSitioOsm s = inv.getArgument(0);
+            s.setId(88L);
+            return s;
+        });
+
+        CrearMiSitioOsmDTO entrada = CrearMiSitioOsmDTO.builder()
+                .avisoId(77L)
+                .estado(EstadoMiSitio.PENDIENTE)
+                .notaPrivada("Pasar a ver")
+                .build();
+
+        MiSitioOsmDTO res = servicioConAvisos.guardar(entrada, "usuarioA");
+
+        assertEquals(88L, res.getId());
+        assertEquals("AVISO_SIN_VERIFICAR", res.getTipoReferencia());
+        assertEquals("Sin verificar", res.getMarca());
+        assertFalse(res.isVerificado());
+        assertNull(res.getOsmTipo());
+        assertNull(res.getOsmId());
+        assertEquals(77L, res.getAvisoId());
+        assertEquals(EstadoAvisoSitio.SIN_VERIFICAR, res.getEstadoAviso());
+        verifyNoInteractions(exploracionOsmService);
+    }
+
+    @Test
+    void refrescarConservaSnapshotYMarcaReferenciaObsoletaCuandoOsmRetiraOSiNoResponde() {
+        when(usuarioRepository.findByUsername("usuarioA")).thenReturn(Optional.of(usuarioA));
+        when(usuarioRepository.findByUsername("usuarioB")).thenReturn(Optional.of(usuarioB));
+        when(miSitioOsmRepository.findById(10L)).thenReturn(Optional.of(sitioDeA));
+
+        // Propiedad en refrescar
+        assertThrows(OperacionNoPermitida.class, () -> miSitioOsmService.refrescar(10L, "usuarioB"));
+
+        // Overpass responde 404 (retirado de OSM) -> conserva snapshot y persiste referenciaObsoleta=true
+        when(exploracionOsmService.obtenerSitioOsmPorReferencia(new ReferenciaOsm(TipoElementoOsm.WAY, 12345L)))
+                .thenThrow(new RecursoNoEncontradoException("No existe en OSM"));
+        when(miSitioOsmRepository.save(any(MiSitioOsm.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        MiSitioOsmDTO obsoleto404 = miSitioOsmService.refrescar(10L, "usuarioA");
+        assertTrue(obsoleto404.isReferenciaObsoleta());
+        assertEquals("Club Padel Turia", obsoleto404.getNombre());
+        assertNotNull(obsoleto404.getMotivoObsolescencia());
+
+        // Permite consultarlo y borrarlo estando obsoleto
+        MiSitioOsmDTO leido = miSitioOsmService.obtenerPorId(10L, "usuarioA");
+        assertTrue(leido.isReferenciaObsoleta());
+        miSitioOsmService.eliminar(10L, "usuarioA");
+        verify(miSitioOsmRepository).delete(sitioDeA);
+
+        // Overpass caído (503) -> conserva snapshot y advierte referenciaObsoleta=true
+        sitioDeA.setReferenciaObsoleta(false);
+        sitioDeA.setMotivoObsolescencia(null);
+        org.mockito.Mockito.doThrow(new ServicioExternoNoDisponibleException("Overpass 503"))
+                .when(exploracionOsmService)
+                .obtenerSitioOsmPorReferencia(new ReferenciaOsm(TipoElementoOsm.WAY, 12345L));
+
+        MiSitioOsmDTO obsoleto503 = miSitioOsmService.refrescar(10L, "usuarioA");
+        assertTrue(obsoleto503.isReferenciaObsoleta());
+        assertEquals("Club Padel Turia", obsoleto503.getNombre());
+        assertTrue(obsoleto503.getMotivoObsolescencia().contains("OpenStreetMap"));
     }
 }

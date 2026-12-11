@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.example.digital_fit.exception.DemasiadasPeticionesException;
 import com.example.digital_fit.exception.EmailYaExisteException;
 import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
@@ -84,6 +85,21 @@ public class GlobalExceptionHandler {
         problem.setType(URI.create("urn:problem-type:recurso-duplicado"));
         problem.setProperty("timestamp", Instant.now());
         return problem;
+    }
+
+    @ExceptionHandler(DemasiadasPeticionesException.class)
+    public ResponseEntity<ProblemDetail> handleDemasiadasPeticiones(DemasiadasPeticionesException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Demasiadas peticiones");
+        problem.setType(URI.create("urn:problem-type:demasiadas-peticiones"));
+        problem.setProperty("timestamp", Instant.now());
+
+        HttpHeaders headers = new HttpHeaders();
+        if (ex.getRetryAfterSeconds() > 0) {
+            headers.set("Retry-After", String.valueOf(ex.getRetryAfterSeconds()));
+            problem.setProperty("retryAfterSeconds", ex.getRetryAfterSeconds());
+        }
+        return new ResponseEntity<>(problem, headers, HttpStatus.TOO_MANY_REQUESTS);
     }
 
     @ExceptionHandler(ServicioExternoNoDisponibleException.class)
