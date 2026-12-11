@@ -32,7 +32,29 @@ import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
 import { AuthService } from '../../services/auth-service';
 import { TipoElementoOsm } from '../../models/mis-sitio';
 
-export type CategoriaLugar = 'GIMNASIO' | 'CALISTENIA' | 'POLIDEPORTIVO' | 'PISCINA' | 'OTRO';
+export type CategoriaLugar =
+  | 'GIMNASIO'
+  | 'CALISTENIA'
+  | 'POLIDEPORTIVO'
+  | 'PISCINA'
+  | 'PING_PONG'
+  | 'PADEL'
+  | 'TENIS'
+  | 'SKATE'
+  | 'ESCALADA'
+  | 'OTRO';
+
+/** Códigos que ya se ofrecen siempre como filtro; skate y escalada solo si la zona los tiene. */
+const ACTIVIDADES_FIJAS: CategoriaLugar[] = [
+  'GIMNASIO',
+  'CALISTENIA',
+  'POLIDEPORTIVO',
+  'PISCINA',
+  'PING_PONG',
+  'PADEL',
+  'TENIS',
+];
+const ACTIVIDADES_CONDICIONADAS: CategoriaLugar[] = ['SKATE', 'ESCALADA'];
 
 /** `LugarExploracionDTO` de `/api/explorar/lugares`. */
 interface LugarExploracionDTO {
@@ -41,6 +63,7 @@ interface LugarExploracionDTO {
   osmTipo?: TipoElementoOsm | null;
   nombre: string;
   categoria: string | null;
+  actividades?: string[] | null;
   tipoOrigen: 'LOCAL_PRIVADO' | 'LOCAL_PUBLICO' | 'OSM';
   direccion: string;
   latitud: number;
@@ -65,6 +88,7 @@ export interface LugarDeportivo {
   osmTipo?: TipoElementoOsm;
   nombre: string;
   categoria: CategoriaLugar;
+  actividades?: CategoriaLugar[];
   tipoOrigen: 'PRIVADO' | 'PUBLICO' | 'OSM';
   direccion: string;
   latitud: number;
@@ -141,7 +165,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return list
       .filter((lugar) => {
-        const coincideCat = cat === 'TODOS' || lugar.categoria === cat;
+        const coincideCat =
+          cat === 'TODOS' || lugar.categoria === cat || !!lugar.actividades?.includes(cat);
         const coincideQuery =
           !query ||
           lugar.nombre.toLowerCase().includes(query) ||
@@ -157,6 +182,36 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         return 0;
       });
   });
+
+  /** Filtros que se muestran: los fijos y, solo si algún resultado los tiene, skate y escalada. */
+  readonly actividadesVisibles = computed<CategoriaLugar[]>(() => {
+    const presentes = new Set(
+      this.lugares().flatMap((l) => [l.categoria, ...(l.actividades ?? [])]),
+    );
+    const seleccionada = this.categoriaFiltro();
+    return [
+      ...ACTIVIDADES_FIJAS,
+      ...ACTIVIDADES_CONDICIONADAS.filter((a) => presentes.has(a) || a === seleccionada),
+    ];
+  });
+
+  etiquetaActividad(cat: CategoriaLugar | 'TODOS'): string {
+    const t = this.i18n.t().actividades;
+    const etiquetas: Record<CategoriaLugar | 'TODOS', string> = {
+      TODOS: t.todas,
+      GIMNASIO: t.gimnasio,
+      CALISTENIA: t.calistenia,
+      POLIDEPORTIVO: t.polideportivo,
+      PISCINA: t.piscina,
+      PING_PONG: t.pingPong,
+      PADEL: t.padel,
+      TENIS: t.tenis,
+      SKATE: t.skate,
+      ESCALADA: t.escalada,
+      OTRO: t.otro,
+    };
+    return etiquetas[cat];
+  }
 
   claveLugar(lugar: LugarDeportivo): string {
     if (lugar.tipoOrigen === 'OSM' && lugar.osmTipo && lugar.osmId) {
@@ -494,7 +549,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       .set('radioKm', radioKm.toString());
 
     if (categoria && categoria !== 'TODOS') {
-      params = params.set('categoria', categoria);
+      params = params.set('actividad', categoria);
     }
 
     this.http.get<LugarExploracionDTO[]>('/api/explorar/lugares', { params }).subscribe({
@@ -506,6 +561,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             osmTipo: r.osmTipo ?? undefined,
             nombre: r.nombre,
             categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
+            actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
             tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
             direccion: r.direccion,
             latitud: r.latitud,
