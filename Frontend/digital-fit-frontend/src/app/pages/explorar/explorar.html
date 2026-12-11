@@ -124,6 +124,11 @@
             }
           </div>
         }
+        <p class="aviso-guardado" role="status" aria-live="polite">
+          @if (avisoGuardado(); as aviso) {
+            <span [class.aviso-error]="aviso.error">{{ aviso.texto }}</span>
+          }
+        </p>
         @for (lugar of lugaresFiltrados(); track claveLugar(lugar)) {
           <article
             df-card
@@ -178,6 +183,29 @@
                 Ver en mapa
               </button>
             </div>
+
+            @if (puedeGuardar(lugar)) {
+              @if (!sesionIniciada()) {
+                <p class="tarjeta-lugar-extra">{{ i18n.t().misSitios.iniciaSesion }}</p>
+              } @else if (estaGuardado(lugar)) {
+                <span df-badge variant="primary">✓ {{ i18n.t().misSitios.guardado }}</span>
+              } @else {
+                <button
+                  df-button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  [disabled]="guardando() !== null"
+                  (click)="$event.stopPropagation(); guardarLugar(lugar)"
+                >
+                  {{
+                    guardando() === claveLugar(lugar)
+                      ? i18n.t().misSitios.guardando
+                      : i18n.t().misSitios.guardar
+                  }}
+                </button>
+              }
+            }
           </article>
         } @empty {
           <div class="estado-vacio">

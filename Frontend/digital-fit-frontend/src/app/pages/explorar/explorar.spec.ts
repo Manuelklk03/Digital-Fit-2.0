@@ -2,12 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { ExplorarComponent } from './explorar';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { I18nService } from '../../i18n/i18n.service';
+import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
+import { MiSitio } from '../../models/mis-sitio';
 
 describe('ExplorarComponent', () => {
   let component: ExplorarComponent;
@@ -312,5 +315,66 @@ describe('ExplorarComponent', () => {
     expect(component.crearContenidoPopup({ ...lugar, precioMensual: 25 }).textContent).toContain(
       '25 €/mes',
     );
+  });
+
+  describe('guardar en «Mis sitios»', () => {
+    const lugarOsm = {
+      nombre: 'Pista OSM',
+      categoria: 'OTRO' as const,
+      tipoOrigen: 'OSM' as const,
+      direccion: 'Calle Mayor 1',
+      latitud: 39.47,
+      longitud: -0.37,
+      osmTipo: 'WAY' as const,
+      osmId: 77,
+    };
+
+    it('solo permite guardar sitios de OSM con referencia completa', () => {
+      expect(component.puedeGuardar(lugarOsm)).toBe(true);
+      expect(component.puedeGuardar({ ...lugarOsm, osmTipo: undefined })).toBe(false);
+      expect(component.puedeGuardar({ ...lugarOsm, tipoOrigen: 'PRIVADO' })).toBe(false);
+    });
+
+    it('marca el sitio como guardado y avisa cuando el servidor responde 201', () => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      const servicio = TestBed.inject(MisSitiosService);
+      const guardar = vi.spyOn(servicio, 'guardar').mockReturnValue(of({} as MiSitio));
+
+      component.guardarLugar(lugarOsm);
+
+      expect(guardar).toHaveBeenCalledWith({ osmTipo: 'WAY', osmId: 77, estado: 'FAVORITO' });
+      expect(component.estaGuardado(lugarOsm)).toBe(true);
+      expect(component.guardando()).toBeNull();
+      expect(component.avisoGuardado()).toEqual({
+        texto: 'Sitio guardado en «Mis sitios».',
+        error: false,
+      });
+    });
+
+    it('trata un 409 como ya guardado, sin error', () => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      vi.spyOn(TestBed.inject(MisSitiosService), 'guardar').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 409 })),
+      );
+
+      component.guardarLugar(lugarOsm);
+
+      expect(component.estaGuardado(lugarOsm)).toBe(true);
+      expect(component.avisoGuardado()?.error).toBe(false);
+    });
+
+    it('explica el límite con un 429 y no marca el sitio', () => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      vi.spyOn(TestBed.inject(MisSitiosService), 'guardar').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 429 })),
+      );
+
+      component.guardarLugar(lugarOsm);
+
+      expect(component.estaGuardado(lugarOsm)).toBe(false);
+      expect(component.guardando()).toBeNull();
+      expect(component.avisoGuardado()?.error).toBe(true);
+      expect(component.avisoGuardado()?.texto).toContain('Espera un momento');
+    });
   });
 });

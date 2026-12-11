@@ -7,10 +7,13 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import * as L from 'leaflet';
 import { HeaderComponent } from '../../components/header/header';
@@ -25,9 +28,11 @@ import {
 import { I18nService } from '../../i18n/i18n.service';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
+import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
+import { AuthService } from '../../services/auth-service';
+import { TipoElementoOsm } from '../../models/mis-sitio';
 
 export type CategoriaLugar = 'GIMNASIO' | 'CALISTENIA' | 'POLIDEPORTIVO' | 'PISCINA' | 'OTRO';
-export type TipoElementoOsm = 'NODE' | 'WAY' | 'RELATION';
 
 /** `LugarExploracionDTO` de `/api/explorar/lugares`. */
 interface LugarExploracionDTO {
@@ -93,6 +98,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   private privadosService = inject(PrivadosService);
   private publicosService = inject(PublicosService);
   private http = inject(HttpClient);
+  private misSitiosService = inject(MisSitiosService);
+  private authService = inject(AuthService);
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
@@ -116,6 +123,14 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly geolocalizando = signal(false);
   readonly mostrarBotonZona = signal(false);
   readonly mensajeError = signal<string | null>(null);
+
+  // «Mis sitios»: solo con sesión; los guardados se indexan por la misma clave que las tarjetas
+  readonly sesionIniciada = toSignal(this.authService.usuario$.pipe(map((u) => u !== null)), {
+    initialValue: false,
+  });
+  readonly guardados = signal<ReadonlySet<string>>(new Set());
+  readonly guardando = signal<string | null>(null);
+  readonly avisoGuardado = signal<{ texto: string; error: boolean } | null>(null);
 
   // Filtro y ordenación reactiva por distancia
   readonly lugaresFiltrados = computed(() => {
@@ -151,6 +166,80 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       return `${lugar.tipoOrigen}:${lugar.id}`;
     }
     return `${lugar.tipoOrigen}:${lugar.osmId ?? 'SIN_ID'}:${lugar.latitud}:${lugar.longitud}:${lugar.nombre}`;
+  }
+
+  constructor() {
+    effect(() => {
+      if (this.sesionIniciada()) {
+        this.cargarGuardados();
+      } else {
+        this.guardados.set(new Set());
+      }
+    });
+  }
+
+  puedeGuardar(lugar: LugarDeportivo): boolean {
+    return lugar.tipoOrigen === 'OSM' && !!lugar.osmTipo && !!lugar.osmId;
+  }
+
+  estaGuardado(lugar: LugarDeportivo): boolean {
+    return this.guardados().has(this.claveLugar(lugar));
+  }
+
+  cargarGuardados(): void {
+    // shortcut: solo los 100 primeros guardados marcan «Guardado»; paginar si un usuario guarda más
+    this.misSitiosService.todos().subscribe({
+      next: (sitios) =>
+        this.guardados.set(
+          new Set(
+            sitios
+              .filter((s) => s.tipoReferencia === 'OSM' && s.osmTipo && s.osmId)
+              .map((s) => `OSM:${s.osmTipo}:${s.osmId}`),
+          ),
+        ),
+      error: () => this.guardados.set(new Set()),
+    });
+  }
+
+  guardarLugar(lugar: LugarDeportivo): void {
+    if (!lugar.osmTipo || !lugar.osmId || this.guardando() !== null) {
+      return;
+    }
+    const clave = this.claveLugar(lugar);
+    const textos = this.i18n.t().misSitios;
+    this.guardando.set(clave);
+    this.avisoGuardado.set(null);
+
+    this.misSitiosService
+      .guardar({ osmTipo: lugar.osmTipo, osmId: lugar.osmId, estado: 'FAVORITO' })
+      .subscribe({
+        next: () => {
+          this.marcarGuardado(clave);
+          this.avisoGuardado.set({ texto: textos.ok, error: false });
+        },
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 409) {
+            this.marcarGuardado(clave);
+            this.avisoGuardado.set({ texto: textos.yaGuardado, error: false });
+            return;
+          }
+          const texto =
+            err.status === 429
+              ? textos.errorLimite
+              : err.status === 503
+                ? textos.errorOsm
+                : err.status === 404
+                  ? textos.errorNoExiste
+                  : textos.errorGenerico;
+          this.avisoGuardado.set({ texto, error: true });
+          this.guardando.set(null);
+        },
+      });
+  }
+
+  private marcarGuardado(clave: string): void {
+    this.guardados.update((actuales) => new Set(actuales).add(clave));
+    this.guardando.set(null);
   }
 
   ngOnInit(): void {
