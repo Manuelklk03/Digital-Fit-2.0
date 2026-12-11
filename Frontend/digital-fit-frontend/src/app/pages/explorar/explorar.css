@@ -420,3 +420,10 @@
 .aviso-guardado .aviso-error {
   color: var(--df-danger, #f85149);
 }
+
+.enlace-mis-sitios {
+  display: inline-block;
+  margin: 4px 0 8px;
+  color: var(--df-primary);
+  font-weight: 600;
+}

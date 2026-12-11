@@ -27,6 +27,7 @@ export interface DiccionarioTraduccion {
     misEntrenamientos: string;
     misCentros: string;
     misLugares: string;
+    misSitios: string;
     progreso: string;
     perfil: string;
     crearAdmin: string;
@@ -64,6 +65,7 @@ export interface DiccionarioTraduccion {
     lugares: string;
     misCentros: string;
     misLugares: string;
+    misSitios: string;
     progreso: string;
     valoraciones: string;
     crearAdmin: string;
@@ -284,6 +286,36 @@ export interface DiccionarioTraduccion {
     errorLimite: string;
     errorOsm: string;
     errorNoExiste: string;
+
+    vista: {
+      badge: string;
+      titulo: string;
+      subtitulo: string;
+      vacio: string;
+      vacioFiltro: string;
+      filtroAria: string;
+      filtroTodos: string;
+      favorito: string;
+      habitual: string;
+      pendiente: string;
+      estadoEtiqueta: string;
+      notaEtiqueta: string;
+      guardarNota: string;
+      refrescar: string;
+      borrar: string;
+      confirmarBorrar: string;
+      obsoleto: string;
+      sinVerificar: string;
+      actualizadoEl: string;
+      verMisSitios: string;
+      total: string;
+      okEstado: string;
+      okNota: string;
+      okRefrescar: string;
+      okBorrar: string;
+      error: string;
+      irAExplorar: string;
+    };
   };
   entrenamientos: DiccionarioEntrenamientos;
   lugares: DiccionarioLugares;

@@ -25,6 +25,7 @@ const RUTAS: Partial<Record<ClaveMiga, string>> = {
   lugares: '/publicos',
   misCentros: '/mis-centros',
   misLugares: '/mis-lugares',
+  misSitios: '/mis-sitios',
   progreso: '/estadisticas',
   valoraciones: '/valoraciones',
   crearAdmin: '/admin/crear-admin',
