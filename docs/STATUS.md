@@ -1,6 +1,12 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-07**.
+Última actualización: **2026-12-11**.
+
+> **2026-12-11 (8.M4 avisos «Sin verificar» y límites de abuso; rama `feature/avisos-sin-verificar-claude`, worktree `df-claude`):**
+> - Antigravity dejó el backend sin confirmar por falta de tokens; Claude lo recogió por parche en su propio worktree, sin tocar el de Antigravity, y lo dividió en commits. Contenido: migración `V8`, `AvisoSitio` y `ReporteAbusoAviso`, `/api/avisos-sitios` (lectura pública sin identidad del autor), moderación `/api/admin/avisos-sitios` solo `ADMIN`, guardado de avisos por `avisoId`, `POST /api/mis-sitios/{id}/refrescar` y limitador por usuario (`429` con `Retry-After`).
+> - Revisión de Codex (solo lectura): 5 hallazgos. Corregidos el limitador sin purga y la sobrescritura al refrescar; los otros tres (altas simultáneas, borrado de usuario con aviso guardado, guardado frente a moderación) quedan documentados como límites en `docs/redesign-informacion.md` sección 6.
+> - Comprobaciones reales: `mvnw test` completo con PostgreSQL 17 en Docker (puerto 5433, base nueva, Flyway aplica `V1`–`V8`): 214 tests en verde, y 215 (0 fallos, 0 errores, 0 omitidos, incluido el arranque con perfil `dev`) tras los arreglos de la revisión.
+> - Sin verificar: `ddl-auto=validate` del perfil `prod`; llamadas reales a Overpass y Nominatim; concurrencia real. Frontend sin cambios: 8.M5 (Explorar y «Mis sitios» conectados) sigue libre para Claude.
 
 > **2026-12-07 (Implementación 8.M2 «Mis sitios» OSM y API `/api/mis-sitios`; rama `feature/mis-sitios-osm`, worktree `df-mis-sitios`):**
 > - **Migración Flyway `V7__mis_sitios_osm.sql`:** Creada la tabla `mis_sitios_osm` con `CHECK` sobre `osm_tipo`, `osm_id > 0` y `estado`, restricción única `uk_mis_sitios_usuario_osm (usuario_id, osm_tipo, osm_id)` y campos snapshot + fechas. Las tablas legadas (`centros_privados_*`, `lugares_publicos_*`) quedan intactas sin cambios hasta `8.M6`.

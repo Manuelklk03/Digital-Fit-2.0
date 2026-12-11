@@ -76,6 +76,15 @@ public class MiSitioOsmRestController {
                 .body(miSitioOsmService.actualizar(id, dto, authentication.getName()));
     }
 
+    @PostMapping("/{id}/refrescar")
+    public ResponseEntity<MiSitioOsmDTO> refrescar(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(miSitioOsmService.refrescar(id, authentication.getName()));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id,
