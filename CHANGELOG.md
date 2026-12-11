@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- CI «Tamaño de la PR» (`.github/workflows/tamano-pr.yml` y `.github/scripts/tamano-pr.sh`): rechaza las PR que cambian más de 1500 líneas sin contar tests (`src/test/`, `*.spec.ts`, `e2e/` y `package-lock.json`). El script tiene su propia prueba (`tamano-pr.test.sh`) y se puede ejecutar en local.
 - Migración Flyway `V7__mis_sitios_osm.sql`, entidad `MiSitioOsm` (`EstadoMiSitio`: `FAVORITO`, `HABITUAL`, `PENDIENTE`) y API REST `/api/mis-sitios` (`GET` paginado con `sort` restringido, detalle `GET /{id}`, `POST` con verificación e instantánea puntual en Overpass desde el servidor y control de duplicados `409`, `PUT /{id}` y `DELETE /{id}` con aislamiento por usuario `403`).
 - Tipo de objeto OSM en la respuesta de Explorar (`osmTipo`), lista de actividades detectadas (`actividades`), dato de acceso (`acceso`) y referencia validada por tipo e ID (`ReferenciaOsm`) para distinguir objetos con números iguales.
 - Filtros por actividad aprobados en 8.M1 (`PING_PONG`, `PADEL`, `TENIS`, `SKATE` y `ESCALADA`) en `/api/explorar/lugares` (parámetro `actividad` con alias `categoria`), excluyendo comercios `shop=*` sin instalación y sin filtro de juegos de mesa.

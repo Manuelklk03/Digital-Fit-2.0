@@ -1,6 +1,11 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-07**.
+Última actualización: **2026-12-11**.
+
+> **2026-12-11 (CI de tamaño máximo de PR; rama `ci/limite-tamano-pr`, worktree `df-ci-tamano`, en automático):**
+> - Nuevo check «Tamaño de la PR (máx. 1500 líneas sin tests)»: suma líneas añadidas y borradas respecto al ancestro común con `main` y falla por encima de 1500. No cuentan `src/test/`, `*.spec.ts`, `e2e/` ni `package-lock.json`; la documentación, las migraciones y el resto del código sí cuentan.
+> - Comprobaciones reales: `bash .github/scripts/tamano-pr.test.sh` en local con 5 casos en verde (1500 exactas pasan, 1501 no, los tests no cuentan, specs, e2e y lockfile no cuentan, y un límite distinto se respeta). El workflow se ejecuta por primera vez en la propia PR.
+> - **Sin hacer (decisión de Manuel):** exigir el check en la protección de rama de `main`; sin eso avisa pero no bloquea el merge. La PR #98 (avisos sin verificar) suma 2060 líneas sin tests: hay que fusionarla antes de activar el check o dividirla; el check no la afecta mientras este workflow no esté en `main`.
 
 > **2026-12-07 (Implementación 8.M2 «Mis sitios» OSM y API `/api/mis-sitios`; rama `feature/mis-sitios-osm`, worktree `df-mis-sitios`):**
 > - **Migración Flyway `V7__mis_sitios_osm.sql`:** Creada la tabla `mis_sitios_osm` con `CHECK` sobre `osm_tipo`, `osm_id > 0` y `estado`, restricción única `uk_mis_sitios_usuario_osm (usuario_id, osm_tipo, osm_id)` y campos snapshot + fechas. Las tablas legadas (`centros_privados_*`, `lugares_publicos_*`) quedan intactas sin cambios hasta `8.M6`.
