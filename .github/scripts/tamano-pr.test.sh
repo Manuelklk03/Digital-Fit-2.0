@@ -54,6 +54,41 @@ bash "$SCRIPT" main 1500 >/dev/null
 echo "ok: specs, e2e y package-lock no cuentan"
 git checkout -q main
 
+# Rutas con espacios y caracteres no ASCII: un spec así sigue sin contar.
+git checkout -q -b raras main
+mkdir -p "Frontend/src/app/ñandú"
+lineas 3000 > "Frontend/src/app/ñandú/pantalla con espacio.spec.ts"
+lineas 100 > "Frontend/src/app/ñandú/código con espacio.ts"
+git add . && git commit -q -m "cambio"
+salida="$(bash "$SCRIPT" main 1500)"
+[[ "$salida" == *"sin tests: 100 "* ]] || { echo "FALLA: rutas raras ($salida)"; exit 1; }
+echo "ok: rutas con espacios y no ASCII"
+git checkout -q main
+
+# Un rename de código a tests (o al revés) cuenta; uno entre tests no.
+git checkout -q -b renames main
+mkdir -p Backend/src/main Backend/src/test
+lineas 400 > Backend/src/main/Servicio.java
+lineas 400 > Backend/src/test/PruebaA.java
+git add . && git commit -q -m "base de renames"
+git checkout -q -b renames2
+git mv Backend/src/main/Servicio.java Backend/src/test/Servicio.java
+echo cambio >> Backend/src/test/Servicio.java
+git mv Backend/src/test/PruebaA.java Backend/src/test/PruebaB.java
+echo cambio >> Backend/src/test/PruebaB.java
+git add . && git commit -q -m "renames"
+salida="$(bash "$SCRIPT" renames 1500)"
+# Servicio.java pasa de main a test: cuenta (1 línea cambiada). PruebaA -> PruebaB es entre tests: no cuenta.
+[[ "$salida" == *"sin tests: 1 "* ]] || { echo "FALLA: renames ($salida)"; exit 1; }
+echo "ok: un rename de código a tests cuenta y uno entre tests no"
+git checkout -q main
+
+# Si Git no puede calcular el diff, el script falla (no da la PR por buena).
+codigo=0
+bash "$SCRIPT" rama-que-no-existe 1500 >/dev/null 2>&1 || codigo=$?
+[[ "$codigo" -ne 0 ]] || { echo "FALLA: debía fallar con una base inexistente"; exit 1; }
+echo "ok: falla si no puede calcular el diff"
+
 # Un límite distinto se respeta.
 rama pequeno 50 0
 if bash "$SCRIPT" main 10 >/dev/null 2>&1; then
