@@ -275,6 +275,31 @@ export interface DiccionarioTraduccion {
     otro: string;
     filtroAria: string;
   };
+  avisosZona: {
+    titulo: string;
+    descripcion: string;
+    cargando: string;
+    vacio: string;
+    error: string;
+    reintentar: string;
+    guardar: string;
+    guardado: string;
+    anadir: string;
+    formTitulo: string;
+    nombre: string;
+    actividad: string;
+    direccion: string;
+    nota: string;
+    ayudaUbicacion: string;
+    enviar: string;
+    cancelar: string;
+    okCrear: string;
+    okGuardar: string;
+    errorDuplicado: string;
+    errorLimite: string;
+    errorGenerico: string;
+    distancia: string;
+  };
   misSitios: {
     guardar: string;
     guardando: string;
