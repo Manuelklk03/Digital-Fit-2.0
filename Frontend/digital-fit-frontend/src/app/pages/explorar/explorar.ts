@@ -27,6 +27,7 @@ import {
   SkeletonComponent,
 } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
+import { AvisosZonaComponent } from './avisos-zona';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
@@ -104,6 +105,7 @@ export interface LugarDeportivo {
   selector: 'app-explorar',
   imports: [
     FormsModule,
+    AvisosZonaComponent,
     RouterLink,
     HeaderComponent,
     Footer,
@@ -135,6 +137,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly centroValencia: [number, number] = [39.4699, -0.3763];
 
   // Estado reactivo
+  /** Zona que se está viendo: de ahí salen los avisos «Sin verificar». */
+  readonly zonaBusqueda = signal({ lat: this.centroValencia[0], lon: this.centroValencia[1] });
   readonly lugares = signal<LugarDeportivo[]>([]);
   readonly categoriaFiltro = signal<CategoriaLugar | 'TODOS'>('TODOS');
   readonly textoBusqueda = signal('');
@@ -543,6 +547,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   buscarLugaresEnBackend(lat: number, lon: number, radioKm: number, categoria?: string): void {
+    this.zonaBusqueda.set({ lat, lon });
     let params = new HttpParams()
       .set('lat', lat.toString())
       .set('lon', lon.toString())

@@ -1,0 +1,63 @@
+.avisos {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px dashed var(--df-border);
+  border-radius: 12px;
+  color: var(--df-text);
+}
+
+.avisos h3 {
+  margin: 0 0 4px;
+}
+
+.intro,
+.ayuda,
+.direccion,
+.distancia,
+.actividad {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+
+.lista-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.mensaje .error {
+  color: var(--df-danger, #f85149);
+}
+
+.form-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.form-aviso textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.form-aviso .acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
