@@ -259,6 +259,18 @@ export interface DiccionarioTraduccion {
       idioma: string;
     };
   };
+  misSitios: {
+    guardar: string;
+    guardando: string;
+    guardado: string;
+    iniciaSesion: string;
+    ok: string;
+    yaGuardado: string;
+    errorGenerico: string;
+    errorLimite: string;
+    errorOsm: string;
+    errorNoExiste: string;
+  };
   entrenamientos: DiccionarioEntrenamientos;
   lugares: DiccionarioLugares;
   progreso: DiccionarioProgreso;
