@@ -84,6 +84,30 @@ describe('ExplorarComponent', () => {
     expect(component.lugaresFiltrados().length).toBe(2);
   });
 
+  it('debe filtrar por una actividad que solo aparece en actividades[]', () => {
+    const base = component.lugares()[0];
+    component.lugares.set([
+      { ...base, id: 10, categoria: 'POLIDEPORTIVO', actividades: ['POLIDEPORTIVO', 'PADEL'] },
+      { ...base, id: 11, categoria: 'GIMNASIO', actividades: ['GIMNASIO'] },
+    ]);
+
+    component.cambiarCategoria('PADEL');
+
+    expect(component.lugaresFiltrados().map((l) => l.id)).toEqual([10]);
+  });
+
+  it('solo ofrece skate y escalada si hay resultados con esa actividad', () => {
+    expect(component.actividadesVisibles()).not.toContain('SKATE');
+    expect(component.actividadesVisibles()).not.toContain('ESCALADA');
+    expect(component.actividadesVisibles()).toContain('PING_PONG');
+
+    const base = component.lugares()[0];
+    component.lugares.set([{ ...base, categoria: 'OTRO', actividades: ['SKATE'] }]);
+
+    expect(component.actividadesVisibles()).toContain('SKATE');
+    expect(component.actividadesVisibles()).not.toContain('ESCALADA');
+  });
+
   it('debe filtrar por texto de búsqueda', () => {
     component.textoBusqueda.set('Calistenia');
     expect(component.lugaresFiltrados().length).toBe(1);
