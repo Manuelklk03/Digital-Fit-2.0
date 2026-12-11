@@ -52,51 +52,28 @@
     }
 
     <!-- Filtros de categoría por chips -->
-    <nav class="chips-categorias" aria-label="Filtrar por tipo de instalación">
+    <nav class="chips-categorias" [attr.aria-label]="i18n.t().actividades.filtroAria">
       <button
         type="button"
         class="chip-filtro"
         [class.activo]="categoriaFiltro() === 'TODOS'"
+        [attr.aria-pressed]="categoriaFiltro() === 'TODOS'"
         (click)="cambiarCategoria('TODOS')"
       >
-        Todas las zonas
+        {{ etiquetaActividad('TODOS') }}
       </button>
 
-      <button
-        type="button"
-        class="chip-filtro"
-        [class.activo]="categoriaFiltro() === 'GIMNASIO'"
-        (click)="cambiarCategoria('GIMNASIO')"
-      >
-        🏋️ Gimnasios
-      </button>
-
-      <button
-        type="button"
-        class="chip-filtro"
-        [class.activo]="categoriaFiltro() === 'CALISTENIA'"
-        (click)="cambiarCategoria('CALISTENIA')"
-      >
-        🤸 Calistenia / Parques
-      </button>
-
-      <button
-        type="button"
-        class="chip-filtro"
-        [class.activo]="categoriaFiltro() === 'POLIDEPORTIVO'"
-        (click)="cambiarCategoria('POLIDEPORTIVO')"
-      >
-        🏟️ Polideportivos
-      </button>
-
-      <button
-        type="button"
-        class="chip-filtro"
-        [class.activo]="categoriaFiltro() === 'PISCINA'"
-        (click)="cambiarCategoria('PISCINA')"
-      >
-        🏊 Piscinas
-      </button>
+      @for (actividad of actividadesVisibles(); track actividad) {
+        <button
+          type="button"
+          class="chip-filtro"
+          [class.activo]="categoriaFiltro() === actividad"
+          [attr.aria-pressed]="categoriaFiltro() === actividad"
+          (click)="cambiarCategoria(actividad)"
+        >
+          {{ etiquetaActividad(actividad) }}
+        </button>
+      }
     </nav>
   </header>
 
@@ -124,6 +101,11 @@
             }
           </div>
         }
+        <output class="aviso-guardado" aria-live="polite">
+          @if (avisoGuardado(); as aviso) {
+            <span [class.aviso-error]="aviso.error">{{ aviso.texto }}</span>
+          }
+        </output>
         @for (lugar of lugaresFiltrados(); track claveLugar(lugar)) {
           <article
             df-card
@@ -136,7 +118,7 @@
           >
             <div class="tarjeta-lugar-header">
               <span df-badge [variant]="lugar.tipoOrigen === 'PRIVADO' ? 'primary' : 'accent'">
-                {{ lugar.categoria }}
+                {{ etiquetaActividad(lugar.categoria) }}
               </span>
 
               @if (lugar.distanciaKm !== undefined) {
@@ -178,6 +160,29 @@
                 Ver en mapa
               </button>
             </div>
+
+            @if (puedeGuardar(lugar)) {
+              @if (!sesionIniciada()) {
+                <p class="tarjeta-lugar-extra">{{ i18n.t().misSitios.iniciaSesion }}</p>
+              } @else if (estaGuardado(lugar)) {
+                <span df-badge variant="primary">✓ {{ i18n.t().misSitios.guardado }}</span>
+              } @else {
+                <button
+                  df-button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  [disabled]="guardando() !== null"
+                  (click)="$event.stopPropagation(); guardarLugar(lugar)"
+                >
+                  {{
+                    guardando() === claveLugar(lugar)
+                      ? i18n.t().misSitios.guardando
+                      : i18n.t().misSitios.guardar
+                  }}
+                </button>
+              }
+            }
           </article>
         } @empty {
           <div class="estado-vacio">

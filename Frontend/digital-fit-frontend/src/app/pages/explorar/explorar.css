@@ -408,3 +408,15 @@
     min-height: 240px;
   }
 }
+
+.aviso-guardado {
+  display: block;
+  min-height: 1.25rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--df-text-muted, #8b949e);
+}
+
+.aviso-guardado .aviso-error {
+  color: var(--df-danger, #f85149);
+}

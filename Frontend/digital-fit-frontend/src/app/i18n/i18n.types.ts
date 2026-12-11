@@ -259,6 +259,32 @@ export interface DiccionarioTraduccion {
       idioma: string;
     };
   };
+  actividades: {
+    todas: string;
+    gimnasio: string;
+    calistenia: string;
+    polideportivo: string;
+    piscina: string;
+    pingPong: string;
+    padel: string;
+    tenis: string;
+    skate: string;
+    escalada: string;
+    otro: string;
+    filtroAria: string;
+  };
+  misSitios: {
+    guardar: string;
+    guardando: string;
+    guardado: string;
+    iniciaSesion: string;
+    ok: string;
+    yaGuardado: string;
+    errorGenerico: string;
+    errorLimite: string;
+    errorOsm: string;
+    errorNoExiste: string;
+  };
   entrenamientos: DiccionarioEntrenamientos;
   lugares: DiccionarioLugares;
   progreso: DiccionarioProgreso;

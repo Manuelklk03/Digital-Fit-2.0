@@ -7,10 +7,13 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import * as L from 'leaflet';
 import { HeaderComponent } from '../../components/header/header';
@@ -25,9 +28,33 @@ import {
 import { I18nService } from '../../i18n/i18n.service';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
+import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
+import { AuthService } from '../../services/auth-service';
+import { TipoElementoOsm } from '../../models/mis-sitio';
 
-export type CategoriaLugar = 'GIMNASIO' | 'CALISTENIA' | 'POLIDEPORTIVO' | 'PISCINA' | 'OTRO';
-export type TipoElementoOsm = 'NODE' | 'WAY' | 'RELATION';
+export type CategoriaLugar =
+  | 'GIMNASIO'
+  | 'CALISTENIA'
+  | 'POLIDEPORTIVO'
+  | 'PISCINA'
+  | 'PING_PONG'
+  | 'PADEL'
+  | 'TENIS'
+  | 'SKATE'
+  | 'ESCALADA'
+  | 'OTRO';
+
+/** Códigos que ya se ofrecen siempre como filtro; skate y escalada solo si la zona los tiene. */
+const ACTIVIDADES_FIJAS: CategoriaLugar[] = [
+  'GIMNASIO',
+  'CALISTENIA',
+  'POLIDEPORTIVO',
+  'PISCINA',
+  'PING_PONG',
+  'PADEL',
+  'TENIS',
+];
+const ACTIVIDADES_CONDICIONADAS: CategoriaLugar[] = ['SKATE', 'ESCALADA'];
 
 /** `LugarExploracionDTO` de `/api/explorar/lugares`. */
 interface LugarExploracionDTO {
@@ -36,6 +63,7 @@ interface LugarExploracionDTO {
   osmTipo?: TipoElementoOsm | null;
   nombre: string;
   categoria: string | null;
+  actividades?: string[] | null;
   tipoOrigen: 'LOCAL_PRIVADO' | 'LOCAL_PUBLICO' | 'OSM';
   direccion: string;
   latitud: number;
@@ -60,6 +88,7 @@ export interface LugarDeportivo {
   osmTipo?: TipoElementoOsm;
   nombre: string;
   categoria: CategoriaLugar;
+  actividades?: CategoriaLugar[];
   tipoOrigen: 'PRIVADO' | 'PUBLICO' | 'OSM';
   direccion: string;
   latitud: number;
@@ -93,6 +122,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   private privadosService = inject(PrivadosService);
   private publicosService = inject(PublicosService);
   private http = inject(HttpClient);
+  private misSitiosService = inject(MisSitiosService);
+  private authService = inject(AuthService);
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
@@ -117,6 +148,14 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly mostrarBotonZona = signal(false);
   readonly mensajeError = signal<string | null>(null);
 
+  // «Mis sitios»: solo con sesión; los guardados se indexan por la misma clave que las tarjetas
+  readonly sesionIniciada = toSignal(this.authService.usuario$.pipe(map((u) => u !== null)), {
+    initialValue: false,
+  });
+  readonly guardados = signal<ReadonlySet<string>>(new Set());
+  readonly guardando = signal<string | null>(null);
+  readonly avisoGuardado = signal<{ texto: string; error: boolean } | null>(null);
+
   // Filtro y ordenación reactiva por distancia
   readonly lugaresFiltrados = computed(() => {
     const list = this.lugares();
@@ -126,7 +165,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return list
       .filter((lugar) => {
-        const coincideCat = cat === 'TODOS' || lugar.categoria === cat;
+        const coincideCat =
+          cat === 'TODOS' || lugar.categoria === cat || !!lugar.actividades?.includes(cat);
         const coincideQuery =
           !query ||
           lugar.nombre.toLowerCase().includes(query) ||
@@ -143,6 +183,36 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   });
 
+  /** Filtros que se muestran: los fijos y, solo si algún resultado los tiene, skate y escalada. */
+  readonly actividadesVisibles = computed<CategoriaLugar[]>(() => {
+    const presentes = new Set(
+      this.lugares().flatMap((l) => [l.categoria, ...(l.actividades ?? [])]),
+    );
+    const seleccionada = this.categoriaFiltro();
+    return [
+      ...ACTIVIDADES_FIJAS,
+      ...ACTIVIDADES_CONDICIONADAS.filter((a) => presentes.has(a) || a === seleccionada),
+    ];
+  });
+
+  etiquetaActividad(cat: CategoriaLugar | 'TODOS'): string {
+    const t = this.i18n.t().actividades;
+    const etiquetas: Record<CategoriaLugar | 'TODOS', string> = {
+      TODOS: t.todas,
+      GIMNASIO: t.gimnasio,
+      CALISTENIA: t.calistenia,
+      POLIDEPORTIVO: t.polideportivo,
+      PISCINA: t.piscina,
+      PING_PONG: t.pingPong,
+      PADEL: t.padel,
+      TENIS: t.tenis,
+      SKATE: t.skate,
+      ESCALADA: t.escalada,
+      OTRO: t.otro,
+    };
+    return etiquetas[cat];
+  }
+
   claveLugar(lugar: LugarDeportivo): string {
     if (lugar.tipoOrigen === 'OSM' && lugar.osmTipo && lugar.osmId) {
       return `OSM:${lugar.osmTipo}:${lugar.osmId}`;
@@ -151,6 +221,78 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       return `${lugar.tipoOrigen}:${lugar.id}`;
     }
     return `${lugar.tipoOrigen}:${lugar.osmId ?? 'SIN_ID'}:${lugar.latitud}:${lugar.longitud}:${lugar.nombre}`;
+  }
+
+  constructor() {
+    effect(() => {
+      if (this.sesionIniciada()) {
+        this.cargarGuardados();
+      } else {
+        this.guardados.set(new Set());
+      }
+    });
+  }
+
+  puedeGuardar(lugar: LugarDeportivo): boolean {
+    return lugar.tipoOrigen === 'OSM' && !!lugar.osmTipo && !!lugar.osmId;
+  }
+
+  estaGuardado(lugar: LugarDeportivo): boolean {
+    return this.guardados().has(this.claveLugar(lugar));
+  }
+
+  cargarGuardados(): void {
+    // shortcut: solo los 100 primeros guardados marcan «Guardado»; paginar si un usuario guarda más
+    this.misSitiosService.todos().subscribe({
+      next: (sitios) =>
+        this.guardados.set(
+          new Set(
+            sitios
+              .filter((s) => s.tipoReferencia === 'OSM' && s.osmTipo && s.osmId)
+              .map((s) => `OSM:${s.osmTipo}:${s.osmId}`),
+          ),
+        ),
+      error: () => this.guardados.set(new Set()),
+    });
+  }
+
+  guardarLugar(lugar: LugarDeportivo): void {
+    if (!lugar.osmTipo || !lugar.osmId || this.guardando() !== null) {
+      return;
+    }
+    const clave = this.claveLugar(lugar);
+    const textos = this.i18n.t().misSitios;
+    this.guardando.set(clave);
+    this.avisoGuardado.set(null);
+
+    this.misSitiosService
+      .guardar({ osmTipo: lugar.osmTipo, osmId: lugar.osmId, estado: 'FAVORITO' })
+      .subscribe({
+        next: () => {
+          this.marcarGuardado(clave);
+          this.avisoGuardado.set({ texto: textos.ok, error: false });
+        },
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 409) {
+            this.marcarGuardado(clave);
+            this.avisoGuardado.set({ texto: textos.yaGuardado, error: false });
+            return;
+          }
+          const porEstado: Record<number, string> = {
+            429: textos.errorLimite,
+            503: textos.errorOsm,
+            404: textos.errorNoExiste,
+          };
+          const texto = porEstado[err.status] ?? textos.errorGenerico;
+          this.avisoGuardado.set({ texto, error: true });
+          this.guardando.set(null);
+        },
+      });
+  }
+
+  private marcarGuardado(clave: string): void {
+    this.guardados.update((actuales) => new Set(actuales).add(clave));
+    this.guardando.set(null);
   }
 
   ngOnInit(): void {
@@ -405,7 +547,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       .set('radioKm', radioKm.toString());
 
     if (categoria && categoria !== 'TODOS') {
-      params = params.set('categoria', categoria);
+      params = params.set('actividad', categoria);
     }
 
     this.http.get<LugarExploracionDTO[]>('/api/explorar/lugares', { params }).subscribe({
@@ -417,6 +559,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             osmTipo: r.osmTipo ?? undefined,
             nombre: r.nombre,
             categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
+            actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
             tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
             direccion: r.direccion,
             latitud: r.latitud,
