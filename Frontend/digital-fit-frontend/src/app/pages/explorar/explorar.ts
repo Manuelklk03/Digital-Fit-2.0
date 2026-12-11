@@ -278,14 +278,12 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             this.avisoGuardado.set({ texto: textos.yaGuardado, error: false });
             return;
           }
-          const texto =
-            err.status === 429
-              ? textos.errorLimite
-              : err.status === 503
-                ? textos.errorOsm
-                : err.status === 404
-                  ? textos.errorNoExiste
-                  : textos.errorGenerico;
+          const porEstado: Record<number, string> = {
+            429: textos.errorLimite,
+            503: textos.errorOsm,
+            404: textos.errorNoExiste,
+          };
+          const texto = porEstado[err.status] ?? textos.errorGenerico;
           this.avisoGuardado.set({ texto, error: true });
           this.guardando.set(null);
         },

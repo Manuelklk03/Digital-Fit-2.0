@@ -400,5 +400,45 @@ describe('ExplorarComponent', () => {
       expect(component.avisoGuardado()?.error).toBe(true);
       expect(component.avisoGuardado()?.texto).toContain('Espera un momento');
     });
+
+    it.each([
+      [503, 'no responde'],
+      [404, 'ya no existe'],
+      [500, 'No se pudo guardar'],
+    ])('con un %i muestra un aviso de error', (status, fragmento) => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      vi.spyOn(TestBed.inject(MisSitiosService), 'guardar').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status })),
+      );
+
+      component.guardarLugar(lugarOsm);
+
+      expect(component.avisoGuardado()?.error).toBe(true);
+      expect(component.avisoGuardado()?.texto).toContain(fragmento);
+    });
+
+    it('carga los sitios ya guardados y descarta los avisos sin verificar', () => {
+      vi.spyOn(TestBed.inject(MisSitiosService), 'todos').mockReturnValue(
+        of([
+          { tipoReferencia: 'OSM', osmTipo: 'WAY', osmId: 77 },
+          { tipoReferencia: 'AVISO_SIN_VERIFICAR', osmTipo: null, osmId: null },
+        ] as MiSitio[]),
+      );
+
+      component.cargarGuardados();
+
+      expect(component.estaGuardado(lugarOsm)).toBe(true);
+      expect(component.guardados().size).toBe(1);
+    });
+
+    it('vacía los guardados si falla la carga', () => {
+      vi.spyOn(TestBed.inject(MisSitiosService), 'todos').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 500 })),
+      );
+
+      component.cargarGuardados();
+
+      expect(component.guardados().size).toBe(0);
+    });
   });
 });

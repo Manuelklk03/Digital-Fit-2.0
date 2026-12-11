@@ -58,4 +58,19 @@ describe('MisSitiosService', () => {
     expect(del.request.method).toBe('DELETE');
     del.flush(null);
   });
+
+  it('pide el contenido de todos los sitios y obtiene uno por id', () => {
+    let total = -1;
+    service.todos().subscribe((sitios) => (total = sitios.length));
+    const lista = http.expectOne((r) => r.url === '/api/mis-sitios');
+    expect(lista.request.params.get('size')).toBe('100');
+    lista.flush({ content: [{}, {}], page: 0, size: 100, totalElements: 2, totalPages: 1 });
+    expect(total).toBe(2);
+
+    service.obtener(9).subscribe();
+    const uno = http.expectOne('/api/mis-sitios/9');
+    expect(uno.request.method).toBe('GET');
+    expect(uno.request.withCredentials).toBe(true);
+    uno.flush({});
+  });
 });

@@ -410,6 +410,7 @@
 }
 
 .aviso-guardado {
+  display: block;
   min-height: 1.25rem;
   margin: 0 0 0.5rem;
   font-size: 0.875rem;
