@@ -249,7 +249,8 @@ Todos los endpoints de `/api/mis-sitios` requieren sesión autenticada (`JSESSIO
 |---|---|---|---|---|
 | `GET /api/mis-sitios` | `estado` (`FAVORITO \| HABITUAL \| PENDIENTE`, opcional), `page` (`0+`, def. `0`), `size` (`1..100`, def. `20`), `sort` (def. `fechaCreacion,desc`) | — | `200 OK` (`PaginaResponse<MiSitioOsmDTO>`) | `400` (`estado` inválido o `sort` fuera de `{fechaCreacion, fechaActualizacionOsm, nombreSnapshot, estado, id}`), `401` |
 | `GET /api/mis-sitios/{id}` | Path: `id` (`Long`) | — | `200 OK` (`MiSitioOsmDTO`) | `400`, `401`, `403` (ajeno), `404` (no existe) |
-| `POST /api/mis-sitios` | — | `CrearMiSitioOsmDTO` JSON | `201 Created` (`MiSitioOsmDTO`) | `400` (campos/enum inválidos), `401`, `404` (sitio OSM no encontrado en Overpass), `409` (ya guardado), `503` (Overpass no disponible) |
+| `POST /api/mis-sitios` | — | `CrearMiSitioOsmDTO` JSON (`osmTipo`+`osmId` o `avisoId`) | `201 Created` (`MiSitioOsmDTO`) | `400` (campos/enum inválidos o mezcla OSM+aviso), `401`, `404` (sitio OSM o aviso no encontrado), `409` (ya guardado), `429` (`Retry-After`, límite por usuario), `503` (Overpass no disponible) |
+| `POST /api/mis-sitios/{id}/refrescar` | Path: `id` (`Long`) | — | `200 OK` (`MiSitioOsmDTO`) | `401`, `403` (ajeno), `404` (no existe), `429` (`Retry-After`, límite por usuario) |
 | `PUT /api/mis-sitios/{id}` | Path: `id` (`Long`) | `ActualizarMiSitioOsmDTO` JSON | `200 OK` (`MiSitioOsmDTO`) | `400` (campos/enum inválidos), `401`, `403` (ajeno), `404` (no existe) |
 | `DELETE /api/mis-sitios/{id}` | Path: `id` (`Long`) | — | `204 No Content` | `400`, `401`, `403` (ajeno), `404` (no existe) |
 
@@ -264,8 +265,16 @@ Todos los endpoints de `/api/mis-sitios` requieren sesión autenticada (`JSESSIO
   "notaPrivada": "Pistas cubiertas y buen vestuario"
 }
 ```
-- `osmTipo`: obligatorio (`"NODE" | "WAY" | "RELATION"`).
-- `osmId`: obligatorio, entero positivo (`> 0`).
+O bien para guardar un aviso sin verificar (sin inventar `osmId`):
+```json
+{
+  "avisoId": 15,
+  "estado": "PENDIENTE",
+  "notaPrivada": "Comprobar si ya existe en OSM"
+}
+```
+- Referencia de origen (mutuamente excluyente): bien pareja `osmTipo` (`"NODE" | "WAY" | "RELATION"`) + `osmId` (`> 0`), bien `avisoId` (`> 0`). Rechaza con `400` si faltan ambos o se mezclan.
+- Límite de abuso por usuario: máximo `10` peticiones cada `60` segundos en `POST /api/mis-sitios` y `POST /api/mis-sitios/{id}/refrescar` (comprobado antes de esperar el rate limit global de Overpass; devuelve `429` con cabecera `Retry-After`).
 - `estado`: obligatorio (`"FAVORITO" | "HABITUAL" | "PENDIENTE"`).
 - `notaPrivada`: opcional, máximo `1000` caracteres (espacios extremos recortados; cadena vacía se guarda como `null`).
 - El cliente **no** envía `usuarioId` ni datos de instantánea (`nombre`, coordenadas, dirección, actividades, acceso).
@@ -285,8 +294,13 @@ Todos los endpoints de `/api/mis-sitios` requieren sesión autenticada (`JSESSIO
 ```json
 {
   "id": 7,
+  "tipoReferencia": "OSM",
+  "verificado": true,
+  "marca": null,
   "osmTipo": "WAY",
   "osmId": 123456789,
+  "avisoId": null,
+  "estadoAviso": null,
   "estado": "FAVORITO",
   "notaPrivada": "Pistas cubiertas y buen vestuario",
   "nombre": "Club Padel Turia",
@@ -295,21 +309,53 @@ Todos los endpoints de `/api/mis-sitios` requieren sesión autenticada (`JSESSIO
   "direccion": "Calle Mayor 12, Valencia",
   "actividades": ["PADEL", "POLIDEPORTIVO"],
   "acceso": "private",
+  "referenciaObsoleta": false,
+  "motivoObsolescencia": null,
   "fechaActualizacionOsm": "2026-12-07T01:55:12",
   "fechaCreacion": "2026-12-07T01:55:12"
 }
 ```
+- Si se guardó desde un aviso: `tipoReferencia = "AVISO_SIN_VERIFICAR"`, `verificado = false`, `marca = "Sin verificar"`, `osmTipo = null`, `osmId = null`, `avisoId = <id>`.
+- **Referencia obsoleta (`POST /api/mis-sitios/{id}/refrescar`):** si OSM retiró el sitio (404), Overpass no responde (503) o el aviso fue rechazado/retirado, el servidor **conserva la última instantánea conocida**, activa `referenciaObsoleta = true` con `motivoObsolescencia` y permite seguir consultándolo y borrándolo con `DELETE`.
 
 #### 4. Errores (`ProblemDetail` RFC 7807)
 
 | Código HTTP | `type` | Motivo |
 |---|---|---|
-| `400 Bad Request` | `urn:problem-type:validacion-datos` / `argumento-invalido` | `osmTipo`/`osmId`/`estado` nulos o inválidos, `osmId <= 0`, `notaPrivada > 1000`, `sort` no permitido o JSON ilegible. |
+| `400 Bad Request` | `urn:problem-type:validacion-datos` / `argumento-invalido` | `osmTipo`/`osmId`/`avisoId`/`estado` nulos, inválidos o mezclados, `osmId <= 0`, `notaPrivada > 1000`, `sort` no permitido o JSON ilegible. |
 | `401 Unauthorized` | (Spring Security EntryPoint) | Petición sin sesión autenticada. |
-| `403 Forbidden` | `urn:problem-type:operacion-no-permitida` | El registro `id` pertenece a otro usuario (ni se lee ni se modifica ni se borra), o falta/es inválido el token CSRF. |
-| `404 Not Found` | `urn:problem-type:recurso-no-encontrado` | El `id` en `/api/mis-sitios/{id}` no existe, o en `POST` el objeto `(osmTipo, osmId)` no existe / no es deportivo válido en Overpass. |
-| `409 Conflict` | `urn:problem-type:recurso-duplicado` | El usuario ya tiene guardado `(osmTipo, osmId)` (tanto en comprobación previa como por concurrencia sobre `uk_mis_sitios_usuario_osm`). |
+| `403 Forbidden` | `urn:problem-type:operacion-no-permitida` | El registro `id` pertenece a otro usuario (ni se lee ni se modifica ni se borra ni se refresca), o falta/es inválido el token CSRF. |
+| `404 Not Found` | `urn:problem-type:recurso-no-encontrado` | El `id` en `/api/mis-sitios/{id}` no existe, o en `POST` el objeto `(osmTipo, osmId)` o `avisoId` no existe. |
+| `409 Conflict` | `urn:problem-type:recurso-duplicado` | El usuario ya tiene guardado `(osmTipo, osmId)` o `avisoId`. |
+| `429 Too Many Requests` | `urn:problem-type:demasiadas-peticiones` | El usuario superó el límite de peticiones sobre `/api/mis-sitios` antes de alcanzar Overpass (incluye cabecera `Retry-After`). |
 | `503 Service Unavailable` | `urn:problem-type:servicio-externo-no-disponible` | Overpass API no respondió, agotó el tiempo de espera o devolvió error HTTP al verificar el sitio en `POST`. |
+
+### Contrato cerrado de «Avisos de sitios sin verificar» (`/api/avisos-sitios` y `/api/admin/avisos-sitios`) — 8.M4
+
+Implementado en backend con la migración `V8__avisos_sitios_sin_verificar.sql` (tablas `avisos_sitios`, `reportes_abuso_aviso` y extensión de `mis_sitios_osm`). Los avisos tienen identidad y ciclo de vida propios, **nunca** se mezclan en `GET /api/explorar/lugares` ni inventan un `osmId` ficticio.
+
+#### 1. Rutas públicas y de usuario (`/api/avisos-sitios`)
+
+| Método y ruta | Acceso | Parámetros / Entrada | Respuesta éxito | Errores posibles (`ProblemDetail`) |
+|---|---|---|---|---|
+| `GET /api/avisos-sitios` | Público (`permitAll`) | `lat` (`Double`), `lon` (`Double`), `radioKm` (`0..20.0`, def. `5.0`), `actividad` (`String`), `page`, `size`, `sort` | `200 OK` (`PaginaResponse<AvisoSitioPublicoDTO>`) | `400` (`lat`/`lon` incompletos, coordenadas fuera de rango, `actividad` no admitida o `sort` inválido) |
+| `GET /api/avisos-sitios/{id}` | Público (`permitAll`) | Path: `id` numérico | `200 OK` (`AvisoSitioPublicoDTO`) | `404` (no existe o fue `RECHAZADO`) |
+| `GET /api/avisos-sitios/mios` | Autenticado | `page`, `size`, `sort` | `200 OK` (`PaginaResponse<MiAvisoSitioDTO>`) | `401` |
+| `POST /api/avisos-sitios` | Autenticado + CSRF | `CrearAvisoSitioDTO` JSON | `201 Created` (`MiAvisoSitioDTO`) | `400` (campos/coordenadas/actividad inválidos), `401`, `409` (aviso duplicado <= 100 m), `429` (frecuencia o máx. avisos abiertos) |
+| `DELETE /api/avisos-sitios/{id}` | Autor + CSRF | Path: `id` numérico | `204 No Content` | `400` (ya moderado/en revisión), `401`, `403` (no es autor), `404` |
+| `POST /api/avisos-sitios/{id}/reportar` | Autenticado + CSRF | `ReportarAbusoAvisoDTO` (`motivo` 5..300) | `201 Created` | `400` (aviso cerrado o motivo inválido), `401`, `404`, `409` (ya reportado por este usuario), `429` |
+
+- **Campos mínimos de entrada (`CrearAvisoSitioDTO`):** `nombre` (3..120), `actividad` (mismos códigos estables de `/api/explorar` excepto `TODOS`/`JUEGOS_MESA`), `latitud` (-90..90), `longitud` (-180..180); opcionales: `direccionAproximada` (max 255) y `notaAutor` (max 500, **privada para moderación**).
+- **Respuesta pública (`AvisoSitioPublicoDTO`):** siempre incluye `tipoOrigen: "AVISO_SIN_VERIFICAR"`, `marca: "Sin verificar"` (en `SIN_VERIFICAR` / `EN_REVISION`), `verificado: false` y `osmResueltoTipo`/`osmResueltoId` nulos mientras no exista resolución OSM. **Nunca** expone `autorUsername` ni `notaAutor`.
+- **Límites de abuso:** máximo `5` avisos en `600` segundos por usuario (`429` con `Retry-After`), máximo `5` avisos abiertos simultáneos (`SIN_VERIFICAR` o `EN_REVISION`) por usuario (`429`), detección automática de duplicado en `<= 100 m` por actividad o nombre normalizado (`409`), y máximo `10` reportes de abuso cada `600` segundos (`429`, único por usuario y aviso).
+
+#### 2. Rutas de moderación (`/api/admin/avisos-sitios`) — Solo `ADMIN`
+
+| Método y ruta | Parámetros / Entrada | Respuesta éxito | Comportamiento y reglas |
+|---|---|---|---|
+| `GET /api/admin/avisos-sitios` | `estado`, `soloReportados` (`boolean`), `page`, `size`, `sort` | `200 OK` (`PaginaResponse<AvisoSitioAdminDTO>`) | Expone `autorUsername`, `notaAutor`, `moderadoPorUsername`, `comentarioModeracion`, `totalReportesAbuso`. |
+| `GET /api/admin/avisos-sitios/{id}` | Path: `id` numérico | `200 OK` (`AvisoSitioAdminDTO`) | Incluye avisos rechazados y duplicados. |
+| `PUT /api/admin/avisos-sitios/{id}/moderar` | `ModerarAvisoSitioDTO` JSON | `200 OK` (`AvisoSitioAdminDTO`) | Acciones: `EN_REVISION` (admite `notaOsmUrl`, sigue «Sin verificar»), `APROBAR` (exige `osmTipo`+`osmId` verificados en Overpass, pasa a `RESUELTO` y enlaza guardados en `mis_sitios_osm` sin sobrescribir conflictos), `RECHAZAR` (exige `comentarioModeracion`, retira de lista pública, conserva registro interno y marca guardados con `referenciaObsoleta = true`) y `MARCAR_DUPLICADO` (exige `avisoDuplicadoDeId` o `osmTipo`+`osmId`, pasa a `DUPLICADO` y fusiona guardados sin pérdida). |
 
 **Contratos siguientes, pendientes de implementación y revisión antes de crear tablas:**
 
@@ -343,6 +389,7 @@ Manuel quiere estudiar **UUID** para enlaces públicos y futuros clientes sin ex
 - **i18n:** las cuatro lenguas existentes son español, valenciano (`ca`), inglés y francés. Traducir nombres de navegación, estados, filtros y errores; conservar nombres propios OSM. Revisar foco, contraste, teclado y movimiento reducido en ambas disposiciones.
 - **E2E:** existe la suite [`e2e/`](../e2e/) con rutas actuales; inventariar pruebas y enlaces antes de sustituir rutas, actualizar recorridos y comprobar alias mientras estén activos.
 - **Publicación y revisión:** Manuel quiere una salida pública conjunta, precedida por pruebas con él y dos o tres personas nuevas, auditoría de código, pruebas de permisos, privacidad y recuperación, y una revisión externa si se organiza. La skill `codex-security:deep-security-scan` está disponible para una auditoría posterior; **no se ha ejecutado**. Ningún hallazgo se declara resuelto sin comprobar la corrección.
+- **Límites conocidos del módulo de avisos (revisión de Codex, 2026-12-11):** (1) el máximo de avisos abiertos y la detección de duplicados cercanos comprueban y luego insertan sin bloqueo, así que dos altas simultáneas del mismo usuario pueden superar el tope por poco; el limitador por usuario lo acota y la instancia es única. (2) `V8` encadena `ON DELETE CASCADE` en los avisos del autor con `ON DELETE SET NULL` en `mis_sitios_osm.aviso_sitio_id` y un `CHECK` que exige otra referencia: borrar un usuario cuyo aviso guardó otra persona fallaría. Hoy no existe borrado de cuenta; debe resolverse en 8.S2 (por ejemplo anonimizando el autor en lugar de borrar el aviso). (3) Guardar un aviso mientras se modera puede quedar asociado a un aviso ya cerrado. Corregidos en el mismo cambio: refrescar relee el sitio tras la llamada externa para no pisar cambios del usuario, y el limitador purga claves inactivas.
 
 ## 7. Plan propuesto y comprobación
 
@@ -375,11 +422,11 @@ Dependencias: 8.M1 alimenta 8.M2 y los filtros de 8.M3; 8.S1 precede a cualquier
 |---|---|
 | Cobertura OSM | 8.M1 completada: ampliación gradual, sin filtro de juegos de mesa. Implementación de filtros pendiente de 8.M2 y 8.M3. |
 | Navegación | Manuel pidió comparar tres estructuras visuales; ninguna está elegida. |
-| Avisos de sitios | Definir moderación, límites de abuso y cuándo una nota OSM aporta valor; validar contra normas OSM antes de integrar. |
+| Avisos de sitios | Contrato cerrado e implementado en `8.M4` (`V8__avisos_sitios_sin_verificar.sql`, límites de abuso, reportes, duplicados y moderación). Pendiente integración visual en `8.M5` (Claude). |
 | Identificadores | Diseñar UUID público o migración interna a partir de casos reales y compatibilidad con rutas legadas. |
 | Autenticación | Estudiar si web/móvil necesitan sesiones, tokens o modelos distintos. No se presupone refresh token. |
 | Retos y puntos | Concretar reglas al corregir actividades, anonimización al borrar cuenta y elegibilidad de clasificaciones. |
 | Datos legados | Inventariar relaciones y mantener modo lectura; ninguna eliminación aprobada. |
 | Auditoría externa | Manuel la desea antes de publicar; alcance y disponibilidad aún sin confirmar. |
 
-**Punto de parada actual:** 8.M1 completada y contrato OSM de 8.M2 cerrado e implementado en el backend (`feature/osm-contracts`). La propuesta del modelo `mis_sitios_osm` queda redactada sin crear migraciones ni modificar tablas legadas a la espera de aprobación de Manuel. El relevo de contrato OSM queda libre para Claude (`8.M4`).
+**Punto de parada actual:** `8.M1`, `8.M3` (`/api/explorar`) y `8.M4` (`/api/mis-sitios`, `/api/avisos-sitios`, `/api/admin/avisos-sitios` y límites por usuario) completados en el backend. Queda libre el relevo **`8.M5`** en `docs/HANDOFF.md` para que Claude conecte Explorar, «Mis sitios» y los avisos «Sin verificar» en el frontend.

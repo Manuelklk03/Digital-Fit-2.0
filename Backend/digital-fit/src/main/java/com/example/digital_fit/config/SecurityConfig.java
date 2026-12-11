@@ -73,6 +73,10 @@ public class SecurityConfig {
                         // Rutas públicas de exploración geográfica y geocodificación (D10 / P11)
                         .requestMatchers("/api/explorar/**").permitAll()
 
+                        // Avisos de sitios sin verificar: lectura pública visible para todos; /mios y mutaciones requieren sesión
+                        .requestMatchers("/api/avisos-sitios/mios").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/avisos-sitios", "/api/avisos-sitios/{id:[0-9]+}").permitAll()
+
                         // Healthcheck de Docker/Compose: solo {"status":"UP"}, sin detalles
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 

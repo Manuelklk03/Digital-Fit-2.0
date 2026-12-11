@@ -13,12 +13,18 @@ import org.junit.jupiter.api.Test;
 
 import com.example.digital_fit.dto.CentroPrivado.CrearCentroPrivadoDTO;
 import com.example.digital_fit.dto.Entrenamientos.CrearEntrenamientoUsuario;
+import com.example.digital_fit.dto.Explorar.CrearAvisoSitioDTO;
+import com.example.digital_fit.dto.Explorar.ModerarAvisoSitioDTO;
+import com.example.digital_fit.dto.Explorar.ReportarAbusoAvisoDTO;
 import com.example.digital_fit.dto.LugarPublico.CrearLugarPublicoDTO;
 import com.example.digital_fit.dto.Valoracion.CrearValoracionDTO;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
 import com.example.digital_fit.model.CentroPrivado.CentroPrivadoUsuario;
 import com.example.digital_fit.model.Entrenamientos.EntrenamientoBase;
 import com.example.digital_fit.model.Entrenamientos.EntrenamientoUsuario;
+import com.example.digital_fit.model.Explorar.AvisoSitio;
+import com.example.digital_fit.model.Explorar.MiSitioOsm;
+import com.example.digital_fit.model.Explorar.ReporteAbusoAviso;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoUsuario;
 import com.example.digital_fit.model.Valoracion.Valoracion;
@@ -92,5 +98,25 @@ class LongitudCamposDtoVsEsquemaTest {
         valKo.setComentario(texto1501);
         Set<ConstraintViolation<CrearValoracionDTO>> violacionesKo = validator.validate(valKo);
         assertFalse(violacionesKo.isEmpty(), "1501 caracteres debe violar @Size(max=1500)");
+    }
+
+    @Test
+    @DisplayName("Longitudes de AvisoSitio, ReporteAbusoAviso y MiSitioOsm coinciden con sus DTOs y V8")
+    void testLongitudesAvisosYReportesCoincidenConDtos() throws NoSuchFieldException {
+        assertEquals(120, getColumnLength(AvisoSitio.class, "nombre"));
+        assertEquals(120, getDtoMaxSize(CrearAvisoSitioDTO.class, "nombre"));
+        assertEquals(32, getColumnLength(AvisoSitio.class, "actividad"));
+        assertEquals(32, getDtoMaxSize(CrearAvisoSitioDTO.class, "actividad"));
+        assertEquals(255, getColumnLength(AvisoSitio.class, "direccionAproximada"));
+        assertEquals(255, getDtoMaxSize(CrearAvisoSitioDTO.class, "direccionAproximada"));
+        assertEquals(500, getColumnLength(AvisoSitio.class, "notaAutor"));
+        assertEquals(500, getDtoMaxSize(CrearAvisoSitioDTO.class, "notaAutor"));
+        assertEquals(500, getColumnLength(AvisoSitio.class, "notaOsmUrl"));
+        assertEquals(500, getDtoMaxSize(ModerarAvisoSitioDTO.class, "notaOsmUrl"));
+        assertEquals(500, getColumnLength(AvisoSitio.class, "comentarioModeracion"));
+        assertEquals(500, getDtoMaxSize(ModerarAvisoSitioDTO.class, "comentarioModeracion"));
+        assertEquals(300, getColumnLength(ReporteAbusoAviso.class, "motivo"));
+        assertEquals(300, getDtoMaxSize(ReportarAbusoAvisoDTO.class, "motivo"));
+        assertEquals(255, getColumnLength(MiSitioOsm.class, "motivoObsolescencia"));
     }
 }

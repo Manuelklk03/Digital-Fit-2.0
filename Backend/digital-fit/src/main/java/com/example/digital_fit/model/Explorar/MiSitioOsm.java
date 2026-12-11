@@ -30,7 +30,7 @@ import lombok.ToString;
  * junto con su estado personal, nota privada e instantánea mínima servida desde el backend.
  */
 @Data
-@ToString(exclude = "usuario")
+@ToString(exclude = { "usuario", "avisoSitio" })
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -41,6 +41,10 @@ import lombok.ToString;
                 @UniqueConstraint(
                         name = "uk_mis_sitios_usuario_osm",
                         columnNames = { "usuario_id", "osm_tipo", "osm_id" }
+                ),
+                @UniqueConstraint(
+                        name = "uk_mis_sitios_usuario_aviso",
+                        columnNames = { "usuario_id", "aviso_sitio_id" }
                 )
         }
 )
@@ -55,11 +59,22 @@ public class MiSitioOsm {
     private Usuario usuario;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "osm_tipo", nullable = false, length = 16)
+    @Column(name = "osm_tipo", nullable = true, length = 16)
     private TipoElementoOsm osmTipo;
 
-    @Column(name = "osm_id", nullable = false)
+    @Column(name = "osm_id", nullable = true)
     private Long osmId;
+
+    @ManyToOne
+    @JoinColumn(name = "aviso_sitio_id")
+    private AvisoSitio avisoSitio;
+
+    @Builder.Default
+    @Column(name = "referencia_obsoleta", nullable = false)
+    private boolean referenciaObsoleta = false;
+
+    @Column(name = "motivo_obsolescencia", length = 255)
+    private String motivoObsolescencia;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)

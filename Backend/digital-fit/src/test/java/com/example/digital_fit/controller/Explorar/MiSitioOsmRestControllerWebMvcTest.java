@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,6 +34,7 @@ import com.example.digital_fit.dto.Explorar.ActualizarMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.CrearMiSitioOsmDTO;
 import com.example.digital_fit.dto.Explorar.MiSitioOsmDTO;
 import com.example.digital_fit.dto.comun.PaginaResponse;
+import com.example.digital_fit.exception.DemasiadasPeticionesException;
 import com.example.digital_fit.exception.ErrorArgumentoException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.exception.RecursoDuplicadoException;
@@ -269,5 +271,48 @@ class MiSitioOsmRestControllerWebMvcTest {
                 .andExpect(status().isNoContent());
 
         verify(miSitioOsmService).eliminar(7L, "usuario1");
+    }
+
+    @Test
+    void rateLimitYReferenciaObsoletaYGuardarAvisoFuncionanEnWebMvc() throws Exception {
+        mockMvc.perform(post("/api/mis-sitios/7/refrescar").with(csrf()))
+                .andExpect(status().isUnauthorized());
+
+        when(miSitioOsmService.guardar(any(CrearMiSitioOsmDTO.class), eq("usuario1")))
+                .thenThrow(new DemasiadasPeticionesException("Demasiadas peticiones en Mis sitios", 45L));
+
+        mockMvc.perform(post("/api/mis-sitios")
+                        .with(user("usuario1").roles("USER"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"osmTipo":"WAY","osmId":123456,"estado":"FAVORITO"}
+                                """))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "45"))
+                .andExpect(jsonPath("$.type").value("urn:problem-type:demasiadas-peticiones"));
+
+        // No permite mezclar referencia OSM y avisoId en el mismo payload
+        mockMvc.perform(post("/api/mis-sitios")
+                        .with(user("usuario1").roles("USER"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"osmTipo":"WAY","osmId":123,"avisoId":5,"estado":"FAVORITO"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value("urn:problem-type:validacion-datos"));
+
+        MiSitioOsmDTO obsoleto = crearDtoRespuesta(EstadoMiSitio.FAVORITO, null);
+        obsoleto.setReferenciaObsoleta(true);
+        obsoleto.setMotivoObsolescencia("El sitio ya no aparece en OpenStreetMap");
+        when(miSitioOsmService.refrescar(7L, "usuario1")).thenReturn(obsoleto);
+
+        mockMvc.perform(post("/api/mis-sitios/7/refrescar")
+                        .with(user("usuario1").roles("USER"))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.referenciaObsoleta").value(true))
+                .andExpect(jsonPath("$.motivoObsolescencia").value("El sitio ya no aparece en OpenStreetMap"));
     }
 }
