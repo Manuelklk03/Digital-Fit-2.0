@@ -33,6 +33,8 @@ import {
 import { I18nService } from '../../i18n/i18n.service';
 import { AvisosZonaComponent } from './avisos-zona';
 import { ExplorarEstadoService, VistaExplorar } from '../../services/explorar-estado';
+import { GeocodificacionService } from '../../services/geocodificacion/geocodificacion-service';
+import { ResultadoGeocodificacion } from '../../models/lugar';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
@@ -148,6 +150,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   private authService = inject(AuthService);
   private readonly recuerdo = inject(ExplorarEstadoService);
   private readonly injector = inject(Injector);
+  private readonly geocodificacion = inject(GeocodificacionService);
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
@@ -177,6 +180,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     const seleccionado = this.lugarSeleccionado();
     return seleccionado ? this.claveLugar(seleccionado) : null;
   });
+  readonly direccionTexto = signal('');
+  readonly buscandoDireccion = signal(false);
+  readonly resultadosDireccion = signal<ResultadoGeocodificacion[]>([]);
+  readonly mensajeDireccion = signal<string | null>(null);
   readonly cargando = signal(true);
   readonly geolocalizando = signal(false);
   readonly mostrarBotonZona = signal(false);
@@ -661,6 +668,45 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       { timeout: 8000, enableHighAccuracy: true },
     );
+  }
+
+  buscarDireccion(): void {
+    const t = this.i18n.t().direccionExplorar;
+    const texto = this.direccionTexto().trim();
+    this.resultadosDireccion.set([]);
+    if (texto.length < 3) {
+      this.mensajeDireccion.set(t.corto);
+      return;
+    }
+    this.buscandoDireccion.set(true);
+    this.mensajeDireccion.set(null);
+    this.geocodificacion.buscar(texto).subscribe({
+      next: (resultados) => {
+        const validos = (resultados ?? []).filter(
+          (r) => Number.isFinite(r.latitud) && Number.isFinite(r.longitud),
+        );
+        this.buscandoDireccion.set(false);
+        this.resultadosDireccion.set(validos);
+        this.mensajeDireccion.set(validos.length === 0 ? t.sinResultados : null);
+      },
+      error: () => {
+        this.buscandoDireccion.set(false);
+        this.mensajeDireccion.set(t.error);
+      },
+    });
+  }
+
+  elegirDireccion(resultado: ResultadoGeocodificacion): void {
+    this.resultadosDireccion.set([]);
+    this.irAZona(resultado.latitud, resultado.longitud);
+  }
+
+  /** Centra el mapa en un punto y trae los sitios y avisos de esa zona. */
+  irAZona(lat: number, lon: number): void {
+    this.map?.flyTo([lat, lon], 14);
+    this.recalcularDistancias(lat, lon);
+    this.buscarLugaresEnBackend(lat, lon, this.radioFiltroKm(), this.categoriaFiltro());
+    this.mostrarBotonZona.set(false);
   }
 
   buscarEnEstaZona(): void {

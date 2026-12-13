@@ -45,6 +45,40 @@
       </div>
     </div>
 
+    <form class="fila-direccion" (ngSubmit)="buscarDireccion()">
+      <input
+        df-input
+        type="search"
+        name="direccion"
+        [ngModel]="direccionTexto()"
+        (ngModelChange)="direccionTexto.set($event)"
+        [placeholder]="i18n.t().direccionExplorar.placeholder"
+        [attr.aria-label]="i18n.t().direccionExplorar.etiqueta"
+      />
+      <button
+        df-button
+        variant="secondary"
+        type="submit"
+        [loading]="buscandoDireccion()"
+        [disabled]="buscandoDireccion()"
+      >
+        {{ i18n.t().direccionExplorar.buscar }}
+      </button>
+    </form>
+    <output class="mensaje-direccion" aria-live="polite">{{ mensajeDireccion() }}</output>
+    @if (resultadosDireccion().length > 0) {
+      <ul
+        class="resultados-direccion"
+        [attr.aria-label]="i18n.t().direccionExplorar.resultadosAria"
+      >
+        @for (r of resultadosDireccion(); track r.latitud + ',' + r.longitud) {
+          <li>
+            <button type="button" (click)="elegirDireccion(r)">{{ r.direccionCompleta }}</button>
+          </li>
+        }
+      </ul>
+    }
+
     @if (mensajeErrorUbicacion(); as mensaje) {
       <div class="alerta-error" role="alert">
         <span>{{ mensaje }}</span>

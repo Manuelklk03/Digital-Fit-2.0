@@ -547,3 +547,45 @@
   color: var(--df-primary);
   font-weight: 600;
 }
+
+.fila-direccion {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fila-direccion input {
+  flex: 1;
+}
+
+.mensaje-direccion {
+  display: block;
+  margin-top: 4px;
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+
+.resultados-direccion {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.resultados-direccion button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--df-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultados-direccion button:hover,
+.resultados-direccion button:focus-visible {
+  background-color: var(--df-surface-hover);
+}
