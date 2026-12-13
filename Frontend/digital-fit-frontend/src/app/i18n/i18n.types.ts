@@ -205,8 +205,16 @@ export interface DiccionarioTraduccion {
     descripcion: string;
     navegacion: string;
     explorar: string;
+    explorarDetalle: string;
     rutina: string;
+    rutinaDetalle: string;
     progreso: string;
+    progresoDetalle: string;
+    hecho: string;
+    pendiente: string;
+    /** Lleva los marcadores `{hechos}` y `{total}`. */
+    avance: string;
+    completada: string;
     omitir: string;
     mostrar: string;
     recuperable: string;

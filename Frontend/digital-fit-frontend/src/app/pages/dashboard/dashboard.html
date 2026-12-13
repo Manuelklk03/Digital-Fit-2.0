@@ -4,6 +4,7 @@
 
 <main class="dashboard-contenido" id="contenido-principal">
   <h1>{{ t.titulo }}</h1>
+  <div class="df-greca dashboard-greca" aria-hidden="true"></div>
 
   @if (usuarioDisponible()) {
     <section class="dashboard-guia" aria-labelledby="dashboard-guia-titulo">
@@ -20,19 +21,31 @@
       </div>
       <div id="dashboard-guia-contenido" [hidden]="!mostrarGuia()">
         <p>{{ g.descripcion }}</p>
+        <div class="dashboard-guia-avance">
+          <progress [max]="pasos().length" [value]="pasosHechos()" [attr.aria-label]="avance()">
+            {{ avance() }}
+          </progress>
+          <span>{{ avance() }}</span>
+        </div>
         <nav [attr.aria-label]="g.navegacion">
-          <ol>
-            <li>
-              <a routerLink="/explorar">{{ g.explorar }}</a>
-            </li>
-            <li>
-              <a routerLink="/entrenamientos">{{ g.rutina }}</a>
-            </li>
-            <li>
-              <a routerLink="/progreso">{{ g.progreso }}</a>
-            </li>
+          <ol class="guia-pasos">
+            @for (paso of pasos(); track paso.id) {
+              <li [class.hecho]="paso.hecho">
+                <a [routerLink]="paso.ruta" class="guia-paso">
+                  <span class="guia-paso-marca" aria-hidden="true"></span>
+                  <span class="guia-paso-texto">
+                    <span class="guia-paso-titulo">{{ paso.titulo }}</span>
+                    <span class="guia-paso-detalle">{{ paso.detalle }}</span>
+                  </span>
+                  <span class="guia-paso-estado">{{ paso.hecho ? g.hecho : g.pendiente }}</span>
+                </a>
+              </li>
+            }
           </ol>
         </nav>
+        @if (pasosHechos() === pasos().length) {
+          <p class="dashboard-guia-completada" role="status">{{ g.completada }}</p>
+        }
         <p class="dashboard-guia-nota">{{ g.recuperable }}</p>
       </div>
     </section>

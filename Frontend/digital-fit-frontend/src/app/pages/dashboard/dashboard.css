@@ -12,7 +12,18 @@
 }
 
 .dashboard-contenido h1 {
-  margin: 0 0 var(--df-space-xl);
+  margin: 0 0 var(--df-space-md);
+  font-family: var(--df-font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dashboard-greca {
+  height: 12px;
+  margin-bottom: var(--df-space-xl);
+  opacity: 0.85;
 }
 
 .dashboard-guia {
@@ -67,6 +78,120 @@
 }
 .dashboard-guia-nota {
   margin-bottom: 0;
+}
+
+/* Barra de avance: <progress> nativo, con el cobre como relleno. */
+.dashboard-guia-avance {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-md);
+  margin-bottom: var(--df-space-md);
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-guia-avance progress {
+  flex: 1 1 auto;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--df-radius-full);
+  background-color: var(--df-surface-active);
+  overflow: hidden;
+}
+.dashboard-guia-avance progress::-webkit-progress-bar {
+  background-color: var(--df-surface-active);
+}
+.dashboard-guia-avance progress::-webkit-progress-value {
+  background-color: var(--df-primary);
+  transition: width var(--df-transition-normal);
+}
+.dashboard-guia-avance progress::-moz-progress-bar {
+  background-color: var(--df-primary);
+}
+
+/* Pasos: cada fila entera es el enlace. El estado va en texto, no solo en color. */
+.dashboard-guia ol.guia-pasos {
+  display: grid;
+  gap: var(--df-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-guia a.guia-paso {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-md);
+  min-height: 56px;
+  padding: var(--df-space-sm) var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-md);
+  background-color: var(--df-bg);
+  text-decoration: none;
+  transition:
+    border-color var(--df-transition-fast),
+    background-color var(--df-transition-fast);
+}
+.dashboard-guia a.guia-paso:hover {
+  border-color: var(--df-primary);
+  background-color: var(--df-surface-hover);
+}
+.guia-paso-marca {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--df-text-subtle);
+  border-radius: var(--df-radius-full);
+}
+.hecho .guia-paso-marca {
+  border-color: var(--df-primary);
+  background-color: var(--df-primary);
+  /* El paso hecho cambia el círculo vacío por un laurel de cobre (máscara sobre el color). */
+  -webkit-mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
+  mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
+  border-width: 0;
+}
+.guia-paso-texto {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.guia-paso-titulo {
+  font-weight: 600;
+}
+.hecho .guia-paso-titulo {
+  color: var(--df-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--df-text-subtle);
+}
+.guia-paso-detalle {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+.guia-paso-estado {
+  flex: 0 0 auto;
+  color: var(--df-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hecho .guia-paso-estado {
+  color: var(--df-primary);
+}
+.dashboard-guia-completada {
+  margin: var(--df-space-md) 0 0;
+  color: var(--df-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-guia-avance progress::-webkit-progress-value,
+  .dashboard-guia a.guia-paso {
+    transition: none;
+  }
 }
 
 .dashboard-acciones h2 {

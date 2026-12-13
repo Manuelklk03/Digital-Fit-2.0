@@ -6,6 +6,7 @@ import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 export class GuiaInicialService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly cambios = signal(new Map<string, boolean>());
+  private readonly progresoVistoPor = signal(new Map<string, boolean>());
 
   estaVisible(username: string): boolean {
     const actual = this.cambios().get(username);
@@ -31,7 +32,35 @@ export class GuiaInicialService {
     }
   }
 
+  /** Si la persona ya abrió Progreso: es el único paso de la guía que no se deduce de la API. */
+  progresoVisto(username: string): boolean {
+    const actual = this.progresoVistoPor().get(username);
+    if (actual !== undefined) return actual;
+    if (!isPlatformBrowser(this.platformId)) return false;
+
+    try {
+      return localStorage.getItem(this.clavePasoProgreso(username)) === 'visto';
+    } catch {
+      return false;
+    }
+  }
+
+  marcarProgresoVisto(username: string): void {
+    this.progresoVistoPor.update((anteriores) => new Map(anteriores).set(username, true));
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    try {
+      localStorage.setItem(this.clavePasoProgreso(username), 'visto');
+    } catch {
+      // Sin almacenamiento, el paso queda marcado mientras dure la pestaña.
+    }
+  }
+
   private clave(username: string): string {
     return `digitalfit_guia_inicial_v1:${encodeURIComponent(username)}`;
+  }
+
+  private clavePasoProgreso(username: string): string {
+    return `digitalfit_guia_progreso_v1:${encodeURIComponent(username)}`;
   }
 }
