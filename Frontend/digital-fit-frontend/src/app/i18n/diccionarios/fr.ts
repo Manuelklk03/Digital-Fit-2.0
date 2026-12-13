@@ -359,6 +359,16 @@ export const diccionarioFr: DiccionarioTraduccion = {
     ubicacionNoDisponible:
       'Impossible de déterminer votre position. Réessayez ou déplacez la carte vers votre zone.',
   },
+  direccionExplorar: {
+    etiqueta: 'Chercher une adresse',
+    placeholder: 'Rue, numéro et ville',
+    buscar: "Chercher l'adresse",
+    buscando: 'Recherche…',
+    sinResultados: 'Cette adresse est introuvable.',
+    error: "L'adresse n'a pas pu être recherchée. Réessayez.",
+    corto: 'Saisissez au moins 3 caractères.',
+    resultadosAria: 'Adresses trouvées',
+  },
   avisosZona: {
     titulo: 'Signalements non vérifiés',
     descripcion:

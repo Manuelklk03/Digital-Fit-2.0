@@ -357,6 +357,16 @@ export const diccionarioCa: DiccionarioTraduccion = {
     ubicacionNoDisponible:
       'No s’ha pogut obtindre la teua ubicació. Torna-ho a provar o mou el mapa a la teua zona.',
   },
+  direccionExplorar: {
+    etiqueta: 'Buscar una adreça',
+    placeholder: 'Carrer, número i ciutat',
+    buscar: 'Buscar adreça',
+    buscando: 'Buscant…',
+    sinResultados: "No s'ha trobat eixa adreça.",
+    error: "No s'ha pogut buscar l'adreça. Torna-ho a provar.",
+    corto: 'Escriu almenys 3 caràcters.',
+    resultadosAria: 'Adreces trobades',
+  },
   avisosZona: {
     titulo: 'Avisos sense verificar',
     descripcion: 'Llocs que altres usuaris diuen que falten a OpenStreetMap. No estan verificats.',

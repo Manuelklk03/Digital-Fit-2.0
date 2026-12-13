@@ -347,6 +347,16 @@ export interface DiccionarioTraduccion {
     ubicacionDenegada: string;
     ubicacionNoDisponible: string;
   };
+  direccionExplorar: {
+    etiqueta: string;
+    placeholder: string;
+    buscar: string;
+    buscando: string;
+    sinResultados: string;
+    error: string;
+    corto: string;
+    resultadosAria: string;
+  };
   avisosZona: {
     titulo: string;
     descripcion: string;
