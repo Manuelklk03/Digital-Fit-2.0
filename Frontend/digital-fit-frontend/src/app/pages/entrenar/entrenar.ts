@@ -1,16 +1,36 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
+import { ButtonComponent, SkeletonComponent } from '../../components/ui';
+import { Detalle } from '../../compartido/estado';
 import { I18nService } from '../../i18n/i18n.service';
+import { fechaLegible, HistorialEntrenamiento } from '../../models/entrenamiento';
+import { HistorialEntrenamientosService } from '../../services/entrenamientos/historial-entrenamientos';
 
 @Component({
   selector: 'app-entrenar',
-  imports: [RouterLink, HeaderComponent, Footer],
+  imports: [RouterLink, HeaderComponent, Footer, ButtonComponent, SkeletonComponent],
   templateUrl: './entrenar.html',
-  styleUrl: '../vistas.css',
+  styleUrls: ['../vistas.css', './entrenar.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EntrenarComponent {
+export class EntrenarComponent implements OnInit {
   readonly i18n = inject(I18nService);
+  private readonly historial = inject(HistorialEntrenamientosService);
+
+  /** Solo hace falta el más reciente: la API devuelve el historial por fecha descendente. */
+  readonly entrenos = new Detalle<HistorialEntrenamiento[]>(() =>
+    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content.slice(0, 1))),
+  );
+  readonly ultimo = computed(() => this.entrenos.item()?.[0] ?? null);
+
+  ngOnInit(): void {
+    this.entrenos.cargar();
+  }
+
+  fecha(entreno: HistorialEntrenamiento): string {
+    return fechaLegible(entreno.fecha, this.i18n.idiomaActual());
+  }
 }
