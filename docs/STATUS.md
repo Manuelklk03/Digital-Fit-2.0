@@ -2,6 +2,13 @@
 
 Última actualización: **2026-12-13**.
 
+> **2026-12-13 (Dashboard «Hoy» con identidad propia; rama `feature/dashboard-hoy`, en automático):**
+> - Segunda pantalla del pulido visual y de interacción (después de la guía inicial). Portada con el estadio antiguo, saludo por la hora (el título se calcula en el componente para que el HTML no meta un espacio antes de la coma), acción principal según el estado del usuario, guía en tres pasos, tres cifras reales, dos bloques plegables (`<details open>`) con los últimos tres entrenos (`/api/entrenamientos/mi-historial`) y sitios (`/api/mis-sitios`) y tres accesos con icono. Cada lista tiene su esqueleto, su error con reintento y su vacío con estatua. Se retira «Sigue desde aquí» y el enlace directo a `/mis-entrenamientos`, que sigue accesible desde Entrenar.
+> - Comprobaciones reales: `tsc` de app y specs correcto, 71 suites y 371 tests en verde (+8), lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px, en claro y oscuro, con datos y vacío (API simulada): sin errores de página ni de consola, sin scroll horizontal; el foco del resumen es visible y Enter pliega el bloque. Corregidos al verlas: «Buenas noches , ana» con espacio roto, accesos pegados a los bloques y cifras demasiado altas en móvil.
+> - **Aviso de presupuesto:** `dashboard.css` mide 8,91 kB y supera en unos 0,9 kB el límite de aviso de 8 kB (el de error es 12 kB). No se ha tocado `angular.json`: decisión de Manuel entre subir el aviso o dividir los estilos de la guía.
+> - **Sin verificar:** contra el backend real, móvil real, lector de pantalla, contraste medido en navegador, y el orden de lectura de los bloques plegables con tecnología asistiva. La hora del saludo usa la del navegador.
+> - **Siguiente:** Entrenar, después Progreso, Perfil y Explorar.
+
 > **2026-12-13 (tema claro/oscuro con selector y nueva marca; rama `feature/tema-claro-oscuro`, en automático):**
 > - Decisión de Manuel: tema según el dispositivo con interruptor, y logo griego. `styles.css` define cada color con `light-dark()`; `ThemeService` guarda la preferencia (`sistema`, `claro`, `oscuro`) y pone `data-tema`; el selector está en la cabecera. `inicio.html` pasa de clases Tailwind de color fijo (`text-white`, `border-slate-800`…) a tokens. La marca `app-marca` (columna dórica + nombre en serif) sustituye al PNG blanco.
 > - Comprobaciones reales: `tsc` de app y specs correcto, 70+ suites y 363 tests en verde, lint con 0 errores (3 avisos previos), Prettier correcto. Capturas con Playwright de Inicio, Dashboard, un estado vacío y Login a 390 y 1440 px en los dos temas; el selector cambia el fondo (`#171715` ↔ `#F4F1EA`), guarda la preferencia y Escape devuelve el foco al botón.
