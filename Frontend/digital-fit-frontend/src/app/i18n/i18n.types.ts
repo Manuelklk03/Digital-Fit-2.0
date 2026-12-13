@@ -259,6 +259,15 @@ export interface DiccionarioTraduccion {
       propiosDescripcion: string;
       comunidad: string;
       comunidadDescripcion: string;
+      registrar: string;
+      verHistorial: string;
+      rutinasTitulo: string;
+      ultimoTitulo: string;
+      ultimoVacio: string;
+      ultimoCargando: string;
+      ultimoError: string;
+      reintentar: string;
+      minutosAbreviado: string;
     };
     progreso: {
       titulo: string;
