@@ -26,6 +26,15 @@
         }
       }
     </script>
+    <script>
+      // Aplica el tema guardado antes del primer pintado (sin destello). Lo mantiene TemaService.
+      try {
+        var tema = localStorage.getItem('digitalfit_tema');
+        if (tema === 'claro' || tema === 'oscuro') {
+          document.documentElement.setAttribute('data-tema', tema);
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -55,28 +55,43 @@ html {
 /* DIGITAL-FIT 2.0 — DESIGN TOKENS (ESTOICO GRIEGO: carbón, mármol y cobre) */
 /* ========================================= */
 
+/* Cada color se define una vez con light-dark(claro, oscuro). El tema sale de `color-scheme`:
+   por defecto el del dispositivo, y `data-tema` en <html> lo fuerza (lo pone ThemeService). */
 :root {
-  /* Superficie y fondos: carbón de noche. El tema claro (papel #F4F1EA) llegará cuando se limpien los colores fijos. */
-  --df-bg: #171715;
-  --df-surface: #21211e;
-  --df-surface-hover: #2a2a26;
-  --df-surface-active: #3a3934;
-  --df-border: #3a3934;
-  --df-border-focus: #e08a5b;
+  color-scheme: light dark;
+}
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* Superficie y fondos: papel cálido de día, carbón de noche */
+  --df-bg: light-dark(#f4f1ea, #171715);
+  --df-surface: light-dark(#fbf9f4, #21211e);
+  --df-surface-hover: light-dark(#efebe1, #2a2a26);
+  --df-surface-active: light-dark(#e4dfd3, #3a3934);
+  --df-border: light-dark(#d8d3c7, #3a3934);
+  --df-border-focus: light-dark(#a44a22, #e08a5b);
 
   /* Acentos y estados: el cobre marca lo que se pulsa o está seleccionado */
-  --df-primary: #e08a5b;
-  --df-primary-hover: #eba27b;
-  --df-primary-contrast: #171715;
-  --df-accent: #7cc38f;
-  --df-accent-hover: #5fae76;
-  --df-warning: #e3b04b;
-  --df-danger: #f0857d;
+  --df-primary: light-dark(#a44a22, #e08a5b);
+  --df-primary-hover: light-dark(#8a3c1a, #eba27b);
+  --df-primary-contrast: light-dark(#ffffff, #171715);
+  --df-accent: light-dark(#2f6b3f, #7cc38f);
+  --df-accent-hover: light-dark(#25563a, #5fae76);
+  --df-warning: light-dark(#8a5a00, #e3b04b);
+  --df-danger: light-dark(#a3261d, #f0857d);
 
-  /* Textos (alto contraste AA/AAA sobre carbón) */
-  --df-text: #f4f1ea;
-  --df-text-muted: #a9a59b;
-  --df-text-subtle: #8a867c;
+  /* Textos (contraste AA sobre papel y sobre carbón) */
+  --df-text: light-dark(#171715, #f4f1ea);
+  --df-text-muted: light-dark(#5c5850, #a9a59b);
+  --df-text-subtle: light-dark(#6b675d, #8a867c);
+
+  /* Color base de las sombras: suave de día, profundo de noche */
+  --df-shadow-color: light-dark(rgba(23, 23, 21, 0.14), rgba(0, 0, 0, 0.55));
 
   /* Tipografía: Inter para el texto; títulos en serif de capitales, del sistema (sin fuente nueva) */
   --df-font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
@@ -100,9 +115,9 @@ html {
   --df-radius-full: 9999px;
 
   /* Sombras sutiles funcionales */
-  --df-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --df-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
-  --df-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.6);
+  --df-shadow-sm: 0 1px 2px 0 var(--df-shadow-color);
+  --df-shadow-md: 0 4px 6px -1px var(--df-shadow-color), 0 2px 4px -2px var(--df-shadow-color);
+  --df-shadow-lg: 0 10px 15px -3px var(--df-shadow-color), 0 4px 6px -4px var(--df-shadow-color);
 
   /* Transiciones */
   --df-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -147,9 +162,9 @@ html {
 
 body {
   min-height: 100vh;
-  background: var(--fondo-principal);
+  background: var(--df-bg);
   font-family: var(--df-font-sans);
-  color: var(--color-negro);
+  color: var(--df-text);
   line-height: 1.5;
   animation: aparecerPagina 0.6s ease;
 }
@@ -190,7 +205,7 @@ p {
 }
 
 strong {
-  color: var(--color-azul-oscuro);
+  color: inherit;
 }
 
 ::selection {
