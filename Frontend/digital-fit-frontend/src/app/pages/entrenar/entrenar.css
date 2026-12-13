@@ -1,0 +1,72 @@
+.entrenar-greca {
+  height: 12px;
+  margin-bottom: var(--df-space-md);
+  opacity: 0.85;
+}
+
+.entrenar-icono {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: var(--df-primary);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.entrenar-ultimo {
+  margin-top: var(--df-space-xl);
+}
+
+.entrenar-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--df-space-xs, 4px) var(--df-space-md);
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: var(--df-space-md) var(--df-space-lg);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background-color: var(--df-surface);
+  color: var(--df-text);
+  text-decoration: none;
+}
+
+.entrenar-fila:hover {
+  border-color: var(--df-primary);
+  background-color: var(--df-surface-hover);
+}
+
+.entrenar-fila:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 3px;
+}
+
+.entrenar-fila-titulo {
+  font-weight: 600;
+}
+
+.entrenar-fila-meta {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entrenar-vacio {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-md);
+}
+
+.entrenar-vacio .df-nicho {
+  flex: none;
+  width: 4.5rem;
+}
+
+.entrenar-vacio p {
+  margin: 0;
+  color: var(--df-text-muted);
+  line-height: 1.5;
+}

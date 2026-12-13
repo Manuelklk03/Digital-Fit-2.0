@@ -16,6 +16,50 @@
 .vista h2 {
   margin: var(--df-space-xl) 0 var(--df-space-md);
 }
+/* Portada compartida de las vistas principales: imagen de fondo y un panel con el título y la acción. */
+.vista-portada {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 14rem;
+  margin-bottom: var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  overflow: hidden;
+  background-color: var(--df-surface);
+}
+.vista-portada-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.vista-portada-panel {
+  position: relative;
+  max-width: 34rem;
+  margin: var(--df-space-lg);
+  padding: var(--df-space-lg);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background-color: color-mix(in srgb, var(--df-surface) 92%, transparent);
+}
+.vista-portada-panel h1 {
+  margin: 0 0 var(--df-space-sm);
+  font-family: var(--df-font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vista-portada-panel .vista-intro {
+  margin: 0 0 var(--df-space-md);
+}
+.vista-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-sm);
+}
 .vista-intro {
   max-width: 65ch;
   color: var(--df-text-muted);
@@ -28,7 +72,11 @@
   list-style: none;
   padding: 0;
 }
+.vista-tarjetas li {
+  display: flex;
+}
 .vista-tarjetas a {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: var(--df-space-sm);
@@ -98,6 +146,23 @@
   .vista-tarjetas,
   .vista-datos {
     grid-template-columns: 1fr;
+  }
+  /* En móvil la imagen es una banda y el panel va debajo, para que no se transparente tras el texto. */
+  .vista-portada {
+    min-height: 0;
+    align-items: start;
+  }
+  .vista-portada-img {
+    position: static;
+    height: 7rem;
+  }
+  .vista-portada-panel {
+    max-width: none;
+    margin: 0;
+    padding: var(--df-space-md);
+    border: 0;
+    border-radius: 0;
+    background-color: var(--df-surface);
   }
 }
 @media (prefers-reduced-motion: reduce) {

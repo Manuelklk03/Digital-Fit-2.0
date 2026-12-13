@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, Observable, of, catchError } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header';
 import { Footer } from '../../../components/footer/footer';
@@ -90,6 +90,7 @@ export class HistorialEntrenamientosComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly route = inject(ActivatedRoute);
   private readonly historialService = inject(HistorialEntrenamientosService);
   private readonly entrenamientosService = inject(EntrenamientosService);
   private readonly misEntrenamientosService = inject(MisEntrenamientosService);
@@ -120,6 +121,10 @@ export class HistorialEntrenamientosComponent implements OnInit {
 
   ngOnInit(): void {
     this.listado.cargar();
+    // «Registrar un entreno» de Entrenar llega con ?nuevo=1 y abre el formulario directamente.
+    if (this.route.snapshot.queryParamMap.has('nuevo')) {
+      this.abrirFormulario();
+    }
   }
 
   buscar(): void {
