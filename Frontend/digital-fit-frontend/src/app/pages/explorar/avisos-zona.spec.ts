@@ -151,4 +151,77 @@ describe('AvisosZonaComponent', () => {
     expect(component.mensaje()?.texto).toContain('demasiados');
     expect(component.enviando()).toBe(false);
   });
+
+  describe('plantilla', () => {
+    const raiz = (): HTMLElement => fixture.nativeElement as HTMLElement;
+    const boton = (texto: string): HTMLButtonElement =>
+      Array.from(raiz().querySelectorAll('button')).find((b) =>
+        b.textContent?.includes(texto),
+      ) as HTMLButtonElement;
+
+    it('muestra el error y reintenta al pulsar el botón', () => {
+      const cercanos = vi.spyOn(avisos, 'cercanos');
+      cercanos.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      component.cargar();
+      fixture.detectChanges();
+      expect(raiz().querySelector('[role="alert"]')?.textContent).toContain('No se pudieron');
+
+      cercanos.mockReturnValue(of([]));
+      boton('Reintentar').click();
+      fixture.detectChanges();
+
+      expect(raiz().textContent).toContain('No hay avisos en esta zona.');
+    });
+
+    it('guarda desde el botón de la lista y muestra el mensaje', () => {
+      vi.spyOn(misSitios, 'guardar').mockReturnValue(of({} as MiSitio));
+
+      boton('Guardar en «Mis sitios»').click();
+      fixture.detectChanges();
+
+      expect(raiz().querySelector('output')?.textContent).toContain('Aviso guardado');
+      expect(boton('Guardado').disabled).toBe(true);
+    });
+
+    it('abre el formulario, lo envía desde el DOM y se puede cancelar', async () => {
+      const crear = vi.spyOn(avisos, 'crear').mockReturnValue(of({}));
+
+      boton('Avisar de un sitio que falta').click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const nombre = raiz().querySelector<HTMLInputElement>('#aviso-nombre') as HTMLInputElement;
+      nombre.value = 'Pista Oeste';
+      nombre.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      raiz().querySelector('form')?.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(crear).toHaveBeenCalledTimes(1);
+
+      boton('Avisar de un sitio que falta').click();
+      fixture.detectChanges();
+      boton('Cancelar').click();
+      fixture.detectChanges();
+      expect(component.formAbierto()).toBe(false);
+    });
+
+    it('muestra un mensaje de error en rojo', () => {
+      component.mensaje.set({ texto: 'Fallo', error: true });
+      fixture.detectChanges();
+
+      expect(raiz().querySelector('output .error')?.textContent).toBe('Fallo');
+    });
+
+    it('vacía los guardados si falla la carga de Mis sitios', () => {
+      vi.spyOn(misSitios, 'todos').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 500 })),
+      );
+      fixture.componentRef.setInput('sesion', false);
+      fixture.detectChanges();
+      fixture.componentRef.setInput('sesion', true);
+      fixture.detectChanges();
+
+      expect(component.guardadosIds().size).toBe(0);
+    });
+  });
 });
