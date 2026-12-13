@@ -26,6 +26,10 @@ export class AvisosSitiosService {
     });
   }
 
+  reportar(id: number, motivo: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/${id}/reportar`, { motivo }, { withCredentials: true });
+  }
+
   crear(aviso: CrearAvisoSitio): Observable<unknown> {
     return this.http.post(this.apiUrl, aviso, { withCredentials: true });
   }

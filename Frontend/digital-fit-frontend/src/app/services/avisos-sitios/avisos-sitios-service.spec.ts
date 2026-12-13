@@ -53,4 +53,13 @@ describe('AvisosSitiosService', () => {
     expect(req.request.withCredentials).toBe(true);
     req.flush({});
   });
+
+  it('reporta un aviso con su motivo', () => {
+    service.reportar(8, 'Es publicidad').subscribe();
+    const req = http.expectOne('/api/avisos-sitios/8/reportar');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ motivo: 'Es publicidad' });
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({});
+  });
 });

@@ -306,6 +306,11 @@ export const diccionarioFr: DiccionarioTraduccion = {
     errorLimite: 'Vous avez envoyé trop de signalements. Patientez un instant.',
     errorGenerico: "Le signalement n'a pas pu être envoyé. Réessayez.",
     distancia: 'à {km} km',
+    reportar: 'Signaler',
+    motivoReporte: 'Motif du signalement (5 à 300 caractères)',
+    enviarReporte: 'Envoyer le signalement',
+    okReporte: 'Signalement envoyé. Merci.',
+    errorYaReportado: 'Vous avez déjà signalé cet avis.',
   },
   misSitios: {
     guardar: 'Enregistrer',

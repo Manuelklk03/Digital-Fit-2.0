@@ -299,6 +299,11 @@ export interface DiccionarioTraduccion {
     errorLimite: string;
     errorGenerico: string;
     distancia: string;
+    reportar: string;
+    motivoReporte: string;
+    enviarReporte: string;
+    okReporte: string;
+    errorYaReportado: string;
   };
   misSitios: {
     guardar: string;

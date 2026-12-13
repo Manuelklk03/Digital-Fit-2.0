@@ -306,6 +306,11 @@ export const diccionarioEs: DiccionarioTraduccion = {
     errorLimite: 'Has enviado demasiados avisos. Espera un momento.',
     errorGenerico: 'No se pudo enviar el aviso. Inténtalo de nuevo.',
     distancia: 'a {km} km',
+    reportar: 'Reportar',
+    motivoReporte: 'Motivo del reporte (5 a 300 caracteres)',
+    enviarReporte: 'Enviar reporte',
+    okReporte: 'Reporte enviado. Gracias.',
+    errorYaReportado: 'Ya has reportado este aviso.',
   },
   misSitios: {
     guardar: 'Guardar',

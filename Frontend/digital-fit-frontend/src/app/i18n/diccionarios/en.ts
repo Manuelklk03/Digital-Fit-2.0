@@ -302,6 +302,11 @@ export const diccionarioEn: DiccionarioTraduccion = {
     errorLimite: 'You have sent too many notices. Please wait a moment.',
     errorGenerico: 'The notice could not be sent. Please try again.',
     distancia: '{km} km away',
+    reportar: 'Report',
+    motivoReporte: 'Reason for the report (5 to 300 characters)',
+    enviarReporte: 'Send report',
+    okReporte: 'Report sent. Thank you.',
+    errorYaReportado: 'You have already reported this notice.',
   },
   misSitios: {
     guardar: 'Save',

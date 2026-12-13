@@ -304,6 +304,11 @@ export const diccionarioCa: DiccionarioTraduccion = {
     errorLimite: 'Has enviat massa avisos. Espera un moment.',
     errorGenerico: "No s'ha pogut enviar l'avís. Torna-ho a provar.",
     distancia: 'a {km} km',
+    reportar: 'Reportar',
+    motivoReporte: 'Motiu del reporte (de 5 a 300 caràcters)',
+    enviarReporte: 'Enviar reporte',
+    okReporte: 'Reporte enviat. Gràcies.',
+    errorYaReportado: 'Ja has reportat este avís.',
   },
   misSitios: {
     guardar: 'Guardar',
