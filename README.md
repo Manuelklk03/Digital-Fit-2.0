@@ -1,10 +1,16 @@
 # Digital-Fit 2.0
 
-[![CI](https://github.com/Manuelklk03/Digital-Fit-Proyecto/actions/workflows/ci.yml/badge.svg)](https://github.com/Manuelklk03/Digital-Fit-Proyecto/actions/workflows/ci.yml)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-Proyecto&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-Proyecto)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-Proyecto&metric=coverage)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-Proyecto)
+[![CI](https://github.com/Manuelklk03/Digital-Fit-2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/Manuelklk03/Digital-Fit-2.0/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-2.0&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-2.0)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-2.0&metric=coverage)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-2.0)
 
-Aplicación web integral para la organización y seguimiento del entrenamiento deportivo. Permite localizar centros privados y espacios públicos en mapa interactivo, gestionar y registrar rutinas de entrenamiento, publicar y consultar aportaciones de la comunidad deportiva, analizar estadísticas de progreso y emitir valoraciones.
+![Digital Fit 2.0: Explorar, Mis sitios, entrenar y registrar](docs/assets/readme/hero.svg)
+
+![Beta 2.0-estoica](https://img.shields.io/badge/Beta_2.0-estoica-20241D?style=for-the-badge) ![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![Desplegado](https://img.shields.io/badge/Desplegado-2E7D32?style=for-the-badge)
+
+Aplicación web para encontrar dónde entrenar, guardar tus sitios y registrar la constancia. La **beta 2.0** sigue una dirección de diseño **estoica** —sobria, clara y sin ruido— y ordena la experiencia en un recorrido principal: **Explorar → Mis sitios → Entrenar → Registrar**.
+
+Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. El despliegue público permite probarla, con la nota de arranque en frío del backend gratuito indicada más abajo.
 
 🌐 **Despliegue público en producción:** [https://digital-fit.netlify.app](https://digital-fit.netlify.app)
 
@@ -13,42 +19,43 @@ Aplicación web integral para la organización y seguimiento del entrenamiento d
 ## Capturas de la Aplicación
 
 ### Portada Principal (`/inicio`)
-*Diseño orientado al rendimiento deportivo, métricas técnicas de la plataforma e internacionalización en 4 idiomas.*
+*Entrada sobria de la beta estoica: qué es Digital Fit, acceso a Explorar y camino directo a Mis sitios.*
 ![Portada Digital-Fit 2.0](docs/img/01-portada-inicio.png)
 
 ### Exploración y Mapa Deportivo (`/explorar`)
-*Localización de gimnasios, polideportivos, pistas y parques de calistenia con filtros por categoría y cálculo de distancias.*
+*Primer paso del recorrido: gimnasios, polideportivos, pistas y parques de calistenia con filtros, distancias y guardado en Mis sitios.*
 ![Explorar Mapa](docs/img/02-explorar-mapa.png)
 
 ### Catálogo y Gestión de Entrenamientos (`/entrenamientos`)
-*Biblioteca clasificada por objetivos, niveles de dificultad, duración estimada y rutinas de la comunidad.*
+*Biblioteca por objetivo, nivel y duración, junto a rutinas propias y de la comunidad para pasar de encontrar sitio a entrenar.*
 ![Catálogo de Entrenamientos](docs/img/03-catalogo-entrenamientos.png)
 
 ### Acceso y Cuentas de Demostración (`/login`)
-*Autenticación con protección CSRF, rate limiting contra ataques de fuerza bruta y acceso rápido con un clic para evaluadores.*
+*Autenticación con protección CSRF y rate limiting. El acceso de evaluación debe ser contenido y de solo lectura; ver la nota de seguridad siguiente.*
 ![Login y Acceso Demo](docs/img/04-login-demo.png)
 
 ---
 
 ## Cuentas de Demostración para Evaluación
 
-La aplicación desplegada dispone de dos cuentas de demostración preconfiguradas con datos persistentes en Neon PostgreSQL:
+Para evaluar la beta sin exponer la aplicación, el acceso demo debe ser **contenido y de solo lectura**: permitir recorrer Explorar, Mis sitios, entrenamientos y progreso sin publicar credenciales reutilizables ni conceder permisos de administración reales.
 
-| Usuario | Contraseña | Rol | Alcance y Permisos |
-|---|---|---|---|
-| `usuario1` | `Usuario123!` | `USER` | Gestión completa de rutinas personales, registro en historial, favoritos en mapa y valoraciones |
-| `admin1` | `Admin123!` | `ADMIN` | Todas las funciones de usuario + administración del catálogo base y alta de nuevos administradores (`/api/admin/**`) |
+| Acceso | Estado seguro buscado | Alcance |
+|---|---|---|
+| Evaluación pública | Contenido / solo lectura, pendiente de asegurar | Recorrer la beta y consultar datos de ejemplo sin mutaciones sensibles |
+| Administración | Solo cuentas internas autorizadas | Catálogo y gestión interna fuera del acceso demo |
 
-> En la pantalla de [Inicio de Sesión](https://digital-fit.netlify.app/login), existen botones de acceso directo que rellenan automáticamente estas credenciales.
+> No se publican contraseñas demo en este README. Antes de promocionar un acceso directo en [Inicio de Sesión](https://digital-fit.netlify.app/login), debe comprobarse que la cuenta de evaluación no puede crear administradores ni modificar datos reales.
 
 ---
 
 ## Funcionalidades Principales
 
-- **Explorar y Mapa Deportivo:** Mapa interactivo (Leaflet + OpenStreetMap) con geolocalización, búsqueda textual y filtros dinámicos entre centros privados y espacios públicos de entrenamiento.
+- **Explorar → Mis sitios:** Mapa interactivo (Leaflet + OpenStreetMap) con geolocalización, búsqueda y filtros entre centros privados y espacios públicos; los sitios guardados forman el punto de partida personal de la beta.
+- **Diseño estoico de beta:** interfaz sobria y legible, centrada en encontrar sitio, entrenar y registrar sin distracciones.
 - **Entrenamientos Estructurados:** Catálogo base estructurado por categorías de fuerza, cardio, calistenia y movilidad; gestión de rutinas propias (`Mis entrenamientos`), espacio de comunidad deportiva e historial cronológico de sesiones realizadas.
 - **Progreso y Estadísticas:** Resumen de volumen de actividad (días activos, minutos acumulados, entrenamientos completados) y valoraciones de 1 a 5 estrellas con comentarios de la comunidad.
-- **Panel de Administración:** Control y mantenimiento del catálogo maestro de entrenamientos y centros deportivos, además de aprovisionamiento seguro de cuentas administradoras.
+- **Panel de Administración:** Control interno del catálogo maestro de entrenamientos y centros deportivos. No forma parte del acceso demo público, que debe permanecer contenido y de solo lectura.
 - **Seguridad en Profundidad:**
   - Sesión persistente mediante cookie `HttpOnly` (`JSESSIONID`) aislada de scripts de cliente.
   - Protección activa contra ataques CSRF (`XSRF-TOKEN` / `X-XSRF-TOKEN`) con integración en Angular HttpClient.
@@ -81,8 +88,8 @@ Requisitos: **Docker Desktop** iniciado y **Git**.
 
 1. Clonar el repositorio:
    ```bash
-   git clone https://github.com/Manuelklk03/Digital-Fit-Proyecto.git
-   cd Digital-Fit-Proyecto
+   git clone https://github.com/Manuelklk03/Digital-Fit-2.0.git
+   cd Digital-Fit-2.0
    ```
 
 2. Arrancar todos los servicios (PostgreSQL 17, Backend Spring Boot y Frontend Angular con nginx):
@@ -139,12 +146,12 @@ Guía completa de configuración de entornos en [docs/deployment.md](docs/deploy
 
 ## Origen y Evolución del Proyecto
 
-Digital-Fit se originó como proyecto final del ciclo formativo de grado superior en Desarrollo de Aplicaciones Web (DAW). Dicha versión académica inicial se encuentra preservada en el tag inmutable [`v1.0.0`](https://github.com/Manuelklk03/Digital-Fit-Proyecto/tree/v1.0.0).
+Digital-Fit se originó como proyecto final del ciclo formativo de grado superior en Desarrollo de Aplicaciones Web (DAW). Dicha versión académica inicial se encuentra preservada en el tag inmutable [`v1.0.0`](https://github.com/Manuelklk03/Digital-Fit-2.0/tree/v1.0.0).
 
-La versión **2.0** representa una refactorización integral hacia estándares profesionales de la industria: migración a PostgreSQL y Flyway, pipeline completo de integración continua con SonarQube Cloud y pruebas E2E en Playwright, sistema de diseño desacoplado con Tailwind CSS y tokens semánticos, estandarización de errores HTTP en RFC 7807 (`ProblemDetail`), seguridad CSRF / rate limiting y prerenderizado estático con `@angular/ssr`. Historial completo de cambios en [CHANGELOG.md](CHANGELOG.md).
+La versión **2.0** representa una refactorización integral hacia estándares profesionales de la industria y, en su beta actual, una simplificación estoica del recorrido **Explorar → Mis sitios**: migración a PostgreSQL y Flyway, pipeline completo de integración continua con SonarQube Cloud y pruebas E2E en Playwright, sistema de diseño desacoplado con Tailwind CSS y tokens semánticos, estandarización de errores HTTP en RFC 7807 (`ProblemDetail`), seguridad CSRF / rate limiting y prerenderizado estático con `@angular/ssr`. Historial completo de cambios en [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Autor
 
-**Manuel Casinos Pérez** · [GitHub](https://github.com/Manuelklk03) · [LinkedIn](https://www.linkedin.com/in/manuel-casinos-perez/)
+**Manuel Casinos Pérez** · [Portfolio](https://manuelcasinos.es/) · [GitHub](https://github.com/Manuelklk03) · [LinkedIn](https://www.linkedin.com/in/manuel-casinos-perez/)
