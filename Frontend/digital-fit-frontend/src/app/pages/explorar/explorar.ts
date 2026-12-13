@@ -28,6 +28,7 @@ import {
 } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
 import { AvisosZonaComponent } from './avisos-zona';
+import { ExplorarEstadoService } from '../../services/explorar-estado';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
@@ -128,6 +129,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   private http = inject(HttpClient);
   private misSitiosService = inject(MisSitiosService);
   private authService = inject(AuthService);
+  private readonly recuerdo = inject(ExplorarEstadoService);
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
@@ -137,12 +139,16 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly centroValencia: [number, number] = [39.4699, -0.3763];
 
   // Estado reactivo
+  /** Última zona pedida al backend (no la del valor inicial): es la que se recuerda. */
+  private zonaBuscada: { lat: number; lon: number } | null = null;
   /** Zona que se está viendo: de ahí salen los avisos «Sin verificar». */
   readonly zonaBusqueda = signal({ lat: this.centroValencia[0], lon: this.centroValencia[1] });
   readonly lugares = signal<LugarDeportivo[]>([]);
-  readonly categoriaFiltro = signal<CategoriaLugar | 'TODOS'>('TODOS');
-  readonly textoBusqueda = signal('');
-  readonly radioFiltroKm = signal<number>(5);
+  readonly categoriaFiltro = signal<CategoriaLugar | 'TODOS'>(
+    this.recuerdo.estado.categoria as CategoriaLugar | 'TODOS',
+  );
+  readonly textoBusqueda = signal(this.recuerdo.estado.texto);
+  readonly radioFiltroKm = signal<number>(this.recuerdo.estado.radioKm);
   readonly ubicacionUsuario = signal<{ lat: number; lng: number } | null>(null);
   readonly lugarSeleccionado = signal<LugarDeportivo | null>(null);
   readonly claveSeleccionada = computed(() => {
@@ -309,7 +315,27 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     this.inicializarMapa();
   }
 
+  /** Vuelve a pedir los sitios de la última zona buscada, si la había. */
+  private restaurarZona(): void {
+    const zona = this.recuerdo.estado.zona;
+    if (!zona) return;
+    this.buscarLugaresEnBackend(zona.lat, zona.lon, this.radioFiltroKm(), this.categoriaFiltro());
+  }
+
   ngOnDestroy(): void {
+    this.recuerdo.estado = {
+      categoria: this.categoriaFiltro(),
+      radioKm: this.radioFiltroKm(),
+      texto: this.textoBusqueda(),
+      zona: this.zonaBuscada ? { ...this.zonaBuscada } : null,
+      mapa: this.map
+        ? {
+            lat: this.map.getCenter().lat,
+            lon: this.map.getCenter().lng,
+            zoom: this.map.getZoom(),
+          }
+        : this.recuerdo.estado.mapa,
+    };
     if (this.map) {
       try {
         this.map.remove();
@@ -337,6 +363,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         this.lugares.set(combinados);
         this.cargando.set(false);
         this.actualizarMarcadoresEnMapa();
+        this.restaurarZona();
       }
     };
 
@@ -401,8 +428,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     delete (this.mapContainer.nativeElement as unknown as { _leaflet_id?: unknown })._leaflet_id;
 
     this.map = L.map(this.mapContainer.nativeElement, {
-      center: this.centroValencia,
-      zoom: 13,
+      center: this.recuerdo.estado.mapa
+        ? [this.recuerdo.estado.mapa.lat, this.recuerdo.estado.mapa.lon]
+        : this.centroValencia,
+      zoom: this.recuerdo.estado.mapa?.zoom ?? 13,
       zoomControl: true,
     });
 
@@ -548,6 +577,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   buscarLugaresEnBackend(lat: number, lon: number, radioKm: number, categoria?: string): void {
     this.zonaBusqueda.set({ lat, lon });
+    this.zonaBuscada = { lat, lon };
     let params = new HttpParams()
       .set('lat', lat.toString())
       .set('lon', lon.toString())
