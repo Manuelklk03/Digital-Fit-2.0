@@ -39,6 +39,10 @@ export interface DiccionarioTraduccion {
     entrar: string;
     salir: string;
     cambiarIdioma: string;
+    cambiarTema: string;
+    temaSistema: string;
+    temaClaro: string;
+    temaOscuro: string;
     idiomaSeleccionado: string;
   };
   footer: {

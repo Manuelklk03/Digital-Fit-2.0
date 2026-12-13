@@ -24,6 +24,10 @@ export const diccionarioEs: DiccionarioTraduccion = {
     entrar: 'Entrar',
     salir: 'Salir',
     cambiarIdioma: 'Cambiar idioma',
+    cambiarTema: 'Cambiar tema',
+    temaSistema: 'Como el dispositivo',
+    temaClaro: 'Claro',
+    temaOscuro: 'Oscuro',
     idiomaSeleccionado: 'Idioma actual',
   },
   footer: {
