@@ -2,6 +2,11 @@
 
 Última actualización: **2026-12-13**.
 
+> **2026-12-13 (tema claro/oscuro con selector y nueva marca; rama `feature/tema-claro-oscuro`, en automático):**
+> - Decisión de Manuel: tema según el dispositivo con interruptor, y logo griego. `styles.css` define cada color con `light-dark()`; `ThemeService` guarda la preferencia (`sistema`, `claro`, `oscuro`) y pone `data-tema`; el selector está en la cabecera. `inicio.html` pasa de clases Tailwind de color fijo (`text-white`, `border-slate-800`…) a tokens. La marca `app-marca` (columna dórica + nombre en serif) sustituye al PNG blanco.
+> - Comprobaciones reales: `tsc` de app y specs correcto, 70+ suites y 363 tests en verde, lint con 0 errores (3 avisos previos), Prettier correcto. Capturas con Playwright de Inicio, Dashboard, un estado vacío y Login a 390 y 1440 px en los dos temas; el selector cambia el fondo (`#171715` ↔ `#F4F1EA`), guarda la preferencia y Escape devuelve el foco al botón.
+> - **Sin verificar:** contraste medido en navegador, el modo «Como el dispositivo» con un sistema real en claro (se probó forzando `colorScheme`), móvil real. **Pendiente:** Explorar sigue con colores fijos en `explorar.css` (marcadores, ventana emergente y mapa oscuros) para no chocar con la PR #104; se hace en su propia PR. Selector de tema también en Perfil: llegará al rehacer esa pantalla.
+
 > **2026-12-13 (guía inicial en tres pasos; rama `feature/guia-inicial-pasos`, en automático):**
 > - Primera pantalla del pulido visual y de interacción. La guía del Dashboard pasa de enlaces sueltos a tres pasos que se tachan solos: guardar un sitio, registrar un entreno y abrir Progreso. Decisiones de Manuel: lista de 3 pasos (no recorrido con globos), movimiento sobrio y tema según el dispositivo con interruptor (este último, pendiente).
 > - Comprobaciones reales: `tsc` de app y specs correcto, 69 suites y 354 tests en verde (+2), lint con 0 errores (3 avisos previos), Prettier correcto. Capturas con Playwright a 390 y 1440 px de los estados parcial (1 de 3) y completo (3 de 3), con `/api` simulado: sin errores de página ni scroll horizontal, y el foco por teclado llega a los pasos.
