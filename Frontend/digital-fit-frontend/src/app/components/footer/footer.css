@@ -1,4 +1,9 @@
-/* Pie — Neutral Sport / Industrial: superficie plana con borde, sin degradados ni sombras (como la cabecera). */
+/* Pie — estoico griego: superficie plana con borde y una greca de cobre, sin degradados ni sombras (como la cabecera). */
+.pie-greca {
+  height: 14px;
+  opacity: 0.85;
+}
+
 .pie {
   background-color: var(--df-bg);
   border-top: 1px solid var(--df-border);

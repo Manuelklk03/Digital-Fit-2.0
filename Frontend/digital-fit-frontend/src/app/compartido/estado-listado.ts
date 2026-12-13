@@ -28,6 +28,15 @@ import { PaginadorComponent } from './paginador';
       }
       @case ('error') {
         <div class="estado estado-error" role="alert">
+          <div class="df-nicho" aria-hidden="true">
+            <img
+              src="/assets/griego/img/estatua-estoica.webp"
+              alt=""
+              width="96"
+              height="128"
+              decoding="async"
+            />
+          </div>
           <p>{{ t.errorCarga }}</p>
           <button df-button variant="outline" size="sm" type="button" (click)="l.recargar()">
             {{ t.reintentar }}
@@ -37,6 +46,15 @@ import { PaginadorComponent } from './paginador';
       @default {
         @if (l.items().length === 0) {
           <div class="estado">
+            <div class="df-nicho" aria-hidden="true">
+              <img
+                src="/assets/griego/img/estatua-estoica.webp"
+                alt=""
+                width="96"
+                height="128"
+                decoding="async"
+              />
+            </div>
             <p>{{ vacio() }}</p>
             <ng-content select="[vacio]" />
           </div>

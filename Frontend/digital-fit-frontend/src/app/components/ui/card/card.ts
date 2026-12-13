@@ -27,7 +27,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
       :host(.df-card-interactive:hover) {
         background-color: var(--df-surface-hover);
-        border-color: rgba(59, 130, 246, 0.4);
+        border-color: color-mix(in srgb, var(--df-primary) 40%, transparent);
         transform: translateY(-2px);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
       }

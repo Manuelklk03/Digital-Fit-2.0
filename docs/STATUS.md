@@ -1,6 +1,13 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-11**.
+Última actualización: **2026-12-13**.
+
+> **2026-12-13 (base visual «estoico griego» en la app Angular; rama `feature/estilo-griego-base`, en automático):**
+> - Manuel eligió la dirección tras ver el prototipo (`docs/prototipos/explorar/`, sin commit). Esta PR lleva la base a la aplicación real: tokens `--df-*` en carbón y cobre, títulos en serif de capitales (`--df-font-display`), greca en el encabezado de página y el pie, y estatua en los estados vacío y de error de los listados. Insignias, alertas, botones, tarjetas, campos, login y registro dejan de llevar azul fijo.
+> - Comprobaciones reales: `tsc` de app y specs correcto, 69 suites y 352 tests en verde, lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px de 8 pantallas con `/api` simulado, sin errores de página ni scroll horizontal.
+> - **Sin hacer o sin verificar:** tema claro (hay unos 160 colores fijos por limpiar), títulos en serif de Dashboard, Inicio y el resto de pantallas, teclado y contraste medido en navegador, móvil real, backend real, y los términos de uso de las imágenes generadas (6 WebP). Tres avisos del hook de diseño en `styles.css` son estilos de la v1 (tarjetas con banda y `border-left`) que se retiran con 8.M6.
+> - **Siguiente:** mejorar todas las pantallas en detalle e interacción empezando por la guía inicial. Skills a usar en [ai-workflow.md](ai-workflow.md#skills-para-el-pulido-visual-y-la-interacción-2026-12-13). Idea pendiente de Manuel: estatuas femeninas como preferencia de estilo en Perfil.
+> - La PR #104 (búsqueda por dirección) sigue abierta con el E2E en rojo y sin tocar.
 
 > **2026-12-11 (CI de tamaño máximo de PR; rama `ci/limite-tamano-pr`, worktree `df-ci-tamano`, en automático):**
 > - Nuevo check «Tamaño de la PR (máx. 1500 líneas sin tests)»: suma líneas añadidas y borradas respecto al ancestro común con `main` y falla por encima de 1500. No cuentan `src/test/`, `*.spec.ts`, `e2e/` ni `package-lock.json`; la documentación, las migraciones y el resto del código sí cuentan (los binarios no suman líneas). Un renombrado solo se excluye si origen y destino son de tests.

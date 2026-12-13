@@ -43,25 +43,26 @@ export type BadgeStyle = 'subtle' | 'outline' | 'solid';
         color: var(--df-text-muted);
         border: 1px solid var(--df-border);
       }
+      /* El tinte sale del propio token con color-mix, así sigue al tema (cobre, verde, ámbar, rojo). */
       :host(.df-badge-subtle-primary) {
-        background-color: rgba(59, 130, 246, 0.15);
-        color: #60a5fa; /* var(--df-primary) da ~4:1 sobre el fondo tintado; este tono supera AA */
-        border: 1px solid rgba(59, 130, 246, 0.35);
+        background-color: color-mix(in srgb, var(--df-primary) 15%, transparent);
+        color: var(--df-primary);
+        border: 1px solid color-mix(in srgb, var(--df-primary) 35%, transparent);
       }
       :host(.df-badge-subtle-accent) {
-        background-color: rgba(16, 185, 129, 0.15);
+        background-color: color-mix(in srgb, var(--df-accent) 15%, transparent);
         color: var(--df-accent);
-        border: 1px solid rgba(16, 185, 129, 0.35);
+        border: 1px solid color-mix(in srgb, var(--df-accent) 35%, transparent);
       }
       :host(.df-badge-subtle-warning) {
-        background-color: rgba(245, 158, 11, 0.15);
+        background-color: color-mix(in srgb, var(--df-warning) 15%, transparent);
         color: var(--df-warning);
-        border: 1px solid rgba(245, 158, 11, 0.35);
+        border: 1px solid color-mix(in srgb, var(--df-warning) 35%, transparent);
       }
       :host(.df-badge-subtle-danger) {
-        background-color: rgba(239, 68, 68, 0.15);
-        color: #f87171; /* var(--df-danger) da ~4:1 sobre el fondo tintado; este tono supera AA */
-        border: 1px solid rgba(239, 68, 68, 0.35);
+        background-color: color-mix(in srgb, var(--df-danger) 15%, transparent);
+        color: var(--df-danger);
+        border: 1px solid color-mix(in srgb, var(--df-danger) 35%, transparent);
       }
 
       /* Solid variants */
@@ -72,22 +73,22 @@ export type BadgeStyle = 'subtle' | 'outline' | 'solid';
       }
       :host(.df-badge-solid-primary) {
         background-color: var(--df-primary);
-        color: #fff;
+        color: var(--df-primary-contrast);
         border: 1px solid transparent;
       }
       :host(.df-badge-solid-accent) {
         background-color: var(--df-accent);
-        color: #fff;
+        color: var(--df-primary-contrast);
         border: 1px solid transparent;
       }
       :host(.df-badge-solid-warning) {
         background-color: var(--df-warning);
-        color: #000;
+        color: var(--df-primary-contrast);
         border: 1px solid transparent;
       }
       :host(.df-badge-solid-danger) {
         background-color: var(--df-danger);
-        color: #fff;
+        color: var(--df-primary-contrast);
         border: 1px solid transparent;
       }
 

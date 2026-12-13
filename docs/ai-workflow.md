@@ -44,7 +44,29 @@ Los cambios de `.claude/settings.json` se aplican al abrir una sesión nueva de 
 | Revisión de seguridad (7.0) | `security-audit`, solo con visto bueno de Manuel |
 | Revisión por bloque | `codex` (plantilla de abajo) y, para UI, `frontend-stack:ui-reviewer` |
 
-No se activan todos los plugins por sistema: cada skill se carga cuando su tarea lo pide. `taste` queda disponible pero no lidera: la dirección visual (Neutral Sport / Industrial) ya está decidida y no se apilan estilos.
+No se activan todos los plugins por sistema: cada skill se carga cuando su tarea lo pide. `taste` queda disponible pero no lidera: la dirección visual (estoico griego, ver [design-system.md](design-system.md)) ya está decidida y no se apilan estilos.
+
+## Skills para el pulido visual y la interacción (2026-12-13)
+
+Manuel pidió que todas las pantallas ganen detalle e interacción, empezando por la **guía inicial** (Dashboard), para que la aplicación se sienta como una app de usuario. Estas skills ya están disponibles (plugins globales; `.claude/settings.json` no las desactiva), así que no hay cambio de configuración: esta tabla indica cuándo usar cada una.
+
+**Orden de mejora:** guía inicial → Hoy → Entrenar → Progreso → Perfil → Explorar (esta última después de decidir la PR #104).
+
+| Tarea | Skill (Claude) | Para qué |
+|---|---|---|
+| Diseñar cada pantalla | `impeccable` (`craft`, `polish`, `audit`) | Rehacer con la dirección visual, pulir y auditar |
+| Interacción y movimiento | `emil-design-eng` (`animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `interrupt-ui`, `gestures`, `mobile-native`, `make-interfaces-feel-better`) | Transiciones útiles, interrumpibles y que respeten `prefers-reduced-motion` |
+| Probar una idea antes de construirla | `emil-design-eng:prototype` | Prototipo aislado, como el de Explorar |
+| Cada área de la interfaz | `antislop-layout`, `antislop-layoutmobile`, `antislop-motion`, `antislop-nav`, `antislop-forms`, `antislop-dashboard`, `antislop-imagery` | Evitar patrones genéricos |
+| Gráficas de Progreso | `dataviz` | Gráficas accesibles con SVG o CSS, sin librería nueva |
+| Accesibilidad | `ui-design:accessibility-audit`, `accessibility-compliance:wcag-audit-patterns` y `screen-reader-testing` | Contraste, teclado, lectores de pantalla |
+| Web moderna | `modern-web-guidance`, `fix-layout-shift`, `asset-optimization` | CSS actual, saltos de diseño y peso de las imágenes WebP |
+| Imágenes de referencia | `imagegen-skills` (`imagegen-frontend-web`, `imagegen-frontend-mobile`) y `meigen-ai-design` | Solo referencias y activos; los términos de uso de lo generado se revisan antes de publicar |
+| Comprobar en navegador | `playwright-cli`, `webapp-testing`, `chrome-devtools-mcp` | Capturas a 390 y 1440 px, claro y oscuro, Lighthouse |
+
+**Para Codex** (`~/.codex/skills` y `~/.agents/skills`): `ui-design__design-review` y `ui-design__accessibility-audit` al revisar UI; `frontend-mobile-security__xss-scan` (los nombres de sitios de OpenStreetMap los escribe cualquiera); `security-scanning__security-sast` y `security-hardening` antes de la beta; `tdd`, `diagnosing-bugs` y `playwright` para fallos de pruebas; `performance-testing-review__ai-review` para rendimiento.
+
+**No se usan:** `ship-mate`, `conductor` y `agent-teams` (imponen su propio flujo y chocan con el modo guiado y con `STATUS.md`); `gsap-scrolltrigger`, `threejs` y las skills de scroll cinematográfico (descartadas en D15; GSAP solo se carga diferido en la portada). Siguen desactivados en este proyecto los plugins listados arriba.
 
 ## Modo de trabajo
 

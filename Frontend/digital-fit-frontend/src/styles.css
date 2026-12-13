@@ -52,33 +52,34 @@ html {
 
 /* ========================================= */
 /* ========================================= */
-/* DIGITAL-FIT 2.0 — DESIGN TOKENS (NEUTRAL SPORT) */
+/* DIGITAL-FIT 2.0 — DESIGN TOKENS (ESTOICO GRIEGO: carbón, mármol y cobre) */
 /* ========================================= */
 
 :root {
-  /* Superficie y fondos */
-  --df-bg: #0d1117;
-  --df-surface: #161b22;
-  --df-surface-hover: #21262d;
-  --df-surface-active: #30363d;
-  --df-border: #30363d;
-  --df-border-focus: #3b82f6;
+  /* Superficie y fondos: carbón de noche. El tema claro (papel #F4F1EA) llegará cuando se limpien los colores fijos. */
+  --df-bg: #171715;
+  --df-surface: #21211e;
+  --df-surface-hover: #2a2a26;
+  --df-surface-active: #3a3934;
+  --df-border: #3a3934;
+  --df-border-focus: #e08a5b;
 
-  /* Acentos y estados */
-  --df-primary: #3b82f6;
-  --df-primary-hover: #2563eb;
-  --df-primary-contrast: #ffffff;
-  --df-accent: #10b981;
-  --df-accent-hover: #059669;
-  --df-warning: #f59e0b;
-  --df-danger: #ef4444;
+  /* Acentos y estados: el cobre marca lo que se pulsa o está seleccionado */
+  --df-primary: #e08a5b;
+  --df-primary-hover: #eba27b;
+  --df-primary-contrast: #171715;
+  --df-accent: #7cc38f;
+  --df-accent-hover: #5fae76;
+  --df-warning: #e3b04b;
+  --df-danger: #f0857d;
 
-  /* Textos (alto contraste AA/AAA) */
-  --df-text: #f0f6fc;
-  --df-text-muted: #8b949e;
-  --df-text-subtle: #6e7681;
+  /* Textos (alto contraste AA/AAA sobre carbón) */
+  --df-text: #f4f1ea;
+  --df-text-muted: #a9a59b;
+  --df-text-subtle: #8a867c;
 
-  /* Tipografía */
+  /* Tipografía: Inter para el texto; títulos en serif de capitales, del sistema (sin fuente nueva) */
+  --df-font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --df-font-sans:
     'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --df-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -193,8 +194,40 @@ strong {
 }
 
 ::selection {
-  background-color: rgba(59, 130, 246, 0.45);
+  background-color: color-mix(in srgb, var(--df-primary) 45%, transparent);
   color: var(--df-text);
+}
+
+/* ========================================= */
+/* ORNAMENTOS GRIEGOS (assets en public/assets/griego) */
+/* Se pintan con máscara y currentColor para que cambien con el tema. */
+/* ========================================= */
+
+.df-greca {
+  display: block;
+  height: 18px;
+  color: var(--df-primary);
+  background: currentColor;
+  -webkit-mask: url('/assets/griego/svg/greca.svg') 0 0 / auto 100% repeat-x;
+  mask: url('/assets/griego/svg/greca.svg') 0 0 / auto 100% repeat-x;
+}
+
+/* Hornacina en arco para la estatua de los estados vacíos y de error */
+.df-nicho {
+  width: 96px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #f4f1ea;
+  border: 1px solid var(--df-border);
+  border-radius: 48px 48px 6px 6px;
+}
+.df-nicho img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
 }
 
 /* ========================================= */

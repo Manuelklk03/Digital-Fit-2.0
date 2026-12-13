@@ -17,6 +17,7 @@ import { MigasComponent } from '../components/migas/migas';
         <p>{{ subtitulo() }}</p>
       </div>
       <ng-content />
+      <div class="df-greca encabezado-greca" aria-hidden="true"></div>
     </header>
   `,
 })

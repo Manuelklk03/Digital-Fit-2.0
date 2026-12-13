@@ -1,6 +1,14 @@
 # Sistema de diseño — Digital-Fit 2.0
 
-Estado: **Dirección visual definida (2026-11-04, Tarea 3.3)**. La dirección aprobada es **Neutral Sport / Industrial**, con la pantalla de **Asistente de Entrenar** como modelo representativo.
+Estado: **Dirección visual definida (2026-11-04, Tarea 3.3)**. La dirección aprobada era **Neutral Sport / Industrial**, con la pantalla de **Asistente de Entrenar** como modelo representativo.
+
+> **Actualización (2026-12-13): dirección «estoico griego».** Manuel la eligió tras ver un prototipo navegable (`docs/prototipos/explorar/`). Se mantiene la estructura de componentes y los tokens `--df-*`; cambian los valores y se añaden ornamentos:
+>
+> - **Paleta:** carbón de noche `#171715` y superficie `#21211E`; texto `#F4F1EA`; cobre `#E08A5B` para lo que se pulsa o está seleccionado. Verde `#7CC38F`, ámbar `#E3B04B` y rojo `#F0857D` solo para éxito, aviso y error. El papel cálido `#F4F1EA` y el cobre `#A44A22` del tema claro se aplicarán cuando se limpien los colores fijos de las pantallas.
+> - **Tipografía:** Inter para texto y números; los títulos de página usan `--df-font-display` (Palatino/Georgia del sistema, mayúsculas con espaciado), sin añadir fuentes.
+> - **Ornamentos:** greca (`.df-greca`) y hornacina con estatua (`.df-nicho`), con máscara CSS sobre `currentColor`. Solo decoran bordes y estados vacíos; nunca la lista, los filtros ni el mapa.
+> - **Imágenes:** WebP generados con IA en `public/assets/griego/img/`. Antes de publicar hay que revisar los términos de uso de la herramienta que los generó.
+> - Las secciones siguientes describen la dirección anterior y se irán actualizando.
 
 ## Punto de partida (v1.0.0)
 

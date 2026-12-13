@@ -90,15 +90,15 @@ export type AlertType = 'exito' | 'error' | 'info';
       }
 
       .df-alerta-error {
-        background-color: #2b1114;
-        border: 1px solid #7f1d1d;
-        color: #fecaca;
+        background-color: color-mix(in srgb, var(--df-danger) 14%, var(--df-bg));
+        border: 1px solid color-mix(in srgb, var(--df-danger) 45%, var(--df-bg));
+        color: var(--df-danger);
       }
 
       .df-alerta-exito {
-        background-color: #0d2818;
-        border: 1px solid #065f46;
-        color: #a7f3d0;
+        background-color: color-mix(in srgb, var(--df-accent) 14%, var(--df-bg));
+        border: 1px solid color-mix(in srgb, var(--df-accent) 45%, var(--df-bg));
+        color: var(--df-accent);
       }
 
       .df-alerta-cuerpo {
