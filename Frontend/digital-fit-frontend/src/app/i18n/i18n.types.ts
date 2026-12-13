@@ -286,6 +286,17 @@ export interface DiccionarioTraduccion {
       estadisticasDescripcion: string;
       valoraciones: string;
       valoracionesDescripcion: string;
+      registrar: string;
+      verHistorial: string;
+      promedio: string;
+      masRealizado: string;
+      minutosAbreviado: string;
+      graficoTitulo: string;
+      graficoDescripcion: string;
+      graficoCargando: string;
+      graficoError: string;
+      graficoVacio: string;
+      masDetalle: string;
     };
     perfil: {
       titulo: string;

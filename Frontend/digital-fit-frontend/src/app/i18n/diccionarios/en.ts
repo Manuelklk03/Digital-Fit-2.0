@@ -288,6 +288,18 @@ export const diccionarioEn: DiccionarioTraduccion = {
       estadisticasDescripcion: 'View totals for all your activity.',
       valoraciones: 'Reviews',
       valoracionesDescripcion: 'View and manage your reviews.',
+      registrar: 'Log a workout',
+      verHistorial: 'View history',
+      promedio: 'Average per workout',
+      masRealizado: 'Most repeated workout',
+      minutosAbreviado: 'min',
+      graficoTitulo: 'Duration of your latest workouts',
+      graficoDescripcion:
+        'Most recent first. Each bar compares the session’s minutes with your longest one.',
+      graficoCargando: 'Loading your latest workouts…',
+      graficoError: 'Could not load your latest workouts.',
+      graficoVacio: 'Log a workout and you will see how long each session lasts here.',
+      masDetalle: 'More detail',
     },
     perfil: {
       titulo: 'Profile',

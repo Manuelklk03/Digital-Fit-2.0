@@ -290,6 +290,18 @@ export const diccionarioCa: DiccionarioTraduccion = {
       estadisticasDescripcion: 'Consulta els totals de tota la teua activitat.',
       valoraciones: 'Valoracions',
       valoracionesDescripcion: 'Consulta i gestiona les teues valoracions.',
+      registrar: 'Registrar un entrenament',
+      verHistorial: 'Veure historial',
+      promedio: 'Mitjana per entrenament',
+      masRealizado: 'Entrenament més repetit',
+      minutosAbreviado: 'min',
+      graficoTitulo: 'Durada dels teus últims entrenaments',
+      graficoDescripcion:
+        'De més recent a més antic. Cada barra compara els minuts de la sessió amb la més llarga.',
+      graficoCargando: 'Carregant els teus últims entrenaments…',
+      graficoError: 'No s’han pogut carregar els teus últims entrenaments.',
+      graficoVacio: 'Registra un entrenament i ací veuràs quant dura cada sessió.',
+      masDetalle: 'Més detall',
     },
     perfil: {
       titulo: 'Perfil',
