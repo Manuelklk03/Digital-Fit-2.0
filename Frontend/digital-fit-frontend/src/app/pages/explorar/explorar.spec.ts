@@ -11,6 +11,7 @@ import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { ExplorarEstadoService } from '../../services/explorar-estado';
+import { GeocodificacionService } from '../../services/geocodificacion/geocodificacion-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
 import { MiSitio } from '../../models/mis-sitio';
 
@@ -395,6 +396,65 @@ describe('ExplorarComponent', () => {
     expect(component.crearContenidoPopup({ ...lugar, precioMensual: 25 }).textContent).toContain(
       '25 €/mes',
     );
+  });
+
+  describe('buscar por dirección', () => {
+    const resultado = {
+      nombre: 'Colón',
+      direccionCompleta: 'Calle Colón 10, Valencia',
+      latitud: 39.47,
+      longitud: -0.37,
+      tipo: 'road',
+    };
+
+    it('rechaza un texto demasiado corto sin llamar al servicio', () => {
+      const buscar = vi.spyOn(TestBed.inject(GeocodificacionService), 'buscar');
+      component.direccionTexto.set('ab');
+
+      component.buscarDireccion();
+
+      expect(buscar).not.toHaveBeenCalled();
+      expect(component.mensajeDireccion()).toContain('al menos 3');
+    });
+
+    it('lista los resultados válidos y descarta los de coordenadas inválidas', () => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      vi.spyOn(TestBed.inject(GeocodificacionService), 'buscar').mockReturnValue(
+        of([resultado, { ...resultado, latitud: Number.NaN }]),
+      );
+      component.direccionTexto.set('Calle Colón');
+
+      component.buscarDireccion();
+
+      expect(component.resultadosDireccion()).toEqual([resultado]);
+      expect(component.mensajeDireccion()).toBeNull();
+      expect(component.buscandoDireccion()).toBe(false);
+    });
+
+    it('avisa si no hay resultados o si falla la búsqueda', () => {
+      TestBed.inject(I18nService).cambiarIdioma('es');
+      const buscar = vi.spyOn(TestBed.inject(GeocodificacionService), 'buscar');
+      component.direccionTexto.set('Calle Inexistente');
+
+      buscar.mockReturnValue(of([]));
+      component.buscarDireccion();
+      expect(component.mensajeDireccion()).toContain('No se encontró');
+
+      buscar.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      component.buscarDireccion();
+      expect(component.mensajeDireccion()).toContain('No se pudo buscar');
+      expect(component.buscandoDireccion()).toBe(false);
+    });
+
+    it('al elegir un resultado busca los sitios de esa zona', () => {
+      const buscar = vi.spyOn(component, 'buscarLugaresEnBackend').mockReturnValue(undefined);
+      component.resultadosDireccion.set([resultado]);
+
+      component.elegirDireccion(resultado);
+
+      expect(buscar).toHaveBeenCalledWith(39.47, -0.37, component.radioFiltroKm(), 'TODOS');
+      expect(component.resultadosDireccion()).toEqual([]);
+    });
   });
 
   describe('recordar filtros y zona al volver', () => {
