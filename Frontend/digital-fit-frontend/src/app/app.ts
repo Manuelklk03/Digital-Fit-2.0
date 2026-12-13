@@ -12,6 +12,7 @@ import { filter, take } from 'rxjs';
 import { SkeletonComponent } from './components/ui';
 import { I18nService } from './i18n/i18n.service';
 import { SeoService } from './services/seo';
+import { TemaService } from './services/tema.service';
 
 @Component({
   selector: 'app-root',
@@ -33,6 +34,7 @@ export class App {
 
   constructor() {
     inject(SeoService); // empieza a aplicar título, descripción y robots por ruta
+    inject(TemaService); // aplica el tema guardado (claro, oscuro o el del dispositivo)
     inject(Router)
       .events.pipe(
         filter(

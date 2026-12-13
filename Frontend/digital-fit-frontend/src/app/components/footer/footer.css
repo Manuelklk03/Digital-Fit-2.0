@@ -38,13 +38,6 @@
   display: inline-flex;
   border-radius: var(--df-radius-sm);
 }
-.pie-logo img {
-  display: block;
-  height: 34px;
-  width: 136px;
-  object-fit: cover;
-  object-position: 0 50%;
-}
 
 .pie-columna ul {
   list-style: none;

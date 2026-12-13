@@ -171,4 +171,49 @@ describe('HeaderComponent', () => {
     fixture.detectChanges(false);
     expect(rutas()).toEqual(['/perfil', '/admin/crear-admin']);
   });
+
+  describe('selector de tema', () => {
+    afterEach(() => document.documentElement.removeAttribute('data-tema'));
+
+    it('abre el menú con las tres opciones y marca la activa', () => {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.boton-tema').click();
+      fixture.detectChanges();
+
+      const opciones = Array.from(
+        fixture.nativeElement.querySelectorAll('.opcion-tema') as NodeListOf<HTMLElement>,
+      );
+      expect(opciones.map((o) => o.textContent?.trim())).toEqual([
+        'Como el dispositivo',
+        'Claro',
+        'Oscuro',
+      ]);
+      expect(opciones[0].getAttribute('aria-current')).toBe('true');
+    });
+
+    it('al elegir Oscuro aplica el tema, cierra el menú y deja el botón con su nombre', () => {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.boton-tema').click();
+      fixture.detectChanges();
+      (fixture.nativeElement.querySelectorAll('.opcion-tema')[2] as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(document.documentElement.getAttribute('data-tema')).toBe('oscuro');
+      expect(fixture.nativeElement.querySelector('.menu-tema')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.boton-tema').getAttribute('aria-label')).toBe(
+        'Cambiar tema: Oscuro',
+      );
+    });
+
+    it('abrir el menú de idioma cierra el de tema', () => {
+      fixture.detectChanges();
+      component.alternarDesplegableTema();
+      expect(component.desplegableTemaAbierto).toBe(true);
+
+      component.alternarDesplegableIdioma();
+
+      expect(component.desplegableTemaAbierto).toBe(false);
+      expect(component.desplegableIdiomaAbierto).toBe(true);
+    });
+  });
 });

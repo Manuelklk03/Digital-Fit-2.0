@@ -24,6 +24,10 @@ export const diccionarioCa: DiccionarioTraduccion = {
     entrar: 'Entrar',
     salir: 'Eixir',
     cambiarIdioma: 'Canviar idioma',
+    cambiarTema: 'Canviar tema',
+    temaSistema: 'Com el dispositiu',
+    temaClaro: 'Clar',
+    temaOscuro: 'Fosc',
     idiomaSeleccionado: 'Idioma actual',
   },
   footer: {

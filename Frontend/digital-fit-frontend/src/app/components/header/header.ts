@@ -11,13 +11,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UsuarioSesion } from '../../models/entrenamiento';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ButtonComponent } from '../ui';
+import { MarcaComponent } from '../marca/marca';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
+import { PREFERENCIAS_TEMA, PreferenciaTema, TemaService } from '../../services/tema.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, ButtonComponent],
+  imports: [RouterLink, RouterLinkActive, ButtonComponent, MarcaComponent],
   templateUrl: './header.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './header.css',
@@ -28,9 +30,12 @@ export class HeaderComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18nService);
+  readonly tema = inject(TemaService);
+  readonly opcionesTema = PREFERENCIAS_TEMA;
 
   usuarioActual: UsuarioSesion | null = null;
   desplegableIdiomaAbierto = false;
+  desplegableTemaAbierto = false;
   menuNavegacionAbierto = false;
 
   ngOnInit(): void {
@@ -50,12 +55,49 @@ export class HeaderComponent implements OnInit {
 
   alternarDesplegableIdioma(): void {
     this.desplegableIdiomaAbierto = !this.desplegableIdiomaAbierto;
-    if (this.desplegableIdiomaAbierto) this.cerrarMenuNavegacion();
+    if (this.desplegableIdiomaAbierto) {
+      this.cerrarMenuNavegacion();
+      this.cerrarDesplegableTema();
+    }
+  }
+
+  alternarDesplegableTema(): void {
+    this.desplegableTemaAbierto = !this.desplegableTemaAbierto;
+    if (this.desplegableTemaAbierto) {
+      this.cerrarMenuNavegacion();
+      this.cerrarDesplegableIdioma();
+    }
   }
 
   alternarMenuNavegacion(): void {
     this.menuNavegacionAbierto = !this.menuNavegacionAbierto;
-    if (this.menuNavegacionAbierto) this.cerrarDesplegableIdioma();
+    if (this.menuNavegacionAbierto) {
+      this.cerrarDesplegableIdioma();
+      this.cerrarDesplegableTema();
+    }
+  }
+
+  /** Cierra el menú de tema; con Escape devuelve el foco al botón que lo abrió. */
+  cerrarDesplegableTema(devolverFoco = false): void {
+    if (!this.desplegableTemaAbierto) return;
+    this.desplegableTemaAbierto = false;
+    if (devolverFoco) {
+      this.elemento.nativeElement.querySelector<HTMLElement>('.boton-tema')?.focus();
+    }
+  }
+
+  seleccionarTema(preferencia: PreferenciaTema): void {
+    this.tema.elegir(preferencia);
+    this.desplegableTemaAbierto = false;
+  }
+
+  etiquetaTema(preferencia: PreferenciaTema): string {
+    const t = this.i18n.t().header;
+    return preferencia === 'claro'
+      ? t.temaClaro
+      : preferencia === 'oscuro'
+        ? t.temaOscuro
+        : t.temaSistema;
   }
 
   cerrarMenuNavegacion(devolverFoco = false): void {
@@ -81,6 +123,7 @@ export class HeaderComponent implements OnInit {
   alPulsarEscape(): void {
     this.cerrarMenuNavegacion(true);
     this.cerrarDesplegableIdioma(true);
+    this.cerrarDesplegableTema(true);
   }
 
   @HostListener('document:click', ['$event'])
@@ -94,6 +137,9 @@ export class HeaderComponent implements OnInit {
     }
     if (!this.elemento.nativeElement.querySelector('.selector-idioma')?.contains(destino)) {
       this.cerrarDesplegableIdioma();
+    }
+    if (!this.elemento.nativeElement.querySelector('.selector-tema')?.contains(destino)) {
+      this.cerrarDesplegableTema();
     }
   }
 

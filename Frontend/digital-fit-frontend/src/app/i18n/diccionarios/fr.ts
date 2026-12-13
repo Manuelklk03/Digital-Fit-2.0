@@ -24,6 +24,10 @@ export const diccionarioFr: DiccionarioTraduccion = {
     entrar: 'Connexion',
     salir: 'Déconnexion',
     cambiarIdioma: 'Changer de langue',
+    cambiarTema: 'Changer de thème',
+    temaSistema: 'Comme l’appareil',
+    temaClaro: 'Clair',
+    temaOscuro: 'Sombre',
     idiomaSeleccionado: 'Langue actuelle',
   },
   footer: {

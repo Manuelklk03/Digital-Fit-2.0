@@ -1,7 +1,7 @@
 <header class="cabecera">
   <div class="cabecera-contenido">
     <a class="logo-enlace" [routerLink]="usuarioActual?.rol === 'USER' ? '/dashboard' : '/inicio'">
-      <img src="img/LOGOFINAL-removebg.png" alt="Digital-FIT" />
+      <app-marca />
     </a>
 
     <button
@@ -95,6 +95,63 @@
     </nav>
 
     <div class="acciones-cabecera">
+      <div class="selector-tema">
+        <button
+          type="button"
+          class="boton-tema"
+          [attr.aria-expanded]="desplegableTemaAbierto"
+          [attr.aria-label]="i18n.t().header.cambiarTema + ': ' + etiquetaTema(tema.preferencia())"
+          (click)="alternarDesplegableTema()"
+        >
+          <svg
+            class="icono-tema"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            @switch (tema.preferencia()) {
+              @case ('claro') {
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                />
+              }
+              @case ('oscuro') {
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              }
+              @default {
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" />
+              }
+            }
+          </svg>
+        </button>
+
+        @if (desplegableTemaAbierto) {
+          <ul class="menu-tema" [attr.aria-label]="i18n.t().header.cambiarTema">
+            @for (opcion of opcionesTema; track opcion) {
+              <li>
+                <button
+                  type="button"
+                  class="opcion-tema"
+                  [class.activo]="opcion === tema.preferencia()"
+                  [attr.aria-current]="opcion === tema.preferencia() ? 'true' : null"
+                  (click)="seleccionarTema(opcion)"
+                >
+                  <span class="nombre-opcion">{{ etiquetaTema(opcion) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
       <div class="selector-idioma">
         <button
           type="button"

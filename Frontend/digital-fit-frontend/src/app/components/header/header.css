@@ -23,15 +23,6 @@
   border-radius: var(--df-radius-sm);
 }
 
-/* El PNG es un lienzo cuadrado de 500 px con el rótulo en la franja central (y 175-300): se recorta a esa franja. */
-.logo-enlace img {
-  display: block;
-  height: 34px;
-  width: 136px;
-  object-fit: cover;
-  object-position: 0 50%;
-}
-
 .menu-navegacion {
   flex: 1 1 auto;
   min-width: 0;
@@ -88,7 +79,9 @@
 .boton-menu:focus-visible,
 .menu-navegacion a:focus-visible,
 .boton-idioma:focus-visible,
-.opcion-idioma:focus-visible {
+.boton-tema:focus-visible,
+.opcion-idioma:focus-visible,
+.opcion-tema:focus-visible {
   outline: 2px solid var(--df-border-focus);
   outline-offset: 2px;
 }
@@ -100,11 +93,20 @@
   flex-shrink: 0;
 }
 
-.selector-idioma {
+.selector-idioma,
+.selector-tema {
   position: relative;
 }
 
-.boton-idioma {
+.boton-tema {
+  padding-inline: 9px;
+}
+.icono-tema {
+  display: block;
+}
+
+.boton-idioma,
+.boton-tema {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -120,7 +122,8 @@
   transition: background-color var(--df-transition-fast);
 }
 
-.boton-idioma:hover {
+.boton-idioma:hover,
+.boton-tema:hover {
   background-color: var(--df-surface-hover);
 }
 
@@ -132,7 +135,8 @@
   color: var(--df-text-muted);
 }
 
-.menu-idiomas {
+.menu-idiomas,
+.menu-tema {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -150,7 +154,8 @@
   gap: 2px;
 }
 
-.opcion-idioma {
+.opcion-idioma,
+.opcion-tema {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -166,11 +171,13 @@
   cursor: pointer;
 }
 
-.opcion-idioma:hover {
+.opcion-idioma:hover,
+.opcion-tema:hover {
   background-color: var(--df-surface-hover);
 }
 
-.opcion-idioma.activo {
+.opcion-idioma.activo,
+.opcion-tema.activo {
   background-color: var(--df-surface-active);
   font-weight: 700;
 }
@@ -248,6 +255,7 @@
     white-space: nowrap;
   }
   .boton-idioma,
+  .boton-tema,
   .menu-navegacion a {
     min-height: 44px;
     display: inline-flex;
