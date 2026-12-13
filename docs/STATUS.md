@@ -1,6 +1,12 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-13**.
+Última actualización: **2026-12-14**.
+
+> **2026-12-14 (Entrenar con acción real; rama `feature/entrenar-pulido`, en automático):**
+> - Tercera pantalla del pulido (tras la guía y Hoy). Antes era un menú de tres enlaces. Ahora: portada con la acción «Registrar un entreno», las tres vías de rutinas y «Tu último entreno» (`/api/entrenamientos/mi-historial`, página 0). El botón lleva a `/historial-entrenamientos?nuevo=1`, que abre el formulario de registro de siempre; el Historial lee ese parámetro en `ngOnInit`. No hay cronómetro, series ni sesión activa: no existen y no se prometen. La portada pasa a `vistas.css` (compartida con Progreso y Perfil).
+> - Comprobaciones reales: `tsc` de app y specs correcto, 71 suites y 375 tests en verde (+4), lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px, en claro y oscuro, con datos y vacío (API simulada): sin errores de página ni scroll horizontal; el enlace directo llega a la URL correcta con el formulario visible y el foco en `#titulo-registro`. Corregido al verlas: tarjetas de distinta altura y la imagen del atleta transparentándose tras el texto en móvil.
+> - **Sin verificar:** backend real, móvil real, lector de pantalla, contraste medido. El aviso de presupuesto de `dashboard.css` (9,25 kB frente a 8 kB) sigue sin resolver y no es de esta PR. **Pendiente:** el botón principal del Dashboard sigue llevando a `/entrenar` y no al formulario; y la portada del Dashboard usa su propia copia del estilo (a unificar en la auditoría).
+> - **Siguiente:** Progreso, Perfil (con el selector de tema) y Explorar.
 
 > **2026-12-13 (Dashboard «Hoy» con identidad propia; rama `feature/dashboard-hoy`, en automático):**
 > - Segunda pantalla del pulido visual y de interacción (después de la guía inicial). Portada con el estadio antiguo, saludo por la hora (el título se calcula en el componente para que el HTML no meta un espacio antes de la coma), acción principal según el estado del usuario, guía en tres pasos, tres cifras reales, dos bloques plegables (`<details open>`) con los últimos tres entrenos (`/api/entrenamientos/mi-historial`) y sitios (`/api/mis-sitios`) y tres accesos con icono. Cada lista tiene su esqueleto, su error con reintento y su vacío con estatua. Se retira «Sigue desde aquí» y el enlace directo a `/mis-entrenamientos`, que sigue accesible desde Entrenar.
