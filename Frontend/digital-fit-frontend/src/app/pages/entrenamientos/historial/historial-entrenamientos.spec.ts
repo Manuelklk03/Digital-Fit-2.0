@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -136,5 +136,30 @@ describe('HistorialEntrenamientosComponent', () => {
       http.expectOne((r) => r.url === url).flush(VACIA);
     }
     expect(component.errorOpciones()).toBe(false);
+  });
+});
+
+describe('HistorialEntrenamientosComponent con ?nuevo=1', () => {
+  it('abre el formulario de registro y pide sus opciones nada más entrar', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HistorialEntrenamientosComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({ nuevo: '1' }) } },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(HistorialEntrenamientosComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.formAbierto()).toBe(true);
+    // El historial más las listas de rutinas y ubicaciones del formulario.
+    const peticiones = TestBed.inject(HttpTestingController).match(() => true);
+    expect(peticiones.length).toBeGreaterThan(1);
   });
 });
