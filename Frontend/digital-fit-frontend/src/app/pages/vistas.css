@@ -147,6 +147,18 @@
   .vista-datos {
     grid-template-columns: 1fr;
   }
+  /* Cifras en filas compactas: texto a la izquierda y número a la derecha. */
+  .vista-datos > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--df-space-md);
+    padding: var(--df-space-md) var(--df-space-lg);
+  }
+  .vista-datos dd {
+    margin: 0;
+    text-align: right;
+  }
   /* En móvil la imagen es una banda y el panel va debajo, para que no se transparente tras el texto. */
   .vista-portada {
     min-height: 0;
