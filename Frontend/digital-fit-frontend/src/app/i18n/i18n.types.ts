@@ -181,6 +181,23 @@ export interface DiccionarioTraduccion {
   };
   dashboard: {
     titulo: string;
+    saludoManana: string;
+    saludoTarde: string;
+    saludoNoche: string;
+    subtituloSaludo: string;
+    accionPrimerEntreno: string;
+    accionPrimerSitio: string;
+    accionEntrenar: string;
+    sitiosGuardados: string;
+    ultimosEntrenosTitulo: string;
+    ultimosEntrenosVacio: string;
+    verHistorial: string;
+    ultimosSitiosTitulo: string;
+    ultimosSitiosVacio: string;
+    verMisSitios: string;
+    minutosAbreviado: string;
+    errorLista: string;
+    cargandoLista: string;
     accionesTitulo: string;
     accionesNav: string;
     explorarTitulo: string;

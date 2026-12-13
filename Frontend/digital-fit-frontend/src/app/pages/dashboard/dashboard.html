@@ -3,7 +3,29 @@
 <app-header />
 
 <main class="dashboard-contenido" id="contenido-principal">
-  <h1>{{ t.titulo }}</h1>
+  <header class="hoy-portada">
+    <img
+      class="hoy-portada-img"
+      src="/assets/griego/img/estadio-antiguo.webp"
+      alt=""
+      width="1200"
+      height="300"
+      fetchpriority="high"
+    />
+    <div class="hoy-portada-panel">
+      <p class="hoy-eyebrow">{{ t.titulo }}</p>
+      <h1>{{ tituloSaludo() }}</h1>
+      <p class="hoy-subtitulo">{{ t.subtituloSaludo }}</p>
+      @if (usuarioDisponible()) {
+        <div class="hoy-acciones">
+          <a df-button variant="primary" size="lg" [routerLink]="accionPrincipal().ruta">{{
+            accionPrincipal().texto
+          }}</a>
+          <a df-button variant="outline" size="lg" routerLink="/explorar">{{ t.explorarTitulo }}</a>
+        </div>
+      }
+    </div>
+  </header>
   <div class="df-greca dashboard-greca" aria-hidden="true"></div>
 
   @if (usuarioDisponible()) {
@@ -51,33 +73,6 @@
     </section>
   }
 
-  <section class="dashboard-acciones" aria-labelledby="dashboard-acciones-titulo">
-    <h2 id="dashboard-acciones-titulo">{{ t.accionesTitulo }}</h2>
-
-    <nav [attr.aria-label]="t.accionesNav">
-      <ul class="dashboard-acciones-lista">
-        <li>
-          <a routerLink="/explorar" class="dashboard-accion">
-            <span class="dashboard-accion-titulo">{{ t.explorarTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.explorarDescripcion }}</span>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/progreso" class="dashboard-accion">
-            <span class="dashboard-accion-titulo">{{ t.progresoTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.progresoDescripcion }}</span>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/entrenar" class="dashboard-accion">
-            <span class="dashboard-accion-titulo">{{ t.entrenamientosTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.entrenamientosDescripcion }}</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </section>
-
   <section class="dashboard-actividad" aria-labelledby="dashboard-actividad-titulo">
     <h2 id="dashboard-actividad-titulo">{{ t.actividadTitulo }}</h2>
     <p>{{ t.actividadDescripcion }}</p>
@@ -96,37 +91,170 @@
 
       @case ('listo') {
         @if (estadisticas.item(); as resumen) {
-          @if (resumen.entrenamientosRealizados === 0) {
-            <p>{{ t.vacio }}</p>
-          } @else {
-            <dl class="dashboard-actividad-datos">
-              <div>
-                <dt>{{ t.entrenamientosCompletados }}</dt>
-                <dd>{{ resumen.entrenamientosRealizados }}</dd>
-              </div>
-              <div>
-                <dt>{{ t.minutosEntrenados }}</dt>
-                <dd>{{ resumen.minutosEntrenados }}</dd>
-              </div>
-            </dl>
+          <dl class="dashboard-actividad-datos">
+            <div>
+              <dt>{{ t.entrenamientosCompletados }}</dt>
+              <dd>{{ resumen.entrenamientosRealizados }}</dd>
+            </div>
+            <div>
+              <dt>{{ t.minutosEntrenados }}</dt>
+              <dd>{{ resumen.minutosEntrenados }}</dd>
+            </div>
+            <div>
+              <dt>{{ t.sitiosGuardados }}</dt>
+              <dd>{{ sitiosGuardadosTexto() }}</dd>
+            </div>
+          </dl>
 
-            <a routerLink="/estadisticas">{{ t.verEstadisticas }}</a>
-          }
+          <a routerLink="/estadisticas" class="hoy-enlace">{{ t.verEstadisticas }}</a>
         }
       }
     }
   </section>
 
-  <section class="dashboard-continuar" aria-labelledby="dashboard-continuar-titulo">
-    <h2 id="dashboard-continuar-titulo">{{ t.continuarTitulo }}</h2>
-    <p>{{ t.continuarDescripcion }}</p>
-    <nav [attr.aria-label]="t.continuarNav">
-      <ul class="dashboard-continuar-lista">
+  @if (usuarioDisponible()) {
+    <div class="hoy-columnas">
+      <details class="hoy-bloque" open>
+        <summary>
+          <h2>{{ t.ultimosEntrenosTitulo }}</h2>
+        </summary>
+        @switch (entrenos.estado()) {
+          @case ('cargando') {
+            <div role="status">
+              <span class="sr-only">{{ t.cargandoLista }}</span>
+              @for (i of [1, 2, 3]; track i) {
+                <div df-skeleton alto="48px" class="hoy-esqueleto"></div>
+              }
+            </div>
+          }
+          @case ('error') {
+            <div role="alert">
+              <p>{{ t.errorLista }}</p>
+              <button type="button" class="hoy-boton" (click)="entrenos.cargar()">
+                {{ t.reintentar }}
+              </button>
+            </div>
+          }
+          @default {
+            @if (entrenos.item()?.length) {
+              <ul class="hoy-lista">
+                @for (entreno of entrenos.item(); track entreno.id) {
+                  <li>
+                    <a [routerLink]="['/historial-entrenamientos', entreno.id]" class="hoy-fila">
+                      <span class="hoy-fila-titulo">{{ entreno.entrenamiento }}</span>
+                      <span class="hoy-fila-meta"
+                        >{{ formatoFecha(entreno.fecha) }} · {{ entreno.duracionEnMinutos }}
+                        {{ t.minutosAbreviado }}</span
+                      >
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="hoy-vacio">
+                <div class="df-nicho" aria-hidden="true">
+                  <img
+                    src="/assets/griego/img/estatua-estoica.webp"
+                    alt=""
+                    width="96"
+                    height="128"
+                    decoding="async"
+                  />
+                </div>
+                <p>{{ t.ultimosEntrenosVacio }}</p>
+              </div>
+            }
+            <a routerLink="/historial-entrenamientos" class="hoy-enlace">{{ t.verHistorial }}</a>
+          }
+        }
+      </details>
+
+      <details class="hoy-bloque" open>
+        <summary>
+          <h2>{{ t.ultimosSitiosTitulo }}</h2>
+        </summary>
+        @switch (sitios.estado()) {
+          @case ('cargando') {
+            <div role="status">
+              <span class="sr-only">{{ t.cargandoLista }}</span>
+              @for (i of [1, 2, 3]; track i) {
+                <div df-skeleton alto="48px" class="hoy-esqueleto"></div>
+              }
+            </div>
+          }
+          @case ('error') {
+            <div role="alert">
+              <p>{{ t.errorLista }}</p>
+              <button type="button" class="hoy-boton" (click)="sitios.cargar()">
+                {{ t.reintentar }}
+              </button>
+            </div>
+          }
+          @default {
+            @if (sitiosRecientes().length) {
+              <ul class="hoy-lista">
+                @for (sitio of sitiosRecientes(); track sitio.id) {
+                  <li>
+                    <a routerLink="/mis-sitios" class="hoy-fila">
+                      <span class="hoy-fila-titulo">{{ sitio.nombre }}</span>
+                      <span class="hoy-fila-meta">{{ etiquetaEstado(sitio.estado) }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="hoy-vacio">
+                <div class="df-nicho" aria-hidden="true">
+                  <img
+                    src="/assets/griego/img/estatua-estoica.webp"
+                    alt=""
+                    width="96"
+                    height="128"
+                    decoding="async"
+                  />
+                </div>
+                <p>{{ t.ultimosSitiosVacio }}</p>
+              </div>
+            }
+            <a routerLink="/mis-sitios" class="hoy-enlace">{{ t.verMisSitios }}</a>
+          }
+        }
+      </details>
+    </div>
+  }
+
+  <section class="dashboard-acciones" aria-labelledby="dashboard-acciones-titulo">
+    <h2 id="dashboard-acciones-titulo">{{ t.accionesTitulo }}</h2>
+
+    <nav [attr.aria-label]="t.accionesNav">
+      <ul class="dashboard-acciones-lista">
         <li>
-          <a routerLink="/mis-entrenamientos">{{ t.misEntrenamientos }}</a>
+          <a routerLink="/entrenar" class="dashboard-accion">
+            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" />
+            </svg>
+            <span class="dashboard-accion-titulo">{{ t.entrenamientosTitulo }}</span>
+            <span class="dashboard-accion-descripcion">{{ t.entrenamientosDescripcion }}</span>
+          </a>
         </li>
         <li>
-          <a routerLink="/historial-entrenamientos">{{ t.historial }}</a>
+          <a routerLink="/explorar" class="dashboard-accion">
+            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
+              <circle cx="12" cy="10" r="2.2" />
+            </svg>
+            <span class="dashboard-accion-titulo">{{ t.explorarTitulo }}</span>
+            <span class="dashboard-accion-descripcion">{{ t.explorarDescripcion }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/progreso" class="dashboard-accion">
+            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </svg>
+            <span class="dashboard-accion-titulo">{{ t.progresoTitulo }}</span>
+            <span class="dashboard-accion-descripcion">{{ t.progresoDescripcion }}</span>
+          </a>
         </li>
       </ul>
     </nav>
