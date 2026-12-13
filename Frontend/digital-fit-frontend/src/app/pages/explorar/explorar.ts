@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -103,6 +104,7 @@ export interface LugarDeportivo {
   selector: 'app-explorar',
   imports: [
     FormsModule,
+    RouterLink,
     HeaderComponent,
     Footer,
     ButtonComponent,

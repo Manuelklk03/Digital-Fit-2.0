@@ -1,0 +1,71 @@
+.filtro-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-estado {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--df-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--df-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip-estado.activo {
+  background-color: var(--df-surface-active);
+  border-color: var(--df-primary);
+  color: var(--df-primary-contrast);
+}
+
+.chip-estado:focus-visible,
+.sitio select:focus-visible,
+.sitio textarea:focus-visible {
+  outline: 2px solid var(--df-primary);
+  outline-offset: 2px;
+}
+
+.sitio h3 {
+  margin: 0 0 4px;
+}
+
+.sitio .direccion,
+.sitio .fecha {
+  margin: 0 0 8px;
+  opacity: 0.8;
+}
+
+.marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.campo {
+  display: block;
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.sitio select,
+.sitio textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.sitio .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
