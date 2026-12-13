@@ -292,6 +292,18 @@ export const diccionarioFr: DiccionarioTraduccion = {
       estadisticasDescripcion: 'Consultez le total de vos activités.',
       valoraciones: 'Avis',
       valoracionesDescripcion: 'Consultez et gérez vos avis.',
+      registrar: 'Enregistrer un entraînement',
+      verHistorial: 'Voir l’historique',
+      promedio: 'Moyenne par entraînement',
+      masRealizado: 'Entraînement le plus répété',
+      minutosAbreviado: 'min',
+      graficoTitulo: 'Durée de vos derniers entraînements',
+      graficoDescripcion:
+        'Du plus récent au plus ancien. Chaque barre compare les minutes de la séance à votre plus longue.',
+      graficoCargando: 'Chargement de vos derniers entraînements…',
+      graficoError: 'Impossible de charger vos derniers entraînements.',
+      graficoVacio: 'Enregistrez un entraînement et vous verrez ici la durée de chaque séance.',
+      masDetalle: 'Plus de détails',
     },
     perfil: {
       titulo: 'Profil',

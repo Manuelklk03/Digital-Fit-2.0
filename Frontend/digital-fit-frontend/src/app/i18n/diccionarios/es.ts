@@ -291,6 +291,18 @@ export const diccionarioEs: DiccionarioTraduccion = {
       estadisticasDescripcion: 'Consulta los totales de toda tu actividad.',
       valoraciones: 'Valoraciones',
       valoracionesDescripcion: 'Consulta y gestiona tus valoraciones.',
+      registrar: 'Registrar un entreno',
+      verHistorial: 'Ver historial',
+      promedio: 'Media por entreno',
+      masRealizado: 'Entreno más repetido',
+      minutosAbreviado: 'min',
+      graficoTitulo: 'Duración de tus últimos entrenos',
+      graficoDescripcion:
+        'De más reciente a más antiguo. Cada barra compara los minutos de la sesión con la más larga.',
+      graficoCargando: 'Cargando tus últimos entrenos…',
+      graficoError: 'No se pudieron cargar tus últimos entrenos.',
+      graficoVacio: 'Registra un entreno y aquí verás cuánto dura cada sesión.',
+      masDetalle: 'Más detalle',
     },
     perfil: {
       titulo: 'Perfil',
