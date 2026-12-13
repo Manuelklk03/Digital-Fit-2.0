@@ -6,6 +6,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { EstadisticaUsuario } from '../../models/progreso';
 import { DashboardComponent } from './dashboard';
 import { AuthService } from '../../services/auth-service';
+import { GuiaInicialService } from '../../services/guia-inicial.service';
 
 const DATOS: EstadisticaUsuario = {
   entrenamientosRealizados: 12,
@@ -39,11 +40,30 @@ describe('DashboardComponent', () => {
   afterEach(() => {
     localStorage.removeItem('digitalfit_lang');
     localStorage.removeItem('digitalfit_guia_inicial_v1:ana');
+    localStorage.removeItem('digitalfit_guia_progreso_v1:ana');
     http.verify();
   });
 
   const actividad = () =>
     fixture.nativeElement.querySelector('.dashboard-actividad') as HTMLElement;
+
+  /** Inicia sesión como USER «ana» y responde a la consulta de sitios guardados. */
+  function iniciarSesionComoAna(sitiosGuardados: number): void {
+    TestBed.inject(AuthService).me().subscribe();
+    http
+      .expectOne('/api/auth/me')
+      .flush({ username: 'ana', email: 'ana@example.test', rol: 'USER' });
+    fixture.detectChanges();
+    http
+      .expectOne((req) => req.url === '/api/mis-sitios')
+      .flush({ content: [], page: 0, size: 100, totalElements: sitiosGuardados, totalPages: 1 });
+    fixture.detectChanges();
+  }
+
+  const estadoDePasos = () =>
+    Array.from(fixture.nativeElement.querySelectorAll('.guia-paso') as NodeListOf<HTMLElement>).map(
+      (paso) => paso.querySelector('.guia-paso-estado')?.textContent?.trim(),
+    );
 
   it('muestra carga y después los totales reales del historial', () => {
     expect(actividad().textContent).toContain('Cargando tu actividad');
@@ -102,11 +122,7 @@ describe('DashboardComponent', () => {
 
   it('muestra la guía opcional a USER y permite omitirla y recuperarla', () => {
     http.expectOne('/api/estadisticas').flush(DATOS);
-    TestBed.inject(AuthService).me().subscribe();
-    http
-      .expectOne('/api/auth/me')
-      .flush({ username: 'ana', email: 'ana@example.test', rol: 'USER' });
-    fixture.detectChanges();
+    iniciarSesionComoAna(0);
 
     const guia = fixture.nativeElement.querySelector('.dashboard-guia') as HTMLElement;
     const boton = guia.querySelector('button') as HTMLButtonElement;
@@ -115,7 +131,7 @@ describe('DashboardComponent', () => {
     expect(contenido.hidden).toBe(false);
     expect(Array.from(contenido.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
       '/explorar',
-      '/entrenamientos',
+      '/entrenar',
       '/progreso',
     ]);
 
@@ -128,5 +144,34 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
     expect(contenido.hidden).toBe(false);
     expect(boton.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('tacha cada paso de la guía con datos reales y muestra el avance', () => {
+    http.expectOne('/api/estadisticas').flush(DATOS);
+    iniciarSesionComoAna(0);
+
+    // Con 12 entrenos hecho el segundo paso; sin sitios guardados ni Progreso abierto, quedan dos pendientes.
+    expect(estadoDePasos()).toEqual(['Pendiente', 'Hecho', 'Pendiente']);
+    expect(
+      fixture.nativeElement.querySelector('.dashboard-guia-avance span').textContent,
+    ).toContain('1 de 3 pasos');
+    expect(fixture.nativeElement.querySelector('.dashboard-guia-completada')).toBeNull();
+  });
+
+  it('avisa cuando se completan los tres pasos', () => {
+    http.expectOne('/api/estadisticas').flush(DATOS);
+    iniciarSesionComoAna(2);
+    TestBed.inject(GuiaInicialService).marcarProgresoVisto('ana');
+    fixture.detectChanges();
+
+    expect(estadoDePasos()).toEqual(['Hecho', 'Hecho', 'Hecho']);
+    const completada = fixture.nativeElement.querySelector(
+      '.dashboard-guia-completada',
+    ) as HTMLElement;
+    expect(completada.textContent).toContain('tres pasos');
+    expect(
+      (fixture.nativeElement.querySelector('.dashboard-guia progress') as HTMLProgressElement)
+        .value,
+    ).toBe(3);
   });
 });

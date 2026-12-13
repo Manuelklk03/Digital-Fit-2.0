@@ -2,6 +2,12 @@
 
 Última actualización: **2026-12-13**.
 
+> **2026-12-13 (guía inicial en tres pasos; rama `feature/guia-inicial-pasos`, en automático):**
+> - Primera pantalla del pulido visual y de interacción. La guía del Dashboard pasa de enlaces sueltos a tres pasos que se tachan solos: guardar un sitio, registrar un entreno y abrir Progreso. Decisiones de Manuel: lista de 3 pasos (no recorrido con globos), movimiento sobrio y tema según el dispositivo con interruptor (este último, pendiente).
+> - Comprobaciones reales: `tsc` de app y specs correcto, 69 suites y 354 tests en verde (+2), lint con 0 errores (3 avisos previos), Prettier correcto. Capturas con Playwright a 390 y 1440 px de los estados parcial (1 de 3) y completo (3 de 3), con `/api` simulado: sin errores de página ni scroll horizontal, y el foco por teclado llega a los pasos.
+> - **Sin verificar:** contra el backend real, móvil real, lector de pantalla y contraste medido. El paso «guardar un sitio» cuenta `totalElements` de `/api/mis-sitios` (incluye avisos guardados). Si la consulta falla, el paso queda pendiente.
+> - **Siguiente:** resto del Dashboard (Hoy), después Entrenar, Progreso, Perfil y Explorar.
+
 > **2026-12-13 (base visual «estoico griego» en la app Angular; rama `feature/estilo-griego-base`, en automático):**
 > - Manuel eligió la dirección tras ver el prototipo (`docs/prototipos/explorar/`, sin commit). Esta PR lleva la base a la aplicación real: tokens `--df-*` en carbón y cobre, títulos en serif de capitales (`--df-font-display`), greca en el encabezado de página y el pie, y estatua en los estados vacío y de error de los listados. Insignias, alertas, botones, tarjetas, campos, login y registro dejan de llevar azul fijo.
 > - Comprobaciones reales: `tsc` de app y specs correcto, 69 suites y 352 tests en verde, lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px de 8 pantallas con `/api` simulado, sin errores de página ni scroll horizontal.
