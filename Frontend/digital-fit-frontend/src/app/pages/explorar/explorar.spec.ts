@@ -9,6 +9,7 @@ import { ExplorarComponent } from './explorar';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { I18nService } from '../../i18n/i18n.service';
+import { ExplorarEstadoService } from '../../services/explorar-estado';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
 import { MiSitio } from '../../models/mis-sitio';
 
@@ -339,6 +340,43 @@ describe('ExplorarComponent', () => {
     expect(component.crearContenidoPopup({ ...lugar, precioMensual: 25 }).textContent).toContain(
       '25 €/mes',
     );
+  });
+
+  describe('recordar filtros y zona al volver', () => {
+    it('guarda los filtros y la zona al salir', () => {
+      component.cambiarCategoria('TENIS');
+      component.cambiarRadio(10);
+      component.textoBusqueda.set('norte');
+      component.buscarLugaresEnBackend(39.5, -0.4, 10, 'TENIS');
+
+      fixture.destroy();
+
+      expect(TestBed.inject(ExplorarEstadoService).estado).toMatchObject({
+        categoria: 'TENIS',
+        radioKm: 10,
+        texto: 'norte',
+        zona: { lat: 39.5, lon: -0.4 },
+      });
+    });
+
+    it('recupera los filtros guardados y vuelve a buscar la última zona', () => {
+      TestBed.inject(ExplorarEstadoService).estado = {
+        categoria: 'PADEL',
+        radioKm: 3,
+        texto: 'sur',
+        zona: { lat: 39.6, lon: -0.5 },
+        mapa: null,
+      };
+      const nuevo = TestBed.createComponent(ExplorarComponent);
+      const buscar = vi.spyOn(nuevo.componentInstance, 'buscarLugaresEnBackend');
+
+      nuevo.detectChanges();
+
+      expect(nuevo.componentInstance.categoriaFiltro()).toBe('PADEL');
+      expect(nuevo.componentInstance.radioFiltroKm()).toBe(3);
+      expect(nuevo.componentInstance.textoBusqueda()).toBe('sur');
+      expect(buscar).toHaveBeenCalledWith(39.6, -0.5, 3, 'PADEL');
+    });
   });
 
   describe('guardar en «Mis sitios»', () => {
