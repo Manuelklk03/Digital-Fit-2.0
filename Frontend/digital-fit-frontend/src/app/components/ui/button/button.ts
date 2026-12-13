@@ -98,10 +98,10 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
       :host(.df-btn-danger) {
         background-color: transparent;
         color: var(--df-danger);
-        border: 1px solid rgba(239, 68, 68, 0.4);
+        border: 1px solid color-mix(in srgb, var(--df-danger) 40%, transparent);
       }
       :host(.df-btn-danger:hover:not(:disabled)) {
-        background-color: rgba(239, 68, 68, 0.1);
+        background-color: color-mix(in srgb, var(--df-danger) 10%, transparent);
         border-color: var(--df-danger);
       }
 

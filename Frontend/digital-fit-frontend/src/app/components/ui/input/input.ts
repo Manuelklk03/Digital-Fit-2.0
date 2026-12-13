@@ -10,7 +10,7 @@ export type InputSize = 'sm' | 'md' | 'lg';
       :host {
         display: block;
         width: 100%;
-        background-color: rgba(13, 17, 23, 0.75);
+        background-color: color-mix(in srgb, var(--df-bg) 75%, transparent);
         color: var(--df-text);
         font-family: var(--df-font-sans);
         border: 1px solid var(--df-border);
@@ -29,7 +29,7 @@ export type InputSize = 'sm' | 'md' | 'lg';
       :host(:focus) {
         outline: none;
         border-color: var(--df-primary);
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--df-primary) 20%, transparent);
         background-color: var(--df-surface);
       }
 
@@ -45,7 +45,7 @@ export type InputSize = 'sm' | 'md' | 'lg';
       }
       :host(.df-input-error:focus) {
         border-color: var(--df-danger);
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--df-danger) 20%, transparent);
       }
 
       /* Tamaños */

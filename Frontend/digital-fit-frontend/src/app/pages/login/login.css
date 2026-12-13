@@ -38,8 +38,8 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background-color: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background-color: color-mix(in srgb, var(--df-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--df-primary) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
