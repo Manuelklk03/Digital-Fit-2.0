@@ -224,4 +224,59 @@ describe('AvisosZonaComponent', () => {
       expect(component.guardadosIds().size).toBe(0);
     });
   });
+
+  describe('reportar abuso', () => {
+    it('envía el motivo recortado y cierra el formulario', () => {
+      const reportar = vi.spyOn(avisos, 'reportar').mockReturnValue(of({}));
+      component.abrirReporte(3);
+      component.motivo.set('  Es publicidad  ');
+
+      component.reportar(aviso());
+
+      expect(reportar).toHaveBeenCalledWith(3, 'Es publicidad');
+      expect(component.reportando()).toBeNull();
+      expect(component.mensaje()?.error).toBe(false);
+    });
+
+    it('no envía un motivo demasiado corto', () => {
+      const reportar = vi.spyOn(avisos, 'reportar');
+      component.motivo.set('mal');
+
+      component.reportar(aviso());
+
+      expect(reportar).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [409, 'Ya has reportado'],
+      [429, 'demasiados'],
+      [500, 'No se pudo enviar'],
+    ])('con un %i explica el error', (status, fragmento) => {
+      vi.spyOn(avisos, 'reportar').mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status })),
+      );
+      component.motivo.set('Motivo válido');
+
+      component.reportar(aviso());
+
+      expect(component.mensaje()?.error).toBe(true);
+      expect(component.mensaje()?.texto).toContain(fragmento);
+    });
+
+    it('abre el formulario desde el botón Reportar y lo cancela', () => {
+      const raiz = fixture.nativeElement as HTMLElement;
+      const boton = (t: string) =>
+        Array.from(raiz.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes(t),
+        ) as HTMLButtonElement;
+
+      boton('Reportar').click();
+      fixture.detectChanges();
+      expect(raiz.querySelector('.form-reporte')).not.toBeNull();
+
+      boton('Cancelar').click();
+      fixture.detectChanges();
+      expect(raiz.querySelector('.form-reporte')).toBeNull();
+    });
+  });
 });

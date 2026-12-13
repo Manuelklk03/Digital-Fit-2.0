@@ -77,6 +77,49 @@ export const ACTIVIDADES_AVISO = [
                   >
                     {{ estaGuardado(aviso) ? t.guardado : t.guardar }}
                   </button>
+                  <button
+                    df-button
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    (click)="abrirReporte(aviso.id)"
+                  >
+                    {{ t.reportar }}
+                  </button>
+                }
+                @if (reportando() === aviso.id) {
+                  <form class="form-reporte" (ngSubmit)="reportar(aviso)">
+                    <label [for]="'motivo-' + aviso.id">{{ t.motivoReporte }}</label>
+                    <textarea
+                      [id]="'motivo-' + aviso.id"
+                      name="motivo"
+                      rows="2"
+                      minlength="5"
+                      maxlength="300"
+                      [ngModel]="motivo()"
+                      (ngModelChange)="motivo.set($event)"
+                    ></textarea>
+                    <div class="acciones">
+                      <button
+                        df-button
+                        variant="danger"
+                        size="sm"
+                        type="submit"
+                        [disabled]="motivo().trim().length < 5"
+                      >
+                        {{ t.enviarReporte }}
+                      </button>
+                      <button
+                        df-button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        (click)="reportando.set(null)"
+                      >
+                        {{ t.cancelar }}
+                      </button>
+                    </div>
+                  </form>
                 }
               </li>
             }
@@ -180,6 +223,8 @@ export class AvisosZonaComponent {
   readonly guardando = signal<number | null>(null);
   readonly mensaje = signal<{ texto: string; error: boolean } | null>(null);
 
+  readonly reportando = signal<number | null>(null);
+  readonly motivo = signal('');
   readonly formAbierto = signal(false);
   readonly enviando = signal(false);
   readonly nombre = signal('');
@@ -276,6 +321,29 @@ export class AvisosZonaComponent {
     this.guardadosIds.update((s) => new Set(s).add(id));
     this.guardando.set(null);
     this.mensaje.set({ texto, error: false });
+  }
+
+  abrirReporte(id: number): void {
+    this.mensaje.set(null);
+    this.motivo.set('');
+    this.reportando.set(id);
+  }
+
+  reportar(aviso: AvisoSitioPublico): void {
+    const motivo = this.motivo().trim();
+    if (motivo.length < 5) return;
+    const t = this.i18n.t().avisosZona;
+    this.avisosService.reportar(aviso.id, motivo).subscribe({
+      next: () => {
+        this.reportando.set(null);
+        this.mensaje.set({ texto: t.okReporte, error: false });
+      },
+      error: (err: HttpErrorResponse) => {
+        const porEstado: Record<number, string> = { 409: t.errorYaReportado, 429: t.errorLimite };
+        this.reportando.set(null);
+        this.mensaje.set({ texto: porEstado[err.status] ?? t.errorGenerico, error: true });
+      },
+    });
   }
 
   abrirForm(): void {

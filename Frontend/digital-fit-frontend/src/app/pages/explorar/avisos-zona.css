@@ -61,3 +61,25 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+.form-reporte {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-reporte textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.form-reporte .acciones {
+  display: flex;
+  gap: 8px;
+}
