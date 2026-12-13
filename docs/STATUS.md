@@ -2,6 +2,12 @@
 
 Última actualización: **2026-12-14**.
 
+> **2026-12-14 (Progreso con gráfico real; rama `feature/progreso-pulido`, en automático):**
+> - Cuarta pantalla del pulido (tras guía, Hoy y Entrenar). Portada compartida (`.vista-portada`, de la PR #110), cifras con la media por entreno y el entreno más repetido (campos que la API ya daba y no se mostraban; «N/A» y `null` se omiten) y un gráfico de barras horizontales con la duración de las últimas ocho sesiones (`/api/entrenamientos/mi-historial`, página 0). No hay series semanales ni rachas: la API no las ofrece y no se inventan. Sin librería nueva: barras con HTML y CSS; la barra es `aria-hidden` y el dato va en texto.
+> - Comprobaciones reales: `tsc` de app y specs correcto, 71 suites y 382 tests en verde (+7), lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px, en claro y oscuro, con datos y vacío (API simulada): sin errores de página ni de consola ni scroll horizontal.
+> - **Sin verificar:** backend real, móvil real, lector de pantalla (cómo anuncia las filas del gráfico), contraste medido en navegador. Las cifras en filas compactas de móvil también afectan a Perfil (`.vista-datos` compartido): se revisará al rehacer esa pantalla. El aviso de presupuesto de `dashboard.css` (9,25 kB) sigue pendiente de decisión.
+> - **Siguiente:** Perfil (con el selector de tema) y Explorar.
+
 > **2026-12-14 (Entrenar con acción real; rama `feature/entrenar-pulido`, en automático):**
 > - Tercera pantalla del pulido (tras la guía y Hoy). Antes era un menú de tres enlaces. Ahora: portada con la acción «Registrar un entreno», las tres vías de rutinas y «Tu último entreno» (`/api/entrenamientos/mi-historial`, página 0). El botón lleva a `/historial-entrenamientos?nuevo=1`, que abre el formulario de registro de siempre; el Historial lee ese parámetro en `ngOnInit`. No hay cronómetro, series ni sesión activa: no existen y no se prometen. La portada pasa a `vistas.css` (compartida con Progreso y Perfil).
 > - Comprobaciones reales: `tsc` de app y specs correcto, 71 suites y 375 tests en verde (+4), lint con 0 errores (3 avisos previos), Prettier y `ng build` correctos. Capturas con Playwright a 390 y 1440 px, en claro y oscuro, con datos y vacío (API simulada): sin errores de página ni scroll horizontal; el enlace directo llega a la URL correcta con el formulario visible y el foco en `#titulo-registro`. Corregido al verlas: tarjetas de distinta altura y la imagen del atleta transparentándose tras el texto en móvil.
