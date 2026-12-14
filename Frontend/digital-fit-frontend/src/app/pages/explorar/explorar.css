@@ -1,7 +1,4 @@
-/* ======================================================== */
-/* DIGITAL-FIT 2.0 — VISTA EXPLORAR (GOOGLE MAPS STYLE)      */
-/* Sistema de diseño: Neutral Sport / Industrial            */
-/* ======================================================== */
+/* Explorar: lista de sitios y mapa. Los colores salen de los tokens --df-* (tema claro y oscuro). */
 
 .explorar-contenedor {
   display: flex;
@@ -50,8 +47,8 @@
 }
 
 .alerta-error {
-  background-color: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background-color: color-mix(in srgb, var(--df-danger) 15%, transparent);
+  border: 1px solid var(--df-danger);
   color: var(--df-danger);
   padding: 8px 12px;
   border-radius: 8px;
@@ -72,7 +69,7 @@
 }
 
 .chip-filtro {
-  background-color: rgba(13, 17, 23, 0.6);
+  background-color: var(--df-surface);
   border: 1px solid var(--df-border);
   color: var(--df-text-muted);
   padding: 6px 14px;
@@ -160,7 +157,7 @@
 .tarjeta-seleccionada {
   border-color: var(--df-primary) !important;
   background-color: var(--df-surface-hover) !important;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--df-primary) 25%, transparent);
 }
 
 .tarjeta-lugar-header {
@@ -175,7 +172,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--df-primary);
-  background-color: rgba(59, 130, 246, 0.12);
+  background-color: color-mix(in srgb, var(--df-primary) 12%, transparent);
   padding: 2px 8px;
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
@@ -207,7 +204,7 @@
   align-items: center;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(48, 54, 61, 0.5);
+  border-top: 1px solid var(--df-border);
 }
 
 .precio-texto {
@@ -256,13 +253,13 @@
 .panel-mapa {
   flex: 1;
   position: relative;
-  background-color: #0b0e14;
+  background-color: var(--df-surface-hover);
 }
 
 .mapa-lienzo {
   width: 100%;
   height: 100%;
-  background-color: #0b0e14;
+  background-color: var(--df-surface-hover);
 }
 
 /* Botón flotante «Buscar en esta zona» */
@@ -272,7 +269,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--df-shadow-md);
   animation: aparecerPill 0.25s ease;
 }
 
@@ -305,8 +302,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-  border: 2px solid #ffffff;
+  box-shadow: var(--df-shadow-md);
+  border: 2px solid var(--df-surface);
 }
 
 :host ::ng-deep .marker-pin span {
@@ -315,84 +312,85 @@
 }
 
 :host ::ng-deep .pin-gimnasio {
-  background-color: #3b82f6;
+  background-color: var(--df-primary);
 }
 
 :host ::ng-deep .pin-calistenia {
-  background-color: #10b981;
+  background-color: var(--df-accent);
 }
 
 :host ::ng-deep .pin-polideportivo {
-  background-color: #f59e0b;
+  background-color: var(--df-warning);
 }
 
 :host ::ng-deep .pin-piscina {
-  background-color: #06b6d4;
+  background-color: light-dark(#0e7490, #22b8cf);
 }
 
 :host ::ng-deep .pin-neutral {
-  background-color: #64748b;
+  background-color: var(--df-text-subtle);
 }
 
 /* Marcador pulsante de ubicación de usuario */
 :host ::ng-deep .user-location-pulse {
   width: 18px;
   height: 18px;
-  background-color: #3b82f6;
-  border: 3px solid #ffffff;
+  background-color: var(--df-primary);
+  border: 3px solid var(--df-surface);
   border-radius: 50%;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+  --pulso: color-mix(in srgb, var(--df-primary) 80%, transparent);
+  box-shadow: 0 0 12px var(--pulso);
   animation: pulseUser 1.6s infinite ease-out;
 }
 
 @keyframes pulseUser {
   0% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.8);
+    box-shadow: 0 0 0 0 var(--pulso);
   }
   70% {
-    box-shadow: 0 0 0 16px rgba(59, 130, 246, 0);
+    box-shadow: 0 0 0 16px transparent;
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 
-/* Popups oscuros de Leaflet */
+/* Popups de Leaflet con los colores del tema */
 :host ::ng-deep .leaflet-popup-content-wrapper {
-  background-color: #161b22;
-  color: #f0f6fc;
-  border: 1px solid #30363d;
+  background-color: var(--df-surface);
+  color: var(--df-text);
+  border: 1px solid var(--df-border);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--df-shadow-lg);
   font-family: var(--df-font-sans);
 }
 
 :host ::ng-deep .leaflet-popup-tip {
-  background-color: #161b22;
-  border: 1px solid #30363d;
+  background-color: var(--df-surface);
+  border: 1px solid var(--df-border);
 }
 
 :host ::ng-deep .popup-contenido strong {
   display: block;
   font-size: 14px;
   margin-bottom: 4px;
-  color: #f0f6fc;
+  color: var(--df-text);
 }
 
 :host ::ng-deep .popup-contenido p {
   margin: 0 0 6px;
   font-size: 12px;
-  color: #8b949e;
+  color: var(--df-text-muted);
 }
 
 :host ::ng-deep .popup-precio {
   font-weight: 700;
-  color: #10b981 !important;
+  color: var(--df-accent) !important;
 }
 
 :host ::ng-deep .popup-gratis {
   font-weight: 600;
-  color: #3b82f6 !important;
+  color: var(--df-primary) !important;
 }
 
 /* Selector Lista | Mapa: solo se muestra en móvil */
@@ -490,7 +488,7 @@
     background: var(--df-surface);
     border-top: 1px solid var(--df-border);
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--df-shadow-lg);
     animation: subirFicha 0.2s ease-out;
   }
 
@@ -536,11 +534,11 @@
   min-height: 1.25rem;
   margin: 0 0 0.5rem;
   font-size: 0.875rem;
-  color: var(--df-text-muted, #8b949e);
+  color: var(--df-text-muted);
 }
 
 .aviso-guardado .aviso-error {
-  color: var(--df-danger, #f85149);
+  color: var(--df-danger);
 }
 
 .enlace-mis-sitios {
