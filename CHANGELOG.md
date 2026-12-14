@@ -32,6 +32,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- Explorar sigue el tema claro y oscuro: la lista, los chips, la tarjeta seleccionada, el mapa, los marcadores, el punto de ubicación y los popups de Leaflet usan los tokens `--df-*` en lugar de colores fijos (azul `#3b82f6`, fondos `#0b0e14` y `#161b22`). Los pines por actividad usan `--df-primary`, `--df-accent` y `--df-warning`. **Pendiente:** las teselas del mapa siguen siendo CARTO `dark_all`, así que el mapa se ve oscuro también en el tema claro hasta que se elija proveedor.
 - Explorar deja de deduplicar sitios locales y OSM por nombre, devuelve `precioMensual: null` cuando falta el dato en origen (sin asumir acceso gratuito), evita almacenar en caché fallos o timeouts de Overpass/Nominatim y sincroniza el límite de ritmo de 1 petición/segundo.
 - Las rutas privadas conservan el destino durante login y registro, con validación de URL interna y control por rol. El pie presenta enlaces acordes con la sesión.
 - La navegación principal de usuarios reúne Dashboard, Entrenar, Explorar, Progreso y Perfil; tras iniciar sesión, el usuario entra en el Dashboard.
