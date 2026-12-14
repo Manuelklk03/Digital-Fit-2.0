@@ -358,6 +358,16 @@ export const diccionarioEs: DiccionarioTraduccion = {
     ubicacionNoDisponible:
       'No se ha podido obtener tu ubicación. Inténtalo de nuevo o mueve el mapa a tu zona.',
   },
+  direccionExplorar: {
+    etiqueta: 'Buscar una dirección',
+    placeholder: 'Calle, número y ciudad',
+    buscar: 'Buscar dirección',
+    buscando: 'Buscando…',
+    sinResultados: 'No se encontró esa dirección.',
+    error: 'No se pudo buscar la dirección. Inténtalo de nuevo.',
+    corto: 'Escribe al menos 3 caracteres.',
+    resultadosAria: 'Direcciones encontradas',
+  },
   avisosZona: {
     titulo: 'Avisos sin verificar',
     descripcion:

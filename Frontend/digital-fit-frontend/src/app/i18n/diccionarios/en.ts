@@ -355,6 +355,16 @@ export const diccionarioEn: DiccionarioTraduccion = {
     ubicacionNoDisponible:
       'Your location could not be determined. Try again or move the map to your area.',
   },
+  direccionExplorar: {
+    etiqueta: 'Search an address',
+    placeholder: 'Street, number and city',
+    buscar: 'Search address',
+    buscando: 'Searching…',
+    sinResultados: 'That address was not found.',
+    error: 'The address could not be searched. Please try again.',
+    corto: 'Type at least 3 characters.',
+    resultadosAria: 'Addresses found',
+  },
   avisosZona: {
     titulo: 'Unverified notices',
     descripcion: 'Places other users say are missing from OpenStreetMap. They are not verified.',
