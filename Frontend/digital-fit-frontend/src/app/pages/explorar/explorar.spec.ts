@@ -5,7 +5,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { ExplorarComponent } from './explorar';
+import { ExplorarComponent, LugarDeportivo } from './explorar';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { I18nService } from '../../i18n/i18n.service';
@@ -406,6 +406,8 @@ describe('ExplorarComponent', () => {
         texto: 'sur',
         zona: { lat: 39.6, lon: -0.5 },
         mapa: null,
+        vista: 'mapa',
+        scrollLista: 0,
       };
       const nuevo = TestBed.createComponent(ExplorarComponent);
       const buscar = vi.spyOn(nuevo.componentInstance, 'buscarLugaresEnBackend');
@@ -415,7 +417,147 @@ describe('ExplorarComponent', () => {
       expect(nuevo.componentInstance.categoriaFiltro()).toBe('PADEL');
       expect(nuevo.componentInstance.radioFiltroKm()).toBe(3);
       expect(nuevo.componentInstance.textoBusqueda()).toBe('sur');
+      expect(nuevo.componentInstance.vista()).toBe('mapa');
       expect(buscar).toHaveBeenCalledWith(39.6, -0.5, 3, 'PADEL');
+    });
+
+    it('guarda la vista activa y el desplazamiento de la lista al salir', () => {
+      component.cambiarVista('mapa');
+      component.listaTarjetas = {
+        nativeElement: { clientHeight: 400, scrollTop: 240 },
+      } as unknown as typeof component.listaTarjetas;
+
+      fixture.destroy();
+
+      expect(TestBed.inject(ExplorarEstadoService).estado).toMatchObject({
+        vista: 'mapa',
+        scrollLista: 240,
+      });
+    });
+
+    it('si la lista está oculta al salir, conserva el desplazamiento que ya tenía', () => {
+      component.cambiarVista('mapa');
+      component.listaTarjetas = {
+        nativeElement: { clientHeight: 0, scrollTop: 0 },
+      } as unknown as typeof component.listaTarjetas;
+      TestBed.inject(ExplorarEstadoService).estado.scrollLista = 90;
+      const nuevo = TestBed.createComponent(ExplorarComponent);
+      nuevo.componentInstance.listaTarjetas = component.listaTarjetas;
+
+      nuevo.destroy();
+
+      expect(TestBed.inject(ExplorarEstadoService).estado.scrollLista).toBe(90);
+    });
+
+    it('devuelve la lista a su punto una sola vez y solo cuando es visible', () => {
+      TestBed.inject(ExplorarEstadoService).estado.scrollLista = 150;
+      const nuevo = TestBed.createComponent(ExplorarComponent).componentInstance;
+      const oculta = { clientHeight: 0, scrollTop: 0 };
+      nuevo.listaTarjetas = { nativeElement: oculta } as unknown as typeof nuevo.listaTarjetas;
+
+      nuevo.restaurarScroll();
+      expect(oculta.scrollTop).toBe(0);
+
+      const visible = { clientHeight: 500, scrollTop: 0 };
+      nuevo.listaTarjetas = { nativeElement: visible } as unknown as typeof nuevo.listaTarjetas;
+      nuevo.restaurarScroll();
+      expect(visible.scrollTop).toBe(150);
+
+      visible.scrollTop = 10;
+      nuevo.restaurarScroll();
+      expect(visible.scrollTop).toBe(10);
+    });
+  });
+
+  describe('Lista | Mapa y ficha del sitio', () => {
+    const lugarFicha = () => ({ ...component.lugares()[0], distanciaKm: 0.4 });
+    const cuerpo = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('.explorar-cuerpo') as HTMLElement;
+
+    it('empieza en Lista y el selector marca la vista activa', () => {
+      fixture.detectChanges();
+
+      expect(component.vista()).toBe('lista');
+      expect(cuerpo().classList).toContain('vista-lista');
+      const botones = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.boton-vista'),
+      );
+      expect(botones.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    });
+
+    it('al pulsar Mapa cambia la vista y avisa de ello con aria-pressed', () => {
+      fixture.detectChanges();
+      const botones = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.boton-vista'),
+      );
+
+      botones[1].click();
+      fixture.detectChanges();
+
+      expect(component.vista()).toBe('mapa');
+      expect(cuerpo().classList).toContain('vista-mapa');
+      expect(botones.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    });
+
+    it('«Ver en mapa» pasa a la vista Mapa y, al pintarse, selecciona el sitio', async () => {
+      const lugar = lugarFicha();
+
+      component.verEnMapa(lugar);
+      expect(component.vista()).toBe('mapa');
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.lugarSeleccionado()?.nombre).toBe(lugar.nombre);
+    });
+
+    it('la ficha solo aparece en la vista Mapa y se cierra con el botón', () => {
+      component.lugarSeleccionado.set(lugarFicha());
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.ficha-sitio')).toBeNull();
+
+      component.cambiarVista('mapa');
+      fixture.detectChanges();
+      const ficha = fixture.nativeElement.querySelector('.ficha-sitio') as HTMLElement;
+      expect(ficha.textContent).toContain(lugarFicha().nombre);
+      expect(ficha.textContent).toContain('0.4 km');
+
+      (ficha.querySelector('.ficha-cerrar') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(component.lugarSeleccionado()).toBeNull();
+      expect(fixture.nativeElement.querySelector('.ficha-sitio')).toBeNull();
+    });
+
+    it('Escape cierra la ficha, pero solo si se está en la vista Mapa', () => {
+      component.lugarSeleccionado.set(lugarFicha());
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.lugarSeleccionado()).not.toBeNull();
+
+      component.cambiarVista('mapa');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.lugarSeleccionado()).toBeNull();
+    });
+
+    it('la ficha ofrece «Guardar» con la misma plantilla que la tarjeta', () => {
+      const lugarOsm: LugarDeportivo = {
+        osmTipo: 'WAY',
+        osmId: 5,
+        nombre: 'Pista OSM',
+        categoria: 'TENIS',
+        tipoOrigen: 'OSM',
+        direccion: 'Calle OSM',
+        latitud: 39.47,
+        longitud: -0.37,
+      };
+      component.lugares.set([lugarOsm]);
+      component.lugarSeleccionado.set(lugarOsm);
+      component.cambiarVista('mapa');
+      fixture.detectChanges();
+
+      const ficha = fixture.nativeElement.querySelector('.ficha-sitio') as HTMLElement;
+      expect(ficha.textContent).toContain('Pista OSM');
+      expect(ficha.textContent).toContain(TestBed.inject(I18nService).t().misSitios.iniciaSesion);
     });
   });
 
