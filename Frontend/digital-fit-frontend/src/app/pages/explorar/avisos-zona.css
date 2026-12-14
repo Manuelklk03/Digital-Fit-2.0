@@ -36,7 +36,7 @@
 }
 
 .mensaje .error {
-  color: var(--df-danger, #f85149);
+  color: var(--df-danger);
 }
 
 .form-aviso {
