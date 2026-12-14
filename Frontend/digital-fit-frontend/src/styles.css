@@ -67,6 +67,17 @@ html {
   color-scheme: dark;
 }
 
+/* Las teselas de OpenStreetMap solo existen en claro: en el tema oscuro se invierten y se baja el brillo.
+   Solo afecta a la capa de teselas; los marcadores y los popups conservan sus colores. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+  }
+}
+:root[data-tema='oscuro'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+
 :root {
   /* Superficie y fondos: papel cálido de día, carbón de noche */
   --df-bg: light-dark(#f4f1ea, #171715);
