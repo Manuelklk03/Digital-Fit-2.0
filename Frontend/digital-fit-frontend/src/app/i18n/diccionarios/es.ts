@@ -333,6 +333,14 @@ export const diccionarioEs: DiccionarioTraduccion = {
     otro: 'Otro',
     filtroAria: 'Filtrar por actividad',
   },
+  vistaExplorar: {
+    aria: 'Vista de los resultados',
+    lista: 'Lista',
+    mapa: 'Mapa',
+    verEnMapa: 'Ver en mapa',
+    buscarZona: 'Buscar en esta zona',
+    cerrarFicha: 'Cerrar ficha',
+  },
   estadosExplorar: {
     buscando: 'Buscando sitios…',
     sinResultadosTitulo: 'No hay sitios en esta zona',

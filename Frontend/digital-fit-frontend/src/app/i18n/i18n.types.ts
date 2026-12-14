@@ -326,6 +326,14 @@ export interface DiccionarioTraduccion {
     otro: string;
     filtroAria: string;
   };
+  vistaExplorar: {
+    aria: string;
+    lista: string;
+    mapa: string;
+    verEnMapa: string;
+    buscarZona: string;
+    cerrarFicha: string;
+  };
   estadosExplorar: {
     buscando: string;
     sinResultadosTitulo: string;
