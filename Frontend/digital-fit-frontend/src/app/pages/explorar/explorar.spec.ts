@@ -1,3 +1,4 @@
+import * as L from 'leaflet';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -499,6 +500,54 @@ describe('ExplorarComponent', () => {
       expect(botones.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     });
 
+    it('al volver a Lista devuelve el desplazamiento que tenía al irse', async () => {
+      fixture.detectChanges();
+      const lista = { clientHeight: 500, scrollTop: 200 };
+      component.listaTarjetas = {
+        nativeElement: lista,
+      } as unknown as typeof component.listaTarjetas;
+
+      component.cambiarVista('mapa');
+      lista.scrollTop = 0;
+      component.cambiarVista('lista');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(lista.scrollTop).toBe(200);
+    });
+
+    it('detecta la vista móvil con el mismo punto de corte que el CSS', () => {
+      const original = window.matchMedia;
+      const matchMedia = vi.fn().mockReturnValue({ matches: true });
+      window.matchMedia = matchMedia as unknown as typeof window.matchMedia;
+
+      expect(component['esVistaMovil']()).toBe(true);
+      expect(matchMedia).toHaveBeenCalledWith('(max-width: 840px)');
+
+      matchMedia.mockReturnValue({ matches: false });
+      expect(component['esVistaMovil']()).toBe(false);
+
+      window.matchMedia = undefined as unknown as typeof window.matchMedia;
+      expect(component['esVistaMovil']()).toBe(false);
+      window.matchMedia = original;
+    });
+
+    it('en móvil, tocar un pin abre la ficha y cierra el popup repetido', () => {
+      fixture.detectChanges();
+      const original = window.matchMedia;
+      window.matchMedia = vi
+        .fn()
+        .mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+      const capas = (component['markersLayer']?.getLayers() ?? []) as L.Marker[];
+      expect(capas.length).toBeGreaterThan(0);
+      const cerrar = vi.spyOn(capas[0], 'closePopup');
+
+      capas[0].fire('click');
+
+      expect(component.lugarSeleccionado()).not.toBeNull();
+      expect(cerrar).toHaveBeenCalled();
+      window.matchMedia = original;
+    });
     it('«Ver en mapa» pasa a la vista Mapa y, al pintarse, selecciona el sitio', async () => {
       const lugar = lugarFicha();
 
