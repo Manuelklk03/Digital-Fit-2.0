@@ -330,6 +330,14 @@ export const diccionarioEn: DiccionarioTraduccion = {
     otro: 'Other',
     filtroAria: 'Filter by activity',
   },
+  vistaExplorar: {
+    aria: 'Results view',
+    lista: 'List',
+    mapa: 'Map',
+    verEnMapa: 'Show on map',
+    buscarZona: 'Search this area',
+    cerrarFicha: 'Close details',
+  },
   estadosExplorar: {
     buscando: 'Searching for places…',
     sinResultadosTitulo: 'No places in this area',

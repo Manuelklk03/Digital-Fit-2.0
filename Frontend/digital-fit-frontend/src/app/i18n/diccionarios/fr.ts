@@ -334,6 +334,14 @@ export const diccionarioFr: DiccionarioTraduccion = {
     otro: 'Autre',
     filtroAria: 'Filtrer par activité',
   },
+  vistaExplorar: {
+    aria: 'Affichage des résultats',
+    lista: 'Liste',
+    mapa: 'Carte',
+    verEnMapa: 'Voir sur la carte',
+    buscarZona: 'Chercher dans cette zone',
+    cerrarFicha: 'Fermer la fiche',
+  },
   estadosExplorar: {
     buscando: 'Recherche de lieux…',
     sinResultadosTitulo: 'Aucun lieu dans cette zone',

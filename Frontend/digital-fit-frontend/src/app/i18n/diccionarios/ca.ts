@@ -332,6 +332,14 @@ export const diccionarioCa: DiccionarioTraduccion = {
     otro: 'Altre',
     filtroAria: 'Filtrar per activitat',
   },
+  vistaExplorar: {
+    aria: 'Vista dels resultats',
+    lista: 'Llista',
+    mapa: 'Mapa',
+    verEnMapa: 'Veure en el mapa',
+    buscarZona: 'Cercar en esta zona',
+    cerrarFicha: 'Tancar la fitxa',
+  },
   estadosExplorar: {
     buscando: 'Cercant llocs…',
     sinResultadosTitulo: 'No hi ha llocs en esta zona',
