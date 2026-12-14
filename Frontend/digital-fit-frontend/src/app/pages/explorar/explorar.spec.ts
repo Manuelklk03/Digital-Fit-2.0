@@ -138,6 +138,31 @@ describe('ExplorarComponent', () => {
     expect(component.radioFiltroKm()).toBe(10);
   });
 
+  it('no ofrece un radio mayor que el límite de 20 km del backend', () => {
+    const opciones = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLOptionElement>(
+        'select[aria-label="Filtrar por radio de distancia"] option',
+      ),
+    ).map((o) => Number(o.value.replace(/^\d+: /, '')));
+
+    expect(opciones.length).toBeGreaterThan(0);
+    expect(Math.max(...opciones)).toBe(20);
+  });
+
+  it('«Restablecer filtros» vuelve a un radio válido para el backend', () => {
+    component.lugares.set([]);
+    component.cambiarRadio(1);
+    fixture.detectChanges();
+
+    const boton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+    ).find((b) => b.textContent?.includes('Restablecer filtros'));
+    boton?.click();
+
+    expect(boton).toBeTruthy();
+    expect(component.radioFiltroKm()).toBe(20);
+  });
+
   it('debe retornar las clases y símbolos correctos para cada categoría', () => {
     expect(component.obtenerClaseIcono('GIMNASIO')).toBe('pin-gimnasio');
     expect(component.obtenerClaseIcono('CALISTENIA')).toBe('pin-calistenia');
