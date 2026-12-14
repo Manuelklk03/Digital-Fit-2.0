@@ -182,12 +182,6 @@ describe('ExplorarComponent', () => {
     expect(component.mostrarBotonZona()).toBe(false);
   });
 
-  it('debe usar fallback de datos de Valencia si los servicios están vacíos', () => {
-    const fallback = component.obtenerLugaresBaseValencia();
-    expect(fallback.length).toBeGreaterThan(0);
-    expect(fallback.some((l) => l.categoria === 'CALISTENIA')).toBe(true);
-  });
-
   it('debe gestionar la geolocalización cuando no está disponible o falla', () => {
     const originalGeo = navigator.geolocation;
     Object.defineProperty(navigator, 'geolocation', {
@@ -196,7 +190,8 @@ describe('ExplorarComponent', () => {
     });
 
     component.usarMiUbicacion();
-    expect(component.mensajeError()).toContain('no soporta geolocalización');
+    expect(component.errorUbicacion()).toBe('ubicacionNoSoportada');
+    expect(component.mensajeErrorUbicacion()).toContain('no soporta geolocalización');
 
     Object.defineProperty(navigator, 'geolocation', {
       value: originalGeo,
@@ -222,20 +217,40 @@ describe('ExplorarComponent', () => {
     expect(component.geolocalizando()).toBe(false);
   });
 
-  it('debe registrar error cuando la geolocalización es denegada', () => {
-    const fakeGeolocation = {
-      getCurrentPosition: (_success: unknown, error: (err: unknown) => void) => {
-        error({ message: 'User denied geolocation' });
-      },
+  it('distingue permiso de ubicación denegado de ubicación no disponible', () => {
+    const originalGeo = navigator.geolocation;
+    const simular = (error: { code?: number; message: string }) => {
+      Object.defineProperty(navigator, 'geolocation', {
+        value: {
+          getCurrentPosition: (_ok: unknown, fallo: (err: unknown) => void) => fallo(error),
+        },
+        configurable: true,
+      });
+      component.usarMiUbicacion();
     };
+
+    simular({ code: 1, message: 'User denied geolocation' });
+    expect(component.errorUbicacion()).toBe('ubicacionDenegada');
+    expect(component.mensajeErrorUbicacion()).toContain('denegado el permiso');
+    expect(component.geolocalizando()).toBe(false);
+
+    simular({ code: 2, message: 'Position unavailable' });
+    expect(component.errorUbicacion()).toBe('ubicacionNoDisponible');
+
+    simular({ code: 3, message: 'Timeout' });
+    expect(component.errorUbicacion()).toBe('ubicacionNoDisponible');
+
+    Object.defineProperty(navigator, 'geolocation', { value: originalGeo, configurable: true });
+  });
+
+  it('no pide la ubicación al entrar en Explorar', () => {
+    const getCurrentPosition = vi.fn();
     Object.defineProperty(navigator, 'geolocation', {
-      value: fakeGeolocation,
+      value: { getCurrentPosition },
       configurable: true,
     });
-
-    component.usarMiUbicacion();
-    expect(component.mensajeError()).toContain('No se pudo acceder a tu ubicación');
-    expect(component.geolocalizando()).toBe(false);
+    TestBed.createComponent(ExplorarComponent).detectChanges();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
   it('debe mapear tipos públicos a categorías unificadas', () => {
@@ -504,4 +519,121 @@ describe('ExplorarComponent', () => {
       expect(component.guardados().size).toBe(0);
     });
   });
+
+  describe('estados de la búsqueda', () => {
+    let http: HttpTestingController;
+    const buscar = () => component.buscarLugaresEnBackend(39.4699, -0.3763, 5);
+    const peticion = () => http.expectOne((r) => r.url === '/api/explorar/lugares');
+    const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    beforeEach(() => {
+      http = TestBed.inject(HttpTestingController);
+      TestBed.inject(I18nService).cambiarIdioma('es');
+    });
+
+    it('marca la búsqueda en curso y la termina al llegar la respuesta', () => {
+      buscar();
+      expect(component.buscando()).toBe(true);
+      fixture.detectChanges();
+      expect(texto()).toContain('Buscando sitios…');
+
+      peticion().flush([]);
+
+      expect(component.buscando()).toBe(false);
+    });
+
+    it('una zona sin resultados vacía la lista y lo dice, sin presentarlo como un error', () => {
+      expect(component.lugares().length).toBeGreaterThan(0);
+      buscar();
+      peticion().flush([]);
+      fixture.detectChanges();
+
+      expect(component.lugares()).toEqual([]);
+      expect(component.errorBusqueda()).toBeNull();
+      expect(texto()).toContain('No hay sitios en esta zona');
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it.each([
+      [503, 'errorProveedor', 'OpenStreetMap no responde'],
+      [429, 'errorLimite', 'Demasiadas búsquedas seguidas'],
+      [500, 'errorProveedor', 'OpenStreetMap no responde'],
+    ])('un %i del servidor es un error («%s»), no «cero resultados»', (status, clave, frase) => {
+      buscar();
+      peticion().flush(null, { status, statusText: 'x' });
+      fixture.detectChanges();
+
+      expect(component.errorBusqueda()).toBe(clave);
+      expect(component.lugares()).toEqual([]);
+      expect(component.buscando()).toBe(false);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(frase);
+      expect(texto()).not.toContain('No hay sitios en esta zona');
+      expect(texto()).toContain('Reintentar');
+    });
+
+    it('sin conexión con el servidor (estado 0) se explica como un fallo de red', () => {
+      buscar();
+      peticion().error(new ProgressEvent('error'));
+
+      expect(component.errorBusqueda()).toBe('errorRed');
+    });
+
+    it('«Reintentar» repite la última zona con los filtros actuales y limpia el error', () => {
+      component.cambiarCategoria('PADEL');
+      component.buscarLugaresEnBackend(39.1, -0.2, 5, 'PADEL');
+      peticion().flush(null, { status: 503, statusText: 'x' });
+      fixture.detectChanges();
+
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
+      ).find((b) => b.textContent?.includes('Reintentar'));
+      boton?.click();
+
+      const segunda = peticion();
+      expect(segunda.request.params.get('lat')).toBe('39.1');
+      expect(segunda.request.params.get('actividad')).toBe('PADEL');
+      segunda.flush([]);
+
+      expect(component.errorBusqueda()).toBeNull();
+    });
+  });
+});
+
+describe('ExplorarComponent sin datos propios', () => {
+  async function crear(privados: unknown, publicos: unknown) {
+    await TestBed.configureTestingModule({
+      imports: [ExplorarComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PrivadosService, useValue: { getCentrosPrivados: () => privados } },
+        { provide: PublicosService, useValue: { getLugaresPublicos: () => publicos } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ExplorarComponent);
+    await fixture.whenStable();
+    return fixture.componentInstance;
+  }
+
+  it('no inventa sitios de ejemplo cuando las dos fuentes están vacías', async () => {
+    const component = await crear(of([]), of([]));
+
+    expect(component.lugares()).toEqual([]);
+    expect(component.errorBusqueda()).toBeNull();
+  });
+
+  it.each([
+    [500, 'errorProveedor'],
+    [0, 'errorRed'],
+  ])(
+    'con las dos fuentes caídas (%i) es un error, no una zona sin sitios',
+    async (status, esperado) => {
+      const caida = throwError(() => new HttpErrorResponse({ status }));
+      const component = await crear(caida, caida);
+
+      expect(component.lugares()).toEqual([]);
+      expect(component.errorBusqueda()).toBe(esperado);
+    },
+  );
 });

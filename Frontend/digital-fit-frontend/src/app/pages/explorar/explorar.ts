@@ -59,6 +59,17 @@ const ACTIVIDADES_FIJAS: CategoriaLugar[] = [
 ];
 const ACTIVIDADES_CONDICIONADAS: CategoriaLugar[] = ['SKATE', 'ESCALADA'];
 
+/** Claves de `estadosExplorar` que explican por qué falló la búsqueda de sitios. */
+export type ErrorBusqueda = 'errorProveedor' | 'errorLimite' | 'errorRed';
+/** Claves de `estadosExplorar` que explican por qué no hay ubicación. */
+export type ErrorUbicacion = 'ubicacionNoSoportada' | 'ubicacionDenegada' | 'ubicacionNoDisponible';
+
+function errorDeEstado(estado: number): ErrorBusqueda {
+  if (estado === 429) return 'errorLimite';
+  if (estado === 0) return 'errorRed';
+  return 'errorProveedor';
+}
+
 /** `LugarExploracionDTO` de `/api/explorar/lugares`. */
 interface LugarExploracionDTO {
   id: number | null;
@@ -158,7 +169,18 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly cargando = signal(true);
   readonly geolocalizando = signal(false);
   readonly mostrarBotonZona = signal(false);
-  readonly mensajeError = signal<string | null>(null);
+  /** Hay una búsqueda en curso en el backend (distinta de la carga inicial). */
+  readonly buscando = signal(false);
+  readonly errorBusqueda = signal<ErrorBusqueda | null>(null);
+  readonly errorUbicacion = signal<ErrorUbicacion | null>(null);
+  readonly mensajeErrorBusqueda = computed(() => {
+    const clave = this.errorBusqueda();
+    return clave ? this.i18n.t().estadosExplorar[clave] : null;
+  });
+  readonly mensajeErrorUbicacion = computed(() => {
+    const clave = this.errorUbicacion();
+    return clave ? this.i18n.t().estadosExplorar[clave] : null;
+  });
 
   // «Mis sitios»: solo con sesión; los guardados se indexan por la misma clave que las tarjetas
   readonly sesionIniciada = toSignal(this.authService.usuario$.pipe(map((u) => u !== null)), {
@@ -348,17 +370,20 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   cargarDatosIniciales(): void {
     this.cargando.set(true);
+    this.errorBusqueda.set(null);
 
     // Carga combinada de centros privados y lugares públicos
     let privadosCargados = false;
     let publicosCargados = false;
+    let fallidos = 0;
+    let ultimoEstadoFallido = 0;
     const combinados: LugarDeportivo[] = [];
 
     const finalizarSiTerminado = () => {
       if (privadosCargados && publicosCargados) {
-        // Si no vinieron datos o estamos en entorno sin BD remota, sembramos datos base de Valencia
-        if (combinados.length === 0) {
-          combinados.push(...this.obtenerLugaresBaseValencia());
+        // Sin datos propios no se inventa nada: si fallaron las dos consultas es un error, no una zona vacía
+        if (combinados.length === 0 && fallidos === 2) {
+          this.errorBusqueda.set(errorDeEstado(ultimoEstadoFallido));
         }
         this.lugares.set(combinados);
         this.cargando.set(false);
@@ -389,7 +414,9 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         privadosCargados = true;
         finalizarSiTerminado();
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
+        fallidos++;
+        ultimoEstadoFallido = err.status;
         privadosCargados = true;
         finalizarSiTerminado();
       },
@@ -415,7 +442,9 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         publicosCargados = true;
         finalizarSiTerminado();
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
+        fallidos++;
+        ultimoEstadoFallido = err.status;
         publicosCargados = true;
         finalizarSiTerminado();
       },
@@ -520,12 +549,12 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   usarMiUbicacion(): void {
     if (!navigator.geolocation) {
-      this.mensajeError.set('Tu navegador no soporta geolocalización');
+      this.errorUbicacion.set('ubicacionNoSoportada');
       return;
     }
 
     this.geolocalizando.set(true);
-    this.mensajeError.set(null);
+    this.errorUbicacion.set(null);
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -554,9 +583,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       },
-      () => {
+      (err: GeolocationPositionError) => {
         this.geolocalizando.set(false);
-        this.mensajeError.set('No se pudo acceder a tu ubicación');
+        // code 1 = el usuario (o el navegador) ha denegado el permiso; 2 y 3 = sin señal o tiempo agotado
+        this.errorUbicacion.set(err?.code === 1 ? 'ubicacionDenegada' : 'ubicacionNoDisponible');
       },
       { timeout: 8000, enableHighAccuracy: true },
     );
@@ -578,6 +608,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   buscarLugaresEnBackend(lat: number, lon: number, radioKm: number, categoria?: string): void {
     this.zonaBusqueda.set({ lat, lon });
     this.zonaBuscada = { lat, lon };
+    this.buscando.set(true);
+    this.errorBusqueda.set(null);
     let params = new HttpParams()
       .set('lat', lat.toString())
       .set('lon', lon.toString())
@@ -589,31 +621,45 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.http.get<LugarExploracionDTO[]>('/api/explorar/lugares', { params }).subscribe({
       next: (res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          const nuevos: LugarDeportivo[] = res.map((r) => ({
-            id: r.id ?? undefined,
-            osmId: r.osmId ?? undefined,
-            osmTipo: r.osmTipo ?? undefined,
-            nombre: r.nombre,
-            categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
-            actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
-            tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
-            direccion: r.direccion,
-            latitud: r.latitud,
-            longitud: r.longitud,
-            precioMensual: r.precioMensual ?? undefined,
-            equipamiento: r.equipamiento ?? undefined,
-            horario: r.horario ?? undefined,
-            distanciaKm: r.distanciaKm ?? undefined,
-          }));
-          this.lugares.set(nuevos);
-          this.actualizarMarcadoresEnMapa();
-        }
+        // Una zona sin resultados vacía la lista: no se deja la de la zona anterior como si fuera esta.
+        const nuevos: LugarDeportivo[] = (Array.isArray(res) ? res : []).map((r) => ({
+          id: r.id ?? undefined,
+          osmId: r.osmId ?? undefined,
+          osmTipo: r.osmTipo ?? undefined,
+          nombre: r.nombre,
+          categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
+          actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
+          tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
+          direccion: r.direccion,
+          latitud: r.latitud,
+          longitud: r.longitud,
+          precioMensual: r.precioMensual ?? undefined,
+          equipamiento: r.equipamiento ?? undefined,
+          horario: r.horario ?? undefined,
+          distanciaKm: r.distanciaKm ?? undefined,
+        }));
+        this.lugares.set(nuevos);
+        this.buscando.set(false);
+        this.actualizarMarcadoresEnMapa();
       },
-      error: () => {
-        // En caso de fallo de red o backend no disponible, se conservan los datos precargados
+      error: (err: HttpErrorResponse) => {
+        // Un fallo no es «cero resultados»: se vacía la lista antigua (ya no es de esta zona) y se explica.
+        this.lugares.set([]);
+        this.buscando.set(false);
+        this.errorBusqueda.set(errorDeEstado(err.status));
+        this.actualizarMarcadoresEnMapa();
       },
     });
+  }
+
+  /** Repite la última búsqueda; si aún no hubo ninguna, vuelve a la carga inicial. */
+  reintentarBusqueda(): void {
+    const zona = this.zonaBuscada;
+    if (!zona) {
+      this.cargarDatosIniciales();
+      return;
+    }
+    this.buscarLugaresEnBackend(zona.lat, zona.lon, this.radioFiltroKm(), this.categoriaFiltro());
   }
 
   cambiarCategoria(cat: CategoriaLugar | 'TODOS'): void {
@@ -692,67 +738,5 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       default:
         return '📍';
     }
-  }
-
-  obtenerLugaresBaseValencia(): LugarDeportivo[] {
-    return [
-      {
-        id: 101,
-        nombre: 'Gimnasio Tyris Fitness Central',
-        categoria: 'GIMNASIO',
-        tipoOrigen: 'PRIVADO',
-        direccion: 'Calle Reino de Valencia, 14, Valencia',
-        latitud: 39.4645,
-        longitud: -0.3688,
-        precioMensual: 45,
-        horario: '07:00 - 23:00',
-        distanciaKm: 0.8,
-      },
-      {
-        id: 102,
-        nombre: 'Parque de Calistenia Jardín del Turia (Tramo IX)',
-        categoria: 'CALISTENIA',
-        tipoOrigen: 'PUBLICO',
-        direccion: 'Antiguo Cauce del Río Turia, Tramo 9, Valencia',
-        latitud: 39.4722,
-        longitud: -0.3712,
-        equipamiento: 'Barras paralelas, dominadas, escalera horizontal',
-        distanciaKm: 0.5,
-      },
-      {
-        id: 103,
-        nombre: 'Complejo Deportivo y Piscina La Petxina',
-        categoria: 'PISCINA',
-        tipoOrigen: 'PUBLICO',
-        direccion: 'Passeig de la Petxina, 42, Valencia',
-        latitud: 39.4729,
-        longitud: -0.3895,
-        equipamiento: 'Piscina olímpica cubierta, sala de musculación',
-        precioMensual: 30,
-        distanciaKm: 1.2,
-      },
-      {
-        id: 104,
-        nombre: 'Polideportivo Municipal Benimaclet',
-        categoria: 'POLIDEPORTIVO',
-        tipoOrigen: 'PUBLICO',
-        direccion: 'Calle Daniel Balaciart, s/n, Valencia',
-        latitud: 39.4862,
-        longitud: -0.3587,
-        equipamiento: 'Pistas de atletismo, campos polivalentes',
-        distanciaKm: 2.3,
-      },
-      {
-        id: 105,
-        nombre: 'Zona Calistenia Marina Real',
-        categoria: 'CALISTENIA',
-        tipoOrigen: 'PUBLICO',
-        direccion: 'Marina de Valencia, Muelle de Poniente',
-        latitud: 39.4619,
-        longitud: -0.3298,
-        equipamiento: 'Estructura freestyle frente al mar',
-        distanciaKm: 4.1,
-      },
-    ];
   }
 }

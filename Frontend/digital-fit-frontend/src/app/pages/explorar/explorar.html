@@ -45,9 +45,9 @@
       </div>
     </div>
 
-    @if (mensajeError()) {
+    @if (mensajeErrorUbicacion(); as mensaje) {
       <div class="alerta-error" role="alert">
-        <span>⚠️ {{ mensajeError() }}</span>
+        <span>{{ mensaje }}</span>
       </div>
     }
 
@@ -83,7 +83,7 @@
     <aside class="panel-resultados" aria-label="Lista de centros deportivos">
       <div class="resultados-cabecera">
         <h2 class="resultados-conteo">
-          @if (!cargando()) {
+          @if (!cargando() && !buscando() && !errorBusqueda()) {
             {{ lugaresFiltrados().length }} lugares encontrados
           }
         </h2>
@@ -93,12 +93,38 @@
       </div>
 
       <div class="lista-tarjetas-envoltorio">
-        @if (cargando()) {
+        @if (cargando() || buscando()) {
           <div role="status">
-            <span class="sr-only">{{ i18n.t().comun.cargando }}</span>
+            <span class="sr-only">{{
+              buscando() ? i18n.t().estadosExplorar.buscando : i18n.t().comun.cargando
+            }}</span>
             @for (i of [1, 2, 3, 4]; track i) {
               <div df-skeleton alto="148px" style="margin-bottom: 12px"></div>
             }
+          </div>
+        }
+        @if (mensajeErrorBusqueda(); as mensaje) {
+          <div class="estado-vacio" role="alert">
+            <div class="df-nicho" aria-hidden="true">
+              <img
+                src="/assets/griego/img/estatua-estoica.webp"
+                alt=""
+                width="96"
+                height="128"
+                decoding="async"
+              />
+            </div>
+            <p class="vacio-titulo">{{ i18n.t().estadosExplorar.errorTitulo }}</p>
+            <p class="vacio-texto">{{ mensaje }}</p>
+            <button
+              df-button
+              variant="secondary"
+              size="sm"
+              type="button"
+              (click)="reintentarBusqueda()"
+            >
+              {{ i18n.t().estadosExplorar.reintentar }}
+            </button>
           </div>
         }
         <output class="aviso-guardado" aria-live="polite">
@@ -190,22 +216,37 @@
             }
           </article>
         } @empty {
-          <div class="estado-vacio">
-            <p class="vacio-icono">🔍</p>
-            <p class="vacio-titulo">No se han encontrado instalaciones</p>
-            <p class="vacio-texto">
-              Prueba a ampliar el radio de búsqueda o a cambiar la categoría de filtro.
-            </p>
-            <button
-              df-button
-              variant="secondary"
-              size="sm"
-              type="button"
-              (click)="cambiarCategoria('TODOS'); cambiarRadio(20)"
-            >
-              Restablecer filtros
-            </button>
-          </div>
+          @if (!cargando() && !buscando() && !errorBusqueda()) {
+            <div class="estado-vacio">
+              <div class="df-nicho" aria-hidden="true">
+                <img
+                  src="/assets/griego/img/estatua-estoica.webp"
+                  alt=""
+                  width="96"
+                  height="128"
+                  decoding="async"
+                />
+              </div>
+              @if (lugares().length === 0) {
+                <p class="vacio-titulo">{{ i18n.t().estadosExplorar.sinResultadosTitulo }}</p>
+                <p class="vacio-texto">{{ i18n.t().estadosExplorar.sinResultadosTexto }}</p>
+              } @else {
+                <p class="vacio-titulo">No se han encontrado instalaciones</p>
+                <p class="vacio-texto">
+                  Prueba a ampliar el radio de búsqueda o a cambiar la categoría de filtro.
+                </p>
+              }
+              <button
+                df-button
+                variant="secondary"
+                size="sm"
+                type="button"
+                (click)="cambiarCategoria('TODOS'); cambiarRadio(20)"
+              >
+                Restablecer filtros
+              </button>
+            </div>
+          }
         }
         <app-avisos-zona
           [lat]="zonaBusqueda().lat"

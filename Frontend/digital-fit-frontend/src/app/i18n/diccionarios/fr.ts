@@ -334,6 +334,23 @@ export const diccionarioFr: DiccionarioTraduccion = {
     otro: 'Autre',
     filtroAria: 'Filtrer par activité',
   },
+  estadosExplorar: {
+    buscando: 'Recherche de lieux…',
+    sinResultadosTitulo: 'Aucun lieu dans cette zone',
+    sinResultadosTexto:
+      'Aucun résultat avec ces filtres. Essayez une autre activité, un rayon plus grand ou déplacez la carte vers une autre zone.',
+    errorTitulo: 'Impossible de charger les lieux',
+    errorProveedor:
+      'OpenStreetMap ne répond pas pour le moment. Cela ne signifie pas qu’il n’y a aucun lieu dans la zone.',
+    errorLimite: 'Trop de recherches à la suite. Patientez un instant et réessayez.',
+    errorRed: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
+    reintentar: 'Réessayer',
+    ubicacionNoSoportada: 'Votre navigateur ne prend pas en charge la géolocalisation.',
+    ubicacionDenegada:
+      'L’autorisation de localisation a été refusée. Vous pouvez continuer en déplaçant la carte vers votre zone.',
+    ubicacionNoDisponible:
+      'Impossible de déterminer votre position. Réessayez ou déplacez la carte vers votre zone.',
+  },
   avisosZona: {
     titulo: 'Signalements non vérifiés',
     descripcion:

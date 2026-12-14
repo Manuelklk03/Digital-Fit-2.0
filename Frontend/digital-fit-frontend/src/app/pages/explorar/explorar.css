@@ -229,8 +229,8 @@
   color: var(--df-text-muted);
 }
 
-.vacio-icono {
-  font-size: 36px;
+.estado-vacio .df-nicho {
+  width: 4.5rem;
   margin-bottom: 12px;
 }
 
