@@ -43,6 +43,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Corregido
 
+- Explorar: la búsqueda tiene ahora estados reales y distintos. Mientras busca muestra un esqueleto; una zona sin resultados vacía la lista y lo dice («No hay sitios en esta zona»); un fallo del servidor, el límite de peticiones o la falta de conexión se explican como error, con «Reintentar», en lugar de dejar la lista de la zona anterior o mostrar «cero resultados». La ubicación distingue «permiso denegado» de «no disponible». Se retiran los cinco sitios de ejemplo (con precios y horarios inventados) que aparecían si las fuentes propias venían vacías o caían. Textos en los cuatro idiomas.
 - Explorar: el selector de radio y «Restablecer filtros» ofrecían 25 km, pero el backend rechaza más de 20 km (`radioKm` en `(0, 20]`). Ahora el máximo es 20 km en los dos sitios; el backend no cambia.
 - El encabezado muestra todos los enlaces en un menú desplegable en móvil y anchuras intermedias, con control mediante teclado y acceso al Dashboard para cuentas de usuario.
 - Pantallas de detalle (entrenamientos, historial, centros y lugares): un fallo de conexión ya no se presenta como «no encontrado o sin acceso». Se distingue «no existe» (`404`, o `400` por un id no válido), «sin permiso» (`403`) y fallo de conexión o del servidor, y solo en este último se ofrece «Reintentar». Textos en los 4 idiomas.
