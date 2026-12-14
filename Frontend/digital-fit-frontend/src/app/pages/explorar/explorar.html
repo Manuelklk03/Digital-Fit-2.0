@@ -77,7 +77,7 @@
     </nav>
 
     <!-- Lista | Mapa: solo en móvil; en escritorio se ven las dos a la vez -->
-    <div class="selector-vista" role="group" [attr.aria-label]="i18n.t().vistaExplorar.aria">
+    <fieldset class="selector-vista" [attr.aria-label]="i18n.t().vistaExplorar.aria">
       <button
         type="button"
         class="boton-vista"
@@ -94,7 +94,7 @@
       >
         {{ i18n.t().vistaExplorar.mapa }}
       </button>
-    </div>
+    </fieldset>
   </header>
 
   <!-- 2. Contenedor de Vista Dual: Panel de Resultados + Mapa Leaflet -->
