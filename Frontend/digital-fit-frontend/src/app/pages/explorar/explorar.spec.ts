@@ -132,6 +132,20 @@ describe('ExplorarComponent', () => {
     expect(component.lugarSeleccionado()?.id).toBe(lugar.id);
   });
 
+  it('pide las teselas a OpenStreetMap, sin clave, y las atribuye', () => {
+    fixture.detectChanges();
+    const capas: L.TileLayer[] = [];
+    component['map']?.eachLayer((capa) => {
+      if (capa instanceof L.TileLayer) capas.push(capa);
+    });
+
+    expect(capas.length).toBe(1);
+    expect(capas[0].getTileUrl({ x: 1, y: 2, z: 3 } as L.Coords)).toMatch(
+      /^https:\/\/tile\.openstreetmap\.org\/\d+\/1\/2\.png$/,
+    );
+    expect(capas[0].options.attribution).toContain('OpenStreetMap');
+  });
+
   it('debe permitir cambiar de radio y actualizar el filtro', () => {
     component.cambiarRadio(3);
     expect(component.radioFiltroKm()).toBe(3);

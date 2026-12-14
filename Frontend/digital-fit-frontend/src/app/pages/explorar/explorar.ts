@@ -533,12 +533,12 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       zoomControl: true,
     });
 
-    // Teselas oscuras CartoDB Dark Matter (alto contraste, acorde a Neutral Sport) con atribución
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png', {
+    // Teselas estándar de OpenStreetMap: sin clave, con la atribución que exige su política de uso.
+    // En el tema oscuro, styles.css las invierte con un filtro CSS (el mapa no tiene un estilo oscuro).
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
-      subdomains: 'abcd',
     }).addTo(this.map);
 
     this.markersLayer = L.layerGroup().addTo(this.map);

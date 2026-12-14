@@ -101,5 +101,5 @@ Ubicación: `src/app/components/ui/` (exportados centralizadamente en `index.ts`
 - **Distribución de pantalla partida:**
   - En escritorio: panel lateral de búsqueda, filtros y listado (anchura fija de 420px–460px) con scroll independiente y mapa en el área restante a pantalla completa.
   - En móvil: vista apilada fluida con acceso rápido a conmutación mapa/lista y barra flotante de filtros superiores.
-- **Estilo de mapa:** Teselas CartoDB Dark Matter de alto contraste manteniendo atribución obligatoria a OpenStreetMap y CARTO, integradas armónicamente con la paleta Neutral Sport / Industrial.
+- **Estilo de mapa:** teselas estándar de OpenStreetMap con la atribución visible que exige su política. En el tema oscuro, `styles.css` las invierte con un filtro CSS solo sobre la capa de teselas (los marcadores y los popups conservan sus colores). Si se cambia de proveedor, hay que revisar ese filtro.
 - **Marcadores y microinteracciones:** Pines personalizados con badges semánticos por categoría (Gimnasio 🏋️, Calistenia 🤸, Polideportivo 🏟️, Piscina 🏊), pulso radar para la ubicación del usuario y botón flotante «Buscar en esta zona» activado al desplazar el visor del mapa.
