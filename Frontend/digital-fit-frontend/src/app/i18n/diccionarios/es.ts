@@ -306,7 +306,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
     },
     perfil: {
       titulo: 'Perfil',
-      descripcion: 'Consulta los datos de tu cuenta y elige el idioma de la interfaz.',
+      descripcion: 'Consulta los datos de tu cuenta y ajusta el idioma y la apariencia.',
       cuenta: 'Tu cuenta',
       cargando: 'Cargando tu cuenta…',
       error: 'No se pudieron cargar los datos de tu cuenta.',
@@ -314,6 +314,9 @@ export const diccionarioEs: DiccionarioTraduccion = {
       usuario: 'Usuario',
       correo: 'Correo electrónico',
       idioma: 'Idioma de la interfaz',
+      apariencia: 'Apariencia',
+      aparienciaDescripcion:
+        'Elige el tema claro, el oscuro o el del dispositivo. Se guarda en este navegador.',
     },
   },
   actividades: {

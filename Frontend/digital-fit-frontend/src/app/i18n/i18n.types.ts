@@ -308,6 +308,8 @@ export interface DiccionarioTraduccion {
       usuario: string;
       correo: string;
       idioma: string;
+      apariencia: string;
+      aparienciaDescripcion: string;
     };
   };
   actividades: {

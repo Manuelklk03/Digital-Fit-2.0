@@ -305,7 +305,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
     },
     perfil: {
       titulo: 'Perfil',
-      descripcion: 'Consulta les dades del teu compte i tria l’idioma de la interfície.',
+      descripcion: 'Consulta les dades del teu compte i ajusta l’idioma i l’aparença.',
       cuenta: 'El teu compte',
       cargando: 'Carregant el teu compte…',
       error: 'No s’han pogut carregar les dades del teu compte.',
@@ -313,6 +313,9 @@ export const diccionarioCa: DiccionarioTraduccion = {
       usuario: 'Usuari',
       correo: 'Correu electrònic',
       idioma: 'Idioma de la interfície',
+      apariencia: 'Aparença',
+      aparienciaDescripcion:
+        'Tria el tema clar, el fosc o el del dispositiu. Es guarda en este navegador.',
     },
   },
   actividades: {

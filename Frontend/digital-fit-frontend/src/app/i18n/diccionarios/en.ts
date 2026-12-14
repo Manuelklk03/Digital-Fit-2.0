@@ -303,7 +303,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     },
     perfil: {
       titulo: 'Profile',
-      descripcion: 'View your account details and choose the interface language.',
+      descripcion: 'View your account details and adjust the language and appearance.',
       cuenta: 'Your account',
       cargando: 'Loading your account…',
       error: 'Could not load your account details.',
@@ -311,6 +311,9 @@ export const diccionarioEn: DiccionarioTraduccion = {
       usuario: 'Username',
       correo: 'Email',
       idioma: 'Interface language',
+      apariencia: 'Appearance',
+      aparienciaDescripcion:
+        'Choose the light theme, the dark one or your device’s. It is saved in this browser.',
     },
   },
   actividades: {
