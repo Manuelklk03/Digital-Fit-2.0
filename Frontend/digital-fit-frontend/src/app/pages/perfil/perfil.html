@@ -1,8 +1,22 @@
 @let t = i18n.t().vistas.perfil;
 <app-header />
 <main class="vista" id="contenido-principal">
-  <h1>{{ t.titulo }}</h1>
-  <p class="vista-intro">{{ t.descripcion }}</p>
+  <header class="vista-portada">
+    <img
+      class="vista-portada-img"
+      src="/assets/griego/img/templo-columnas.webp"
+      alt=""
+      width="1200"
+      height="300"
+      fetchpriority="high"
+    />
+    <div class="vista-portada-panel">
+      <h1>{{ t.titulo }}</h1>
+      <p class="vista-intro">{{ t.descripcion }}</p>
+    </div>
+  </header>
+  <div class="df-greca perfil-greca" aria-hidden="true"></div>
+
   <section aria-labelledby="datos-cuenta">
     <h2 id="datos-cuenta">{{ t.cuenta }}</h2>
     @switch (cuenta.estado()) {
@@ -17,20 +31,48 @@
       }
       @case ('listo') {
         @if (cuenta.item(); as usuario) {
-          <dl class="vista-datos">
-            <div>
-              <dt>{{ t.usuario }}</dt>
-              <dd>{{ usuario.username }}</dd>
+          <div class="perfil-cuenta">
+            <div class="df-nicho perfil-avatar" aria-hidden="true">
+              <img
+                src="/assets/griego/img/estatua-estoica.webp"
+                alt=""
+                width="96"
+                height="128"
+                decoding="async"
+              />
             </div>
-            <div>
-              <dt>{{ t.correo }}</dt>
-              <dd>{{ usuario.email }}</dd>
-            </div>
-          </dl>
+            <dl class="vista-datos perfil-datos">
+              <div>
+                <dt>{{ t.usuario }}</dt>
+                <dd>{{ usuario.username }}</dd>
+              </div>
+              <div>
+                <dt>{{ t.correo }}</dt>
+                <dd>{{ usuario.email }}</dd>
+              </div>
+            </dl>
+          </div>
         }
       }
     }
   </section>
+
+  <section aria-labelledby="apariencia-perfil">
+    <h2 id="apariencia-perfil">{{ t.apariencia }}</h2>
+    <p class="vista-intro">{{ t.aparienciaDescripcion }}</p>
+    <div class="vista-idiomas" role="group" [attr.aria-label]="t.apariencia">
+      @for (opcion of opcionesTema; track opcion) {
+        <button
+          type="button"
+          [attr.aria-pressed]="tema.preferencia() === opcion"
+          (click)="tema.elegir(opcion)"
+        >
+          {{ etiquetaTema(opcion) }}
+        </button>
+      }
+    </div>
+  </section>
+
   <section aria-labelledby="idioma-perfil">
     <h2 id="idioma-perfil">{{ t.idioma }}</h2>
     <div class="vista-idiomas" role="group" [attr.aria-label]="t.idioma">
