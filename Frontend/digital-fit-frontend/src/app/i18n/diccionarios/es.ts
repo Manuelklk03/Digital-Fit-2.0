@@ -333,6 +333,23 @@ export const diccionarioEs: DiccionarioTraduccion = {
     otro: 'Otro',
     filtroAria: 'Filtrar por actividad',
   },
+  estadosExplorar: {
+    buscando: 'Buscando sitios…',
+    sinResultadosTitulo: 'No hay sitios en esta zona',
+    sinResultadosTexto:
+      'No hay resultados con estos filtros. Prueba con otra actividad, un radio mayor o mueve el mapa a otra zona.',
+    errorTitulo: 'No se han podido cargar los sitios',
+    errorProveedor:
+      'OpenStreetMap no responde ahora mismo. Eso no significa que no haya sitios en la zona.',
+    errorLimite: 'Demasiadas búsquedas seguidas. Espera un momento y vuelve a intentarlo.',
+    errorRed: 'No hay conexión con el servidor. Comprueba tu conexión y vuelve a intentarlo.',
+    reintentar: 'Reintentar',
+    ubicacionNoSoportada: 'Tu navegador no soporta geolocalización.',
+    ubicacionDenegada:
+      'Has denegado el permiso de ubicación. Puedes seguir explorando moviendo el mapa a tu zona.',
+    ubicacionNoDisponible:
+      'No se ha podido obtener tu ubicación. Inténtalo de nuevo o mueve el mapa a tu zona.',
+  },
   avisosZona: {
     titulo: 'Avisos sin verificar',
     descripcion:

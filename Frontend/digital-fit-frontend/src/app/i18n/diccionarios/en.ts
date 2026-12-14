@@ -330,6 +330,23 @@ export const diccionarioEn: DiccionarioTraduccion = {
     otro: 'Other',
     filtroAria: 'Filter by activity',
   },
+  estadosExplorar: {
+    buscando: 'Searching for places…',
+    sinResultadosTitulo: 'No places in this area',
+    sinResultadosTexto:
+      'Nothing matches these filters. Try another activity, a larger radius or move the map to another area.',
+    errorTitulo: 'Places could not be loaded',
+    errorProveedor:
+      'OpenStreetMap is not responding right now. That does not mean there are no places in the area.',
+    errorLimite: 'Too many searches in a row. Wait a moment and try again.',
+    errorRed: 'Cannot reach the server. Check your connection and try again.',
+    reintentar: 'Try again',
+    ubicacionNoSoportada: 'Your browser does not support geolocation.',
+    ubicacionDenegada:
+      'Location permission was denied. You can keep exploring by moving the map to your area.',
+    ubicacionNoDisponible:
+      'Your location could not be determined. Try again or move the map to your area.',
+  },
   avisosZona: {
     titulo: 'Unverified notices',
     descripcion: 'Places other users say are missing from OpenStreetMap. They are not verified.',

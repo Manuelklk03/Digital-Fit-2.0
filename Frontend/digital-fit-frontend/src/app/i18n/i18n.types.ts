@@ -326,6 +326,19 @@ export interface DiccionarioTraduccion {
     otro: string;
     filtroAria: string;
   };
+  estadosExplorar: {
+    buscando: string;
+    sinResultadosTitulo: string;
+    sinResultadosTexto: string;
+    errorTitulo: string;
+    errorProveedor: string;
+    errorLimite: string;
+    errorRed: string;
+    reintentar: string;
+    ubicacionNoSoportada: string;
+    ubicacionDenegada: string;
+    ubicacionNoDisponible: string;
+  };
   avisosZona: {
     titulo: string;
     descripcion: string;

@@ -332,6 +332,23 @@ export const diccionarioCa: DiccionarioTraduccion = {
     otro: 'Altre',
     filtroAria: 'Filtrar per activitat',
   },
+  estadosExplorar: {
+    buscando: 'Cercant llocs…',
+    sinResultadosTitulo: 'No hi ha llocs en esta zona',
+    sinResultadosTexto:
+      'No hi ha resultats amb estos filtres. Prova amb una altra activitat, un radi més gran o mou el mapa a una altra zona.',
+    errorTitulo: 'No s’han pogut carregar els llocs',
+    errorProveedor:
+      'OpenStreetMap no respon ara mateix. Això no vol dir que no hi haja llocs a la zona.',
+    errorLimite: 'Massa cerques seguides. Espera un moment i torna-ho a provar.',
+    errorRed: 'No hi ha connexió amb el servidor. Comprova la connexió i torna-ho a provar.',
+    reintentar: 'Reintentar',
+    ubicacionNoSoportada: 'El teu navegador no admet la geolocalització.',
+    ubicacionDenegada:
+      'Has denegat el permís d’ubicació. Pots seguir explorant movent el mapa a la teua zona.',
+    ubicacionNoDisponible:
+      'No s’ha pogut obtindre la teua ubicació. Torna-ho a provar o mou el mapa a la teua zona.',
+  },
   avisosZona: {
     titulo: 'Avisos sense verificar',
     descripcion: 'Llocs que altres usuaris diuen que falten a OpenStreetMap. No estan verificats.',
