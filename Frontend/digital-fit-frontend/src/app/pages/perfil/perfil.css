@@ -1,0 +1,32 @@
+.perfil-greca {
+  height: 12px;
+  margin-bottom: var(--df-space-md);
+  opacity: 0.85;
+}
+
+/* Cuenta: la estatua hace de avatar y los datos van al lado. */
+.perfil-cuenta {
+  display: flex;
+  align-items: stretch;
+  gap: var(--df-space-md);
+}
+
+.perfil-avatar {
+  flex: none;
+  width: 6rem;
+}
+
+.perfil-datos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .perfil-cuenta {
+    align-items: flex-start;
+  }
+
+  .perfil-avatar {
+    width: 4.5rem;
+  }
+}

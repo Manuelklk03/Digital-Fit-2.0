@@ -137,6 +137,11 @@
   border-color: var(--df-primary);
   background: var(--df-surface-hover);
 }
+/* La opción elegida lleva una marca, para que no se distinga solo por el color. */
+.vista button[aria-pressed='true']::before {
+  content: '✓';
+  margin-right: 0.4em;
+}
 .vista button:focus-visible,
 .vista-tarjetas a:focus-visible {
   outline: 2px solid var(--df-border-focus);
@@ -148,15 +153,17 @@
     grid-template-columns: 1fr;
   }
   /* Cifras en filas compactas: texto a la izquierda y número a la derecha. */
+  /* Si el valor no cabe junto al texto (un correo, por ejemplo), baja a la línea siguiente en vez de partirse. */
   .vista-datos > div {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--df-space-md);
+    gap: var(--df-space-xs, 4px) var(--df-space-md);
     padding: var(--df-space-md) var(--df-space-lg);
   }
   .vista-datos dd {
-    margin: 0;
+    margin: 0 0 0 auto;
     text-align: right;
   }
   /* En móvil la imagen es una banda y el panel va debajo, para que no se transparente tras el texto. */

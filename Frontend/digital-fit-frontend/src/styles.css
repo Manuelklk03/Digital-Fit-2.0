@@ -233,7 +233,7 @@ strong {
   aspect-ratio: 3 / 4;
   margin: 0 auto;
   overflow: hidden;
-  background: #f4f1ea;
+  background: var(--df-surface-hover);
   border: 1px solid var(--df-border);
   border-radius: 48px 48px 6px 6px;
 }

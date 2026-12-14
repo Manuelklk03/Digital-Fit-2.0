@@ -307,7 +307,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
     },
     perfil: {
       titulo: 'Profil',
-      descripcion: 'Consultez les données de votre compte et choisissez la langue de l’interface.',
+      descripcion: 'Consultez les données de votre compte et réglez la langue et l’apparence.',
       cuenta: 'Votre compte',
       cargando: 'Chargement de votre compte…',
       error: 'Impossible de charger les données de votre compte.',
@@ -315,6 +315,9 @@ export const diccionarioFr: DiccionarioTraduccion = {
       usuario: 'Nom d’utilisateur',
       correo: 'Adresse e-mail',
       idioma: 'Langue de l’interface',
+      apariencia: 'Apparence',
+      aparienciaDescripcion:
+        'Choisissez le thème clair, le sombre ou celui de l’appareil. Il est enregistré dans ce navigateur.',
     },
   },
   actividades: {
