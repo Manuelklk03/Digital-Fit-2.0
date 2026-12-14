@@ -1,12 +1,16 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
+  Injector,
   OnDestroy,
   OnInit,
   ViewChild,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -28,7 +32,7 @@ import {
 } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
 import { AvisosZonaComponent } from './avisos-zona';
-import { ExplorarEstadoService } from '../../services/explorar-estado';
+import { ExplorarEstadoService, VistaExplorar } from '../../services/explorar-estado';
 import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
@@ -117,6 +121,7 @@ export interface LugarDeportivo {
   selector: 'app-explorar',
   imports: [
     FormsModule,
+    NgTemplateOutlet,
     AvisosZonaComponent,
     RouterLink,
     HeaderComponent,
@@ -133,6 +138,7 @@ export interface LugarDeportivo {
 })
 export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('listaTarjetas') listaTarjetas?: ElementRef<HTMLElement>;
 
   protected readonly i18n = inject(I18nService);
   private privadosService = inject(PrivadosService);
@@ -141,6 +147,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   private misSitiosService = inject(MisSitiosService);
   private authService = inject(AuthService);
   private readonly recuerdo = inject(ExplorarEstadoService);
+  private readonly injector = inject(Injector);
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
@@ -162,6 +169,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly radioFiltroKm = signal<number>(this.recuerdo.estado.radioKm);
   readonly ubicacionUsuario = signal<{ lat: number; lng: number } | null>(null);
   readonly lugarSeleccionado = signal<LugarDeportivo | null>(null);
+  /** En móvil se ve una sola parte; en escritorio el CSS enseña las dos y oculta el selector. */
+  readonly vista = signal<VistaExplorar>(this.recuerdo.estado.vista);
+  /** Desplazamiento de la lista que aún hay que devolver cuando la lista vuelva a pintarse. */
+  private scrollPendiente = this.recuerdo.estado.scrollLista;
   readonly claveSeleccionada = computed(() => {
     const seleccionado = this.lugarSeleccionado();
     return seleccionado ? this.claveLugar(seleccionado) : null;
@@ -340,12 +351,70 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Vuelve a pedir los sitios de la última zona buscada, si la había. */
   private restaurarZona(): void {
     const zona = this.recuerdo.estado.zona;
-    if (!zona) return;
+    if (!zona) {
+      this.programarRestauracionScroll();
+      return;
+    }
     this.buscarLugaresEnBackend(zona.lat, zona.lon, this.radioFiltroKm(), this.categoriaFiltro());
   }
 
+  /** Cambia entre Lista y Mapa (en móvil). Al enseñar el mapa hay que avisar a Leaflet de su tamaño. */
+  cambiarVista(vista: VistaExplorar): void {
+    if (vista === this.vista()) return;
+    // Un elemento oculto pierde su desplazamiento: se guarda antes de esconder la lista.
+    const lista = this.listaTarjetas?.nativeElement;
+    if (vista === 'mapa' && lista && lista.clientHeight > 0) this.scrollPendiente = lista.scrollTop;
+    this.vista.set(vista);
+    if (vista === 'mapa') {
+      afterNextRender(() => this.map?.invalidateSize(), { injector: this.injector });
+    } else {
+      this.programarRestauracionScroll();
+    }
+  }
+
+  /** «Ver en mapa» desde una tarjeta: pasa a la vista Mapa y centra el sitio. */
+  verEnMapa(lugar: LugarDeportivo): void {
+    this.cambiarVista('mapa');
+    afterNextRender(() => this.seleccionarLugar(lugar), { injector: this.injector });
+  }
+
+  cerrarFicha(): void {
+    this.lugarSeleccionado.set(null);
+  }
+
+  /** Mismo punto de corte que el CSS (840 px). `matchMedia` no existe en algunos entornos de test. */
+  private esVistaMovil(): boolean {
+    return (
+      typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 840px)').matches
+    );
+  }
+
+  /** Escape cierra la ficha del mapa desde cualquier punto de la página. */
+  @HostListener('document:keydown.escape')
+  protected cerrarFichaConEscape(): void {
+    if (this.vista() === 'mapa' && this.lugarSeleccionado()) this.cerrarFicha();
+  }
+
+  private programarRestauracionScroll(): void {
+    if (this.scrollPendiente > 0) {
+      afterNextRender(() => this.restaurarScroll(), { injector: this.injector });
+    }
+  }
+
+  /** Devuelve la lista al punto donde se dejó; si está oculta, espera a que se vea. */
+  restaurarScroll(): void {
+    const lista = this.listaTarjetas?.nativeElement;
+    if (!lista || this.scrollPendiente <= 0 || lista.clientHeight === 0) return;
+    lista.scrollTop = this.scrollPendiente;
+    this.scrollPendiente = 0;
+  }
+
   ngOnDestroy(): void {
+    const lista = this.listaTarjetas?.nativeElement;
     this.recuerdo.estado = {
+      vista: this.vista(),
+      // Si la lista está oculta (vista Mapa en móvil) su scrollTop no vale: se conserva el guardado.
+      scrollLista: lista && lista.clientHeight > 0 ? lista.scrollTop : this.scrollPendiente,
       categoria: this.categoriaFiltro(),
       radioKm: this.radioFiltroKm(),
       texto: this.textoBusqueda(),
@@ -504,6 +573,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       marker.on('click', () => {
         this.lugarSeleccionado.set(lugar);
+        // En móvil la ficha de abajo ya da esta información: el popup solo la repetiría.
+        if (this.esVistaMovil()) marker.closePopup();
       });
 
       this.markersLayer?.addLayer(marker);
@@ -594,6 +665,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   buscarEnEstaZona(): void {
     if (!this.map) return;
+    // Una búsqueda nueva empieza arriba: ya no se devuelve la lista al punto de la visita anterior.
+    this.scrollPendiente = 0;
     const center = this.map.getCenter();
     this.recalcularDistancias(center.lat, center.lng);
     this.buscarLugaresEnBackend(
@@ -641,10 +714,12 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         this.lugares.set(nuevos);
         this.buscando.set(false);
         this.actualizarMarcadoresEnMapa();
+        this.programarRestauracionScroll();
       },
       error: (err: HttpErrorResponse) => {
         // Un fallo no es «cero resultados»: se vacía la lista antigua (ya no es de esta zona) y se explica.
         this.lugares.set([]);
+        this.scrollPendiente = 0;
         this.buscando.set(false);
         this.errorBusqueda.set(errorDeEstado(err.status));
         this.actualizarMarcadoresEnMapa();

@@ -75,10 +75,34 @@
         </button>
       }
     </nav>
+
+    <!-- Lista | Mapa: solo en móvil; en escritorio se ven las dos a la vez -->
+    <div class="selector-vista" role="group" [attr.aria-label]="i18n.t().vistaExplorar.aria">
+      <button
+        type="button"
+        class="boton-vista"
+        [attr.aria-pressed]="vista() === 'lista'"
+        (click)="cambiarVista('lista')"
+      >
+        {{ i18n.t().vistaExplorar.lista }}
+      </button>
+      <button
+        type="button"
+        class="boton-vista"
+        [attr.aria-pressed]="vista() === 'mapa'"
+        (click)="cambiarVista('mapa')"
+      >
+        {{ i18n.t().vistaExplorar.mapa }}
+      </button>
+    </div>
   </header>
 
   <!-- 2. Contenedor de Vista Dual: Panel de Resultados + Mapa Leaflet -->
-  <div class="explorar-cuerpo">
+  <div
+    class="explorar-cuerpo"
+    [class.vista-lista]="vista() === 'lista'"
+    [class.vista-mapa]="vista() === 'mapa'"
+  >
     <!-- Panel Izquierdo: Lista de Resultados -->
     <aside class="panel-resultados" aria-label="Lista de centros deportivos">
       <div class="resultados-cabecera">
@@ -92,7 +116,7 @@
         }
       </div>
 
-      <div class="lista-tarjetas-envoltorio">
+      <div class="lista-tarjetas-envoltorio" #listaTarjetas>
         @if (cargando() || buscando()) {
           <div role="status">
             <span class="sr-only">{{
@@ -186,34 +210,16 @@
                 variant="outline"
                 size="sm"
                 type="button"
-                (click)="$event.stopPropagation(); seleccionarLugar(lugar)"
+                (click)="$event.stopPropagation(); verEnMapa(lugar)"
               >
-                Ver en mapa
+                {{ i18n.t().vistaExplorar.verEnMapa }}
               </button>
             </div>
 
-            @if (puedeGuardar(lugar)) {
-              @if (!sesionIniciada()) {
-                <p class="tarjeta-lugar-extra">{{ i18n.t().misSitios.iniciaSesion }}</p>
-              } @else if (estaGuardado(lugar)) {
-                <span df-badge variant="primary">✓ {{ i18n.t().misSitios.guardado }}</span>
-              } @else {
-                <button
-                  df-button
-                  variant="secondary"
-                  size="sm"
-                  type="button"
-                  [disabled]="guardando() !== null"
-                  (click)="$event.stopPropagation(); guardarLugar(lugar)"
-                >
-                  {{
-                    guardando() === claveLugar(lugar)
-                      ? i18n.t().misSitios.guardando
-                      : i18n.t().misSitios.guardar
-                  }}
-                </button>
-              }
-            }
+            <ng-container
+              [ngTemplateOutlet]="accionGuardar"
+              [ngTemplateOutletContext]="{ $implicit: lugar }"
+            />
           </article>
         } @empty {
           @if (!cargando() && !buscando() && !errorBusqueda()) {
@@ -263,14 +269,81 @@
       @if (mostrarBotonZona()) {
         <div class="flotante-buscar-zona">
           <button df-button variant="primary" size="sm" type="button" (click)="buscarEnEstaZona()">
-            🔄 Buscar en esta zona
+            {{ i18n.t().vistaExplorar.buscarZona }}
           </button>
         </div>
       }
 
       <div #mapContainer class="mapa-lienzo"></div>
+
+      <!-- Ficha del sitio tocado en el mapa: sube desde abajo, solo en móvil y en la vista Mapa -->
+      @if (lugarSeleccionado(); as sitio) {
+        @if (vista() === 'mapa') {
+          <aside class="ficha-sitio" [attr.aria-label]="sitio.nombre">
+            <button
+              type="button"
+              class="ficha-cerrar"
+              [attr.aria-label]="i18n.t().vistaExplorar.cerrarFicha"
+              (click)="cerrarFicha()"
+            >
+              ×
+            </button>
+            <div class="tarjeta-lugar-header">
+              <span df-badge [variant]="sitio.tipoOrigen === 'PRIVADO' ? 'primary' : 'accent'">
+                {{ etiquetaActividad(sitio.categoria) }}
+              </span>
+              @if (sitio.distanciaKm !== undefined) {
+                <span class="distancia-chip">{{ sitio.distanciaKm }} km</span>
+              }
+            </div>
+            <h3 class="tarjeta-lugar-titulo">{{ sitio.nombre }}</h3>
+            <p class="tarjeta-lugar-direccion">{{ sitio.direccion }}</p>
+            @if (sitio.precioMensual !== undefined) {
+              <p class="precio-texto">
+                {{
+                  sitio.precioMensual === 0
+                    ? i18n.t().comun.gratis
+                    : sitio.precioMensual + ' ' + i18n.t().comun.precioMensualUnidad
+                }}
+              </p>
+            } @else {
+              <p class="gratis-texto">{{ i18n.t().comun.precioNoIndicado }}</p>
+            }
+            <ng-container
+              [ngTemplateOutlet]="accionGuardar"
+              [ngTemplateOutletContext]="{ $implicit: sitio }"
+            />
+          </aside>
+        }
+      }
     </section>
   </div>
 </main>
+
+<!-- Acción «Guardar en Mis sitios»: la comparten la tarjeta de la lista y la ficha del mapa -->
+<ng-template #accionGuardar let-lugar>
+  @if (puedeGuardar(lugar)) {
+    @if (!sesionIniciada()) {
+      <p class="tarjeta-lugar-extra">{{ i18n.t().misSitios.iniciaSesion }}</p>
+    } @else if (estaGuardado(lugar)) {
+      <span df-badge variant="primary">✓ {{ i18n.t().misSitios.guardado }}</span>
+    } @else {
+      <button
+        df-button
+        variant="secondary"
+        size="sm"
+        type="button"
+        [disabled]="guardando() !== null"
+        (click)="$event.stopPropagation(); guardarLugar(lugar)"
+      >
+        {{
+          guardando() === claveLugar(lugar)
+            ? i18n.t().misSitios.guardando
+            : i18n.t().misSitios.guardar
+        }}
+      </button>
+    }
+  }
+</ng-template>
 
 <app-footer></app-footer>
