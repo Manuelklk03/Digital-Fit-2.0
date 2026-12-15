@@ -148,6 +148,11 @@
         @if (ubicacionUsuario()) {
           <span df-badge variant="accent" [dot]="true">Cerca de ti</span>
         }
+        @if (sesionIniciada()) {
+          <a class="enlace-mis-sitios" routerLink="/mis-sitios">{{
+            i18n.t().misSitios.vista.verMisSitios
+          }}</a>
+        }
       </div>
 
       <div class="lista-tarjetas-envoltorio" #listaTarjetas>
@@ -190,11 +195,6 @@
             <span [class.aviso-error]="aviso.error">{{ aviso.texto }}</span>
           }
         </output>
-        @if (sesionIniciada()) {
-          <a class="enlace-mis-sitios" routerLink="/mis-sitios">{{
-            i18n.t().misSitios.vista.verMisSitios
-          }}</a>
-        }
         @for (lugar of lugaresFiltrados(); track claveLugar(lugar)) {
           <article
             df-card
@@ -216,14 +216,31 @@
             </div>
 
             <h3 class="tarjeta-lugar-titulo">{{ lugar.nombre }}</h3>
-            <p class="tarjeta-lugar-direccion">📍 {{ lugar.direccion }}</p>
+            <p class="tarjeta-lugar-direccion">
+              <svg class="tarjeta-lugar-icono" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
+                <circle cx="12" cy="10" r="2.2" />
+              </svg>
+              {{ lugar.direccion }}
+            </p>
 
             @if (lugar.equipamiento) {
-              <p class="tarjeta-lugar-extra">🛠️ {{ lugar.equipamiento }}</p>
+              <p class="tarjeta-lugar-extra">
+                <svg class="tarjeta-lugar-icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" />
+                </svg>
+                {{ lugar.equipamiento }}
+              </p>
             }
 
             @if (lugar.horario) {
-              <p class="tarjeta-lugar-extra">🕒 {{ lugar.horario }}</p>
+              <p class="tarjeta-lugar-extra">
+                <svg class="tarjeta-lugar-icono" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 7.5V12l3 2" />
+                </svg>
+                {{ lugar.horario }}
+              </p>
             }
 
             <div class="tarjeta-lugar-footer">

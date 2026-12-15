@@ -1,7 +1,7 @@
 @let t = i18n.t().vistas.entrenar;
 <app-header />
 <main class="vista" id="contenido-principal">
-  <header class="vista-portada">
+  <header class="vista-portada entrenar-portada">
     <img
       class="vista-portada-img"
       src="/assets/griego/img/atleta-marmol.webp"
@@ -33,7 +33,7 @@
   <section aria-labelledby="entrenar-rutinas">
     <h2 id="entrenar-rutinas">{{ t.rutinasTitulo }}</h2>
     <nav [attr.aria-label]="t.navegacion">
-      <ul class="vista-tarjetas">
+      <ul class="vista-tarjetas entrenar-rutas">
         <li>
           <a routerLink="/entrenamientos">
             <svg class="entrenar-icono" viewBox="0 0 24 24" aria-hidden="true">

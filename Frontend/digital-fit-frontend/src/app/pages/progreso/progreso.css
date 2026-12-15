@@ -92,9 +92,71 @@
   margin-top: var(--df-space-md);
 }
 
+/* .df-nicho trae un margen automático global que, aquí, separaba el busto del texto. */
 .progreso-vacio .df-nicho {
   flex: none;
   width: 4.5rem;
+  margin: 0;
+}
+
+/* Las barras crecen desde cero al aparecer; con movimiento reducido salen ya llenas. */
+.progreso-barra-relleno {
+  transform-origin: left center;
+  animation: progreso-crecer 500ms ease-out both;
+}
+
+@keyframes progreso-crecer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* «Más detalle»: título y descripción a la izquierda, flecha a la derecha. */
+.progreso-detalle a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  column-gap: var(--df-space-md);
+  row-gap: 2px;
+  min-height: 0;
+  padding: var(--df-space-md) var(--df-space-lg);
+  transition:
+    border-color var(--df-transition-fast),
+    background-color var(--df-transition-fast);
+}
+
+.progreso-detalle a:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 3px;
+}
+
+.progreso-detalle a::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--df-text-subtle);
+  border-right: 2px solid var(--df-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--df-transition-fast);
+}
+
+.progreso-detalle a:hover::after {
+  border-color: var(--df-primary);
+  transform: translateX(2px) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progreso-barra-relleno {
+    animation: none;
+  }
+
+  .progreso-detalle a,
+  .progreso-detalle a::after {
+    transition: none;
+  }
 }
 
 .progreso-vacio p {
