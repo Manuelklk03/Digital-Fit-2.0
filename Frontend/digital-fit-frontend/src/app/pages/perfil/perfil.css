@@ -4,26 +4,55 @@
   opacity: 0.85;
 }
 
-/* Cuenta: la estatua hace de avatar y los datos van al lado. */
+/* Cuenta: una sola ficha, con la estatua de avatar y usuario y correo apilados al lado. */
 .perfil-cuenta {
   display: flex;
-  align-items: stretch;
-  gap: var(--df-space-md);
+  align-items: center;
+  gap: var(--df-space-lg);
+  padding: var(--df-space-lg);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background-color: var(--df-surface);
 }
 
 .perfil-avatar {
   flex: none;
-  width: 6rem;
+  width: 5.5rem;
 }
 
-.perfil-datos {
+.perfil-cuenta .perfil-datos {
+  display: grid;
   flex: 1 1 auto;
+  grid-template-columns: 1fr;
+  gap: var(--df-space-md);
   min-width: 0;
+  margin: 0;
+}
+
+.perfil-cuenta .perfil-datos > div {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.perfil-cuenta .perfil-datos dt {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.perfil-cuenta .perfil-datos dd {
+  margin: 2px 0 0;
+  font-size: 1.125rem;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 700px) {
   .perfil-cuenta {
-    align-items: flex-start;
+    gap: var(--df-space-md);
+    padding: var(--df-space-md);
   }
 
   .perfil-avatar {

@@ -529,12 +529,17 @@
   }
 }
 
+/* La zona de avisos solo ocupa sitio cuando hay un mensaje; vacía no deja hueco sobre la lista. */
 .aviso-guardado {
   display: block;
-  min-height: 1.25rem;
-  margin: 0 0 0.5rem;
+  margin: 0;
   font-size: 0.875rem;
   color: var(--df-text-muted);
+}
+
+/* -14px cancela el gap de .lista-tarjetas-envoltorio: si cambia uno, hay que cambiar el otro. */
+.aviso-guardado:not(:has(span)) {
+  margin-bottom: -14px;
 }
 
 .aviso-guardado .aviso-error {
@@ -542,15 +547,28 @@
 }
 
 .enlace-mis-sitios {
-  display: inline-block;
-  margin: 4px 0 8px;
+  margin-left: auto;
+  font-size: 0.875rem;
   color: var(--df-primary);
   font-weight: 600;
+}
+
+.tarjeta-lugar-icono {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 4px;
+  vertical-align: -0.12em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fila-direccion {
   display: flex;
   gap: 8px;
+  max-width: 36rem;
   margin-top: 8px;
 }
 

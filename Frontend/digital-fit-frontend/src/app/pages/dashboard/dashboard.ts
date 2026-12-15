@@ -23,21 +23,21 @@ import { HistorialEntrenamientosService } from '../../services/entrenamientos/hi
 import { AuthService } from '../../services/auth-service';
 import { GuiaInicialService } from '../../services/guia-inicial.service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
-
-interface PasoGuia {
-  id: string;
-  ruta: string;
-  titulo: string;
-  detalle: string;
-  hecho: boolean;
-}
+import { EstadoPaso, GuiaInicialComponent, PasoGuia } from './guia-inicial';
 
 /** Cuántos elementos recientes se enseñan en cada bloque de «Hoy». */
 const RECIENTES = 3;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, HeaderComponent, Footer, ButtonComponent, SkeletonComponent],
+  imports: [
+    RouterLink,
+    HeaderComponent,
+    Footer,
+    ButtonComponent,
+    SkeletonComponent,
+    GuiaInicialComponent,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,7 +98,14 @@ export class DashboardComponent implements OnInit {
     return { ruta: '/entrenar', texto: t.accionEntrenar };
   });
 
-  /** Los tres pasos de la guía; cada uno se tacha con datos reales, no con un clic. */
+  /** Un paso depende de una consulta: mientras llega o si falla no se sabe, y no se pinta «Pendiente». */
+  private estadoPaso(estado: 'cargando' | 'listo' | 'error', hecho: boolean): EstadoPaso {
+    if (estado === 'cargando') return 'comprobando';
+    if (estado === 'error') return 'error';
+    return hecho ? 'hecho' : 'pendiente';
+  }
+
+  /** Los tres pasos de la guía; cada uno se marca con datos reales, no con un clic. */
   readonly pasos = computed<PasoGuia[]>(() => {
     const g = this.i18n.t().guia;
     const usuario = this.usuario();
@@ -108,32 +115,27 @@ export class DashboardComponent implements OnInit {
         ruta: '/explorar',
         titulo: g.explorar,
         detalle: g.explorarDetalle,
-        hecho: (this.sitiosGuardados() ?? 0) > 0,
+        estado: this.estadoPaso(this.sitios.estado(), (this.sitiosGuardados() ?? 0) > 0),
       },
       {
         id: 'entreno',
         ruta: '/entrenar',
         titulo: g.rutina,
         detalle: g.rutinaDetalle,
-        hecho: (this.estadisticas.item()?.entrenamientosRealizados ?? 0) > 0,
+        estado: this.estadoPaso(
+          this.estadisticas.estado(),
+          (this.estadisticas.item()?.entrenamientosRealizados ?? 0) > 0,
+        ),
       },
       {
         id: 'progreso',
         ruta: '/progreso',
         titulo: g.progreso,
         detalle: g.progresoDetalle,
-        hecho: usuario ? this.guia.progresoVisto(usuario.username) : false,
+        estado: usuario && this.guia.progresoVisto(usuario.username) ? 'hecho' : 'pendiente',
       },
     ];
   });
-  readonly pasosHechos = computed(() => this.pasos().filter((paso) => paso.hecho).length);
-  readonly avance = computed(() =>
-    this.i18n
-      .t()
-      .guia.avance.replace('{hechos}', String(this.pasosHechos()))
-      .replace('{total}', String(this.pasos().length)),
-  );
-
   constructor() {
     // Pide entrenos y sitios una sola vez, cuando ya se sabe que la sesión es de un USER.
     effect(() => {
@@ -146,6 +148,12 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.estadisticas.cargar();
+  }
+
+  /** Repite solo la consulta del paso pulsado, y solo si había fallado. */
+  reintentarGuia(paso: string): void {
+    const consulta = paso === 'sitio' ? this.sitios : paso === 'entreno' ? this.estadisticas : null;
+    if (consulta?.estado() === 'error') consulta.cargar();
   }
 
   alternarGuia(): void {

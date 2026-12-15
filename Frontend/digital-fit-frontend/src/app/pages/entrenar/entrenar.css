@@ -18,12 +18,97 @@
   margin-top: var(--df-space-xl);
 }
 
+/* La cabeza del atleta es lo primero que se recortaba: se ancla la imagen arriba. */
+.entrenar-portada .vista-portada-img {
+  object-position: center 8%;
+}
+
+/* Icono y flecha en la primera fila; título y descripción debajo, a todo el ancho. */
+.entrenar-rutas a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  row-gap: var(--df-space-sm);
+  transition:
+    border-color var(--df-transition-fast),
+    background-color var(--df-transition-fast);
+}
+
+.entrenar-rutas .entrenar-icono {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.entrenar-rutas a::after {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.entrenar-rutas strong,
+.entrenar-rutas span {
+  grid-column: 1 / -1;
+}
+
+.entrenar-rutas a:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 3px;
+}
+
+/* En móvil cada vía es una fila compacta: icono, texto y flecha. */
+@media (max-width: 700px) {
+  .entrenar-rutas a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--df-space-md);
+    row-gap: 2px;
+    min-height: 0;
+    padding: var(--df-space-md);
+  }
+
+  .entrenar-rutas .entrenar-icono {
+    grid-row: 1 / span 2;
+  }
+
+  .entrenar-rutas strong,
+  .entrenar-rutas span {
+    grid-column: 2;
+  }
+
+  .entrenar-rutas a::after {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  /* El entreno reciente: título arriba, fecha y duración debajo, flecha a la derecha. */
+  .entrenar-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .entrenar-fila-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .entrenar-fila::after {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrenar-rutas a,
+  .entrenar-fila::after,
+  .entrenar-rutas a::after {
+    transition: none;
+  }
+}
+
 .entrenar-fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--df-space-xs, 4px) var(--df-space-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--df-space-md);
   min-height: 44px;
   box-sizing: border-box;
   padding: var(--df-space-md) var(--df-space-lg);
@@ -37,6 +122,24 @@
 .entrenar-fila:hover {
   border-color: var(--df-primary);
   background-color: var(--df-surface-hover);
+}
+
+/* La flecha avisa de que la fila lleva al detalle del entreno. */
+.entrenar-fila::after,
+.entrenar-rutas a::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--df-text-subtle);
+  border-right: 2px solid var(--df-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--df-transition-fast);
+}
+
+.entrenar-fila:hover::after,
+.entrenar-rutas a:hover::after {
+  border-color: var(--df-primary);
+  transform: translateX(2px) rotate(45deg);
 }
 
 .entrenar-fila:focus-visible {
@@ -63,6 +166,7 @@
 .entrenar-vacio .df-nicho {
   flex: none;
   width: 4.5rem;
+  margin: 0;
 }
 
 .entrenar-vacio p {

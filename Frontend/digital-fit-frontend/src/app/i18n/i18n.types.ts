@@ -233,10 +233,15 @@ export interface DiccionarioTraduccion {
     progresoDetalle: string;
     hecho: string;
     pendiente: string;
+    siguiente: string;
+    comprobando: string;
+    noComprobado: string;
+    reintentar: string;
     /** Lleva los marcadores `{hechos}` y `{total}`. */
     avance: string;
     completada: string;
     omitir: string;
+    ocultar: string;
     mostrar: string;
     recuperable: string;
     perfilTitulo: string;

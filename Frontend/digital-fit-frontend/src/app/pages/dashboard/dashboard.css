@@ -26,54 +26,7 @@
   opacity: 0.85;
 }
 
-.dashboard-guia {
-  margin-bottom: var(--df-space-xl);
-  padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: var(--df-surface);
-}
-
-.dashboard-guia-cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--df-space-sm);
-}
-
-.dashboard-guia h2 {
-  margin: 0;
-}
-.dashboard-guia p {
-  color: var(--df-text-muted);
-  line-height: 1.5;
-}
-.dashboard-guia ol {
-  display: grid;
-  gap: var(--df-space-sm);
-  padding-left: var(--df-space-lg);
-}
-.dashboard-guia a {
-  color: var(--df-text);
-  text-underline-offset: 3px;
-}
-.dashboard-guia button {
-  min-height: 44px;
-  padding: var(--df-space-sm) var(--df-space-md);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-sm);
-  background: var(--df-bg);
-  color: var(--df-text);
-  font: inherit;
-  cursor: pointer;
-}
-.dashboard-guia button:hover {
-  border-color: var(--df-primary);
-}
 /* Un único foco visible para todos los enlaces y botones de la página. */
-.dashboard-guia a:focus-visible,
-.dashboard-guia button:focus-visible,
 .dashboard-accion:focus-visible,
 .dashboard-actividad a:focus-visible,
 .dashboard-actividad button:focus-visible,
@@ -83,123 +36,6 @@
 .hoy-boton:focus-visible {
   outline: 2px solid var(--df-border-focus);
   outline-offset: 3px;
-}
-.dashboard-guia-nota {
-  margin-bottom: 0;
-}
-
-/* Barra de avance: <progress> nativo, con el cobre como relleno. */
-.dashboard-guia-avance {
-  display: flex;
-  align-items: center;
-  gap: var(--df-space-md);
-  margin-bottom: var(--df-space-md);
-  color: var(--df-text-muted);
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-.dashboard-guia-avance progress {
-  flex: 1 1 auto;
-  height: 8px;
-  appearance: none;
-  border: 0;
-  border-radius: var(--df-radius-full);
-  background-color: var(--df-surface-active);
-  overflow: hidden;
-}
-.dashboard-guia-avance progress::-webkit-progress-bar {
-  background-color: var(--df-surface-active);
-}
-.dashboard-guia-avance progress::-webkit-progress-value {
-  background-color: var(--df-primary);
-  transition: width var(--df-transition-normal);
-}
-.dashboard-guia-avance progress::-moz-progress-bar {
-  background-color: var(--df-primary);
-}
-
-/* Pasos: cada fila entera es el enlace. El estado va en texto, no solo en color. */
-.dashboard-guia ol.guia-pasos {
-  display: grid;
-  gap: var(--df-space-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dashboard-guia a.guia-paso {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--df-space-md);
-  min-height: 56px;
-  padding: var(--df-space-sm) var(--df-space-md);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-md);
-  background-color: var(--df-bg);
-  text-decoration: none;
-  transition:
-    border-color var(--df-transition-fast),
-    background-color var(--df-transition-fast);
-}
-.dashboard-guia a.guia-paso:hover {
-  border-color: var(--df-primary);
-  background-color: var(--df-surface-hover);
-}
-.guia-paso-marca {
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--df-text-subtle);
-  border-radius: var(--df-radius-full);
-}
-.hecho .guia-paso-marca {
-  border-color: var(--df-primary);
-  background-color: var(--df-primary);
-  /* El paso hecho cambia el círculo vacío por un laurel de cobre (máscara sobre el color). */
-  -webkit-mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
-  mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
-  border-width: 0;
-}
-.guia-paso-texto {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.guia-paso-titulo {
-  font-weight: 600;
-}
-.hecho .guia-paso-titulo {
-  color: var(--df-text-muted);
-  text-decoration: line-through;
-  text-decoration-color: var(--df-text-subtle);
-}
-.guia-paso-detalle {
-  color: var(--df-text-muted);
-  font-size: 0.875rem;
-}
-.guia-paso-estado {
-  flex: 0 0 auto;
-  color: var(--df-text-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.hecho .guia-paso-estado {
-  color: var(--df-primary);
-}
-.dashboard-guia-completada {
-  margin: var(--df-space-md) 0 0;
-  color: var(--df-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-guia-avance progress::-webkit-progress-value,
-  .dashboard-guia a.guia-paso {
-    transition: none;
-  }
 }
 
 .dashboard-acciones {
@@ -257,8 +93,21 @@
   border-top: 1px solid var(--df-border);
 }
 
+.dashboard-actividad-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--df-space-xs, 4px) var(--df-space-md);
+  margin-bottom: var(--df-space-sm);
+}
+
 .dashboard-actividad h2 {
-  margin: 0 0 var(--df-space-sm);
+  margin: 0;
+}
+
+.dashboard-actividad-cabecera .hoy-enlace {
+  margin-top: 0;
 }
 
 .dashboard-actividad > p {
@@ -413,11 +262,10 @@
 }
 
 .hoy-fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--df-space-xs, 4px) var(--df-space-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--df-space-md);
   min-height: 44px;
   box-sizing: border-box;
   padding: var(--df-space-sm) 0;
@@ -426,8 +274,24 @@
   text-decoration: none;
 }
 
+/* La flecha avisa de que la fila se pulsa; la fila se tinta al pasar el ratón. */
+.hoy-fila::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--df-text-subtle);
+  border-right: 2px solid var(--df-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--df-transition-fast);
+}
+
 .hoy-fila:hover .hoy-fila-titulo {
   color: var(--df-primary);
+}
+
+.hoy-fila:hover::after {
+  border-color: var(--df-primary);
+  transform: translateX(2px) rotate(45deg);
 }
 
 .hoy-fila-titulo {
@@ -482,6 +346,34 @@
 @media (max-width: 700px) {
   .dashboard-acciones-lista {
     grid-template-columns: 1fr;
+    gap: var(--df-space-sm);
+  }
+
+  /* En móvil cada acceso es una fila: icono, texto y flecha, en lugar de una tarjeta alta. */
+  .dashboard-accion {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: var(--df-space-md);
+    row-gap: 2px;
+    min-height: 0;
+    padding: var(--df-space-md);
+  }
+
+  .dashboard-accion .hoy-icono {
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-accion::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-top: 2px solid var(--df-text-subtle);
+    border-right: 2px solid var(--df-text-subtle);
+    transform: rotate(45deg);
   }
 
   .dashboard-actividad-datos {
@@ -518,6 +410,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-accion,
+  .hoy-fila::after,
   .hoy-bloque summary::after {
     transition: none;
   }

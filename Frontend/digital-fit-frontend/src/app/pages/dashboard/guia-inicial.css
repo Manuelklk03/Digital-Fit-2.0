@@ -1,0 +1,339 @@
+:host {
+  display: block;
+}
+
+.dashboard-guia {
+  margin-bottom: var(--df-space-xl);
+  padding: var(--df-space-lg);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background-color: var(--df-surface);
+}
+
+.dashboard-guia-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--df-space-sm) var(--df-space-md);
+}
+.dashboard-guia-cabecera h2 {
+  margin: 0 auto 0 0;
+}
+.guia-resumen {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.guia-alternar {
+  min-height: 44px;
+  padding: var(--df-space-sm) var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-sm);
+  background: var(--df-bg);
+  color: var(--df-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--df-transition-fast),
+    background-color var(--df-transition-fast);
+}
+.guia-alternar:hover {
+  border-color: var(--df-primary);
+}
+/* Al terminar, ocultar la guía pasa a ser la acción que toca. */
+.guia-alternar.principal {
+  border-color: var(--df-primary);
+  background: var(--df-primary);
+  color: var(--df-primary-contrast);
+  font-weight: 600;
+}
+.guia-alternar.principal:hover {
+  background: var(--df-primary-hover);
+}
+
+/* Un único foco visible para todos los enlaces y botones de la guía. */
+.guia-paso:focus-visible,
+.guia-alternar:focus-visible,
+.guia-reintentar:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 2px;
+}
+
+/* Plegado: la altura se anima con filas de rejilla (se puede interrumpir a mitad). */
+.guia-plegable {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 250ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms linear 50ms;
+}
+.plegada .guia-plegable {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 250ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 150ms linear,
+    visibility 0s linear 250ms;
+}
+.guia-plegable-interior {
+  min-height: 0;
+  /* Margen y relleno compensados: el recorte no corta el contorno del foco. */
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+.guia-plegable-interior > :first-child {
+  margin-top: var(--df-space-md);
+}
+
+.guia-descripcion,
+.dashboard-guia-completada {
+  margin: 0 0 var(--df-space-md);
+  line-height: 1.5;
+}
+.guia-descripcion {
+  color: var(--df-text-muted);
+}
+.dashboard-guia-completada {
+  color: var(--df-text);
+  font-weight: 600;
+}
+
+/* Barra de avance: <progress> nativo, con el cobre como relleno. */
+.dashboard-guia-avance {
+  display: flex;
+  align-items: center;
+  gap: var(--df-space-md);
+  margin-bottom: var(--df-space-md);
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-guia-avance progress {
+  flex: 1 1 auto;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--df-radius-full);
+  background-color: var(--df-surface-active);
+  overflow: hidden;
+}
+.dashboard-guia-avance progress::-webkit-progress-bar {
+  background-color: var(--df-surface-active);
+}
+.dashboard-guia-avance progress::-webkit-progress-value {
+  background-color: var(--df-primary);
+  transition: width var(--df-transition-normal);
+}
+.dashboard-guia-avance progress::-moz-progress-bar {
+  background-color: var(--df-primary);
+}
+
+/* Pasos: la fila entera es el enlace. El estado va en texto y en el marcador, no solo en color. */
+.guia-pasos {
+  display: grid;
+  gap: var(--df-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guia-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-md);
+  background-color: var(--df-bg);
+  transition:
+    border-color var(--df-transition-fast),
+    background-color var(--df-transition-fast);
+}
+.guia-fila:hover {
+  border-color: var(--df-primary);
+  background-color: var(--df-surface-hover);
+}
+/* El paso que toca ahora destaca; los demás quedan en segundo plano. */
+.guia-fila.siguiente {
+  border-color: var(--df-primary);
+  background-color: color-mix(in srgb, var(--df-primary) 8%, var(--df-bg));
+}
+.guia-fila.con-error {
+  border-color: var(--df-danger);
+}
+
+.guia-paso {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: var(--df-space-md);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--df-space-sm) var(--df-space-md);
+  border-radius: inherit;
+  color: var(--df-text);
+  text-decoration: none;
+}
+
+.guia-paso-marca {
+  flex: 0 0 24px;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--df-text-subtle);
+  border-radius: var(--df-radius-full);
+}
+.siguiente .guia-paso-marca {
+  border-color: var(--df-primary);
+  background-color: var(--df-primary);
+  box-shadow: inset 0 0 0 4px var(--df-bg);
+}
+.hecho .guia-paso-marca {
+  border-color: var(--df-primary);
+  background-color: var(--df-primary);
+  /* El paso hecho cambia el círculo vacío por un laurel de cobre (máscara sobre el color). */
+  -webkit-mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
+  mask: url('/assets/griego/svg/laurel-icono.svg') center / 18px no-repeat;
+  border-width: 0;
+}
+.comprobando .guia-paso-marca {
+  border-style: dotted;
+  animation: girar 1.4s linear infinite;
+}
+.con-error .guia-paso-marca {
+  display: grid;
+  place-items: center;
+  border-color: var(--df-danger);
+  color: var(--df-danger);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.con-error .guia-paso-marca::after {
+  content: '!';
+}
+
+.guia-paso-texto {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.guia-paso-estado {
+  display: block;
+  color: var(--df-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hecho .guia-paso-estado,
+.siguiente .guia-paso-estado {
+  color: var(--df-primary);
+}
+.con-error .guia-paso-estado {
+  color: var(--df-danger);
+}
+.guia-paso-titulo {
+  font-weight: 600;
+}
+/* «Se tachan»: línea fina de cobre, el texto sigue legible. */
+.hecho .guia-paso-titulo {
+  text-decoration: line-through;
+  text-decoration-color: var(--df-primary);
+  text-decoration-thickness: 1px;
+}
+.guia-paso-detalle {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+
+.guia-paso-flecha {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--df-space-xs);
+  border-top: 2px solid var(--df-text-subtle);
+  border-right: 2px solid var(--df-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--df-transition-fast);
+}
+.siguiente .guia-paso-flecha {
+  border-color: var(--df-primary);
+}
+.guia-paso:hover .guia-paso-flecha {
+  transform: translateX(2px) rotate(45deg);
+}
+
+.guia-reintentar {
+  min-height: 44px;
+  margin: 0 var(--df-space-md) var(--df-space-sm);
+  padding: 0 var(--df-space-md);
+  border: 1px solid var(--df-danger);
+  border-radius: var(--df-radius-sm);
+  background: transparent;
+  color: var(--df-text);
+  font: inherit;
+  cursor: pointer;
+}
+.guia-reintentar:hover {
+  background-color: color-mix(in srgb, var(--df-danger) 12%, transparent);
+}
+
+.dashboard-guia-nota {
+  margin: var(--df-space-md) 0 0;
+  color: var(--df-text-muted);
+  line-height: 1.5;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Respuesta al completar un paso mientras se mira la pantalla (no al cargarla ya hecha). */
+.recien {
+  animation: fila-hecha 900ms ease-out;
+}
+.recien .guia-paso-marca {
+  animation: marca-hecha 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fila-hecha {
+  from {
+    background-color: color-mix(in srgb, var(--df-primary) 22%, var(--df-bg));
+  }
+}
+@keyframes marca-hecha {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

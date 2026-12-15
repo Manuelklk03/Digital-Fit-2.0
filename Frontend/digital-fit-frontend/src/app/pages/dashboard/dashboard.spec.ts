@@ -270,12 +270,16 @@ describe('DashboardComponent', () => {
 
     boton.click();
     fixture.detectChanges();
-    expect(contenido.hidden).toBe(true);
+    // Plegada: sigue en el DOM para poder animarla, pero `inert` la saca del foco y de los lectores.
+    expect(contenido.hasAttribute('inert')).toBe(true);
+    expect(guia.classList).toContain('plegada');
     expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(guia.querySelector('.guia-resumen')?.textContent).toContain('1 de 3 pasos');
 
     boton.click();
     fixture.detectChanges();
-    expect(contenido.hidden).toBe(false);
+    expect(contenido.hasAttribute('inert')).toBe(false);
+    expect(guia.classList).not.toContain('plegada');
     expect(boton.getAttribute('aria-expanded')).toBe('true');
   });
 
@@ -283,12 +287,53 @@ describe('DashboardComponent', () => {
     http.expectOne('/api/estadisticas').flush(DATOS);
     iniciarSesionComoAna();
 
-    // Con 12 entrenos hecho el segundo paso; sin sitios guardados ni Progreso abierto, quedan dos pendientes.
-    expect(estadoDePasos()).toEqual(['Pendiente', 'Hecho', 'Pendiente']);
+    // Con 12 entrenos hecho el segundo paso; sin sitios guardados ni Progreso abierto, quedan dos
+    // pendientes y solo el primero se señala como el siguiente.
+    expect(estadoDePasos()).toEqual(['Siguiente', 'Hecho', 'Pendiente']);
+    const filas = Array.from(
+      fixture.nativeElement.querySelectorAll('.guia-paso') as NodeListOf<HTMLElement>,
+    );
+    expect(filas.map((fila) => fila.getAttribute('aria-current'))).toEqual(['step', null, null]);
     expect(
       fixture.nativeElement.querySelector('.dashboard-guia-avance span').textContent,
     ).toContain('1 de 3 pasos');
     expect(fixture.nativeElement.querySelector('.dashboard-guia-completada')).toBeNull();
+  });
+
+  it('mientras llegan los datos no da ningún paso por pendiente ni señala uno como siguiente', () => {
+    TestBed.inject(AuthService).me().subscribe();
+    http
+      .expectOne('/api/auth/me')
+      .flush({ username: 'ana', email: 'ana@example.test', rol: 'USER' });
+    fixture.detectChanges();
+
+    expect(estadoDePasos()).toEqual(['Comprobando…', 'Comprobando…', 'Pendiente']);
+    expect(fixture.nativeElement.querySelector('.guia-fila.siguiente')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dashboard-guia').getAttribute('aria-busy')).toBe(
+      'true',
+    );
+    expect(
+      fixture.nativeElement.querySelector('.dashboard-guia-avance span').textContent,
+    ).toContain('Comprobando…');
+
+    http.expectOne('/api/estadisticas').flush(DATOS);
+    peticion('/api/mis-sitios').flush(pagina([]));
+    peticion('/api/entrenamientos/mi-historial').flush(pagina([]));
+  });
+
+  it('si falla la consulta de sitios, el paso lo dice y reintentar solo repite esa consulta', () => {
+    http.expectOne('/api/estadisticas').flush(DATOS);
+    iniciarSesionComoAna({ falloSitios: true });
+
+    expect(estadoDePasos()).toEqual(['No se pudo comprobar', 'Hecho', 'Pendiente']);
+    expect(fixture.nativeElement.querySelector('.guia-fila.siguiente')).toBeNull();
+
+    (fixture.nativeElement.querySelector('.guia-reintentar') as HTMLButtonElement).click();
+    peticion('/api/mis-sitios').flush(pagina([SITIO]));
+    fixture.detectChanges();
+
+    expect(estadoDePasos()).toEqual(['Hecho', 'Hecho', 'Siguiente']);
+    expect(fixture.nativeElement.querySelector('.guia-reintentar')).toBeNull();
   });
 
   it('avisa cuando se completan los tres pasos', () => {
