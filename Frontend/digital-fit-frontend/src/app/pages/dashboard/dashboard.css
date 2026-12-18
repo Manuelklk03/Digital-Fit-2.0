@@ -319,6 +319,9 @@
   flex: none;
   width: 4.5rem;
 }
+.hoy-vacio .df-nicho--relieve {
+  width: 7rem;
+}
 
 .hoy-vacio p {
   margin: 0;

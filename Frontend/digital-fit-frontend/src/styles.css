@@ -255,6 +255,14 @@ strong {
   object-fit: cover;
   object-position: center 22%;
 }
+/* Variante para láminas apaisadas (bajorrelieve): marco rectangular en vez de arco */
+.df-nicho--relieve {
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+}
+.df-nicho--relieve img {
+  object-position: center;
+}
 
 /* ========================================= */
 /* CONTENEDORES GLOBALES */

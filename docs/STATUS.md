@@ -1,6 +1,13 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-14**.
+Última actualización: **2026-12-18**.
+
+> **2026-12-18 (láminas por pantalla; rama `feature/laminas-por-pantalla`, en automático):**
+> - Hoy, Entrenar, Progreso y Explorar usan cada una su lámina de mármol en los estados vacíos (atleta, lanzador de jabalina, columna con laurel y bajorrelieve), generadas con Codex y recortadas del fondo magenta. Perfil y los listados compartidos conservan el busto. Nueva variante `.df-nicho--relieve` para la lámina apaisada.
+> - Comprobaciones reales: `ng build` y Prettier correctos; 117 tests de las cuatro pantallas en verde. Capturas con Playwright (API simulada) a 390 y 1440 px en estado vacío, oscuro: cada pantalla muestra su figura, sin errores de página.
+> - **Sin verificar:** términos de uso comercial de las imágenes generadas, tema claro en móvil, móvil real. `explorar.css` mide 8,80 kB frente al aviso de 8 kB (el límite que rompe el build es 12 kB); sigue pendiente decidir entre subir el aviso o dividir estilos.
+> - **Aparte:** la intro del templo (prototipo 3D en `docs/prototipos/intro-scroll/`) está acordada: solo para quien no tiene sesión, una vez por dispositivo, corta (3 escenas) y termina en el acceso. Aún no está en la app. La decisión D15 se acotó en la #119.
+> - **Siguiente:** portar la intro a Angular (chunk aparte con Three.js, comprobando `/api/auth/me` antes de mostrarla).
 
 > **2026-12-14 (pulido, bloque 6: Explorar; misma rama `feature/pulido-guia-inicial`, worktree `df-pulido-guia`, sin commit):**
 > - `explorar.html` y `explorar.css`. El enlace «Ver mis sitios» sube a `.resultados-cabecera`; `.aviso-guardado` pierde `min-height` y se compensa el `gap` del flex cuando no tiene mensaje (`:not(:has(span))`); emojis de las tarjetas (📍, 🛠️, 🕒) sustituidos por SVG; `.fila-direccion` con `max-width: 36rem`. La región `output` sigue en el DOM para que los avisos se anuncien.
