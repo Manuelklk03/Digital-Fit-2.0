@@ -1,5 +1,6 @@
 package com.example.digital_fit.config;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -107,5 +108,14 @@ class FlywayMigrationScriptsTest {
         assertTrue(sql.contains("ADD COLUMN IF NOT EXISTS referencia_obsoleta BOOLEAN NOT NULL DEFAULT FALSE"),
                 "Debe incluir indicador de referencia obsoleta");
         assertTrue(sql.contains("CONSTRAINT chk_mis_sitios_referencia_valida"), "Debe exigir referencia OSM, aviso o marca obsoleta");
+    }
+
+    @Test
+    @DisplayName("V9__neutralizar_admin_demo.sql inutiliza la contraseña de admin1 sin borrar la cuenta")
+    void testV9NeutralizarAdminDemo() throws Exception {
+        String sql = readMigrationScript("V9__neutralizar_admin_demo.sql");
+        assertTrue(sql.contains("UPDATE usuarios"), "Debe actualizar la tabla usuarios");
+        assertTrue(sql.contains("WHERE username = 'admin1'"), "Debe afectar solo a admin1");
+        assertFalse(sql.toUpperCase().matches("(?s).*DELETE\\s+FROM.*"), "No debe borrar filas: las claves foráneas son en cascada");
     }
 }
