@@ -10,9 +10,9 @@
 
 Aplicación web para encontrar dónde entrenar, guardar tus sitios y registrar la constancia. La **beta 2.0** sigue una dirección de diseño **estoica** —sobria, clara y sin ruido— y ordena la experiencia en un recorrido principal: **Explorar → Mis sitios → Entrenar → Registrar**.
 
-Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. El despliegue público permite probarla, con la nota de arranque en frío del backend gratuito indicada más abajo.
+Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. La beta 2.0 todavía no está desplegada: de momento se prueba en local; la arquitectura de despliegue prevista se describe más abajo.
 
-🌐 **Despliegue público en producción:** [https://digital-fit.netlify.app](https://digital-fit.netlify.app)
+🌐 **Despliegue público:** pendiente. La beta 2.0 aún no está desplegada y `digital-fit.netlify.app` todavía no sirve la aplicación.
 
 ---
 
@@ -115,9 +115,9 @@ docker compose down -v
 
 ---
 
-## Arquitectura de Despliegue en la Nube
+## Arquitectura de Despliegue en la Nube (prevista)
 
-El despliegue de producción se organiza en tres proveedores bajo planes gratuitos permanentes:
+Cuando se despliegue la beta 2.0, está previsto organizarlo en tres proveedores bajo planes gratuitos permanentes:
 
 ```text
 Navegador (Usuario)
