@@ -2,6 +2,11 @@
 
 Última actualización: **2026-12-18**.
 
+> **2026-12-18 (contención del acceso administrador, paso 3 de 4: BORRADOR, NO FUSIONAR; rama `feature/neutralizar-admin1`):**
+> - `V9__neutralizar_admin_demo.sql` pone la contraseña de `admin1` a un valor que no es un hash bcrypt (`!cuenta-desactivada`), de modo que ninguna contraseña la satisface. No borra la cuenta: sus claves foráneas son `ON DELETE CASCADE` y se perdería su contenido. Dos tests nuevos: el script solo toca `admin1` y no contiene `DELETE FROM`; ni `Admin123!` ni una contraseña vacía satisfacen el valor nuevo.
+> - Comprobaciones reales: 11 tests de configuración en verde (`mvnw test` filtrado, sin base de datos). **Sin verificar:** la aplicación real de la migración con Flyway sobre PostgreSQL y `ddl-auto=validate` (lo ejecuta la CI); ninguna prueba contra Neon o Render.
+> - **Por qué es un borrador:** al fusionar a `main` el pipeline despliega y `V9` se aplicaría en producción. Si aún no existe otro administrador, se perdería el acceso a la gestión del catálogo y a la moderación. **Orden seguro:** (1) Manuel pone `ADMIN_INICIAL_*` en Render y reinicia; (2) comprueba que ese administrador entra; (3) cuenta lo que posee `admin1` en Neon; (4) solo entonces se fusiona esta PR. Cambiar la contraseña no cierra las sesiones abiertas: el reinicio de Render sí.
+
 > **2026-12-18 (contención del acceso administrador, paso 2 de 4; rama `feature/retirar-demo-admin-login`, en automático):**
 > - El login ya no ofrece el botón que rellenaba `admin1`; solo queda la cuenta demo de deportista (`usuario1`). `deployment.md` deja de documentar la contraseña de administrador y apunta a `ADMIN_INICIAL_*`. Se eliminan las cuatro traducciones de `demoAdmin`.
 > - **Aviso importante:** esto solo quita el acceso desde la interfaz. `admin1` / `Admin123!` sigue funcionando en cualquier despliegue del backend porque su hash está sembrado en `V3` y `V5` en un repositorio público. No hay contención real hasta el paso 3 (migración que neutraliza `admin1`).

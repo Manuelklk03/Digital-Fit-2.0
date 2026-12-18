@@ -46,6 +46,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- La migración `V9` neutraliza la cuenta demo `admin1`: deja su contraseña inutilizable sin borrar la cuenta ni su contenido. **No debe aplicarse en un entorno real hasta que exista otro administrador** (variables `ADMIN_INICIAL_*`).
 - Los estados vacíos de Hoy, Entrenar, Progreso y Explorar usan cada uno su propia lámina de mármol (atleta, lanzador, columna con laurel y bajorrelieve) en lugar del mismo busto. Perfil y los listados compartidos conservan el busto. Las imágenes están generadas con IA y sus términos de uso comercial siguen **sin verificar** (ver `docs/recursos-externos.md`).
 - El mapa de Explorar usa las teselas estándar de OpenStreetMap (sin clave) en lugar de CARTO, cuyas teselas sin clave mostraban «API KEY REQUIRED». En el tema oscuro se invierten con un filtro CSS solo sobre las teselas. Es válido para una beta cerrada; para un lanzamiento público hay que elegir un proveedor con clave o alojar teselas propias (ver `docs/architecture.md`).
 - Explorar sigue el tema claro y oscuro: la lista, los chips, la tarjeta seleccionada, el mapa, los marcadores, el punto de ubicación y los popups de Leaflet usan los tokens `--df-*` en lugar de colores fijos (azul `#3b82f6`, fondos `#0b0e14` y `#161b22`). Los pines por actividad usan `--df-primary`, `--df-accent` y `--df-warning`. **Pendiente:** las teselas del mapa siguen siendo CARTO `dark_all`, así que el mapa se ve oscuro también en el tema claro hasta que se elija proveedor.
