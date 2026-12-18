@@ -102,14 +102,10 @@ export class LoginComponent {
     });
   }
 
-  cargarCredencialesDemo(tipo: 'user' | 'admin'): void {
-    const credenciales = {
-      user: { u: 'usuario1', p: atob('VXN1YXJpbzEyMyE=') },
-      admin: { u: 'admin1', p: atob('QWRtaW4xMjMh') },
-    };
-    const c = credenciales[tipo];
-    this.username = c.u;
-    this.password = c.p;
+  /** Rellena la cuenta de demostración de deportista. No hay cuenta demo de administrador. */
+  cargarCredencialesDemo(): void {
+    this.username = 'usuario1';
+    this.password = atob('VXN1YXJpbzEyMyE=');
     this.cerrarAlerta();
     this.cdr.markForCheck();
   }

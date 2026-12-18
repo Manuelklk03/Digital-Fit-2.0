@@ -101,20 +101,11 @@
           <button
             type="button"
             class="boton-demo"
-            (click)="cargarCredencialesDemo('user')"
+            (click)="cargarCredencialesDemo()"
             [disabled]="cargando"
           >
             <span class="demo-rol">{{ i18n.t().auth.demoUsuario }}</span>
             <code class="demo-credencial">usuario1</code>
-          </button>
-          <button
-            type="button"
-            class="boton-demo"
-            (click)="cargarCredencialesDemo('admin')"
-            [disabled]="cargando"
-          >
-            <span class="demo-rol">{{ i18n.t().auth.demoAdmin }}</span>
-            <code class="demo-credencial">admin1</code>
           </button>
         </div>
       </section>

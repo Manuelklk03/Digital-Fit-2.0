@@ -145,7 +145,6 @@ export const diccionarioEn: DiccionarioTraduccion = {
     enlaceRegistro: 'Create account',
     demoTitulo: 'Quick demo credentials',
     demoUsuario: 'Standard user',
-    demoAdmin: 'Administrator',
     demoClickLlenar: 'Fill demo data',
     errorCamposObligatorios: 'Please fill in all required fields.',
     errorCredenciales: 'Invalid username or password.',

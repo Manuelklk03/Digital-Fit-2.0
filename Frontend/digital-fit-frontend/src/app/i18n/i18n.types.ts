@@ -144,7 +144,6 @@ export interface DiccionarioTraduccion {
     enlaceRegistro: string;
     demoTitulo: string;
     demoUsuario: string;
-    demoAdmin: string;
     demoClickLlenar: string;
     errorCamposObligatorios: string;
     errorCredenciales: string;
