@@ -168,12 +168,12 @@
         }
         @if (mensajeErrorBusqueda(); as mensaje) {
           <div class="estado-vacio" role="alert">
-            <div class="df-nicho" aria-hidden="true">
+            <div class="df-nicho df-nicho--relieve" aria-hidden="true">
               <img
-                src="/assets/griego/img/estatua-estoica.webp"
+                src="/assets/griego/img/lamina-explorar.webp"
                 alt=""
-                width="96"
-                height="128"
+                width="144"
+                height="96"
                 decoding="async"
               />
             </div>
@@ -275,12 +275,12 @@
         } @empty {
           @if (!cargando() && !buscando() && !errorBusqueda()) {
             <div class="estado-vacio">
-              <div class="df-nicho" aria-hidden="true">
+              <div class="df-nicho df-nicho--relieve" aria-hidden="true">
                 <img
-                  src="/assets/griego/img/estatua-estoica.webp"
+                  src="/assets/griego/img/lamina-explorar.webp"
                   alt=""
-                  width="96"
-                  height="128"
+                  width="144"
+                  height="96"
                   decoding="async"
                 />
               </div>
