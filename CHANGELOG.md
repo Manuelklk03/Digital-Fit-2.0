@@ -57,6 +57,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Eliminado
 
+- El botón de acceso demo de administrador del login (`admin1`) y la contraseña de esa cuenta en `docs/deployment.md`. La cuenta sembrada sigue existiendo hasta que se neutralice con una migración (ver `docs/STATUS.md`); esto solo retira el acceso desde la interfaz y la documentación.
 - 20 imágenes de `public/` sin ninguna referencia (P12): fotos y logos de la v1 en `public/img/` (incluidos un `favicon.ico` duplicado y un `.png` sin nombre) y `e.ico` y `e2.ico`. Solo se conservan `favicon.ico` y el logo de la cabecera y el pie.
 
 ### Corregido
