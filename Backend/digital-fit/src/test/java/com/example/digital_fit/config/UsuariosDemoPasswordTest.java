@@ -1,5 +1,6 @@
 package com.example.digital_fit.config;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,5 +46,23 @@ class UsuariosDemoPasswordTest {
                 "El hash de admin1 debe coincidir con 'Admin123!'");
         assertTrue(passwordEncoder.matches("Usuario123!", userHash),
                 "El hash de usuario1 debe coincidir con 'Usuario123!'");
+    }
+
+    @Test
+    @DisplayName("V9 deja la contraseña de admin1 inutilizable: ni la antigua pública ni una vacía la satisfacen")
+    void testV9InutilizaLaContrasenaDeAdmin1() throws Exception {
+        String scriptV9;
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("db/migration/V9__neutralizar_admin_demo.sql")) {
+            assertNotNull(in, "El script V9__neutralizar_admin_demo.sql debe existir");
+            scriptV9 = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        Matcher m = Pattern.compile("SET\\s+password\\s*=\\s*'([^']+)'", Pattern.CASE_INSENSITIVE).matcher(scriptV9);
+        assertTrue(m.find(), "Debe encontrarse el nuevo valor de password");
+        String marcador = m.group(1);
+
+        assertFalse(passwordEncoder.matches("Admin123!", marcador), "La contraseña pública ya no debe funcionar");
+        assertFalse(passwordEncoder.matches("", marcador), "Una contraseña vacía tampoco");
+        assertFalse(marcador.startsWith("$2"), "No debe ser un hash bcrypt reutilizable");
     }
 }
