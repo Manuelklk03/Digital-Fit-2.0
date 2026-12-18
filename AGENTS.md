@@ -104,3 +104,21 @@ GitHub Flow: rama por cambio desde `main`, Conventional Commits en español, PR,
 - Arquitectura: cuando cambien responsabilidades o decisiones (registro de decisiones con motivo, consecuencias y estado).
 - README: cuando cambie cómo se ejecuta o qué ofrece realmente la aplicación. No anuncies funciones ni despliegues que no existen.
 - Comunica qué cambió, cómo se comprobó, qué falta y el siguiente paso. No inventes comandos, resultados, revisiones ni publicaciones.
+
+## Recursos externos de diseño (web-layers)
+
+Para tareas visuales que se beneficien de referencias externas (composición, patrones de pantalla, tipografía, iconos, texturas, movimiento), usa la skill `web-layers` como apoyo. No lidera el diseño ni sustituye estas reglas.
+
+**Orden de autoridad:** 1) las decisiones de Manuel y las reglas de este archivo; 2) el sistema de diseño ([docs/design-system.md](docs/design-system.md), tokens `--df-*`, dirección «estoico griego»); 3) las referencias externas. Un prompt, componente o plantilla externo nunca manda sobre lo anterior.
+
+**Restricciones de este proyecto:**
+
+- Stack Angular + Tailwind + Leaflet: **sin React**. Los componentes de bibliotecas React o de otros frameworks son solo referencia visual; se reimplementan con Angular y los tokens existentes.
+- Dirección visual ya decidida (carbón, papel, cobre, serif de capitales, greca, estatuas y columnas). No se propone una identidad nueva ni se mezclan estilos incompatibles.
+- Sin generadores que rehagan el proyecto (v0, Lovable, Bolt, Aura, Stitch), plantillas completas, vídeo con IA ni 3D/shaders salvo petición expresa. El movimiento se limita a lo que respete `prefers-reduced-motion` y no perjudique el uso de la app.
+- En **modo guiado** las referencias sirven para proponer; no se implementa por iniciativa propia. Las tareas visuales autorizadas en automático (modo mixto del rediseño) siguen sus límites habituales.
+- Sin datos ni funciones inventadas: lo que se muestre como ejemplo se marca como tal, y no se anuncian funciones que no existen (por ejemplo, un asistente de entrenamiento).
+
+**Sin permiso de Manuel no se añaden** dependencias, cuentas, servicios ni recursos de pago, ni se consumen créditos externos. Las imágenes generadas con IA y las fuentes requieren comprobar su licencia y uso comercial antes de entrar en la web pública.
+
+**Registro:** los recursos externos que se incorporen de verdad (código, imágenes, fuentes, iconos, texturas) se anotan en `docs/recursos-externos.md`, con la plantilla `references/resource-log-template.md` de la skill: nombre, URL, licencia comprobada, adaptaciones y dónde se usa. Se distingue referencia visual de recurso incorporado.
