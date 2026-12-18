@@ -147,7 +147,6 @@ export const diccionarioCa: DiccionarioTraduccion = {
     enlaceRegistro: 'Crear compte',
     demoTitulo: 'Accés ràpid de demostració',
     demoUsuario: 'Usuari estàndard',
-    demoAdmin: 'Administrador',
     demoClickLlenar: 'Emplenar dades de prova',
     errorCamposObligatorios: 'Has de completar tots els camps obligatoris.',
     errorCredenciales: "Nom d'usuari o contrasenya incorrectes.",

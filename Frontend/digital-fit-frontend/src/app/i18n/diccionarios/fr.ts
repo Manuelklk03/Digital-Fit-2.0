@@ -146,7 +146,6 @@ export const diccionarioFr: DiccionarioTraduccion = {
     enlaceRegistro: 'Créer un compte',
     demoTitulo: 'Accès démo rapide',
     demoUsuario: 'Utilisateur standard',
-    demoAdmin: 'Administrateur',
     demoClickLlenar: 'Remplir les données démo',
     errorCamposObligatorios: 'Veuillez remplir tous les champs obligatoires.',
     errorCredenciales: "Nom d'utilisateur ou mot de passe incorrect.",
