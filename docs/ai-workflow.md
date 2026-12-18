@@ -66,7 +66,7 @@ Manuel pidió que todas las pantallas ganen detalle e interacción, empezando po
 
 **Para Codex** (`~/.codex/skills` y `~/.agents/skills`): `ui-design__design-review` y `ui-design__accessibility-audit` al revisar UI; `frontend-mobile-security__xss-scan` (los nombres de sitios de OpenStreetMap los escribe cualquiera); `security-scanning__security-sast` y `security-hardening` antes de la beta; `tdd`, `diagnosing-bugs` y `playwright` para fallos de pruebas; `performance-testing-review__ai-review` para rendimiento.
 
-**No se usan:** `ship-mate`, `conductor` y `agent-teams` (imponen su propio flujo y chocan con el modo guiado y con `STATUS.md`); `gsap-scrolltrigger`, `threejs` y las skills de scroll cinematográfico (descartadas en D15; GSAP solo se carga diferido en la portada). Siguen desactivados en este proyecto los plugins listados arriba.
+**No se usan:** `ship-mate`, `conductor` y `agent-teams` (imponen su propio flujo y chocan con el modo guiado y con `STATUS.md`); `gsap-scrolltrigger` y las skills de scroll cinematográfico (descartadas en D15; GSAP solo se carga diferido en la portada). **Excepción acordada con Manuel (2026-12-18):** `threejs` y `cinematic-scroll-storytelling` se usan solo para la intro de entrada al templo, que se carga en un chunk aparte, se muestra una vez por dispositivo a quien no tiene sesión y respeta `prefers-reduced-motion`. No se extienden al resto de la aplicación. Siguen desactivados en este proyecto los plugins listados arriba.
 
 ## Modo de trabajo
 
