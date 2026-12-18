@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- El backend puede crear un administrador al arrancar a partir de `ADMIN_INICIAL_USERNAME`, `ADMIN_INICIAL_EMAIL` y `ADMIN_INICIAL_PASSWORD` (contraseña de 12 caracteres como mínimo). No modifica cuentas existentes y falla al arrancar si la configuración es incompleta o insegura. Es el paso previo para retirar la cuenta demo `admin1` (ver `docs/STATUS.md`).
 - Explorar pulido: «Ver mis sitios» pasa a la cabecera del listado, junto al contador, en lugar de quedar suelto; la zona de avisos de guardado ya no deja un hueco vacío de unos 60 px sobre las tarjetas; las tarjetas sustituyen los emojis de dirección, equipamiento y horario por iconos SVG con el color del texto; y el campo de búsqueda por dirección deja de ocupar todo el ancho en escritorio (máximo 36 rem). Sin cambios de lógica.
 
 - Perfil pulido: «Tu cuenta» pasa de dos tarjetas sueltas junto al busto (con el correo bajando de línea de forma distinta al usuario) a una sola ficha con el busto de avatar y usuario y correo apilados con su etiqueta, sin romper correos largos. Solo CSS.

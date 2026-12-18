@@ -165,6 +165,8 @@ La configuración de la aplicación está parametrizada para operar en tres ento
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | `https://staging--digital-fit.netlify.app` | `https://digital-fit.netlify.app` |
 | **Proxy inverso `/api/*`** | `proxy.conf.json` / nginx Docker Compose | `netlify.toml` (`/api/*` → Render staging) | `netlify.toml` (`/api/*` → Render prod) |
 
+**Administrador inicial por entorno:** el backend puede crear un administrador al arrancar si defines `ADMIN_INICIAL_USERNAME`, `ADMIN_INICIAL_EMAIL` y `ADMIN_INICIAL_PASSWORD` (las tres o ninguna; contraseña de 12 caracteres como mínimo). Se pone como secreto del servicio (en Render, en sus variables de entorno), nunca en el repositorio. Si la cuenta ya existe no se modifica; si la configuración está incompleta, la contraseña es corta o el correo ya es de otra cuenta, el arranque falla en lugar de continuar sin administrador. Los nombres están en `.env.example` con valores ficticios.
+
 **Arquitectura de sesión y cookies (D2, D9):**
 El frontend en Netlify reenvía las llamadas `/api/*` mediante las reglas de redirección de `netlify.toml` hacia el servicio web de Render con código `200` (proxy inverso transparente). Esto permite que el navegador se comunique únicamente con el origen del frontend, recibiendo la cookie de sesión `JSESSIONID` (`HttpOnly`, `SameSite=Lax`, `Secure`) como cookie de primera parte (*first-party cookie*), evitando las restricciones modernas de navegadores contra cookies de terceros (*third-party cookies*).
 

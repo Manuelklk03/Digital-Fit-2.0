@@ -2,6 +2,12 @@
 
 Última actualización: **2026-12-18**.
 
+> **2026-12-18 (contención del acceso administrador, paso 1 de 4; rama `feature/admin-inicial-por-entorno`, en automático):**
+> - **Inventario (solo lectura):** `admin1` / `Admin123!` da acceso ADMIN en el sitio público. El login tiene un botón que la rellena (`login.html:117`, `login.ts:107-108`, en base64, que no es seguridad), está en `docs/deployment.md` y su hash se siembra en `V3` y `V5`, en un repositorio público. Un ADMIN puede crear administradores, editar el catálogo base y moderar avisos. Ningún E2E usa `admin1`. Todas las tablas de usuario llevan `ON DELETE CASCADE` (salvo `moderado_por_id`, `SET NULL`): borrar `admin1` borraría su contenido, así que se neutraliza en lugar de borrarlo. Las vistas previas de Netlify escriben en producción (`netlify.toml:17-18`).
+> - **Este paso:** `AdministradorInicial` crea un administrador desde variables de entorno (las tres o ninguna, contraseña de 12 caracteres como mínimo), sin tocar cuentas existentes y fallando al arrancar si la configuración es insegura. Sin variables no hace nada, así que no cambia producción por sí solo.
+> - Comprobaciones reales: 6 tests nuevos en verde y los 16 de configuración existentes (`mvnw test` filtrado, sin base de datos). **Sin verificar:** el arranque completo con PostgreSQL y `ddl-auto=validate` (lo ejecuta la CI) y el comportamiento en Render.
+> - **Siguiente (en este orden):** retirar el panel de credenciales del login y la contraseña de `deployment.md`; después la migración `V9` que neutraliza `admin1`, que **no debe fusionarse** hasta que Manuel haya puesto las tres variables en Render y comprobado que el nuevo administrador entra; por último separar las vistas previas de producción (necesita un backend de staging).
+
 > **2026-12-18 (láminas por pantalla; rama `feature/laminas-por-pantalla`, en automático):**
 > - Hoy, Entrenar, Progreso y Explorar usan cada una su lámina de mármol en los estados vacíos (atleta, lanzador de jabalina, columna con laurel y bajorrelieve), generadas con Codex y recortadas del fondo magenta. Perfil y los listados compartidos conservan el busto. Nueva variante `.df-nicho--relieve` para la lámina apaisada.
 > - Comprobaciones reales: `ng build` y Prettier correctos; 117 tests de las cuatro pantallas en verde. Capturas con Playwright (API simulada) a 390 y 1440 px en estado vacío, oscuro: cada pantalla muestra su figura, sin errores de página.
