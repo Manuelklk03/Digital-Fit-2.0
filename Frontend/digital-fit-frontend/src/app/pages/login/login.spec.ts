@@ -31,6 +31,16 @@ describe('LoginComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('sin WebGL (como en los tests) no hay entrada: el formulario no queda bloqueado ni se ofrece repetirla', () => {
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    expect(component.bloqueado()).toBe(false);
+    expect(html.querySelector('app-entrada-templo')).toBeNull();
+    expect(html.querySelector('.repetir-entrada')).toBeNull();
+    expect(html.querySelector('.pagina-login')?.hasAttribute('inert')).toBe(false);
+  });
+
   it('debe mostrar alerta de error si se envía el formulario vacío', () => {
     component.username = '';
     component.password = '';

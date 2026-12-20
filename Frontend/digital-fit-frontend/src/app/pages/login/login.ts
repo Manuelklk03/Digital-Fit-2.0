@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -20,10 +22,13 @@ import {
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { destinoTrasLogin } from '../../guards/retorno-login';
+import { EntradaService } from '../../entrada/entrada.service';
+import { EntradaTemploComponent } from '../../entrada/entrada-templo';
 
 @Component({
   selector: 'app-login',
   imports: [
+    EntradaTemploComponent,
     FormsModule,
     RouterLink,
     HeaderComponent,
@@ -38,13 +43,21 @@ import { destinoTrasLogin } from '../../guards/retorno-login';
   styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   readonly i18n = inject(I18nService);
+  readonly entrada = inject(EntradaService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   readonly retornoSolicitado = this.route.snapshot.queryParamMap.get('returnUrl');
+
+  /** La entrada 3D ya dejÃ³ paso al formulario (o no se estÃ¡ mostrando). */
+  private readonly revelado = signal(true);
+  /** Mientras la entrada suena y se mueve, el login existe pero no se puede usar ni leer con teclado o lector de pantalla. */
+  readonly bloqueado = computed(() => this.entrada.activa() && !this.revelado());
+  /** Se decide una vez al iniciar: si el navegador no puede mostrar la entrada, tampoco se ofrece Â«volver a verlaÂ». */
+  protected puedeVerEntrada = false;
 
   username = '';
   password = '';
@@ -53,6 +66,26 @@ export class LoginComponent {
 
   readonly alerta = signal<{ texto: string; tipo: 'exito' | 'error' } | null>(null);
   private alertaTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  ngOnInit(): void {
+    // Solo llegan aquÃ­ los usuarios sin sesiÃ³n (publicGuard). En la primera visita arranca la entrada; en las demÃ¡s, no.
+    this.puedeVerEntrada = this.entrada.puedeMostrar();
+    this.entrada.iniciarSiCorresponde();
+    this.revelado.set(!this.entrada.activa());
+  }
+
+  /** La entrada llega al interior del templo: el formulario aparece. Si la saltaron con el teclado, el foco va al primer campo. */
+  alRevelar(saltada: boolean): void {
+    this.revelado.set(true);
+    if (saltada) {
+      setTimeout(() => document.getElementById('usuario')?.focus({ preventScroll: true }), 80);
+    }
+  }
+
+  verEntradaDeNuevo(): void {
+    this.revelado.set(false);
+    this.entrada.reproducirDeNuevo();
+  }
 
   iniciarSesion(): void {
     const usuarioLimpio = this.username.trim();
