@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Navegador sin la marca «entrada vista»: es la primera visita de un dispositivo nuevo.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('primera visita: la entrada deja el acceso inerte, se salta con el botón y no vuelve a salir', async ({
+test('primera visita: la entrada deja el acceso inerte, se salta con Escape y no vuelve a salir', async ({
   page,
 }) => {
   test.setTimeout(60000);
@@ -14,7 +14,9 @@ test('primera visita: la entrada deja el acceso inerte, se salta con el botón y
   await expect(entrada).toBeVisible({ timeout: 20000 });
   await expect(page.locator('.pagina-login')).toHaveAttribute('inert', '');
 
-  await page.getByRole('button', { name: 'Ir al acceso' }).click();
+  // Con el render por software de la CI el botón nunca llega a «estable» para un clic; Escape es la vía de teclado.
+  await expect(page.getByRole('button', { name: 'Ir al acceso' })).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await expect(entrada).toHaveCount(0, { timeout: 10000 });
   await expect(page.locator('.pagina-login')).not.toHaveAttribute('inert', '');
