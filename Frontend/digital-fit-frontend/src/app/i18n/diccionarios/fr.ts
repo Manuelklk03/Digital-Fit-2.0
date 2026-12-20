@@ -451,4 +451,12 @@ export const diccionarioFr: DiccionarioTraduccion = {
   entrenamientos: entrenamientosFr,
   lugares: lugaresFr,
   progreso: progresoFr,
+  entrada: {
+    region: 'Entrée de Digital-Fit',
+    lema: 'Entraînez-vous · Explorez · Constance',
+    saltar: 'Aller à la connexion',
+    cargando: "Préparation de l'entrée…",
+    avisoSonido: "Touchez l'écran pour entendre l'entrée",
+    volverAVer: "Revoir l'entrée",
+  },
 };
