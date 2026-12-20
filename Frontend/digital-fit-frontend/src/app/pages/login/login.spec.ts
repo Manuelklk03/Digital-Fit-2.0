@@ -41,6 +41,61 @@ describe('LoginComponent', () => {
     expect(html.querySelector('.pagina-login')?.hasAttribute('inert')).toBe(false);
   });
 
+  it('es un acceso inmersivo: sin cabecera ni pie de la app, solo marca e idioma', () => {
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    expect(html.querySelector('app-header')).toBeNull();
+    expect(html.querySelector('app-footer')).toBeNull();
+    expect(html.querySelector('app-marca')).not.toBeNull();
+    expect(html.querySelectorAll('.idiomas button').length).toBeGreaterThan(1);
+  });
+
+  it('el botón de ojo alterna entre ocultar y mostrar la contraseña', () => {
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    const campo = html.querySelector<HTMLInputElement>('#contrasena')!;
+    const ojo = html.querySelector<HTMLButtonElement>('.campo-ojo')!;
+
+    expect(campo.type).toBe('password');
+    expect(ojo.getAttribute('aria-pressed')).toBe('false');
+
+    ojo.click();
+    fixture.detectChanges();
+
+    expect(campo.type).toBe('text');
+    expect(ojo.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('avisa de Bloq Mayús mientras se escribe la contraseña y lo quita al salir del campo', () => {
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    const campo = html.querySelector<HTMLInputElement>('#contrasena')!;
+
+    campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', modifierCapsLock: true }));
+    fixture.detectChanges();
+    expect(html.querySelector('.aviso-mayus')).not.toBeNull();
+
+    campo.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(html.querySelector('.aviso-mayus')).toBeNull();
+  });
+
+  it('el selector de idioma cambia el idioma y marca el botón activo', () => {
+    localStorage.clear();
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    const botones = Array.from(html.querySelectorAll<HTMLButtonElement>('.idiomas button'));
+    const ingles = botones.find((b) => b.getAttribute('lang') === 'en')!;
+
+    ingles.click();
+    fixture.detectChanges();
+
+    expect(ingles.getAttribute('aria-pressed')).toBe('true');
+    expect(html.querySelector('.titulo-login')?.textContent).toContain('Sign in');
+    localStorage.clear();
+  });
+
   it('debe mostrar alerta de error si se envía el formulario vacío', () => {
     component.username = '';
     component.password = '';
