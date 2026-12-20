@@ -115,7 +115,9 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
 
     const bucle = (ahora: number): void => {
       idRaf = requestAnimationFrame(bucle);
-      const dt = Math.min(0.1, (ahora - ultimo) / 1000);
+      const transcurrido = (ahora - ultimo) / 1000;
+      const dt = Math.min(0.1, transcurrido);
+      const dtReal = Math.min(0.25, transcurrido); // el fundido de salto sigue el reloj, no los fotogramas
       ultimo = ahora;
       ctx.tiempo.value += dt;
       if (!document.hidden && ++nF > 5) {
@@ -130,7 +132,7 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
         }
       }
       if (saltoPend) {
-        fadeV = Math.min(1, fadeV + dt * 4.5);
+        fadeV = Math.min(1, fadeV + dtReal * 4.5);
         if (fadeV >= 1) {
           t = DURACION_ENTRADA;
           saltoPend = false;
