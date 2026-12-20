@@ -10,17 +10,11 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HeaderComponent } from '../../components/header/header';
-import { Footer } from '../../components/footer/footer';
-import {
-  AlertComponent,
-  BadgeComponent,
-  ButtonComponent,
-  CardComponent,
-  InputDirective,
-} from '../../components/ui';
+import { MarcaComponent } from '../../components/marca/marca';
+import { AlertComponent, InputDirective } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
+import { Idioma } from '../../i18n/i18n.types';
 import { destinoTrasLogin } from '../../guards/retorno-login';
 import { EntradaService } from '../../entrada/entrada.service';
 import { EntradaTemploComponent } from '../../entrada/entrada-templo';
@@ -31,11 +25,7 @@ import { EntradaTemploComponent } from '../../entrada/entrada-templo';
     EntradaTemploComponent,
     FormsModule,
     RouterLink,
-    HeaderComponent,
-    Footer,
-    CardComponent,
-    BadgeComponent,
-    ButtonComponent,
+    MarcaComponent,
     InputDirective,
     AlertComponent,
   ],
@@ -52,26 +42,37 @@ export class LoginComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   readonly retornoSolicitado = this.route.snapshot.queryParamMap.get('returnUrl');
 
-  /** La entrada 3D ya dejÃ³ paso al formulario (o no se estÃ¡ mostrando). */
+  /** La entrada 3D ya dejó paso al formulario (o no se está mostrando). */
   private readonly revelado = signal(true);
   /** Mientras la entrada suena y se mueve, el login existe pero no se puede usar ni leer con teclado o lector de pantalla. */
   readonly bloqueado = computed(() => this.entrada.activa() && !this.revelado());
-  /** Se decide una vez al iniciar: si el navegador no puede mostrar la entrada, tampoco se ofrece Â«volver a verlaÂ». */
+  /** Se decide una vez al iniciar: si el navegador no puede mostrar la entrada, tampoco se ofrece «volver a verla». */
   protected puedeVerEntrada = false;
 
   username = '';
   password = '';
 
   cargando = false;
+  readonly verContrasena = signal(false);
+  readonly bloqMayus = signal(false);
 
   readonly alerta = signal<{ texto: string; tipo: 'exito' | 'error' } | null>(null);
   private alertaTimeout: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
-    // Solo llegan aquÃ­ los usuarios sin sesiÃ³n (publicGuard). En la primera visita arranca la entrada; en las demÃ¡s, no.
+    // Solo llegan aquí los usuarios sin sesión (publicGuard). En la primera visita arranca la entrada; en las demás, no.
     this.puedeVerEntrada = this.entrada.puedeMostrar();
     this.entrada.iniciarSiCorresponde();
     this.revelado.set(!this.entrada.activa());
+  }
+
+  cambiarIdioma(idioma: Idioma): void {
+    this.i18n.cambiarIdioma(idioma);
+  }
+
+  /** Avisa de Bloq Mayús mientras se escribe la contraseña (getModifierState no existe en todos los eventos sintéticos). */
+  detectarMayusculas(evento: KeyboardEvent): void {
+    this.bloqMayus.set(evento.getModifierState?.('CapsLock') ?? false);
   }
 
   /** La entrada llega al interior del templo: el formulario aparece. Si la saltaron con el teclado, el foco va al primer campo. */

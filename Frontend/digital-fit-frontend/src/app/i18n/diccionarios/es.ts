@@ -148,6 +148,9 @@ export const diccionarioEs: DiccionarioTraduccion = {
     demoTitulo: 'Acceso rápido de demostración',
     demoUsuario: 'Usuario estándar',
     demoClickLlenar: 'Rellenar datos de prueba',
+    mostrarContrasena: 'Mostrar la clave',
+    ocultarContrasena: 'Ocultar la clave',
+    bloqMayus: 'Bloq Mayús activado',
     errorCamposObligatorios: 'Debes completar todos los campos obligatorios.',
     errorCredenciales: 'Usuario o contraseña incorrectos.',
     errorDemasiadosIntentos:
