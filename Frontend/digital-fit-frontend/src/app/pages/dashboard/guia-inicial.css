@@ -18,6 +18,18 @@
 }
 .dashboard-guia-cabecera h2 {
   margin: 0 auto 0 0;
+  font-family: var(--df-font-display);
+  font-size: 1.0625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dashboard-guia-cabecera h2::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: var(--df-space-xs, 4px);
+  background-color: var(--df-primary);
 }
 .guia-resumen {
   color: var(--df-text-muted);
