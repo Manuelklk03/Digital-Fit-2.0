@@ -446,6 +446,7 @@ export interface DiccionarioTraduccion {
     cargando: string;
     avisoSonido: string;
     volverAVer: string;
+    sonidoAmbiente: string;
   };
 }
 

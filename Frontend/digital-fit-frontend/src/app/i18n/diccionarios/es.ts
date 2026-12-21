@@ -459,5 +459,6 @@ export const diccionarioEs: DiccionarioTraduccion = {
     cargando: 'Preparando la entrada…',
     avisoSonido: 'Toca la pantalla para oír la entrada',
     volverAVer: 'Volver a ver la entrada',
+    sonidoAmbiente: 'Sonido ambiente',
   },
 };

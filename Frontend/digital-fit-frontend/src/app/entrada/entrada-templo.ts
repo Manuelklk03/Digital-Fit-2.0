@@ -16,16 +16,15 @@ import { DURACION_ENTRADA, EscenaEntrada } from './escena/tipos';
 
 /** Desde este instante de la línea de tiempo el formulario de login aparece sobre la escena. */
 const INSTANTE_REVELAR = 7;
-/** Tiempo del fundido final de la capa antes de quitarla del DOM (coincide con la transición del CSS). */
-const FUNDIDO_SALIDA_MS = 1000;
-
 const lim = (x: number): number => Math.min(1, Math.max(0, x));
 const suave = (x: number): number => x * x * (3 - 2 * x);
 
 /**
  * Entrada cinemática al templo: la cámara recorre el camino, se abre la puerta y llega al interior donde está el login.
- * Se pinta sobre la página de login y se retira sola al terminar. Three.js y la escena se descargan en un chunk aparte
- * justo al mostrarla: quien no la ve (con sesión, ya vista, sin WebGL, movimiento reducido) no descarga nada de esto.
+ * Se pinta sobre la página de login. Al cruzar la puerta pasa a ser el fondo del propio login (la escena queda quieta en su
+ * último fotograma y el ambiente sigue sonando), así que no hay imagen estática que la sustituya. Solo se quita si no puede
+ * mostrarse (sin WebGL). Three.js y la escena se descargan en un chunk aparte justo al mostrarla: quien no la ve (con sesión,
+ * ya vista, sin WebGL, movimiento reducido) no descarga nada de esto.
  */
 @Component({
   selector: 'app-entrada-templo',
@@ -45,18 +44,16 @@ export class EntradaTemploComponent implements OnDestroy {
 
   /** El login ya puede mostrarse encima. `true` si el usuario saltó la entrada (para llevar el foco al formulario). */
   readonly revelar = output<boolean>();
-  /** La capa terminó de desvanecerse y se puede quitar. */
+  /** La entrada no puede mostrarse (sin WebGL o recursos que no cargan): hay que quitar la capa y dejar el fondo estático. */
   readonly terminada = output<void>();
 
   protected readonly listo = signal(false);
   protected readonly revelado = signal(false);
-  protected readonly saliendo = signal(false);
   protected readonly sonando = signal(true);
 
   private escena: EscenaEntrada | null = null;
   private destruido = false;
   private saltado = false;
-  private temporizadorSalida: ReturnType<typeof setTimeout> | null = null;
 
   private readonly alTeclado = (e: KeyboardEvent): void => {
     if (this.revelado()) {
@@ -83,12 +80,14 @@ export class EntradaTemploComponent implements OnDestroy {
     this.escena.saltar();
   }
 
+  /** Silencia o devuelve el sonido ambiente del fondo (el botón vive en la barra del login). */
+  fijarSonido(activo: boolean): void {
+    this.escena?.fijarSonido(activo);
+  }
+
   ngOnDestroy(): void {
     this.destruido = true;
     removeEventListener('keydown', this.alTeclado);
-    if (this.temporizadorSalida) {
-      clearTimeout(this.temporizadorSalida);
-    }
     this.escena?.destruir();
     this.escena = null;
   }
@@ -106,7 +105,7 @@ export class EntradaTemploComponent implements OnDestroy {
           rutaAssets: '/assets/entrada/',
           velocidad: 1,
           alFotograma: (t, fundido) => this.alFotograma(t, fundido),
-          alTerminar: () => this.zona.run(() => this.retirar()),
+          alTerminar: () => this.zona.run(() => this.revelarYa()),
           alCambiarSonido: (sonando) => this.zona.run(() => this.sonando.set(sonando)),
         }),
       );
@@ -120,7 +119,10 @@ export class EntradaTemploComponent implements OnDestroy {
       addEventListener('keydown', this.alTeclado);
     } catch {
       // Sin WebGL utilizable o recursos que no cargan: el login se ve igual, con su fondo estático.
-      this.zona.run(() => this.retirar());
+      this.zona.run(() => {
+        this.revelarYa();
+        this.terminada.emit();
+      });
     }
   }
 
@@ -133,26 +135,18 @@ export class EntradaTemploComponent implements OnDestroy {
     this.destello().nativeElement.style.opacity = Math.max(luz, fundido).toFixed(3);
     this.progreso().nativeElement.style.width = `${Math.min(100, (t / DURACION_ENTRADA) * 100)}%`;
 
-    if (t >= INSTANTE_REVELAR && !this.revelado()) {
-      this.zona.run(() => {
-        this.revelado.set(true);
-        this.revelar.emit(this.saltado);
-        // La capa empieza a desvanecerse ya, con la cámara aún entrando: el login emerge de la escena en lugar de esperar al final.
-        this.retirar();
-      });
+    // Con la cámara aún entrando, el login emerge de la escena: la capa pasa a fondo y la placa aparece con un fundido.
+    if (t >= INSTANTE_REVELAR) {
+      this.zona.run(() => this.revelarYa());
     }
   }
 
-  /** Fin de la entrada: se desvanece la capa, que deja ver el fondo estático idéntico al último fotograma, y se libera la GPU. */
-  private retirar(): void {
-    if (this.saliendo()) {
+  /** El login ya puede mostrarse. Se avisa una sola vez, también si la escena termina antes de lo esperado o falla. */
+  private revelarYa(): void {
+    if (this.revelado()) {
       return;
     }
-    if (!this.revelado()) {
-      this.revelado.set(true);
-      this.revelar.emit(this.saltado);
-    }
-    this.saliendo.set(true);
-    this.temporizadorSalida = setTimeout(() => this.terminada.emit(), FUNDIDO_SALIDA_MS);
+    this.revelado.set(true);
+    this.revelar.emit(this.saltado);
   }
 }

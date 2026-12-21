@@ -2,29 +2,63 @@
   <app-entrada-templo (revelar)="alRevelar($event)" (terminada)="entrada.terminar()" />
 }
 
-<div class="fondo-templo" aria-hidden="true"></div>
+<!-- Con la entrada, el fondo es la propia escena (queda quieta en su último fotograma); este elemento solo aporta los velos de lectura. Sin entrada, además trae la imagen estática. -->
+<div class="fondo-templo" [class.con-escena]="entrada.activa()" aria-hidden="true"></div>
 
-<div
-  class="pagina-login"
-  [class.sobre-entrada]="entrada.activa()"
-  [attr.inert]="bloqueado() ? '' : null"
->
+<div class="pagina-login" [class.pendiente]="bloqueado()" [attr.inert]="bloqueado() ? '' : null">
   <header class="barra-login">
     <a routerLink="/inicio" class="marca-enlace" aria-label="Digital-FIT">
       <app-marca />
     </a>
-    <div class="idiomas" role="group" [attr.aria-label]="i18n.t().vistas.perfil.idioma">
-      @for (idioma of i18n.idiomas; track idioma.codigo) {
+    <div class="barra-acciones">
+      @if (hayAmbiente()) {
         <button
           type="button"
-          [attr.lang]="idioma.codigo"
-          [attr.aria-label]="idioma.etiqueta"
-          [attr.aria-pressed]="i18n.idiomaActual() === idioma.codigo"
-          (click)="cambiarIdioma(idioma.codigo)"
+          class="boton-sonido"
+          [attr.aria-label]="i18n.t().entrada.sonidoAmbiente"
+          [attr.aria-pressed]="sonidoActivo()"
+          (click)="alternarSonido()"
         >
-          {{ idioma.abreviatura }}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+            @if (sonidoActivo()) {
+              <path
+                d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            } @else {
+              <path
+                d="M16 9.5l5 5M21 9.5l-5 5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            }
+          </svg>
         </button>
       }
+      <div class="idiomas" role="group" [attr.aria-label]="i18n.t().vistas.perfil.idioma">
+        @for (idioma of i18n.idiomas; track idioma.codigo) {
+          <button
+            type="button"
+            [attr.lang]="idioma.codigo"
+            [attr.aria-label]="idioma.etiqueta"
+            [attr.aria-pressed]="i18n.idiomaActual() === idioma.codigo"
+            (click)="cambiarIdioma(idioma.codigo)"
+          >
+            {{ idioma.abreviatura }}
+          </button>
+        }
+      </div>
     </div>
   </header>
 

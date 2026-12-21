@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +35,7 @@ import { EntradaTemploComponent } from '../../entrada/entrada-templo';
   styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly entrada = inject(EntradaService);
   private readonly authService = inject(AuthService);
@@ -48,6 +50,12 @@ export class LoginComponent implements OnInit {
   readonly bloqueado = computed(() => this.entrada.activa() && !this.revelado());
   /** Se decide una vez al iniciar: si el navegador no puede mostrar la entrada, tampoco se ofrece «volver a verla». */
   protected puedeVerEntrada = false;
+
+  /** La escena de la entrada, que sigue de fondo (y con su ambiente sonoro) una vez terminada. */
+  private readonly fondo = viewChild(EntradaTemploComponent);
+  /** El ambiente suena por defecto; este estado solo lo silencia. Cuando no hay escena (visitas posteriores) no hay botón. */
+  readonly sonidoActivo = signal(true);
+  readonly hayAmbiente = computed(() => this.entrada.activa() && !this.bloqueado());
 
   username = '';
   password = '';
@@ -83,9 +91,26 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  /** Se destruye la escena actual (que sigue de fondo) y se crea otra al turno siguiente: un `activa` true→false→true seguido no recrea el componente. */
   verEntradaDeNuevo(): void {
     this.revelado.set(false);
-    this.entrada.reproducirDeNuevo();
+    this.sonidoActivo.set(true);
+    this.entrada.terminar();
+    setTimeout(() => this.entrada.reproducirDeNuevo());
+  }
+
+  alternarSonido(): void {
+    const activo = !this.sonidoActivo();
+    this.sonidoActivo.set(activo);
+    this.fondo()?.fijarSonido(activo);
+  }
+
+  /** El fondo vivo y su audio pertenecen a esta página: al salir (registro, sesión iniciada) se liberan, y al volver no se reimpone la entrada. */
+  ngOnDestroy(): void {
+    this.entrada.terminar();
+    if (this.alertaTimeout) {
+      clearTimeout(this.alertaTimeout);
+    }
   }
 
   iniciarSesion(): void {

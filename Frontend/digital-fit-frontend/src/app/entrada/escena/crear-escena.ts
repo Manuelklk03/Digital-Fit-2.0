@@ -56,12 +56,19 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
   let apuntar: (x: number, y: number) => void = () => undefined;
   const alPuntero = (e: PointerEvent): void =>
     apuntar((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
-  const alRedimensionar = (): void => medir(ctx, lienzo);
+  /* en modo fondo (ya no hay bucle) un redimensionado borra el lienzo: hay que volver a dibujar el último fotograma */
+  let redibujarFondo: (() => void) | null = null;
+  let idAmbiente: ReturnType<typeof setInterval> | undefined;
+  const alRedimensionar = (): void => {
+    medir(ctx, lienzo);
+    redibujarFondo?.();
+  };
 
   const destruir = (): void => {
     if (destruida) return;
     destruida = true;
     cancelAnimationFrame(idRaf);
+    clearInterval(idAmbiente);
     window.removeEventListener('resize', alRedimensionar);
     window.removeEventListener('pointermove', alPuntero);
     audio.destruir();
@@ -113,6 +120,18 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
       }
     };
 
+    /**
+     * La entrada terminó: la escena se queda como fondo del login. Se dibuja el último fotograma, se detiene el bucle (sin gasto de
+     * GPU mientras se escribe) y solo sigue el ambiente sonoro. Así no hay imagen estática que sustituya a la escena y no cambia nada.
+     */
+    const entrarEnFondo = (): void => {
+      cancelAnimationFrame(idRaf);
+      const dibujarFinal = (): void => recorrido.fotograma(DURACION_ENTRADA, 0.016);
+      redibujarFondo = dibujarFinal;
+      dibujarFinal();
+      idAmbiente = setInterval(() => audio.actualizar(DURACION_ENTRADA), 250);
+    };
+
     const bucle = (ahora: number): void => {
       idRaf = requestAnimationFrame(bucle);
       const transcurrido = (ahora - ultimo) / 1000;
@@ -145,6 +164,8 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
       estado();
       audio.actualizar(Math.min(t, DURACION_ENTRADA));
       recorrido.fotograma(t, dt);
+      // Tras el aviso de fin y con el fundido del salto ya apagado, la escena pasa a ser fondo.
+      if (avisado && !saltoPend && fadeV <= 0) entrarEnFondo();
     };
 
     const arrancar = (): void => {
@@ -159,8 +180,16 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
         if (destruida || congelado || saltoPend || t >= DURACION_ENTRADA) return;
         saltoPend = true;
       },
+      fijarSonido(activo) {
+        audio.fijarSonido(activo);
+      },
       reiniciar() {
         if (destruida) return;
+        if (redibujarFondo) {
+          redibujarFondo = null;
+          clearInterval(idAmbiente);
+          congelado = true; // fuerza arrancar() más abajo, igual que tras fijarTiempo
+        }
         t = 0;
         fadeV = 0;
         saltoPend = false;

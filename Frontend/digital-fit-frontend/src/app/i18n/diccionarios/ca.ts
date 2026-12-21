@@ -457,5 +457,6 @@ export const diccionarioCa: DiccionarioTraduccion = {
     cargando: "Preparant l'entrada…",
     avisoSonido: "Toca la pantalla per sentir l'entrada",
     volverAVer: "Tornar a veure l'entrada",
+    sonidoAmbiente: 'So ambient',
   },
 };

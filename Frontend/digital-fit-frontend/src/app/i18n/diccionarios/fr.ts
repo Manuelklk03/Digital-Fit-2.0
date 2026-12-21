@@ -461,5 +461,6 @@ export const diccionarioFr: DiccionarioTraduccion = {
     cargando: "Préparation de l'entrée…",
     avisoSonido: "Touchez l'écran pour entendre l'entrée",
     volverAVer: "Revoir l'entrée",
+    sonidoAmbiente: "Son d'ambiance",
   },
 };

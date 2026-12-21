@@ -15,6 +15,11 @@
   background: #0f0d0b url('/assets/entrada/fondo-interior-horizontal.webp') center / cover no-repeat;
 }
 
+/* Con la entrada, el fondo es la propia escena (canvas detrás de la página): aquí solo quedan los velos de lectura. */
+.fondo-templo.con-escena {
+  background: none;
+}
+
 .fondo-templo::after {
   content: '';
   position: absolute;
@@ -69,6 +74,7 @@
 }
 
 .marca-enlace:focus-visible,
+.boton-sonido:focus-visible,
 .idiomas button:focus-visible,
 .campo-ojo:focus-visible,
 .boton-entrar:focus-visible,
@@ -79,13 +85,17 @@
   outline-offset: 2px;
 }
 
+.idiomas,
+.boton-sonido {
+  background: rgb(15 13 11 / 0.8);
+  border: 1px solid rgb(216 178 90 / 0.28);
+  border-radius: 6px;
+}
+
 .idiomas {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  background: rgb(15 13 11 / 0.8);
-  border: 1px solid rgb(216 178 90 / 0.28);
-  border-radius: 6px;
 }
 
 .idiomas button {
@@ -115,11 +125,41 @@
   text-decoration-thickness: 2px;
 }
 
-/* Mientras la entrada ocupa la pantalla (capa a z-index 200), solo la barra y la placa se colocan por encima cuando aparecen. */
-.sobre-entrada .barra-login,
-.sobre-entrada .zona-login {
-  position: relative;
-  z-index: 210;
+/* La entrada (capa a z-index 200) queda detrás de la página en cuanto se cruza la puerta; la barra y la placa emergen con un fundido. */
+.barra-login,
+.zona-login {
+  transition: opacity 1s ease;
+}
+
+.pendiente .barra-login,
+.pendiente .zona-login {
+  opacity: 0;
+}
+
+.barra-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Botón de sonido: mismo lenguaje que el selector de idioma (píldora oscura); el icono cambia de forma, no solo de color. */
+.boton-sonido {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #e5c26c;
+  cursor: pointer;
+}
+
+.boton-sonido[aria-pressed='false'] {
+  color: #b9ad9a;
+}
+
+.boton-sonido svg {
+  width: 22px;
+  height: 22px;
 }
 
 /* La placa queda a la izquierda y deja ver la puerta iluminada a la derecha: es lo que cierra la entrada. */
@@ -313,10 +353,6 @@
   border-color: #e5c26c;
   box-shadow: 0 0 0 3px rgb(229 194 108 / 0.28);
   outline: none;
-}
-
-.placa .campo-caja input[df-input]:disabled {
-  opacity: 0.6;
 }
 
 .campo-ojo {
@@ -516,10 +552,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boton-entrar {
-    transition: none;
-  }
-
   .boton-spinner {
     animation-duration: 2.4s;
   }

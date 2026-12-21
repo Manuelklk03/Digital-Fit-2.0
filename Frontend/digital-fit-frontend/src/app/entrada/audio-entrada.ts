@@ -3,7 +3,7 @@ import { clamp, rnd, suave } from './escena/base';
 /**
  * Sonido sintetizado de la entrada (sin archivos ni licencias): viento, pájaros, brasas,
  * crujido y golpe de la puerta, soplo y acorde de luz, y un pad en re dórico.
- * Forma parte de la entrada: no hay control para silenciarlo.
+ * Durante la entrada no hay control para silenciarlo; el login, donde el ambiente sigue sonando, sí lo ofrece (`fijarSonido`).
  */
 export interface AudioEntrada {
   /** Crea el contexto de audio y lo reanuda en el primer gesto del usuario (política de autoplay). */
@@ -14,6 +14,8 @@ export interface AudioEntrada {
   saltar(): void;
   /** Vuelve a armar los efectos puntuales para otra reproducción. */
   reiniciar(): void;
+  /** Silencia o devuelve el sonido con un fundido corto, sin cerrar el contexto. */
+  fijarSonido(activo: boolean): void;
   /** Quita los listeners y cierra el contexto. Se puede llamar más de una vez. */
   destruir(): void;
 }
@@ -36,6 +38,8 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
   let gVientoCapa: GainNode;
   let gFuegoCapa: GainNode;
   let gPad: GainNode;
+  let salida: GainNode | undefined;
+  let sonidoActivo = true;
   let flags: Efectos = {};
   let siguientePajaro = 0;
   let temporizador: ReturnType<typeof setTimeout> | undefined;
@@ -43,6 +47,7 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
   /** Cadena de audio: ruido de viento y de brasas, pad y reverb sobre un bus común. */
   function construir(c: AudioContext): void {
     const out = c.createGain();
+    salida = out;
     out.gain.value = 0;
     out.connect(c.destination);
     const len = c.sampleRate * 2.4;
@@ -117,7 +122,7 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
       g.connect(gPad);
       o.start();
     });
-    out.gain.value = 0.9;
+    out.gain.value = sonidoActivo ? 0.9 : 0;
   }
 
   /** Nota con rampa exponencial de frecuencia y envolvente corta. */
@@ -265,6 +270,11 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
 
     reiniciar() {
       flags = {};
+    },
+
+    fijarSonido(activo) {
+      sonidoActivo = activo;
+      if (ctx && salida) salida.gain.setTargetAtTime(activo ? 0.9 : 0, ctx.currentTime, 0.15);
     },
 
     destruir() {
