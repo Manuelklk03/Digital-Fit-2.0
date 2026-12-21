@@ -444,4 +444,12 @@ export const diccionarioEn: DiccionarioTraduccion = {
   entrenamientos: entrenamientosEn,
   lugares: lugaresEn,
   progreso: progresoEn,
+  entrada: {
+    region: 'Entrance to Digital-Fit',
+    lema: 'Train · Explore · Consistency',
+    saltar: 'Skip to sign in',
+    cargando: 'Preparing the entrance…',
+    avisoSonido: 'Tap the screen to hear the entrance',
+    volverAVer: 'Watch the entrance again',
+  },
 };
