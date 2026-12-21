@@ -66,6 +66,33 @@ describe('LoginComponent', () => {
     expect(entrada.activa()).toBe(false);
   });
 
+  it('el botón de sonido alterna el estado del ambiente', () => {
+    expect(component.sonidoActivo()).toBe(true);
+
+    component.alternarSonido();
+    expect(component.sonidoActivo()).toBe(false);
+
+    component.alternarSonido();
+    expect(component.sonidoActivo()).toBe(true);
+  });
+
+  it('«Volver a ver la entrada» libera la escena actual y crea otra en el turno siguiente', () => {
+    vi.useFakeTimers();
+    const entrada = TestBed.inject(EntradaService);
+    const terminar = vi.spyOn(entrada, 'terminar');
+    const reproducir = vi.spyOn(entrada, 'reproducirDeNuevo').mockImplementation(() => undefined);
+    component.sonidoActivo.set(false);
+
+    component.verEntradaDeNuevo();
+
+    expect(component.sonidoActivo()).toBe(true);
+    expect(terminar).toHaveBeenCalledTimes(1);
+    expect(reproducir).not.toHaveBeenCalled();
+
+    vi.runAllTimers();
+    expect(reproducir).toHaveBeenCalledTimes(1);
+  });
+
   it('el botón de ojo alterna entre ocultar y mostrar la contraseña', () => {
     fixture.detectChanges();
     const html = fixture.nativeElement as HTMLElement;

@@ -18,8 +18,9 @@ test('primera visita: la entrada deja el acceso inerte, se salta con Escape y no
   await expect(page.getByRole('button', { name: 'Ir al acceso' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await expect(entrada).toHaveCount(0, { timeout: 10000 });
-  await expect(page.locator('.pagina-login')).not.toHaveAttribute('inert', '');
+  // La escena ya no se retira: se queda detras como fondo del login. Lo que cambia es que el formulario se libera.
+  await expect(page.locator('.pagina-login')).not.toHaveAttribute('inert', '', { timeout: 15000 });
+  await expect(entrada).toHaveCount(1);
   await expect(page.getByLabel('Nombre de usuario')).toBeFocused();
 
   // Segunda visita en el mismo dispositivo: directo al formulario, con la opción de repetirla.

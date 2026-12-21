@@ -75,4 +75,29 @@ describe('EntradaTemploComponent: transición al login', () => {
     expect(opacidadDestello()).toBe(1);
     expect(capa().classList.contains('revelado')).toBe(true);
   });
+
+  it('silenciar o activar el ambiente se lo pasa a la escena', () => {
+    const fijarSonido = vi.fn();
+    componente['escena'] = { fijarSonido, destruir: vi.fn() } as never;
+
+    componente.fijarSonido(false);
+    componente.fijarSonido(true);
+
+    expect(fijarSonido.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it('sin WebGL utilizable la entrada se da por revelada y avisa de que termina', async () => {
+    const revelar = vi.fn();
+    const terminada = vi.fn();
+    componente.revelar.subscribe(revelar);
+    componente.terminada.subscribe(terminada);
+    componente['destruido'] = false;
+
+    await componente['arrancar']();
+
+    expect(revelar).toHaveBeenCalledTimes(1);
+    // El arranque que lanza el propio componente al crearse puede fallar también: `terminada` se emite una o dos veces, `revelar` una.
+    expect(terminada).toHaveBeenCalled();
+    componente['destruido'] = true;
+  });
 });
