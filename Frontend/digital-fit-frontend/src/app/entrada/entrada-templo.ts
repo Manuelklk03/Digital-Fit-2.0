@@ -17,7 +17,7 @@ import { DURACION_ENTRADA, EscenaEntrada } from './escena/tipos';
 /** Desde este instante de la línea de tiempo el formulario de login aparece sobre la escena. */
 const INSTANTE_REVELAR = 7;
 /** Tiempo del fundido final de la capa antes de quitarla del DOM (coincide con la transición del CSS). */
-const FUNDIDO_SALIDA_MS = 700;
+const FUNDIDO_SALIDA_MS = 1000;
 
 const lim = (x: number): number => Math.min(1, Math.max(0, x));
 const suave = (x: number): number => x * x * (3 - 2 * x);
@@ -128,7 +128,8 @@ export class EntradaTemploComponent implements OnDestroy {
   private alFotograma(t: number, fundido: number): void {
     const opacidadTitulo = suave(lim(t / 0.9)) * (1 - suave(lim((t - 3.4) / 0.9)));
     this.titulo().nativeElement.style.opacity = opacidadTitulo.toFixed(3);
-    const luz = suave(lim((t - 5.5) / 0.95)) * (1 - suave(lim((t - 6.75) / 0.9)));
+    // Resplandor suave al cruzar la puerta, no un velo: la pantalla nunca se tapa y el interior se ve entrar. Se apaga antes del reveal.
+    const luz = 0.3 * suave(lim((t - 5.3) / 0.8)) * (1 - suave(lim((t - 6.2) / 0.7)));
     this.destello().nativeElement.style.opacity = Math.max(luz, fundido).toFixed(3);
     this.progreso().nativeElement.style.width = `${Math.min(100, (t / DURACION_ENTRADA) * 100)}%`;
 
@@ -136,6 +137,8 @@ export class EntradaTemploComponent implements OnDestroy {
       this.zona.run(() => {
         this.revelado.set(true);
         this.revelar.emit(this.saltado);
+        // La capa empieza a desvanecerse ya, con la cámara aún entrando: el login emerge de la escena en lugar de esperar al final.
+        this.retirar();
       });
     }
   }
