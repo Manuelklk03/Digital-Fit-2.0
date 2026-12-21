@@ -8,6 +8,23 @@
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
 
+/* Cada cifra es una tablilla: filete de cobre arriba, rotulo en capitales pequenas y numero en serif. */
+.progreso-cifras > div {
+  border-top: 2px solid var(--df-primary);
+}
+
+.progreso-cifras dt {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.progreso-cifras dd {
+  font-family: var(--df-font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .progreso-grafico {
   margin-top: var(--df-space-xl);
 }

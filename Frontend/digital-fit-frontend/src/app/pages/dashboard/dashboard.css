@@ -46,6 +46,25 @@
   margin: 0 0 var(--df-space-lg);
 }
 
+/* Titulillos de seccion: serif de capitales y un filete de cobre, como las placas del acceso. */
+.dashboard-acciones h2,
+.dashboard-actividad h2 {
+  font-family: var(--df-font-display);
+  font-size: 1.0625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dashboard-acciones h2::after,
+.dashboard-actividad h2::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: var(--df-space-xs, 4px);
+  background-color: var(--df-primary);
+}
+
 .dashboard-acciones-lista {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -69,12 +88,14 @@
   text-decoration: none;
   transition:
     background-color var(--df-transition-fast),
-    border-color var(--df-transition-fast);
+    border-color var(--df-transition-fast),
+    transform var(--df-transition-fast);
 }
 
 .dashboard-accion:hover {
   border-color: var(--df-primary);
   background-color: var(--df-surface-hover);
+  transform: translateY(-2px);
 }
 
 .dashboard-accion-titulo {
@@ -121,20 +142,26 @@
   margin: var(--df-space-lg) 0;
 }
 
+/* Cada cifra es una tablilla: filete de cobre arriba, rotulo en capitales pequenas y numero en serif. */
 .dashboard-actividad-datos > div {
   padding: var(--df-space-lg);
   border: 1px solid var(--df-border);
+  border-top: 2px solid var(--df-primary);
   border-radius: var(--df-radius-lg);
   background-color: var(--df-surface);
 }
 
 .dashboard-actividad-datos dt {
   color: var(--df-text-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .dashboard-actividad-datos dd {
   margin: var(--df-space-sm) 0 0;
-  font-size: 2rem;
+  font-family: var(--df-font-display);
+  font-size: 2.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -408,6 +435,32 @@
   .hoy-portada-panel {
     margin: var(--df-space-md);
     padding: var(--df-space-md);
+  }
+}
+
+/* Al entrar, los bloques aparecen de arriba abajo una sola vez; con movimiento reducido no hay animacion. */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-contenido > * {
+    animation: hoy-sube 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .dashboard-contenido > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .dashboard-contenido > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .dashboard-contenido > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes hoy-sube {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 

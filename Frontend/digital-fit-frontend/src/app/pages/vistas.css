@@ -13,8 +13,21 @@
 .vista h1 {
   margin: 0 0 var(--df-space-sm);
 }
+/* Titulillos de seccion: serif de capitales y un filete de cobre, como en las placas del acceso. */
 .vista h2 {
   margin: var(--df-space-xl) 0 var(--df-space-md);
+  font-family: var(--df-font-display);
+  font-size: 1.0625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.vista h2::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: var(--df-space-xs, 4px);
+  background-color: var(--df-primary);
 }
 /* Portada compartida de las vistas principales: imagen de fondo y un panel con el título y la acción. */
 .vista-portada {
