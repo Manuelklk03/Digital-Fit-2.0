@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LoginComponent } from './login';
 import { AuthService } from '../../services/auth-service';
+import { EntradaService } from '../../entrada/entrada.service';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -49,6 +50,20 @@ describe('LoginComponent', () => {
     expect(html.querySelector('app-footer')).toBeNull();
     expect(html.querySelector('app-marca')).not.toBeNull();
     expect(html.querySelectorAll('.idiomas button').length).toBeGreaterThan(1);
+  });
+
+  it('sin escena de fondo no hay botón de sonido, y al salir de la página la entrada se libera', () => {
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    expect(html.querySelector('.boton-sonido')).toBeNull();
+    expect(html.querySelector('.fondo-templo')?.classList.contains('con-escena')).toBe(false);
+
+    const entrada = TestBed.inject(EntradaService);
+    entrada.activa.set(true);
+    fixture.destroy();
+
+    expect(entrada.activa()).toBe(false);
   });
 
   it('el botón de ojo alterna entre ocultar y mostrar la contraseña', () => {

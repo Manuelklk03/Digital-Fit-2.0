@@ -47,23 +47,32 @@ describe('EntradaTemploComponent: transición al login', () => {
     expect(opacidadDestello()).toBe(0);
   });
 
-  it('la capa empieza a desvanecerse en cuanto se cruza la puerta, sin esperar al final de la escena', () => {
+  it('al cruzar la puerta la escena pasa a fondo del login, sin esperar al final y sin retirarse', () => {
     const revelar = vi.fn();
+    const terminada = vi.fn();
     componente.revelar.subscribe(revelar);
+    componente.terminada.subscribe(terminada);
 
     fotograma(6.5);
-    expect(capa().classList.contains('saliendo')).toBe(false);
+    expect(capa().classList.contains('revelado')).toBe(false);
     expect(revelar).not.toHaveBeenCalled();
 
     fotograma(7.1);
-    expect(capa().classList.contains('saliendo')).toBe(true);
+    expect(capa().classList.contains('revelado')).toBe(true);
+    expect(revelar).toHaveBeenCalledTimes(1);
     expect(revelar).toHaveBeenCalledWith(false);
+
+    // La capa sigue en el DOM (es el fondo vivo) y no avisa de que se retire.
+    fotograma(8);
+    expect(html.querySelector('canvas.lienzo')).not.toBeNull();
+    expect(revelar).toHaveBeenCalledTimes(1);
+    expect(terminada).not.toHaveBeenCalled();
   });
 
-  it('al saltar con el fundido completo el destello cubre la pantalla y la capa se retira igualmente', () => {
+  it('al saltar con el fundido completo el destello cubre la pantalla y el login se revela igualmente', () => {
     fotograma(7.2, 1);
 
     expect(opacidadDestello()).toBe(1);
-    expect(capa().classList.contains('saliendo')).toBe(true);
+    expect(capa().classList.contains('revelado')).toBe(true);
   });
 });
