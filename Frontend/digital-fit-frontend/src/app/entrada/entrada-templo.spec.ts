@@ -1,0 +1,69 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { EntradaTemploComponent } from './entrada-templo';
+
+/**
+ * La escena real necesita WebGL, así que aquí no se carga: el componente se marca como destruido antes de que `arrancar()`
+ * termine el `import()` y los fotogramas se simulan llamando a `alFotograma` (privado, accesible con corchetes).
+ */
+describe('EntradaTemploComponent: transición al login', () => {
+  let fixture: ComponentFixture<EntradaTemploComponent>;
+  let componente: EntradaTemploComponent;
+  let html: HTMLElement;
+
+  const fotograma = (t: number, fundido = 0): void => {
+    componente['alFotograma'](t, fundido);
+    fixture.detectChanges();
+  };
+  const opacidadDestello = (): number =>
+    Number(html.querySelector<HTMLElement>('.destello')!.style.opacity);
+  const capa = (): Element => html.querySelector('.entrada')!;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({ imports: [EntradaTemploComponent] }).compileComponents();
+    fixture = TestBed.createComponent(EntradaTemploComponent);
+    componente = fixture.componentInstance;
+    componente['destruido'] = true;
+    html = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  });
+
+  it('al cruzar la puerta el destello es un resplandor suave: nunca tapa la pantalla', () => {
+    let maximo = 0;
+    for (let t = 0; t <= 8; t += 0.05) {
+      fotograma(t);
+      maximo = Math.max(maximo, opacidadDestello());
+    }
+
+    expect(maximo).toBeGreaterThan(0);
+    expect(maximo).toBeLessThanOrEqual(0.3);
+  });
+
+  it('el destello ya se apagó cuando aparece el login', () => {
+    fotograma(7);
+
+    expect(opacidadDestello()).toBe(0);
+  });
+
+  it('la capa empieza a desvanecerse en cuanto se cruza la puerta, sin esperar al final de la escena', () => {
+    const revelar = vi.fn();
+    componente.revelar.subscribe(revelar);
+
+    fotograma(6.5);
+    expect(capa().classList.contains('saliendo')).toBe(false);
+    expect(revelar).not.toHaveBeenCalled();
+
+    fotograma(7.1);
+    expect(capa().classList.contains('saliendo')).toBe(true);
+    expect(revelar).toHaveBeenCalledWith(false);
+  });
+
+  it('al saltar con el fundido completo el destello cubre la pantalla y la capa se retira igualmente', () => {
+    fotograma(7.2, 1);
+
+    expect(opacidadDestello()).toBe(1);
+    expect(capa().classList.contains('saliendo')).toBe(true);
+  });
+});
