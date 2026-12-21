@@ -31,8 +31,10 @@ export async function logoutViaUI(page: Page): Promise<void> {
     .getByRole("button", { name: "Salir" });
   if (await botonSalir.isVisible()) {
     await botonSalir.click();
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Entrar" }),
-    ).toBeVisible({ timeout: 10000 });
+    // Cerrar sesión lleva al acceso, que no tiene cabecera: se comprueba el formulario.
+    await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
+    await expect(page.getByLabel("Nombre de usuario")).toBeVisible({
+      timeout: 10000,
+    });
   }
 }

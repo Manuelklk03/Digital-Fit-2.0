@@ -148,6 +148,9 @@ export const diccionarioCa: DiccionarioTraduccion = {
     demoTitulo: 'Accés ràpid de demostració',
     demoUsuario: 'Usuari estàndard',
     demoClickLlenar: 'Emplenar dades de prova',
+    mostrarContrasena: 'Mostrar la clau',
+    ocultarContrasena: 'Amagar la clau',
+    bloqMayus: 'Bloq Maj activat',
     errorCamposObligatorios: 'Has de completar tots els camps obligatoris.',
     errorCredenciales: "Nom d'usuari o contrasenya incorrectes.",
     errorDemasiadosIntentos: 'Massa intents fallits. Espera un moment i torna-ho a provar.',
@@ -454,5 +457,6 @@ export const diccionarioCa: DiccionarioTraduccion = {
     cargando: "Preparant l'entrada…",
     avisoSonido: "Toca la pantalla per sentir l'entrada",
     volverAVer: "Tornar a veure l'entrada",
+    sonidoAmbiente: 'So ambient',
   },
 };

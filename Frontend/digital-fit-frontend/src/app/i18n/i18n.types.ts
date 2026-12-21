@@ -145,6 +145,9 @@ export interface DiccionarioTraduccion {
     demoTitulo: string;
     demoUsuario: string;
     demoClickLlenar: string;
+    mostrarContrasena: string;
+    ocultarContrasena: string;
+    bloqMayus: string;
     errorCamposObligatorios: string;
     errorCredenciales: string;
     errorDemasiadosIntentos: string;
@@ -443,6 +446,7 @@ export interface DiccionarioTraduccion {
     cargando: string;
     avisoSonido: string;
     volverAVer: string;
+    sonidoAmbiente: string;
   };
 }
 

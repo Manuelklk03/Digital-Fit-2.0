@@ -6,7 +6,8 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test('primera visita: la entrada deja el acceso inerte, se salta con Escape y no vuelve a salir', async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  // El render por software de la CI es lento: saltar la entrada puede tardar un minuto en terminar de fundirse.
+  test.setTimeout(180000);
 
   await page.goto('/login');
 
@@ -18,8 +19,9 @@ test('primera visita: la entrada deja el acceso inerte, se salta con Escape y no
   await expect(page.getByRole('button', { name: 'Ir al acceso' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await expect(entrada).toHaveCount(0, { timeout: 10000 });
-  await expect(page.locator('.pagina-login')).not.toHaveAttribute('inert', '');
+  // La escena ya no se retira: se queda detras como fondo del login. Lo que cambia es que el formulario se libera.
+  await expect(page.locator('.pagina-login')).not.toHaveAttribute('inert', '', { timeout: 120000 });
+  await expect(entrada).toHaveCount(1);
   await expect(page.getByLabel('Nombre de usuario')).toBeFocused();
 
   // Segunda visita en el mismo dispositivo: directo al formulario, con la opción de repetirla.

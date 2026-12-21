@@ -146,6 +146,9 @@ export const diccionarioEn: DiccionarioTraduccion = {
     demoTitulo: 'Quick demo credentials',
     demoUsuario: 'Standard user',
     demoClickLlenar: 'Fill demo data',
+    mostrarContrasena: 'Show password',
+    ocultarContrasena: 'Hide password',
+    bloqMayus: 'Caps Lock is on',
     errorCamposObligatorios: 'Please fill in all required fields.',
     errorCredenciales: 'Invalid username or password.',
     errorDemasiadosIntentos: 'Too many failed attempts. Wait a moment and try again.',
@@ -451,5 +454,6 @@ export const diccionarioEn: DiccionarioTraduccion = {
     cargando: 'Preparing the entrance…',
     avisoSonido: 'Tap the screen to hear the entrance',
     volverAVer: 'Watch the entrance again',
+    sonidoAmbiente: 'Ambient sound',
   },
 };

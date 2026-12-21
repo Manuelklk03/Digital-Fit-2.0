@@ -25,6 +25,8 @@ export interface EscenaEntrada {
   saltar(): void;
   /** Vuelve al principio (para «volver a ver la entrada»). */
   reiniciar(): void;
+  /** Silencia o devuelve el sonido ambiente. Al terminar la entrada la escena queda de fondo y el ambiente sigue sonando. */
+  fijarSonido(activo: boolean): void;
   /** Congela la escena en el instante `t` y dibuja un solo fotograma (capturas y pruebas visuales). */
   fijarTiempo(t: number): void;
   /** Detiene el bucle y libera renderer, geometrías, texturas, luces con sombra y audio. */

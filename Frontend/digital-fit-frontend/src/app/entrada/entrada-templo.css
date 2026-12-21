@@ -17,16 +17,13 @@
   z-index: 200;
   background: #0f0d0b;
   color: #f1eee6;
-  transition: opacity 0.7s ease;
 }
 
-/* Desde que el login aparece, la capa deja pasar los clics y se desvanece al final. */
+/* Desde que se cruza la puerta la escena pasa a ser el fondo del login: baja detrás de la página (z-index 1) y no recibe clics.
+   No se retira ni se sustituye por una imagen, así que no hay salto de encuadre ni recarga. */
 .entrada.revelado {
+  z-index: 0;
   pointer-events: none;
-}
-
-.entrada.saliendo {
-  opacity: 0;
 }
 
 .lienzo {
