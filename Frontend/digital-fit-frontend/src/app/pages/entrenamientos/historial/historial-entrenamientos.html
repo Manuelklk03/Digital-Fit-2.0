@@ -222,43 +222,48 @@
       lamina="lamina-progreso"
       [esqueletos]="[1, 2, 3]"
     >
-      <ol class="lista" [attr.aria-busy]="listado.recargando()">
-        @for (r of listado.items(); track r.id) {
-          <li class="registro">
-            <div class="registro-fecha">
-              <time class="num" [attr.datetime]="r.fecha.replace(' ', 'T')">{{
-                fechaRegistro(r)
-              }}</time>
-            </div>
-            <div class="registro-cuerpo">
-              <div class="chips">
-                <span df-badge badgeStyle="outline">{{ tipoEntrenamiento(r) }}</span>
-                @if (r.tipoUbicacion) {
-                  <span df-badge>{{ h.tiposUbicacion[r.tipoUbicacion] }}</span>
-                }
-              </div>
-              <h3>
-                <a [routerLink]="['/historial-entrenamientos', r.id]">{{ r.entrenamiento }}</a>
-              </h3>
-              <p class="registro-sub">{{ r.ubicacion || h.sinUbicacion }}</p>
-            </div>
-            <div class="registro-lado">
-              <span class="duracion num">{{ r.duracionEnMinutos }} {{ t.minutos }}</span>
-              <button
-                df-button
-                variant="danger"
-                size="sm"
-                type="button"
-                [loading]="ocupado() === r.id"
-                [disabled]="ocupado() === r.id"
-                (click)="borrarRegistro(r)"
-              >
-                {{ t.borrar }}
-              </button>
-            </div>
-          </li>
+      <div class="meses" [attr.aria-busy]="listado.recargando()">
+        @for (grupo of meses(); track $index) {
+          <h3 class="mes">{{ grupo.mes }}</h3>
+          <ol class="lista">
+            @for (r of grupo.registros; track r.id) {
+              <li class="registro">
+                <div class="registro-fecha">
+                  <time class="num" [attr.datetime]="r.fecha.replace(' ', 'T')">{{
+                    fechaRegistro(r)
+                  }}</time>
+                </div>
+                <div class="registro-cuerpo">
+                  <div class="chips">
+                    <span df-badge badgeStyle="outline">{{ tipoEntrenamiento(r) }}</span>
+                    @if (r.tipoUbicacion) {
+                      <span df-badge>{{ h.tiposUbicacion[r.tipoUbicacion] }}</span>
+                    }
+                  </div>
+                  <h4>
+                    <a [routerLink]="['/historial-entrenamientos', r.id]">{{ r.entrenamiento }}</a>
+                  </h4>
+                  <p class="registro-sub">{{ r.ubicacion || h.sinUbicacion }}</p>
+                </div>
+                <div class="registro-lado">
+                  <span class="duracion num">{{ r.duracionEnMinutos }} {{ t.minutos }}</span>
+                  <button
+                    df-button
+                    variant="danger"
+                    size="sm"
+                    type="button"
+                    [loading]="ocupado() === r.id"
+                    [disabled]="ocupado() === r.id"
+                    (click)="borrarRegistro(r)"
+                  >
+                    {{ t.borrar }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ol>
         }
-      </ol>
+      </div>
     </app-estado-listado>
   </section>
 </main>

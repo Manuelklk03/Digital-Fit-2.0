@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -104,6 +105,24 @@ export class HistorialEntrenamientosComponent implements OnInit {
     this.historialService.getPaginaHistorial(page, this.busquedaAplicada),
   );
   readonly hayBusqueda = signal(false);
+  /** Las sesiones de la página, agrupadas por mes (el backend ya las ordena por fecha). */
+  readonly meses = computed(() => {
+    const idioma = this.i18n.idiomaActual();
+    const grupos: { mes: string; registros: HistorialEntrenamiento[] }[] = [];
+    for (const r of this.listado.items()) {
+      const d = new Date(r.fecha.replace(' ', 'T'));
+      const mes = Number.isNaN(d.getTime())
+        ? r.fecha
+        : d.toLocaleDateString(idioma, { month: 'long', year: 'numeric' });
+      const ultimo = grupos.at(-1);
+      if (ultimo?.mes === mes) {
+        ultimo.registros.push(r);
+      } else {
+        grupos.push({ mes, registros: [r] });
+      }
+    }
+    return grupos;
+  });
   busqueda = '';
   readonly aviso = new Aviso();
   readonly opciones = signal<Opciones | null>(null);
