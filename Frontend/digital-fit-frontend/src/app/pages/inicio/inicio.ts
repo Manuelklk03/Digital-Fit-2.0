@@ -40,15 +40,6 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly usuarioActual = signal<UsuarioSesion | null>(null);
   readonly cargando = signal<boolean>(true);
 
-  // Demostración interactiva del Asistente en Directo (D12 / Neutral Sport)
-  readonly serieActual = signal<number>(3);
-  readonly serieTotal = 4;
-  readonly pesoActual = signal<number>(32.5);
-  readonly repsActual = signal<number>(10);
-  readonly descansoSegundos = signal<number>(75);
-  readonly descansoActivo = signal<boolean>(false);
-
-  private intervaloDescanso: ReturnType<typeof setInterval> | null = null;
   private scrollTriggers: { kill: () => void }[] = [];
 
   ngOnInit(): void {
@@ -187,89 +178,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.limpiarIntervalo();
     if (this.scrollTriggers.length > 0) {
       this.scrollTriggers.forEach((st) => st.kill());
       this.scrollTriggers = [];
     }
   }
 
-  // --- Lógica del simulador de Asistente de Entreno ---
-  toggleDescanso(): void {
-    if (this.descansoActivo()) {
-      this.pausarDescanso();
-    } else {
-      this.iniciarDescanso();
-    }
-  }
-
-  iniciarDescanso(): void {
-    this.descansoActivo.set(true);
-    this.limpiarIntervalo();
-    this.intervaloDescanso = setInterval(() => {
-      const actual = this.descansoSegundos();
-      if (actual > 0) {
-        this.descansoSegundos.set(actual - 1);
-        this.cdr.markForCheck();
-      } else {
-        this.pausarDescanso();
-        this.descansoSegundos.set(90);
-        this.cdr.markForCheck();
-      }
-    }, 1000);
-  }
-
-  pausarDescanso(): void {
-    this.descansoActivo.set(false);
-    this.limpiarIntervalo();
-    this.cdr.markForCheck();
-  }
-
-  reiniciarDescanso(): void {
-    this.pausarDescanso();
-    this.descansoSegundos.set(90);
-    this.cdr.markForCheck();
-  }
-
-  ajustarPeso(delta: number): void {
-    const nuevo = Math.max(2.5, Math.min(250, this.pesoActual() + delta));
-    this.pesoActual.set(Number(nuevo.toFixed(1)));
-    this.cdr.markForCheck();
-  }
-
-  ajustarReps(delta: number): void {
-    const nuevas = Math.max(1, Math.min(50, this.repsActual() + delta));
-    this.repsActual.set(nuevas);
-    this.cdr.markForCheck();
-  }
-
-  completarSerie(): void {
-    if (this.serieActual() < this.serieTotal) {
-      this.serieActual.update((s) => s + 1);
-      this.descansoSegundos.set(90);
-      this.iniciarDescanso();
-    } else {
-      this.serieActual.set(1);
-      this.pausarDescanso();
-      this.descansoSegundos.set(90);
-    }
-    this.cdr.markForCheck();
-  }
-
-  formatearTiempo(segundos: number): string {
-    const mins = Math.floor(segundos / 60);
-    const secs = segundos % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  }
-
   esAdmin(): boolean {
     return this.usuarioActual()?.rol === 'ADMIN';
-  }
-
-  private limpiarIntervalo(): void {
-    if (this.intervaloDescanso) {
-      clearInterval(this.intervaloDescanso);
-      this.intervaloDescanso = null;
-    }
   }
 }
