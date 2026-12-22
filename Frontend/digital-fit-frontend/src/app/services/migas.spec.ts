@@ -18,7 +18,7 @@ describe('Migas de pan', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'mis-centros/:id', data: { migas: ['misCentros', 'detalle'] }, children: [] },
+          { path: 'mis-sitios/:id', data: { migas: ['misSitios', 'detalle'] }, children: [] },
           { path: 'sin-migas', children: [] },
         ]),
       ],
@@ -32,11 +32,11 @@ describe('Migas de pan', () => {
 
   it('el servicio antepone Inicio, enlaza los niveles con ruta y deja la página actual sin enlace', async () => {
     const servicio = TestBed.inject(MigasService);
-    await router.navigateByUrl('/mis-centros/5');
+    await router.navigateByUrl('/mis-sitios/5');
 
     expect(servicio.migas()).toEqual([
       { texto: 'Inicio', ruta: '/inicio' },
-      { texto: 'Mis centros', ruta: '/mis-centros' },
+      { texto: 'Mis sitios', ruta: '/mis-sitios' },
       { texto: 'Detalle', ruta: undefined },
     ]);
   });
@@ -51,14 +51,14 @@ describe('Migas de pan', () => {
   it('el componente pinta una navegación con enlaces y la página actual con aria-current', async () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
-    await router.navigateByUrl('/mis-centros/5');
+    await router.navigateByUrl('/mis-sitios/5');
     fixture.detectChanges();
 
     const nav = fixture.nativeElement.querySelector('nav.migas') as HTMLElement;
     expect(nav.getAttribute('aria-label')).toBe(i18n.t().migas.etiqueta);
     expect(Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
       '/inicio',
-      '/mis-centros',
+      '/mis-sitios',
     ]);
     expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain('Detalle');
   });
@@ -74,10 +74,10 @@ describe('Migas de pan', () => {
 
   it('cambia de texto al cambiar de idioma', async () => {
     const servicio = TestBed.inject(MigasService);
-    await router.navigateByUrl('/mis-centros/5');
+    await router.navigateByUrl('/mis-sitios/5');
 
     i18n.cambiarIdioma('en');
 
-    expect(servicio.migas().map((m) => m.texto)).toEqual(['Home', 'My centres', 'Details']);
+    expect(servicio.migas().map((m) => m.texto)).toEqual(['Home', 'My places', 'Details']);
   });
 });

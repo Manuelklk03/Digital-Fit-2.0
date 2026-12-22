@@ -28,12 +28,12 @@ describe('SeoService', () => {
           { path: 'inicio', data: { seo: 'inicio' }, children: [] },
           { path: 'login', data: { seo: 'login', migas: ['login'] }, children: [] },
           {
-            path: 'mis-centros',
-            data: { tituloNav: 'misCentros', migas: ['misCentros'] },
+            path: 'mis-sitios',
+            data: { tituloNav: 'misSitios', migas: ['misSitios'] },
             children: [],
           },
           { path: 'sin-datos', children: [] },
-          { path: 'detalle/:id', data: { migas: ['misCentros', 'detalle'] }, children: [] },
+          { path: 'detalle/:id', data: { migas: ['misSitios', 'detalle'] }, children: [] },
         ]),
       ],
     });
@@ -73,9 +73,9 @@ describe('SeoService', () => {
 
   it('una página privada no se indexa, tiene título propio y no lleva canónica', async () => {
     await irA('/inicio');
-    await irA('/mis-centros');
+    await irA('/mis-sitios');
 
-    expect(titulo.getTitle()).toBe(`${i18n.t().nav.misCentros} · Digital-FIT`);
+    expect(titulo.getTitle()).toBe(`${i18n.t().nav.misSitios} · Digital-FIT`);
     expect(contenido('name="robots"')).toBe('noindex, nofollow');
     expect(doc.head.querySelector('link[rel="canonical"]')).toBeNull();
   });
@@ -83,7 +83,7 @@ describe('SeoService', () => {
   it('sin título propio usa el camino de las migas, del último nivel al primero', async () => {
     await irA('/detalle/5');
 
-    expect(titulo.getTitle()).toBe('Detalle · Mis centros · Digital-FIT');
+    expect(titulo.getTitle()).toBe('Detalle · Mis sitios · Digital-FIT');
     expect(contenido('name="robots"')).toBe('noindex, nofollow');
   });
 
@@ -123,7 +123,7 @@ describe('SeoService', () => {
 
   it('las páginas privadas y las que no tienen migas no publican JSON-LD de migas', async () => {
     await irA('/login');
-    await irA('/mis-centros');
+    await irA('/mis-sitios');
     expect(doc.getElementById('ld-migas')).toBeNull();
 
     await irA('/inicio');
