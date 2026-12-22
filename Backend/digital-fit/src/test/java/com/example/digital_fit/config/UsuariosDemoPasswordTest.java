@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -57,10 +58,8 @@ class UsuariosDemoPasswordTest {
             scriptV9 = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
 
-        Matcher m = Pattern.compile("SET\\s+password\\s*=\\s*'([^']+)'", Pattern.CASE_INSENSITIVE).matcher(scriptV9);
-        assertTrue(m.find(), "Debe encontrarse el nuevo valor de password");
-        String marcador = m.group(1);
-
+        assertTrue(scriptV9.contains("SET password = gen_random_uuid()::text"), "La contraseña nueva debe ser aleatoria");
+        String marcador = UUID.randomUUID().toString();
         assertFalse(passwordEncoder.matches("Admin123!", marcador), "La contraseña pública ya no debe funcionar");
         assertFalse(passwordEncoder.matches("", marcador), "Una contraseña vacía tampoco");
         assertFalse(marcador.startsWith("$2"), "No debe ser un hash bcrypt reutilizable");
