@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Perfil con estatua a elegir y tus totales.
+
 - Entrenar tiene tres hornacinas y permite repetir tus últimas sesiones; cursor de lanza de bronce en ordenador.
 
 - Estadísticas muestra en qué días entrenas y qué rutinas repites.
