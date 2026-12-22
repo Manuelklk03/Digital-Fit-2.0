@@ -1,65 +1,167 @@
-.kpis {
+.totales {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
+  border-block: 1px solid var(--df-border);
+}
+.totales .kpi {
+  padding: var(--df-space-lg) var(--df-space-md);
+  text-align: center;
+}
+.totales .kpi + .kpi {
+  border-inline-start: 1px solid var(--df-border);
 }
 .esqueleto-kpi {
-  height: 116px;
+  height: 7rem;
 }
-.esqueleto-kpi.kpi-texto {
-  height: 80px;
-}
-
 .kpi {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
-  background: var(--df-surface);
-  border: 1px solid var(--df-border);
-  border-radius: 16px;
+  gap: var(--df-space-sm);
 }
 .kpi dt {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--df-text-muted);
 }
 .kpi dd {
   margin: 0;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--df-font-display);
+  font-size: clamp(1.75rem, 6vw, 3.25rem);
   line-height: 1.1;
-  color: var(--df-text);
-}
-.kpi-principal {
-  border-color: var(--df-primary);
+  color: var(--df-primary);
 }
 .unidad {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 0.9375rem;
   color: var(--df-text-muted);
 }
-.kpi-texto {
-  grid-column: 1 / -1;
+.paneles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--df-space-md);
+  margin-top: var(--df-space-lg);
 }
-@media (max-width: 480px) {
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .kpi {
-    padding: 16px;
-  }
-  .kpi dd {
-    font-size: 24px;
-  }
+.panel {
+  padding: var(--df-space-lg);
+  background: var(--df-surface);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
 }
-.kpi-texto dd {
-  font-size: 20px;
+.panel h2 {
+  margin: 0 0 var(--df-space-md);
+  font-family: var(--df-font-display);
+  font-size: 0.9375rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.semana,
+.repetidos {
+  margin: 0;
+  padding: 0;
+}
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--df-space-xs, 4px);
+  list-style: none;
+  text-align: center;
+}
+.semana li {
+  display: grid;
+  gap: var(--df-space-xs, 4px);
+  justify-items: center;
+}
+.semana abbr {
+  font-size: 0.75rem;
+  color: var(--df-text-muted);
+  text-decoration: none;
+}
+.hueco {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 7rem;
+  border-bottom: 1px solid var(--df-border);
+}
+/* Columna dórica: fuste estriado y capitel. */
+.columna {
+  position: relative;
+  width: 1rem;
+  min-height: 0.75rem;
+  background: repeating-linear-gradient(
+    to right,
+    var(--df-primary) 0 2px,
+    color-mix(in srgb, var(--df-primary) 55%, var(--df-surface)) 2px 4px
+  );
+  transform-origin: bottom;
+  animation: crecer 500ms ease-out;
+}
+.columna::before {
+  content: '';
+  position: absolute;
+  inset: 0 -3px auto;
+  height: 4px;
+  background: var(--df-primary);
+}
+.repetidos {
+  display: grid;
+  gap: var(--df-space-md);
+  list-style: upper-roman inside;
+  font-family: var(--df-font-display);
+}
+.repetidos li::marker {
+  color: var(--df-primary);
+}
+.repetidos .nombre {
+  font-family: var(--df-font-sans);
+  overflow-wrap: anywhere;
+}
+.repetidos .num {
+  float: right;
+}
+.barra {
+  display: block;
+  height: 6px;
+  margin-top: var(--df-space-xs, 4px);
+  background: var(--df-surface-active);
+}
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--df-primary);
+}
+.destacado {
+  margin: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+.donde {
+  display: grid;
+  gap: var(--df-space-md);
+  margin: 0;
+}
+.muestra {
+  font-size: 0.8125rem;
+  color: var(--df-text-muted);
+}
+@media (max-width: 480px) {
+  .totales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .totales .kpi + .kpi {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--df-border);
+  }
+}
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .columna {
+    animation: none;
+  }
 }
