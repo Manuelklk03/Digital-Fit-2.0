@@ -29,7 +29,7 @@
   margin-top: var(--df-space-xs, 4px);
   background-color: var(--df-primary);
 }
-/* Portada compartida de las vistas principales: imagen de fondo y un panel con el título y la acción. */
+/* Portada compartida de las vistas principales: imagen de fondo y un degradado con el título y la acción. */
 .vista-portada {
   position: relative;
   display: grid;
@@ -49,14 +49,33 @@
   object-fit: cover;
   object-position: center 35%;
 }
+.vista-portada-img.recorte {
+  box-sizing: border-box;
+  padding: var(--df-space-sm) var(--df-space-xl) 0;
+  object-fit: contain;
+  object-position: right bottom;
+}
+@media (max-width: 700px) {
+  .vista-portada-img.recorte {
+    object-position: center bottom;
+  }
+}
 .vista-portada-panel {
   position: relative;
-  max-width: 34rem;
-  margin: var(--df-space-lg);
-  padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: color-mix(in srgb, var(--df-surface) 92%, transparent);
+  align-self: stretch;
+  max-width: 42rem;
+  padding: var(--df-space-xl);
+  background: linear-gradient(to right, var(--df-surface) 68%, transparent);
+}
+.vista-portada-panel .vista-intro {
+  max-width: 30rem;
+}
+@media (max-width: 700px) {
+  .vista-portada-panel {
+    align-self: end;
+    padding: var(--df-space-2xl) var(--df-space-md) var(--df-space-md);
+    background: linear-gradient(to top, var(--df-surface) 75%, transparent);
+  }
 }
 .vista-portada-panel h1 {
   margin: 0 0 var(--df-space-sm);

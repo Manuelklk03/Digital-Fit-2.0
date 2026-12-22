@@ -396,7 +396,7 @@
   min-height: 50px;
   margin-top: 6px;
   padding: 0 20px;
-  background: #e08a5b;
+  background: #dcae60;
   border: 0;
   border-radius: 4px;
   color: #1a120b;
@@ -406,7 +406,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgb(224 138 91 / 0.25);
+  box-shadow: 0 6px 18px rgb(220 174 96 / 0.25);
   transition:
     background-color 0.15s ease,
     transform 0.15s ease;

@@ -131,7 +131,7 @@
   margin-bottom: var(--df-space-md);
   border-radius: var(--df-radius-lg);
   overflow: hidden;
-  background-color: #171715;
+  background-color: #101214;
 }
 
 .hoy-portada-img {
@@ -148,12 +148,12 @@
   position: relative;
   padding: 6rem var(--df-space-xl) var(--df-space-xl);
   background: linear-gradient(to top, rgb(15 14 12 / 94%), rgb(15 14 12 / 78%) 55%, transparent);
-  color: #f4f1ea;
+  color: #eeece6;
 }
 
 .hoy-eyebrow {
   margin: 0 0 var(--df-space-xs, 4px);
-  color: #f0a477;
+  color: #dcae60;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -179,7 +179,7 @@
 
 .hoy-acciones a + a {
   border-color: #d8d3c8;
-  color: #f4f1ea;
+  color: #eeece6;
 }
 
 .hoy-acciones a + a:hover {
