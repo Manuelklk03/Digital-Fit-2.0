@@ -49,6 +49,7 @@
 
     <app-estado-listado
       [listado]="listado"
+      lamina="lamina-explorar"
       [vacio]="hayFiltro() ? t.vacioFiltro : t.comunidad.vacio"
     >
       <div class="rejilla" [attr.aria-busy]="listado.recargando()">

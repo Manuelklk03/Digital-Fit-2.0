@@ -50,6 +50,7 @@
       [listado]="listado"
       [vacio]="hayFiltro() ? t.vacioFiltro : t.mis.vacio"
       [esqueletos]="[1, 2, 3]"
+      lamina="lamina-hoy"
     >
       @if (!hayFiltro()) {
         <a vacio df-button variant="outline" size="sm" routerLink="/entrenamientos">{{

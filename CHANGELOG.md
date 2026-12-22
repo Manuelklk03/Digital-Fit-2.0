@@ -47,6 +47,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- Progreso muestra la duración como columnas con selector de 7, 30 y 90 días y línea de media; cada listado vacío tiene su propio dibujo. Corregido: Hoy y Progreso solo tenían en cuenta las 12 últimas sesiones.
 - «Hoy» rediseñada: portada del estadio a todo el ancho, quincena interactiva (14 columnas dóricas con tus entrenos; al tocar un día se ven sus sesiones), guía en franja compacta y sin los tres accesos que repetían el menú.
 - La migración `V9` neutraliza la cuenta demo `admin1`: deja su contraseña inutilizable sin borrar la cuenta ni su contenido. **No debe aplicarse en un entorno real hasta que exista otro administrador** (variables `ADMIN_INICIAL_*`).
 - El contador de resultados de Explorar usa la serif de capitales, como los titulillos del resto de pantallas. Solo estilo.
