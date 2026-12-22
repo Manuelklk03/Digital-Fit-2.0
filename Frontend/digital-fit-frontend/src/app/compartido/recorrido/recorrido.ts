@@ -153,8 +153,7 @@ export class RecorridoComponent {
     };
     const previo = this.foco();
     if (
-      previo &&
-      previo.top === nuevo.top &&
+      previo?.top === nuevo.top &&
       previo.left === nuevo.left &&
       previo.width === nuevo.width &&
       previo.height === nuevo.height
