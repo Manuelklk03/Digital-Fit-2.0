@@ -1,5 +1,4 @@
 import type { Categoria, Nivel, TipoUbicacionHistorial } from '../models/entrenamiento';
-import type { TipoLugar } from '../models/lugar';
 import type { CategoriaValoracion, TipoValoracion } from '../models/progreso';
 
 export type Idioma = 'es' | 'ca' | 'en' | 'fr';
