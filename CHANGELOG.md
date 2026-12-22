@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Estadísticas muestra en qué días entrenas y qué rutinas repites.
+
 - Colores nuevos «mármol y bronce» en los temas claro y oscuro, y portadas que ya no deslumbran en oscuro.
 
 - Entrada 3D al templo en el acceso (`/login`): un recorrido de unos 8 segundos por un templo dórico (Three.js, escena procedural con cielo, montañas, lago, bosque y estatuas, y un sonido sintetizado que la acompaña siempre) que termina en la puerta y deja el formulario sobre el interior iluminado. Solo la ve quien no tiene sesión (`publicGuard`) y una vez por dispositivo; se puede saltar con «Ir al acceso» o con Escape, no se muestra con movimiento reducido ni sin WebGL y se repite desde «Volver a ver la entrada». Three y la escena van en un chunk diferido (579 kB, 126 kB comprimido) que solo se descarga al reproducirla, y `/login` sigue prerenderizado. El login estático usa el último fotograma como fondo (WebP horizontal y vertical) y el formulario pasa a una placa de mármol negro con filete de oro y título dorado. Textos en los cuatro idiomas.

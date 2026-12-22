@@ -31,6 +31,10 @@ export const progresoEs: DiccionarioProgreso = {
     vacio:
       'Todavía no has registrado ninguna sesión. Las estadísticas aparecerán cuando añadas la primera al historial.',
     irHistorial: 'Ir al historial',
+    ritmoTitulo: 'En qué días entrenas',
+    repiteTitulo: 'Lo que más repites',
+    dondeTitulo: 'Dónde entrenas',
+    muestra: 'Los días y las rutinas repetidas salen de tus últimas {n} sesiones.',
     irValoraciones: 'Ver valoraciones',
     errorCarga: 'No se pudieron cargar las estadísticas.',
   },

@@ -31,6 +31,10 @@ export const progresoEn: DiccionarioProgreso = {
     vacio:
       'You have not logged any session yet. Statistics appear once you add the first one to your history.',
     irHistorial: 'Go to history',
+    ritmoTitulo: 'Which days you train',
+    repiteTitulo: 'What you repeat most',
+    dondeTitulo: 'Where you train',
+    muestra: 'Days and repeated routines come from your last {n} sessions.',
     irValoraciones: 'See ratings',
     errorCarga: 'Could not load statistics.',
   },

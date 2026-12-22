@@ -31,6 +31,10 @@ export const progresoCa: DiccionarioProgreso = {
     vacio:
       "Encara no has registrat cap sessió. Les estadístiques apareixeran quan afegisques la primera a l'historial.",
     irHistorial: "Anar a l'historial",
+    ritmoTitulo: 'Quins dies entrenes',
+    repiteTitulo: 'El que més repeteixes',
+    dondeTitulo: 'On entrenes',
+    muestra: 'Els dies i les rutines repetides ixen de les teues últimes {n} sessions.',
     irValoraciones: 'Veure valoracions',
     errorCarga: "No s'han pogut carregar les estadístiques.",
   },
