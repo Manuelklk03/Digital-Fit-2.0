@@ -27,15 +27,6 @@
   </header>
   <div class="df-greca dashboard-greca" aria-hidden="true"></div>
 
-  @if (usuarioDisponible()) {
-    <app-guia-inicial
-      [pasos]="pasos()"
-      [visible]="mostrarGuia()"
-      (alternar)="alternarGuia()"
-      (reintentar)="reintentarGuia($event)"
-    />
-  }
-
   <section class="dashboard-actividad" aria-labelledby="dashboard-actividad-titulo">
     <div class="dashboard-actividad-cabecera">
       <h2 id="dashboard-actividad-titulo">{{ t.actividadTitulo }}</h2>

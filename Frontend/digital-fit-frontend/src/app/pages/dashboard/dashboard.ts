@@ -21,9 +21,7 @@ import { EstadisticaUsuario } from '../../models/progreso';
 import { EstadisticasService } from '../../services/estadisticas/estadisticas-service';
 import { HistorialEntrenamientosService } from '../../services/entrenamientos/historial-entrenamientos';
 import { AuthService } from '../../services/auth-service';
-import { GuiaInicialService } from '../../services/guia-inicial.service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
-import { EstadoPaso, GuiaInicialComponent, PasoGuia } from './guia-inicial';
 import { QuincenaComponent } from './quincena';
 
 /** Cuántos elementos recientes se enseñan en cada bloque de «Hoy». */
@@ -37,7 +35,6 @@ const RECIENTES = 3;
     Footer,
     ButtonComponent,
     SkeletonComponent,
-    GuiaInicialComponent,
     QuincenaComponent,
   ],
   templateUrl: './dashboard.html',
@@ -50,15 +47,9 @@ export class DashboardComponent implements OnInit {
   private readonly historial = inject(HistorialEntrenamientosService);
   private readonly misSitios = inject(MisSitiosService);
   private readonly auth = inject(AuthService);
-  private readonly guia = inject(GuiaInicialService);
   private readonly usuario = toSignal(this.auth.usuario$, { initialValue: null });
   readonly usuarioDisponible = computed(() => this.usuario()?.rol === 'USER');
   readonly nombre = computed(() => this.usuario()?.username ?? '');
-
-  readonly mostrarGuia = computed(() => {
-    const usuario = this.usuario();
-    return usuario?.rol === 'USER' && this.guia.estaVisible(usuario.username);
-  });
 
   readonly estadisticas = new Detalle<EstadisticaUsuario>(() =>
     this.estadisticasService.getEstadisticas(),
@@ -101,44 +92,6 @@ export class DashboardComponent implements OnInit {
     return { ruta: '/entrenar', texto: t.accionEntrenar };
   });
 
-  /** Un paso depende de una consulta: mientras llega o si falla no se sabe, y no se pinta «Pendiente». */
-  private estadoPaso(estado: 'cargando' | 'listo' | 'error', hecho: boolean): EstadoPaso {
-    if (estado === 'cargando') return 'comprobando';
-    if (estado === 'error') return 'error';
-    return hecho ? 'hecho' : 'pendiente';
-  }
-
-  /** Los tres pasos de la guía; cada uno se marca con datos reales, no con un clic. */
-  readonly pasos = computed<PasoGuia[]>(() => {
-    const g = this.i18n.t().guia;
-    const usuario = this.usuario();
-    return [
-      {
-        id: 'sitio',
-        ruta: '/explorar',
-        titulo: g.explorar,
-        detalle: g.explorarDetalle,
-        estado: this.estadoPaso(this.sitios.estado(), (this.sitiosGuardados() ?? 0) > 0),
-      },
-      {
-        id: 'entreno',
-        ruta: '/entrenar',
-        titulo: g.rutina,
-        detalle: g.rutinaDetalle,
-        estado: this.estadoPaso(
-          this.estadisticas.estado(),
-          (this.estadisticas.item()?.entrenamientosRealizados ?? 0) > 0,
-        ),
-      },
-      {
-        id: 'progreso',
-        ruta: '/progreso',
-        titulo: g.progreso,
-        detalle: g.progresoDetalle,
-        estado: usuario && this.guia.progresoVisto(usuario.username) ? 'hecho' : 'pendiente',
-      },
-    ];
-  });
   constructor() {
     // Pide entrenos y sitios una sola vez, cuando ya se sabe que la sesión es de un USER.
     effect(() => {
@@ -151,19 +104,6 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.estadisticas.cargar();
-  }
-
-  /** Repite solo la consulta del paso pulsado, y solo si había fallado. */
-  reintentarGuia(paso: string): void {
-    const consulta = paso === 'sitio' ? this.sitios : paso === 'entreno' ? this.estadisticas : null;
-    if (consulta?.estado() === 'error') consulta.cargar();
-  }
-
-  alternarGuia(): void {
-    const usuario = this.usuario();
-    if (usuario?.rol === 'USER') {
-      this.guia.establecerVisible(usuario.username, !this.mostrarGuia());
-    }
   }
 
   /** «12 dic» en el idioma de la interfaz; si la fecha no se entiende, se deja tal cual. */

@@ -1,0 +1,36 @@
+@if (recorrido.paso(); as paso) {
+  @let t = i18n.t().recorrido;
+  @let texto = t.pasos[paso.clave];
+  @if (foco(); as f) {
+    <div
+      class="recorrido-foco"
+      aria-hidden="true"
+      [style.top.px]="f.top"
+      [style.left.px]="f.left"
+      [style.width.px]="f.width"
+      [style.height.px]="f.height"
+    ></div>
+  }
+  <div
+    class="recorrido-bocadillo"
+    [class.arriba]="arriba()"
+    role="dialog"
+    aria-labelledby="recorrido-titulo"
+    aria-describedby="recorrido-texto"
+  >
+    <p class="recorrido-paso">{{ textoPaso() }}</p>
+    <h2 #titulo id="recorrido-titulo" tabindex="-1">{{ texto.titulo }}</h2>
+    <p id="recorrido-texto">{{ texto.texto }}</p>
+    <div class="recorrido-acciones">
+      <button type="button" class="recorrido-saltar" (click)="recorrido.terminar()">
+        {{ t.saltar }}
+      </button>
+      @if (recorrido.indice() > 0) {
+        <button type="button" (click)="recorrido.ir(recorrido.indice() - 1)">{{ t.atras }}</button>
+      }
+      <button type="button" class="recorrido-siguiente" (click)="avanzar()">
+        {{ recorrido.indice() + 1 === recorrido.total() ? t.terminar : t.siguiente }}
+      </button>
+    </div>
+  </div>
+}

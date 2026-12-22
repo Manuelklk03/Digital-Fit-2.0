@@ -1,0 +1,99 @@
+/* El velo es la sombra del foco: oscurece todo menos lo señalado y no intercepta clics. */
+.recorrido-foco {
+  position: fixed;
+  z-index: 1500;
+  border: 2px solid var(--df-primary);
+  border-radius: var(--df-radius-lg);
+  box-shadow: 0 0 0 200vmax rgb(10 9 8 / 66%);
+  pointer-events: none;
+}
+
+.recorrido-bocadillo {
+  position: fixed;
+  z-index: 1501;
+  right: var(--df-space-md);
+  bottom: var(--df-space-md);
+  width: min(24rem, calc(100vw - 2 * var(--df-space-md)));
+  box-sizing: border-box;
+  padding: var(--df-space-lg);
+  border: 1px solid var(--df-primary);
+  border-radius: var(--df-radius-lg);
+  background-color: var(--df-surface);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
+  color: var(--df-text);
+}
+
+.recorrido-bocadillo.arriba {
+  top: var(--df-space-md);
+  bottom: auto;
+}
+
+.recorrido-paso {
+  margin: 0;
+  color: var(--df-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.recorrido-bocadillo h2 {
+  margin: var(--df-space-xs, 4px) 0 var(--df-space-sm);
+  font-family: var(--df-font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+.recorrido-bocadillo h2:focus {
+  outline: none;
+}
+
+.recorrido-bocadillo p[id] {
+  margin: 0 0 var(--df-space-md);
+  color: var(--df-text-muted);
+  line-height: 1.5;
+}
+
+.recorrido-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--df-space-sm);
+}
+
+.recorrido-acciones button {
+  min-height: 44px;
+  padding: var(--df-space-sm) var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background: transparent;
+  color: var(--df-text);
+  cursor: pointer;
+}
+
+.recorrido-acciones .recorrido-saltar {
+  margin-right: auto;
+  border-color: transparent;
+  color: var(--df-text-muted);
+}
+
+.recorrido-acciones .recorrido-siguiente {
+  border-color: var(--df-primary);
+  background-color: var(--df-primary);
+  color: var(--df-bg);
+  font-weight: 700;
+}
+
+.recorrido-acciones button:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recorrido-foco {
+    transition:
+      top 300ms ease,
+      left 300ms ease,
+      width 300ms ease,
+      height 300ms ease;
+  }
+}

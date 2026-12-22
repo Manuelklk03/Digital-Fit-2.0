@@ -7,7 +7,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
 import { UsuarioSesion } from '../../models/entrenamiento';
 import { AuthService } from '../../services/auth-service';
-import { GuiaInicialService } from '../../services/guia-inicial.service';
+import { RecorridoService } from '../../services/recorrido.service';
 import { PREFERENCIAS_TEMA, PreferenciaTema, TemaService } from '../../services/tema.service';
 
 @Component({
@@ -22,7 +22,7 @@ export class PerfilComponent implements OnInit {
   readonly tema = inject(TemaService);
   readonly opcionesTema = PREFERENCIAS_TEMA;
   private readonly auth = inject(AuthService);
-  private readonly guia = inject(GuiaInicialService);
+  private readonly recorrido = inject(RecorridoService);
   private readonly router = inject(Router);
   readonly cuenta = new Detalle<UsuarioSesion>(() => this.auth.me());
 
@@ -40,10 +40,10 @@ export class PerfilComponent implements OnInit {
     return { sistema: h.temaSistema, claro: h.temaClaro, oscuro: h.temaOscuro }[preferencia];
   }
 
-  recuperarGuia(): void {
+  repetirRecorrido(): void {
     const usuario = this.cuenta.item();
     if (usuario?.rol !== 'USER') return;
-    this.guia.establecerVisible(usuario.username, true);
+    this.recorrido.empezar(usuario.username);
     void this.router.navigate(['/dashboard']);
   }
 }
