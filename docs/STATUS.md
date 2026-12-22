@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (recorrido guiado; rama `feature/recorrido-guiado`, apilada sobre Progreso):**
+> - Sustituye a la guía de Hoy. Sale una vez por navegador y cuenta (no se sincroniza entre dispositivos) y a visitantes en `/inicio`. Revisión de Codex: 5 hallazgos, todos corregidos.
+> - Comprobaciones reales: tests, build y recorrido con API simulada a 390 y 1440 px. Sin verificar: E2E en local, backend real, móvil real y lector de pantalla.
+
 > **2026-12-22 (Progreso y láminas; rama `feature/progreso-y-laminas`):**
 > - Columnas 7/30/90 con media, láminas distintas por listado y arreglo del historial (se pedían 12 sesiones en lugar de 100), hallado por Codex.
 > - Comprobaciones reales: 77 suites y 455 tests, Prettier. Sin verificar: backend real, móvil real y lector de pantalla.
