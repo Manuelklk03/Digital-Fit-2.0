@@ -26,8 +26,6 @@
   opacity: 0.85;
 }
 
-/* Un único foco visible para todos los enlaces y botones de la página. */
-.dashboard-accion:focus-visible,
 .dashboard-actividad a:focus-visible,
 .dashboard-actividad button:focus-visible,
 .hoy-bloque summary:focus-visible,
@@ -38,16 +36,6 @@
   outline-offset: 3px;
 }
 
-.dashboard-acciones {
-  margin-top: var(--df-space-2xl);
-}
-
-.dashboard-acciones h2 {
-  margin: 0 0 var(--df-space-lg);
-}
-
-/* Titulillos de seccion: serif de capitales y un filete de cobre, como las placas del acceso. */
-.dashboard-acciones h2,
 .dashboard-actividad h2 {
   font-family: var(--df-font-display);
   font-size: 1.0625rem;
@@ -55,7 +43,6 @@
   text-transform: uppercase;
 }
 
-.dashboard-acciones h2::after,
 .dashboard-actividad h2::after {
   content: '';
   display: block;
@@ -63,49 +50,6 @@
   height: 2px;
   margin-top: var(--df-space-xs, 4px);
   background-color: var(--df-primary);
-}
-
-.dashboard-acciones-lista {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--df-space-md);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dashboard-accion {
-  box-sizing: border-box;
-  display: flex;
-  min-height: 8rem;
-  flex-direction: column;
-  gap: var(--df-space-sm);
-  padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: var(--df-surface);
-  color: var(--df-text);
-  text-decoration: none;
-  transition:
-    background-color var(--df-transition-fast),
-    border-color var(--df-transition-fast),
-    transform var(--df-transition-fast);
-}
-
-.dashboard-accion:hover {
-  border-color: var(--df-primary);
-  background-color: var(--df-surface-hover);
-  transform: translateY(-2px);
-}
-
-.dashboard-accion-titulo {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.dashboard-accion-descripcion {
-  color: var(--df-text-muted);
-  line-height: 1.5;
 }
 
 .dashboard-actividad {
@@ -136,19 +80,16 @@
 }
 
 .dashboard-actividad-datos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--df-space-md);
-  margin: var(--df-space-lg) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--df-space-sm) var(--df-space-xl);
+  margin: 0;
 }
 
-/* Cada cifra es una tablilla: filete de cobre arriba, rotulo en capitales pequenas y numero en serif. */
 .dashboard-actividad-datos > div {
-  padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-top: 2px solid var(--df-primary);
-  border-radius: var(--df-radius-lg);
-  background-color: var(--df-surface);
+  display: flex;
+  align-items: baseline;
+  gap: var(--df-space-sm);
 }
 
 .dashboard-actividad-datos dt {
@@ -159,11 +100,16 @@
 }
 
 .dashboard-actividad-datos dd {
-  margin: var(--df-space-sm) 0 0;
+  margin: 0;
   font-family: var(--df-font-display);
-  font-size: 2.5rem;
+  font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.dashboard-actividad > p.dashboard-actividad-nota {
+  margin: var(--df-space-md) 0 var(--df-space-xs, 4px);
+  font-size: 0.875rem;
 }
 
 .dashboard-actividad button,
@@ -176,17 +122,16 @@
   cursor: pointer;
 }
 
-/* Portada: imagen de fondo y un panel con el saludo y la acción principal. */
+/* Portada: la foto a todo el ancho y el texto apoyado en un velo oscuro. */
 .hoy-portada {
   position: relative;
   display: grid;
   align-items: end;
-  min-height: 15rem;
+  min-height: 24rem;
   margin-bottom: var(--df-space-md);
-  border: 1px solid var(--df-border);
   border-radius: var(--df-radius-lg);
   overflow: hidden;
-  background-color: var(--df-surface);
+  background-color: #171715;
 }
 
 .hoy-portada-img {
@@ -198,32 +143,31 @@
   object-position: center 40%;
 }
 
+/* El velo es oscuro en los dos temas: los colores de encima son fijos. */
 .hoy-portada-panel {
   position: relative;
-  max-width: 34rem;
-  margin: var(--df-space-lg);
-  padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: color-mix(in srgb, var(--df-surface) 92%, transparent);
+  padding: 6rem var(--df-space-xl) var(--df-space-xl);
+  background: linear-gradient(to top, rgb(15 14 12 / 94%), rgb(15 14 12 / 78%) 55%, transparent);
+  color: #f4f1ea;
 }
 
 .hoy-eyebrow {
   margin: 0 0 var(--df-space-xs, 4px);
-  color: var(--df-primary);
+  color: #f0a477;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.hoy-portada-panel h1 {
+.dashboard-contenido .hoy-portada-panel h1 {
   margin: 0 0 var(--df-space-sm);
+  font-size: clamp(1.75rem, 5vw, 3rem);
 }
 
 .hoy-subtitulo {
   margin: 0 0 var(--df-space-md);
-  color: var(--df-text-muted);
+  color: #d8d3c8;
   line-height: 1.5;
 }
 
@@ -231,6 +175,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--df-space-sm);
+}
+
+.hoy-acciones a + a {
+  border-color: #d8d3c8;
+  color: #f4f1ea;
+}
+
+.hoy-acciones a + a:hover {
+  background-color: rgb(244 241 234 / 14%);
 }
 
 /* Bloques plegables de últimos entrenos y sitios. */
@@ -346,8 +299,21 @@
   flex: none;
   width: 4.5rem;
 }
+.hoy-vacio:has(.df-nicho--relieve) {
+  flex-direction: column;
+  align-items: stretch;
+}
 .hoy-vacio .df-nicho--relieve {
-  width: 7rem;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.hoy-vacio .df-nicho--relieve img {
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
 }
 
 .hoy-vacio p {
@@ -363,78 +329,17 @@
   font-weight: 600;
 }
 
-.hoy-icono {
-  width: 1.75rem;
-  height: 1.75rem;
-  fill: none;
-  stroke: var(--df-primary);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 @media (max-width: 700px) {
-  .dashboard-acciones-lista {
-    grid-template-columns: 1fr;
-    gap: var(--df-space-sm);
-  }
-
-  /* En móvil cada acceso es una fila: icono, texto y flecha, en lugar de una tarjeta alta. */
-  .dashboard-accion {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    align-items: center;
-    column-gap: var(--df-space-md);
-    row-gap: 2px;
-    min-height: 0;
-    padding: var(--df-space-md);
-  }
-
-  .dashboard-accion .hoy-icono {
-    grid-row: 1 / span 2;
-  }
-
-  .dashboard-accion::after {
-    content: '';
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-top: 2px solid var(--df-text-subtle);
-    border-right: 2px solid var(--df-text-subtle);
-    transform: rotate(45deg);
-  }
-
-  .dashboard-actividad-datos {
-    grid-template-columns: 1fr;
-    gap: var(--df-space-sm);
-  }
-
-  .dashboard-actividad-datos > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--df-space-md);
-    padding: var(--df-space-md) var(--df-space-lg);
-  }
-
-  .dashboard-actividad-datos dd {
-    margin: 0;
-    font-size: 1.5rem;
-  }
-
   .hoy-columnas {
     grid-template-columns: 1fr;
   }
 
   .hoy-portada {
-    min-height: 13rem;
+    min-height: 22rem;
   }
 
   .hoy-portada-panel {
-    margin: var(--df-space-md);
-    padding: var(--df-space-md);
+    padding: 4rem var(--df-space-md) var(--df-space-md);
   }
 }
 
@@ -465,7 +370,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-accion,
   .hoy-fila::after,
   .hoy-bloque summary::after {
     transition: none;

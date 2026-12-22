@@ -43,7 +43,10 @@
         <a routerLink="/estadisticas" class="hoy-enlace">{{ t.verEstadisticas }}</a>
       }
     </div>
-    <p>{{ t.actividadDescripcion }}</p>
+    @if (usuarioDisponible() && entrenos.estado() === 'listo') {
+      <app-quincena [entrenos]="entrenos.item() ?? []" />
+    }
+    <p class="dashboard-actividad-nota">{{ t.actividadDescripcion }}</p>
 
     @switch (estadisticas.estado()) {
       @case ('cargando') {
@@ -102,9 +105,9 @@
             </div>
           }
           @default {
-            @if (entrenos.item()?.length) {
+            @if (entrenosRecientes().length) {
               <ul class="hoy-lista">
-                @for (entreno of entrenos.item(); track entreno.id) {
+                @for (entreno of entrenosRecientes(); track entreno.id) {
                   <li>
                     <a [routerLink]="['/historial-entrenamientos', entreno.id]" class="hoy-fila">
                       <span class="hoy-fila-titulo">{{ entreno.entrenamiento }}</span>
@@ -188,43 +191,6 @@
       </details>
     </div>
   }
-
-  <section class="dashboard-acciones" aria-labelledby="dashboard-acciones-titulo">
-    <h2 id="dashboard-acciones-titulo">{{ t.accionesTitulo }}</h2>
-
-    <nav [attr.aria-label]="t.accionesNav">
-      <ul class="dashboard-acciones-lista">
-        <li>
-          <a routerLink="/entrenar" class="dashboard-accion">
-            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" />
-            </svg>
-            <span class="dashboard-accion-titulo">{{ t.entrenamientosTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.entrenamientosDescripcion }}</span>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/explorar" class="dashboard-accion">
-            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" />
-              <circle cx="12" cy="10" r="2.2" />
-            </svg>
-            <span class="dashboard-accion-titulo">{{ t.explorarTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.explorarDescripcion }}</span>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/progreso" class="dashboard-accion">
-            <svg class="hoy-icono" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-            </svg>
-            <span class="dashboard-accion-titulo">{{ t.progresoTitulo }}</span>
-            <span class="dashboard-accion-descripcion">{{ t.progresoDescripcion }}</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </section>
 </main>
 
 <app-footer />
