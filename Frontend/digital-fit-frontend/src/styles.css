@@ -696,3 +696,17 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cursor de lanza de bronce, solo con ratón. En los campos de texto se mantiene el del sistema. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor:
+      url('/assets/cursor/lanza.svg') 2 2,
+      auto;
+  }
+  :is(a[href], button:not(:disabled), summary, select, label[for], [role='button']) {
+    cursor:
+      url('/assets/cursor/lanza-activa.svg') 2 2,
+      pointer !important;
+  }
+}
