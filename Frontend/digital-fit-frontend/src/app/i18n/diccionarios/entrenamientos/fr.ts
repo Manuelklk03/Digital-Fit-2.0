@@ -41,6 +41,7 @@ export const entrenamientosFr: DiccionarioEntrenamientos = {
   campoDuracion: 'Durée (minutes)',
   campoDescripcion: 'Description',
   filtrarPor: 'Filtrer par',
+  todosNiveles: 'Tous les niveaux',
   filtroDuracionMax: 'Durée maximale',
   valorFiltro: 'Valeur du filtre',
   nombrePlaceholder: "Nom de l'entraînement",
