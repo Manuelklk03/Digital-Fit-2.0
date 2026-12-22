@@ -144,7 +144,7 @@ describe('DashboardComponent', () => {
 
   it('usa rutas funcionales y cambia los textos al seleccionar otro idioma', () => {
     http.expectOne('/api/estadisticas').flush(DATOS);
-    fixture.detectChanges();
+    iniciarSesionComoAna();
 
     const rutas = enlaces();
     for (const ruta of ['/entrenar', '/explorar', '/progreso', '/estadisticas']) {
