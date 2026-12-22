@@ -31,6 +31,10 @@ export const progresoFr: DiccionarioProgreso = {
     vacio:
       "Vous n'avez encore enregistré aucune séance. Les statistiques apparaîtront après la première.",
     irHistorial: "Aller à l'historique",
+    ritmoTitulo: 'Les jours où tu t’entraînes',
+    repiteTitulo: 'Ce que tu répètes le plus',
+    dondeTitulo: 'Où tu t’entraînes',
+    muestra: 'Calculé sur tes {n} dernières séances.',
     irValoraciones: 'Voir les avis',
     errorCarga: 'Impossible de charger les statistiques.',
   },

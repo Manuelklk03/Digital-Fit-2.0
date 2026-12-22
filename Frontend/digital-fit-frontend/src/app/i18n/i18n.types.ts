@@ -681,6 +681,10 @@ export interface DiccionarioProgreso {
     sinDatos: string;
     vacio: string;
     irHistorial: string;
+    ritmoTitulo: string;
+    repiteTitulo: string;
+    dondeTitulo: string;
+    muestra: string;
     irValoraciones: string;
     errorCarga: string;
   };
