@@ -18,11 +18,6 @@
   margin-top: var(--df-space-xl);
 }
 
-/* La cabeza del atleta es lo primero que se recortaba: se ancla la imagen arriba. */
-.entrenar-portada .vista-portada-img {
-  object-position: center 8%;
-}
-
 /* Icono y flecha en la primera fila; título y descripción debajo, a todo el ancho. */
 .entrenar-rutas a {
   display: grid;

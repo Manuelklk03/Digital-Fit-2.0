@@ -71,14 +71,14 @@ html {
    Solo afecta a la capa de teselas; los marcadores y los popups conservan sus colores. */
 /* Las fotos de portada se apagan en el tema oscuro para que no deslumbren. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) :is(.vista-portada-img, .hoy-portada-img) {
+  :root:not([data-tema='claro']) :is(.vista-portada-img:not(.recorte), .hoy-portada-img) {
     filter: brightness(0.55) saturate(0.8);
   }
   :root:not([data-tema='claro']) .leaflet-tile-pane {
     filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
   }
 }
-:root[data-tema='oscuro'] :is(.vista-portada-img, .hoy-portada-img) {
+:root[data-tema='oscuro'] :is(.vista-portada-img:not(.recorte), .hoy-portada-img) {
   filter: brightness(0.55) saturate(0.8);
 }
 :root[data-tema='oscuro'] .leaflet-tile-pane {

@@ -49,6 +49,17 @@
   object-fit: cover;
   object-position: center 35%;
 }
+.vista-portada-img.recorte {
+  box-sizing: border-box;
+  padding: var(--df-space-sm) var(--df-space-xl) 0;
+  object-fit: contain;
+  object-position: right bottom;
+}
+@media (max-width: 700px) {
+  .vista-portada-img.recorte {
+    object-position: center bottom;
+  }
+}
 .vista-portada-panel {
   position: relative;
   align-self: stretch;
