@@ -89,9 +89,11 @@
   </section>
   @if (cuenta.item()?.rol === 'USER') {
     <section aria-labelledby="guia-perfil">
-      <h2 id="guia-perfil">{{ i18n.t().guia.perfilTitulo }}</h2>
-      <p class="vista-intro">{{ i18n.t().guia.perfilDescripcion }}</p>
-      <button type="button" (click)="recuperarGuia()">{{ i18n.t().guia.perfilBoton }}</button>
+      <h2 id="guia-perfil">{{ i18n.t().recorrido.perfilTitulo }}</h2>
+      <p class="vista-intro">{{ i18n.t().recorrido.perfilDescripcion }}</p>
+      <button type="button" (click)="repetirRecorrido()">
+        {{ i18n.t().recorrido.perfilBoton }}
+      </button>
     </section>
   }
 </main>

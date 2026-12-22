@@ -224,32 +224,49 @@ export interface DiccionarioTraduccion {
     rangoGrupo: string;
     quincenaMedia: string;
   };
-  guia: {
-    titulo: string;
-    descripcion: string;
-    navegacion: string;
-    explorar: string;
-    explorarDetalle: string;
-    rutina: string;
-    rutinaDetalle: string;
-    progreso: string;
-    progresoDetalle: string;
-    hecho: string;
-    pendiente: string;
+  recorrido: {
+    saltar: string;
+    atras: string;
     siguiente: string;
-    comprobando: string;
-    noComprobado: string;
-    reintentar: string;
-    /** Lleva los marcadores `{hechos}` y `{total}`. */
-    avance: string;
-    completada: string;
-    omitir: string;
-    ocultar: string;
-    mostrar: string;
-    recuperable: string;
+    terminar: string;
+    paso: string;
     perfilTitulo: string;
     perfilDescripcion: string;
     perfilBoton: string;
+    pasos: {
+      hoy: {
+        titulo: string;
+        texto: string;
+      };
+      sitio: {
+        titulo: string;
+        texto: string;
+      };
+      registro: {
+        titulo: string;
+        texto: string;
+      };
+      progreso: {
+        titulo: string;
+        texto: string;
+      };
+      portada: {
+        titulo: string;
+        texto: string;
+      };
+      asistente: {
+        titulo: string;
+        texto: string;
+      };
+      mapa: {
+        titulo: string;
+        texto: string;
+      };
+      cuenta: {
+        titulo: string;
+        texto: string;
+      };
+    };
   };
   noEncontrado: {
     titulo: string;

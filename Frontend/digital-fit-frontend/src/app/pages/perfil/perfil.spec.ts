@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { I18nService } from '../../i18n/i18n.service';
-import { GuiaInicialService } from '../../services/guia-inicial.service';
+import { RecorridoService } from '../../services/recorrido.service';
 import { TemaService } from '../../services/tema.service';
 import { PerfilComponent } from './perfil';
 
@@ -44,7 +44,7 @@ describe('PerfilComponent', () => {
     http.verify();
   });
 
-  it('recupera la guía desde Perfil y abre el Dashboard', () => {
+  it('repite el recorrido desde Perfil y abre el Dashboard', () => {
     const fixture = TestBed.createComponent(PerfilComponent);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -53,15 +53,14 @@ describe('PerfilComponent', () => {
     }
     fixture.detectChanges();
 
-    const guia = TestBed.inject(GuiaInicialService);
-    guia.establecerVisible('ana', false);
+    const recorrido = TestBed.inject(RecorridoService);
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const boton = Array.from(
       fixture.nativeElement.querySelectorAll('main button') as NodeListOf<HTMLButtonElement>,
-    ).find((item) => item.textContent?.includes('Abrir guía'));
+    ).find((item) => item.textContent?.includes('Repetir el recorrido'));
     expect(boton).toBeDefined();
     boton?.click();
-    expect(guia.estaVisible('ana')).toBe(true);
+    expect(recorrido.paso()?.clave).toBe('hoy');
     expect(navegar).toHaveBeenCalledWith(['/dashboard']);
     http.verify();
   });

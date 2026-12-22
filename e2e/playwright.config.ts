@@ -7,7 +7,11 @@ const baseURL = process.env.E2E_BASE_URL || 'http://localhost:4200';
 const entradaYaVista = {
   cookies: [],
   origins: [
-    { origin: new URL(baseURL).origin, localStorage: [{ name: 'df_entrada_vista', value: '1' }] },
+    { origin: new URL(baseURL).origin, localStorage: [
+        { name: 'df_entrada_vista', value: '1' },
+        // El recorrido guiado no sale solo; se prueba a propósito en 05-cinco-vistas.
+        { name: 'digitalfit_recorrido_v1', value: 'hecho' },
+      ] },
   ],
 };
 

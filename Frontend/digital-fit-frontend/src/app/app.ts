@@ -9,6 +9,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter, take } from 'rxjs';
+import { RecorridoComponent } from './compartido/recorrido/recorrido';
 import { SkeletonComponent } from './components/ui';
 import { I18nService } from './i18n/i18n.service';
 import { SeoService } from './services/seo';
@@ -16,7 +17,7 @@ import { TemaService } from './services/tema.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SkeletonComponent],
+  imports: [RouterOutlet, SkeletonComponent, RecorridoComponent],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css',
