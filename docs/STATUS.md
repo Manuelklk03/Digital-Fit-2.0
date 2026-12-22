@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (rediseño, bloque 6 parte 1: registro «como el templo»; rama `feature/portada-templo`):** el registro usa la misma placa que el acceso y la portada pierde la demostración de cronómetro, series y lugares inventados, que anunciaba funciones inexistentes. Falta la portada nueva.
+> - Comprobaciones: 370 tests, lint sin errores y build. Capturas del registro a 1280 y 390 px con API simulada. Sin verificar: móvil real, lector de pantalla y backend real.
+
 > **2026-12-23 (rediseño, bloque 5: Valoraciones «laureles»; rama `feature/laureles`):** la puntuación son hojas de laurel que se encienden al pasar, las reseñas se muestran como inscripciones y el formulario se abre en un panel lateral (en móvil, dentro de la página).
 > - Comprobaciones: 377 tests, lint sin errores, build y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
 
