@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (paleta «mármol y bronce»; rama `feature/colores-marmol`, en automático):**
+> - Manuel la eligió entre tres paletas montadas sobre la app. Cambian los tokens de claro y oscuro, las portadas usan degradado y las fotos se atenúan en oscuro. Se borra el servicio de la guía antigua.
+> - Comprobaciones: tests, build y capturas a 390 y 1280 px con API simulada; contraste del texto calculado (mínimo 4,5:1). Sin verificar: móvil real, lector de pantalla y backend real.
+
 > **2026-12-22 (recorrido guiado; rama `feature/recorrido-guiado`, apilada sobre Progreso):**
 > - Sustituye a la guía de Hoy. Sale una vez por navegador y cuenta (no se sincroniza entre dispositivos) y a visitantes en `/inicio`. Revisión de Codex: 5 hallazgos, todos corregidos.
 > - Comprobaciones reales: tests, build y recorrido con API simulada a 390 y 1440 px. Sin verificar: E2E en local, backend real, móvil real y lector de pantalla.
