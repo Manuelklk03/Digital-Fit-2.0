@@ -223,6 +223,9 @@ export const diccionarioEn: DiccionarioTraduccion = {
     quincenaSinEntreno: 'No workout logged.',
     quincenaRegistrar: 'Log a workout',
     quincenaDia: '{fecha}: workouts {sesiones}, minutes {minutos}',
+    rangoDias: '{n} days',
+    rangoGrupo: 'Period',
+    quincenaMedia: 'Average: {minutos} min',
   },
   guia: {
     titulo: 'Getting started',
@@ -299,8 +302,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
       masRealizado: 'Most repeated workout',
       minutosAbreviado: 'min',
       graficoTitulo: 'Duration of your latest workouts',
-      graficoDescripcion:
-        'Most recent first. Each bar compares the session’s minutes with your longest one.',
+      graficoDescripcion: 'Minutes per day in the period you choose; over 90 days, per week.',
       graficoCargando: 'Loading your latest workouts…',
       graficoError: 'Could not load your latest workouts.',
       graficoVacio: 'Log a workout and you will see how long each session lasts here.',

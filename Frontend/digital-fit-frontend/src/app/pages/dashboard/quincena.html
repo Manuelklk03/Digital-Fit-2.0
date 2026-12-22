@@ -1,11 +1,26 @@
 @let t = i18n.t().dashboard;
 <div class="quincena">
   <div class="quincena-cabecera">
-    <h3>{{ t.quincenaTitulo }}</h3>
-    <p>{{ resumen() }}</p>
+    @if (rangos().length > 1) {
+      <div class="periodos" role="group" [attr.aria-label]="t.rangoGrupo">
+        @for (r of rangos(); track r) {
+          <button type="button" [attr.aria-pressed]="r === rango()" (click)="elegirRango(r)">
+            {{ etiquetaRango(r) }}
+          </button>
+        }
+      </div>
+    } @else {
+      <h3>{{ t.quincenaTitulo }}</h3>
+    }
+    <p>
+      {{ resumen() }}
+      @if (media(); as m) {
+        <span class="media-texto">{{ m.texto }}</span>
+      }
+    </p>
   </div>
 
-  <ol class="quincena-dias">
+  <ol class="quincena-dias" #lienzo [style.--columnas]="dias().length">
     @for (dia of dias(); track dia.clave) {
       <li>
         <button
@@ -19,6 +34,9 @@
         >
           <span class="dia-hueco" aria-hidden="true">
             <span class="dia-columna" [style.height]="dia.alto"></span>
+            @if (media(); as m) {
+              <span class="media-linea" [style.bottom]="m.alto"></span>
+            }
           </span>
           <span class="dia-inicial" aria-hidden="true">{{ dia.inicial }}</span>
           <span class="dia-numero" aria-hidden="true">{{ dia.numero }}</span>

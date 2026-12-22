@@ -219,6 +219,7 @@
       [listado]="listado"
       [vacio]="hayBusqueda() ? h.vacioBusqueda : h.vacio"
       [fila]="true"
+      lamina="lamina-progreso"
       [esqueletos]="[1, 2, 3]"
     >
       <ol class="lista" [attr.aria-busy]="listado.recargando()">

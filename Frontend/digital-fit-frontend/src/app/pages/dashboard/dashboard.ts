@@ -65,7 +65,7 @@ export class DashboardComponent implements OnInit {
   );
   /** Primera página del historial (100, del más nuevo al más antiguo): basta para la quincena. */
   readonly entrenos = new Detalle<HistorialEntrenamiento[]>(() =>
-    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content)),
+    this.historial.getHistorialReciente().pipe(map((pagina) => pagina.content)),
   );
   readonly entrenosRecientes = computed(() => this.entrenos.item()?.slice(0, RECIENTES) ?? []);
   readonly sitios = new Detalle<PaginaResponse<MiSitio>>(() => this.misSitios.listar());

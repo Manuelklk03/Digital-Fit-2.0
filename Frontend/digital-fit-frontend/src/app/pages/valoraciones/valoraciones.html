@@ -221,7 +221,12 @@
 
   <section class="listado" aria-labelledby="titulo-mias">
     <h2 id="titulo-mias" class="titulo-seccion" tabindex="-1">{{ v.mias }}</h2>
-    <app-estado-listado [listado]="mias" [vacio]="v.vacioMias" [esqueletos]="[1, 2, 3]">
+    <app-estado-listado
+      [listado]="mias"
+      lamina="capitel-doricos"
+      [vacio]="v.vacioMias"
+      [esqueletos]="[1, 2, 3]"
+    >
       <div class="rejilla" [attr.aria-busy]="mias.recargando()">
         @for (r of mias.items(); track r.id) {
           <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: r, propia: true }" />
@@ -254,7 +259,12 @@
         }
       </div>
     </div>
-    <app-estado-listado [listado]="comunidad" [vacio]="v.vacioComunidad" [esqueletos]="[1, 2, 3]">
+    <app-estado-listado
+      [listado]="comunidad"
+      lamina="atleta-marmol"
+      [vacio]="v.vacioComunidad"
+      [esqueletos]="[1, 2, 3]"
+    >
       <div class="rejilla" [attr.aria-busy]="comunidad.recargando()">
         @for (r of comunidad.items(); track r.id) {
           <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: r, propia: false }" />

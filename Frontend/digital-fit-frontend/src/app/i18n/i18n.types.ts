@@ -220,6 +220,9 @@ export interface DiccionarioTraduccion {
     quincenaSinEntreno: string;
     quincenaRegistrar: string;
     quincenaDia: string;
+    rangoDias: string;
+    rangoGrupo: string;
+    quincenaMedia: string;
   };
   guia: {
     titulo: string;

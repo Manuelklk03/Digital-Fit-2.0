@@ -225,6 +225,9 @@ export const diccionarioCa: DiccionarioTraduccion = {
     quincenaSinEntreno: 'Cap entrenament registrat.',
     quincenaRegistrar: 'Registrar un entrenament',
     quincenaDia: '{fecha}: entrenaments {sesiones}, minuts {minutos}',
+    rangoDias: '{n} dies',
+    rangoGrupo: 'Període',
+    quincenaMedia: 'Mitjana: {minutos} min',
   },
   guia: {
     titulo: 'Primers passos',
@@ -301,8 +304,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
       masRealizado: 'Entrenament més repetit',
       minutosAbreviado: 'min',
       graficoTitulo: 'Durada dels teus últims entrenaments',
-      graficoDescripcion:
-        'De més recent a més antic. Cada barra compara els minuts de la sessió amb la més llarga.',
+      graficoDescripcion: 'Minuts per dia en el període que tries; en 90 dies, per setmana.',
       graficoCargando: 'Carregant els teus últims entrenaments…',
       graficoError: 'No s’han pogut carregar els teus últims entrenaments.',
       graficoVacio: 'Registra un entrenament i ací veuràs quant dura cada sessió.',

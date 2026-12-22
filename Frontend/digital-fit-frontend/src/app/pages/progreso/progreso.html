@@ -96,24 +96,7 @@
       }
       @default {
         @if (entrenos.item()?.length) {
-          <ol class="progreso-barras">
-            @for (entreno of entrenos.item(); track entreno.id) {
-              <li>
-                <a [routerLink]="['/historial-entrenamientos', entreno.id]" class="progreso-barra">
-                  <span class="progreso-barra-texto">
-                    <span class="progreso-barra-titulo">{{ entreno.entrenamiento }}</span>
-                    <span class="progreso-barra-fecha">{{ formatoFecha(entreno.fecha) }}</span>
-                  </span>
-                  <span class="progreso-barra-min"
-                    >{{ entreno.duracionEnMinutos }} {{ t.minutosAbreviado }}</span
-                  >
-                  <span class="progreso-barra-pista" aria-hidden="true">
-                    <span class="progreso-barra-relleno" [style.width.%]="ancho(entreno)"></span>
-                  </span>
-                </a>
-              </li>
-            }
-          </ol>
+          <app-quincena [rangos]="[7, 30, 90]" [entrenos]="entrenos.item() ?? []" />
         } @else {
           <div class="progreso-vacio">
             <div class="df-nicho" aria-hidden="true">

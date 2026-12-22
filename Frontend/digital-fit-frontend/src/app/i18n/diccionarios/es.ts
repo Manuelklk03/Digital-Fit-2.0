@@ -226,6 +226,9 @@ export const diccionarioEs: DiccionarioTraduccion = {
     quincenaSinEntreno: 'Sin entreno registrado.',
     quincenaRegistrar: 'Registrar un entreno',
     quincenaDia: '{fecha}: entrenos {sesiones}, minutos {minutos}',
+    rangoDias: '{n} días',
+    rangoGrupo: 'Periodo',
+    quincenaMedia: 'Media: {minutos} min',
   },
   guia: {
     titulo: 'Primeros pasos',
@@ -302,8 +305,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
       masRealizado: 'Entreno más repetido',
       minutosAbreviado: 'min',
       graficoTitulo: 'Duración de tus últimos entrenos',
-      graficoDescripcion:
-        'De más reciente a más antiguo. Cada barra compara los minutos de la sesión con la más larga.',
+      graficoDescripcion: 'Minutos por día en el periodo que elijas; en 90 días, por semana.',
       graficoCargando: 'Cargando tus últimos entrenos…',
       graficoError: 'No se pudieron cargar tus últimos entrenos.',
       graficoVacio: 'Registra un entreno y aquí verás cuánto dura cada sesión.',

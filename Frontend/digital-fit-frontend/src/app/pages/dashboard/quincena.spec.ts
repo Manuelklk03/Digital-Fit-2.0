@@ -81,4 +81,16 @@ describe('QuincenaComponent', () => {
     expect(dias(raiz)[13].getAttribute('aria-pressed')).toBe('true');
     expect(raiz.querySelectorAll('.con-entreno').length).toBe(0);
   });
+
+  it('en 90 días no cuenta lo que queda justo fuera', () => {
+    fixture.componentRef.setInput('rangos', [7, 90]);
+    const raiz = pintar([
+      sesion(1, '2026-09-24 10:00:00', 30),
+      sesion(2, '2026-09-23 10:00:00', 50),
+    ]);
+
+    expect(raiz.querySelector('.quincena-cabecera p')?.textContent).toContain(
+      'Entrenos: 1 · 30 min',
+    );
+  });
 });

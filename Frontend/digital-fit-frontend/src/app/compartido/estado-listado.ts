@@ -29,13 +29,7 @@ import { PaginadorComponent } from './paginador';
       @case ('error') {
         <div class="estado estado-error" role="alert">
           <div class="df-nicho" aria-hidden="true">
-            <img
-              src="/assets/griego/img/estatua-estoica.webp"
-              alt=""
-              width="96"
-              height="128"
-              decoding="async"
-            />
+            <img src="/assets/griego/svg/columna-dorica.svg" alt="" width="96" height="128" />
           </div>
           <p>{{ t.errorCarga }}</p>
           <button df-button variant="outline" size="sm" type="button" (click)="l.recargar()">
@@ -46,9 +40,13 @@ import { PaginadorComponent } from './paginador';
       @default {
         @if (l.items().length === 0) {
           <div class="estado">
-            <div class="df-nicho" aria-hidden="true">
+            <div
+              class="df-nicho"
+              [class.df-nicho--relieve]="lamina() === 'lamina-explorar'"
+              aria-hidden="true"
+            >
               <img
-                src="/assets/griego/img/estatua-estoica.webp"
+                [src]="'/assets/griego/img/' + lamina() + '.webp'"
                 alt=""
                 width="96"
                 height="128"
@@ -74,6 +72,8 @@ export class EstadoListadoComponent {
   readonly i18n = inject(I18nService);
   readonly listado = input.required<ListadoPaginado<unknown>>();
   readonly vacio = input.required<string>();
+  /** Cada listado enseña su propio dibujo cuando no hay nada. */
+  readonly lamina = input('lamina-entrenar');
   /** Filas (historial) en lugar de rejilla de tarjetas. */
   readonly fila = input(false);
   readonly esqueletos = input([1, 2, 3, 4, 5, 6]);

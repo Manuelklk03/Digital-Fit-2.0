@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (Progreso y láminas; rama `feature/progreso-y-laminas`):**
+> - Columnas 7/30/90 con media, láminas distintas por listado y arreglo del historial (se pedían 12 sesiones en lugar de 100), hallado por Codex.
+> - Comprobaciones reales: 77 suites y 455 tests, Prettier. Sin verificar: backend real, móvil real y lector de pantalla.
+
 > **2026-12-22 (diseño pantalla por pantalla: «Hoy»; rama `feature/diseno-hoy`, en automático, pendiente de visto bueno de Manuel):**
 > - Manuel eligió «El estadio y tu quincena». Portada a todo el ancho, componente `app-quincena` (14 días con datos de la primera página del historial), totales en una línea, guía en franja y sin los accesos repetidos. Solo frontend y textos.
 > - #124 fusionada a petición de Manuel: `V9` inutiliza `admin1`. Hasta poner `ADMIN_INICIAL_*` en Render no hay administrador.

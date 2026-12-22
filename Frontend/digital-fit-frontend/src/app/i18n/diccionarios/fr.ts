@@ -224,6 +224,9 @@ export const diccionarioFr: DiccionarioTraduccion = {
     quincenaSinEntreno: 'Aucune séance enregistrée.',
     quincenaRegistrar: 'Enregistrer une séance',
     quincenaDia: '{fecha} : séances {sesiones}, minutes {minutos}',
+    rangoDias: '{n} jours',
+    rangoGrupo: 'Période',
+    quincenaMedia: 'Moyenne : {minutos} min',
   },
   guia: {
     titulo: 'Premiers pas',
@@ -302,8 +305,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
       masRealizado: 'Entraînement le plus répété',
       minutosAbreviado: 'min',
       graficoTitulo: 'Durée de vos derniers entraînements',
-      graficoDescripcion:
-        'Du plus récent au plus ancien. Chaque barre compare les minutes de la séance à votre plus longue.',
+      graficoDescripcion: 'Minutes par jour sur la période choisie ; sur 90 jours, par semaine.',
       graficoCargando: 'Chargement de vos derniers entraînements…',
       graficoError: 'Impossible de charger vos derniers entraînements.',
       graficoVacio: 'Enregistrez un entraînement et vous verrez ici la durée de chaque séance.',
