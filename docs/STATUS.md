@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (rediseño, bloque 3: Explorar «mapa protagonista»; rama `feature/explorar-mapa`):** en escritorio el mapa ocupa toda la pantalla y la barra y la lista flotan encima (la lista se puede ocultar); los marcadores usan iconos SVG en lugar de emojis. El móvil no cambia.
+> - Comprobaciones: 374 tests, lint sin errores, build y capturas a 1280, 900 y 390 px con API simulada. Codex no pudo revisar (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
+> - `explorar.css` supera el aviso de 8 kB (unos 10,5 kB; el límite que rompe el build es 12 kB).
+
 > **2026-12-22 (retirada completada):** fuera también los componentes comunes, el selector de mapa y los textos de lugares. Tests y build en local.
 
 > **2026-12-22 (retirada de las pantallas antiguas, aprobada por Manuel):** las rutas de centros privados, lugares públicos, mis centros y mis lugares redirigen a Explorar o Mis sitios. No se borra ningún dato ni endpoint. Ya no se pueden crear centros o lugares propios desde la web; el formulario de registro sigue ofreciendo los existentes.
