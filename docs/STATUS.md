@@ -2,6 +2,8 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (retirada completada):** fuera también los componentes comunes, el selector de mapa y los textos de lugares. Tests y build en local.
+
 > **2026-12-22 (retirada de las pantallas antiguas, aprobada por Manuel):** las rutas de centros privados, lugares públicos, mis centros y mis lugares redirigen a Explorar o Mis sitios. No se borra ningún dato ni endpoint. Ya no se pueden crear centros o lugares propios desde la web; el formulario de registro sigue ofreciendo los existentes.
 
 > **2026-12-22 (rediseño, bloque 2: Perfil «tu pedestal»; rama `feature/perfil-pedestal`):** estatua a elegir (se guarda en el navegador), totales y ajustes al lado. Tests, build y capturas con API simulada; sin verificar móvil real, lector de pantalla ni backend real.

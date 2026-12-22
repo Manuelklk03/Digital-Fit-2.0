@@ -1,5 +1,4 @@
 import type { Categoria, Nivel, TipoUbicacionHistorial } from '../models/entrenamiento';
-import type { TipoLugar } from '../models/lugar';
 import type { CategoriaValoracion, TipoValoracion } from '../models/progreso';
 
 export type Idioma = 'es' | 'ca' | 'en' | 'fr';
@@ -460,7 +459,6 @@ export interface DiccionarioTraduccion {
     };
   };
   entrenamientos: DiccionarioEntrenamientos;
-  lugares: DiccionarioLugares;
   progreso: DiccionarioProgreso;
   entrada: {
     region: string;
@@ -605,67 +603,6 @@ export interface SeccionLugares {
   anadirAMis: string;
   irCatalogo: string;
   detalle: string;
-}
-
-/** Textos del recorrido de lugares (centros privados, lugares públicos y selector de mapa). */
-export interface DiccionarioLugares {
-  tipos: Record<TipoLugar, string>;
-  campoNombre: string;
-  campoDireccion: string;
-  campoTelefono: string;
-  campoHorario: string;
-  campoPrecio: string;
-  campoTipo: string;
-  campoDescripcion: string;
-  campoUbicacion: string;
-  filtroPrecioMax: string;
-  nombrePlaceholder: string;
-  direccionPlaceholder: string;
-  precioPlaceholder: string;
-  porMes: string;
-  noDisponible: string;
-  sinPrecio: string;
-  sinDescripcion: string;
-  sinUbicacion: string;
-  errorNombre: string;
-  errorDireccion: string;
-  errorPrecio: string;
-  errorDescripcion: string;
-  errorUbicacion: string;
-  ayudaUbicacion: string;
-  autocompletando: string;
-  autocompletadoOk: string;
-  autocompletadoSinDatos: string;
-  autocompletadoError: string;
-  confirmarBorrado: string;
-  exitoAnadido: string;
-  errorAnadir: string;
-  exitoCreado: string;
-  exitoActualizado: string;
-  exitoBorrado: string;
-  errorGuardar: string;
-  errorBorrar: string;
-  volverListado: string;
-  vacioFiltro: string;
-  guardar: string;
-  mapa: {
-    region: string;
-    regionVista: string;
-    buscarEtiqueta: string;
-    buscarPlaceholder: string;
-    buscar: string;
-    buscando: string;
-    volverValencia: string;
-    irMarcador: string;
-    escribeDireccion: string;
-    fueraDeZona: string;
-    noEncontrado: string;
-    cerrarMensaje: string;
-  };
-  centrosBase: SeccionLugares;
-  lugaresBase: SeccionLugares;
-  misCentros: SeccionLugares;
-  misLugares: SeccionLugares;
 }
 
 /** Textos del recorrido de progreso (estadísticas y valoraciones). */
