@@ -28,7 +28,7 @@
       @if (recorrido.indice() > 0) {
         <button type="button" (click)="recorrido.ir(recorrido.indice() - 1)">{{ t.atras }}</button>
       }
-      <button type="button" class="recorrido-siguiente" (click)="recorrido.siguiente()">
+      <button type="button" class="recorrido-siguiente" (click)="avanzar()">
         {{ recorrido.indice() + 1 === recorrido.total() ? t.terminar : t.siguiente }}
       </button>
     </div>

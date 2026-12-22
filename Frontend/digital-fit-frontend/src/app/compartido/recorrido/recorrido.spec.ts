@@ -42,6 +42,7 @@ describe('Recorrido guiado', () => {
 
     for (let i = 0; i < 3; i++) boton('Siguiente').click();
     boton('Terminar').click();
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(['/dashboard']);
     expect(raiz().querySelector('[role="dialog"]')).toBeNull();
 
     recorrido.iniciarSiEsNuevo('ana');

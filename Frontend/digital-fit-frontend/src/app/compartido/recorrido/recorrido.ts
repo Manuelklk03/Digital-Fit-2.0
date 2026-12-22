@@ -117,6 +117,16 @@ export class RecorridoComponent {
     principal?.focus({ preventScroll: true });
   }
 
+  /** El último paso cierra el recorrido y devuelve al inicio: «Hoy» con cuenta, la portada sin ella. */
+  avanzar(): void {
+    if (this.recorrido.indice() + 1 < this.recorrido.total()) return this.recorrido.siguiente();
+    const inicio = this.recorrido.tipo() === 'usuario' ? '/dashboard' : '/inicio';
+    this.recorrido.terminar();
+    void this.router
+      .navigate([inicio])
+      .then(() => this.documento.defaultView?.scrollTo?.({ top: 0 }));
+  }
+
   medir(): void {
     const paso = this.recorrido.paso();
     const objetivo = paso && this.documento.querySelector<HTMLElement>(paso.objetivo);
