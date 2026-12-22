@@ -368,6 +368,8 @@ export const diccionarioEs: DiccionarioTraduccion = {
     mapa: 'Mapa',
     verEnMapa: 'Ver en mapa',
     buscarZona: 'Buscar en esta zona',
+    ocultarLista: 'Ocultar lista',
+    verLista: 'Ver lista',
     cerrarFicha: 'Cerrar ficha',
   },
   estadosExplorar: {

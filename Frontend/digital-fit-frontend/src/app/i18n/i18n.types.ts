@@ -361,6 +361,8 @@ export interface DiccionarioTraduccion {
     mapa: string;
     verEnMapa: string;
     buscarZona: string;
+    ocultarLista: string;
+    verLista: string;
     cerrarFicha: string;
   };
   estadosExplorar: {
