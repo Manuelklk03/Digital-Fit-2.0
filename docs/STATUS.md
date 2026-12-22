@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (rediseño, bloque 5: Valoraciones «laureles»; rama `feature/laureles`):** la puntuación son hojas de laurel que se encienden al pasar, las reseñas se muestran como inscripciones y el formulario se abre en un panel lateral (en móvil, dentro de la página).
+> - Comprobaciones: 377 tests, lint sin errores, build y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
+
 > **2026-12-23 (rediseño, bloque 4: listados «tablillas»; rama `feature/tablillas`):** tarjetas como tablillas con icono por tipo, duración y barras de nivel; fichas de nivel en el filtro; acciones siempre visibles en el detalle; historial agrupado por mes.
 > - Comprobaciones: 376 tests, lint sin errores, build y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
 

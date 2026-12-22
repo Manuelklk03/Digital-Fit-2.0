@@ -3,6 +3,17 @@
 @let te = i18n.t().entrenamientos;
 <app-header />
 
+<ng-template #hoja>
+  <svg class="hoja" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      class="limbo"
+      d="M12 1C8.5 5 6.5 10 8.5 14.5c.8 1.8 2 3 3.5 3.8 1.5-.8 2.7-2 3.5-3.8C17.500 10 15.500 5 12 1Z"
+    />
+    <path class="tallo" d="M12 18v5" />
+    <path class="nervio" d="M12 5v11" />
+  </svg>
+</ng-template>
+
 <main class="pagina" id="contenido-principal">
   <app-encabezado-pagina [badge]="v.badge" [titulo]="v.titulo" [subtitulo]="v.subtitulo">
     @if (enEdicion() === undefined) {
@@ -18,7 +29,12 @@
 
   @if (enEdicion() !== undefined) {
     @let editando = enEdicion();
-    <app-card>
+    <aside
+      class="panel-valorar"
+      tabindex="-1"
+      aria-labelledby="val-titulo"
+      (keydown.escape)="!guardando() && cerrarFormulario()"
+    >
       <form class="formulario" (ngSubmit)="guardar()" novalidate aria-labelledby="val-titulo">
         <h2 id="val-titulo" class="titulo-form" tabindex="-1">
           {{ editando ? v.formEditar : v.formCrear }}
@@ -110,7 +126,7 @@
                 [(ngModel)]="puntuacion"
               />
               <label [for]="'val-estrella-' + n" class="estrella" [class.activa]="n <= puntuacion">
-                <span aria-hidden="true">★</span>
+                <ng-container *ngTemplateOutlet="hoja" />
                 <span class="sr-only">{{ n }} {{ v.deCinco }}, {{ v.puntuaciones[n - 1] }}</span>
               </label>
             }
@@ -160,7 +176,7 @@
           </button>
         </div>
       </form>
-    </app-card>
+    </aside>
   }
 
   <ng-template #tarjeta let-r let-propia="propia">
@@ -173,10 +189,11 @@
           }
         </span>
         <span class="valor-estrellas">
-          <span aria-hidden="true"
-            >{{ '★★★★★'.slice(0, r.puntuacion)
-            }}<span class="apagadas">{{ '★★★★★'.slice(r.puntuacion) }}</span></span
-          >
+          @for (n of estrellas; track n) {
+            <span class="hoja-fija" [class.apagada]="n > r.puntuacion">
+              <ng-container *ngTemplateOutlet="hoja" />
+            </span>
+          }
           <span class="sr-only">{{ r.puntuacion }} {{ v.deCinco }}</span>
         </span>
       </div>
