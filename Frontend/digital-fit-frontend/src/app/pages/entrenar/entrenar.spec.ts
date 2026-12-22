@@ -73,6 +73,9 @@ describe('EntrenarComponent', () => {
     expect(ultimo.getAttribute('href')).toBe('/historial-entrenamientos/7');
     expect(ultimo.textContent).toContain('Fuerza total');
     expect(ultimo.textContent).toContain('45 min');
+    expect(main().querySelector('.entrenar-repetir')?.getAttribute('href')).toBe(
+      '/historial-entrenamientos?nuevo=1&repetir=Fuerza%20total',
+    );
     expect(main().querySelector('.entrenar-vacio')).toBeNull();
   });
 

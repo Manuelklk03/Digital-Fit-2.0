@@ -4,77 +4,119 @@
   opacity: 0.85;
 }
 
-.entrenar-icono {
-  width: 1.75rem;
-  height: 1.75rem;
-  fill: none;
-  stroke: var(--df-primary);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .entrenar-ultimo {
   margin-top: var(--df-space-xl);
 }
 
-/* Icono y flecha en la primera fila; título y descripción debajo, a todo el ancho. */
-.entrenar-rutas a {
+/* Tres hornacinas: arco de medio punto, estatua y la inscripción debajo. */
+.hornacinas {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--df-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hornacinas li {
+  display: flex;
+}
+
+.hornacina {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  row-gap: var(--df-space-sm);
+  gap: var(--df-space-sm);
+  padding: var(--df-space-lg) var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: 10rem 10rem var(--df-radius-lg) var(--df-radius-lg);
+  background: radial-gradient(
+      ellipse at 50% 30%,
+      color-mix(in srgb, var(--df-primary) 16%, transparent),
+      transparent 62%
+    )
+    var(--df-surface);
+  color: var(--df-text);
+  text-align: center;
+  text-decoration: none;
   transition:
     border-color var(--df-transition-fast),
-    background-color var(--df-transition-fast);
+    transform var(--df-transition-fast);
 }
 
-.entrenar-rutas .entrenar-icono {
-  grid-column: 1;
-  grid-row: 1;
+.hornacina img {
+  width: 100%;
+  height: 15rem;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 10px 12px var(--df-shadow-color));
+  transition: transform var(--df-transition-fast);
 }
 
-.entrenar-rutas a::after {
-  grid-column: 2;
-  grid-row: 1;
+.hornacina strong {
+  font-family: var(--df-font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.entrenar-rutas strong,
-.entrenar-rutas span {
-  grid-column: 1 / -1;
+.hornacina span {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
-.entrenar-rutas a:focus-visible {
+.hornacina:hover {
+  border-color: var(--df-primary);
+  transform: translateY(-3px);
+}
+
+.hornacina:hover img {
+  transform: scale(1.04);
+}
+
+.hornacina:focus-visible {
   outline: 2px solid var(--df-border-focus);
   outline-offset: 3px;
 }
 
-/* En móvil cada vía es una fila compacta: icono, texto y flecha. */
+.entrenar-recientes {
+  display: grid;
+  gap: var(--df-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entrenar-recientes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--df-space-sm);
+}
+
+/* En móvil cada hornacina es una fila: estatua a la izquierda y texto al lado. */
 @media (max-width: 700px) {
-  .entrenar-rutas a {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .hornacinas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hornacina {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-content: center;
     column-gap: var(--df-space-md);
     row-gap: 2px;
-    min-height: 0;
     padding: var(--df-space-md);
+    border-radius: var(--df-radius-lg);
+    text-align: start;
   }
 
-  .entrenar-rutas .entrenar-icono {
+  .hornacina img {
     grid-row: 1 / span 2;
+    height: 6.5rem;
   }
 
-  .entrenar-rutas strong,
-  .entrenar-rutas span {
-    grid-column: 2;
-  }
-
-  .entrenar-rutas a::after {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-
-  /* El entreno reciente: título arriba, fecha y duración debajo, flecha a la derecha. */
   .entrenar-fila {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 2px;
@@ -92,10 +134,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entrenar-rutas a,
-  .entrenar-fila::after,
-  .entrenar-rutas a::after {
+  .hornacina,
+  .hornacina img,
+  .entrenar-fila::after {
     transition: none;
+  }
+
+  .hornacina:hover,
+  .hornacina:hover img {
+    transform: none;
   }
 }
 
@@ -120,8 +167,7 @@
 }
 
 /* La flecha avisa de que la fila lleva al detalle del entreno. */
-.entrenar-fila::after,
-.entrenar-rutas a::after {
+.entrenar-fila::after {
   content: '';
   width: 0.45rem;
   height: 0.45rem;
@@ -131,8 +177,7 @@
   transition: transform var(--df-transition-fast);
 }
 
-.entrenar-fila:hover::after,
-.entrenar-rutas a:hover::after {
+.entrenar-fila:hover::after {
   border-color: var(--df-primary);
   transform: translateX(2px) rotate(45deg);
 }

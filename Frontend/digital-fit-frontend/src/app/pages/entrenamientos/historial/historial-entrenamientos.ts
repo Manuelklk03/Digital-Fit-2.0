@@ -168,7 +168,18 @@ export class HistorialEntrenamientosComponent implements OnInit {
     }).subscribe((o) => {
       this.errorOpciones.set(fallo);
       this.opciones.set(o);
+      this.preseleccionar(o);
     });
+  }
+
+  /** «Repetir» de Entrenar trae el nombre y el tipo de la rutina; el historial no guarda su id. */
+  private preseleccionar(opciones: Opciones): void {
+    const parametros = this.route.snapshot.queryParamMap;
+    const nombre = parametros.get('repetir');
+    if (!nombre || this.entrenamientoSeleccionado) return;
+    const mia = parametros.get('tipo') === 'MI_ENTRENAMIENTO';
+    const rutina = (mia ? opciones.mios : opciones.base).find((r) => r.nombre === nombre);
+    if (rutina) this.entrenamientoSeleccionado = `${mia ? 'MIS' : 'BASE'}-${rutina.id}`;
   }
 
   cerrarFormulario(): void {
