@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { BadgeComponent, BadgeVariant } from '../../../components/ui';
 import { I18nService } from '../../../i18n/i18n.service';
-import { Entrenamiento, Nivel } from '../../../models/entrenamiento';
+import { Entrenamiento, Nivel, NIVELES } from '../../../models/entrenamiento';
+import { IconoCategoriaComponent } from './icono-categoria';
 
 export const VARIANTE_NIVEL: Record<Nivel, BadgeVariant> = {
   PRINCIPIANTE: 'accent',
@@ -11,24 +12,36 @@ export const VARIANTE_NIVEL: Record<Nivel, BadgeVariant> = {
   EXPERTO: 'danger',
 };
 
-/** Tarjeta de un entrenamiento: chips, título enlazado al detalle, metadatos y acciones proyectadas. */
+/** Tablilla de un entrenamiento: tipo, duración, nivel, título enlazado al detalle y acciones. */
 @Component({
   selector: 'app-tarjeta-entrenamiento',
-  imports: [RouterLink, BadgeComponent],
+  imports: [RouterLink, BadgeComponent, IconoCategoriaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.t().entrenamientos;
     @let e = entrenamiento();
-    <article class="tarjeta">
-      <div class="chips">
-        <span df-badge badgeStyle="outline">{{ t.categorias[e.categoria] }}</span>
-        <span df-badge [variant]="varianteNivel[e.nivel]">{{ t.niveles[e.nivel] }}</span>
-        <ng-content select="[chip]" />
-        <span class="duracion">{{ e.duracionEnMinutos }} {{ t.minutos }}</span>
-      </div>
+    <article class="tablilla">
+      <header class="cabecera">
+        <app-icono-categoria [categoria]="e.categoria" />
+        <p class="duracion">
+          <strong>{{ e.duracionEnMinutos }}</strong> {{ t.minutos }}
+        </p>
+      </header>
       <h3>
         <a [routerLink]="ruta()">{{ e.nombre }}</a>
       </h3>
+      <div class="chips">
+        <span df-badge badgeStyle="outline">{{ t.categorias[e.categoria] }}</span>
+        <ng-content select="[chip]" />
+      </div>
+      <p class="nivel">
+        <span class="barras" aria-hidden="true">
+          @for (n of niveles; track n; let i = $index) {
+            <span [class.llena]="i <= niveles.indexOf(e.nivel)"></span>
+          }
+        </span>
+        {{ t.niveles[e.nivel] }}
+      </p>
       <p class="descripcion">{{ e.descripcion || t.sinDescripcion }}</p>
       <ng-content select="[meta]" />
       <div class="acciones"><ng-content /></div>
@@ -39,41 +52,54 @@ export const VARIANTE_NIVEL: Record<Nivel, BadgeVariant> = {
       :host {
         display: block;
       }
-      .tarjeta {
+      .tablilla {
         height: 100%;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
         gap: 12px;
-        padding: 20px;
+        padding: 22px;
         background: var(--df-surface);
         border: 1px solid var(--df-border);
-        border-radius: 16px;
-        transition: border-color var(--df-transition-fast);
+        border-radius: 6px;
+        box-shadow:
+          inset 0 0 0 4px var(--df-surface),
+          inset 0 0 0 5px var(--df-border);
+        transition:
+          border-color var(--df-transition-fast),
+          transform var(--df-transition-fast);
       }
-      .tarjeta:hover,
-      .tarjeta:focus-within {
-        border-color: var(--df-text-subtle);
+      .tablilla:hover,
+      .tablilla:focus-within {
+        border-color: var(--df-primary);
+        transform: translateY(-2px);
       }
-      .chips {
+      @media (prefers-reduced-motion: reduce) {
+        .tablilla:hover,
+        .tablilla:focus-within {
+          transform: none;
+        }
+      }
+      .cabecera {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
       }
       .duracion {
-        margin-left: auto;
-        font-family: var(--df-font-mono);
-        font-variant-numeric: tabular-nums;
-        font-size: 13px;
-        font-weight: 600;
+        margin: 0;
+        font-size: 12px;
         color: var(--df-text-muted);
+      }
+      .duracion strong {
+        font-family: var(--df-font-display);
+        font-size: 30px;
+        color: var(--df-text);
       }
       h3 {
         margin: 0;
-        font-size: 17px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
+        font-family: var(--df-font-display);
+        font-size: 18px;
+        letter-spacing: 0.04em;
         line-height: 1.3;
       }
       h3 a {
@@ -88,6 +114,34 @@ export const VARIANTE_NIVEL: Record<Nivel, BadgeVariant> = {
       h3 a:focus-visible {
         outline: 2px solid var(--df-border-focus);
         outline-offset: 2px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .nivel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--df-text-muted);
+      }
+      .barras {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+      }
+      .barras span {
+        width: 5px;
+        height: 14px;
+        border-radius: 2px;
+        background: var(--df-surface-active);
+      }
+      .barras span.llena {
+        background: var(--df-primary);
       }
       .descripcion {
         margin: 0;
@@ -113,5 +167,5 @@ export class TarjetaEntrenamientoComponent {
   readonly i18n = inject(I18nService);
   readonly entrenamiento = input.required<Entrenamiento>();
   readonly ruta = input.required<(string | number)[]>();
-  readonly varianteNivel = VARIANTE_NIVEL;
+  readonly niveles = NIVELES;
 }

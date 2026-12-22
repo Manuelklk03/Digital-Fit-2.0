@@ -16,6 +16,16 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = i18n.t().entrenamientos;
+    <div class="fichas" role="group" [attr.aria-label]="t.campoNivel">
+      <button type="button" [attr.aria-pressed]="nivelActivo() === ''" (click)="limpiar()">
+        {{ t.todosNiveles }}
+      </button>
+      @for (n of niveles; track n) {
+        <button type="button" [attr.aria-pressed]="nivelActivo() === n" (click)="elegirNivel(n)">
+          {{ t.niveles[n] }}
+        </button>
+      }
+    </div>
     <form class="filtro" role="search" (ngSubmit)="aplicar()">
       <div class="campo">
         <label for="filtro-campo">{{ t.filtrarPor }}</label>
@@ -90,6 +100,32 @@ import {
   `,
   styles: [
     `
+      .fichas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .fichas button {
+        min-height: 36px;
+        padding: 0 16px;
+        border: 1px solid var(--df-border);
+        border-radius: 9999px;
+        background: transparent;
+        color: var(--df-text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .fichas button[aria-pressed='true'] {
+        border-color: var(--df-primary);
+        background: var(--df-primary);
+        color: var(--df-primary-contrast);
+      }
+      .fichas button:focus-visible {
+        outline: 2px solid var(--df-border-focus);
+        outline-offset: 2px;
+      }
       .filtro {
         display: flex;
         flex-wrap: wrap;
@@ -124,7 +160,15 @@ export class FiltroEntrenamientosComponent {
   readonly categorias = CATEGORIAS;
   readonly niveles = NIVELES;
   readonly campo = signal<CampoFiltro>('nombre');
+  /** Nivel aplicado desde las fichas o el formulario; vacío si el filtro es otro. */
+  readonly nivelActivo = signal('');
   valor = '';
+
+  elegirNivel(nivel: string): void {
+    this.campo.set('nivel');
+    this.valor = nivel;
+    this.aplicar();
+  }
 
   cambiarCampo(campo: CampoFiltro): void {
     this.campo.set(campo);
@@ -133,11 +177,13 @@ export class FiltroEntrenamientosComponent {
 
   aplicar(): void {
     const valor = String(this.valor ?? '').trim();
+    this.nivelActivo.set(this.campo() === 'nivel' ? valor : '');
     this.filtrar.emit(valor ? { campo: this.campo(), valor } : null);
   }
 
   limpiar(): void {
     this.cambiarCampo('nombre');
+    this.nivelActivo.set('');
     this.filtrar.emit(null);
   }
 }

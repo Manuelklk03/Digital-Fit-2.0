@@ -18,6 +18,19 @@ describe('FiltroEntrenamientosComponent', () => {
     expect(c.campo()).toBe('nombre');
   });
 
+  it('filtra al pulsar una ficha de nivel y la marca', () => {
+    const fixture = TestBed.createComponent(FiltroEntrenamientosComponent);
+    const emitido = vi.spyOn(fixture.componentInstance.filtrar, 'emit');
+    fixture.detectChanges();
+    const fichas = fixture.nativeElement.querySelectorAll('.fichas button');
+
+    fichas[1].click();
+    fixture.detectChanges();
+
+    expect(emitido).toHaveBeenLastCalledWith({ campo: 'nivel', valor: 'PRINCIPIANTE' });
+    expect(fichas[1].getAttribute('aria-pressed')).toBe('true');
+    expect(fichas[0].getAttribute('aria-pressed')).toBe('false');
+  });
   it('muestra un select con las opciones del campo elegido', () => {
     const fixture = TestBed.createComponent(FiltroEntrenamientosComponent);
     fixture.componentInstance.cambiarCampo('categoria');

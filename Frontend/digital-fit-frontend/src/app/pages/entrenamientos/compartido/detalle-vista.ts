@@ -7,6 +7,7 @@ import { Entrenamiento } from '../../../models/entrenamiento';
 import { EstadoCarga, MotivoError } from '../../../compartido/estado';
 import { ErrorDetalleComponent } from '../../../compartido/error-detalle';
 import { VARIANTE_NIVEL } from './tarjeta-entrenamiento';
+import { IconoCategoriaComponent } from './icono-categoria';
 
 /**
  * Vista común del detalle de un entrenamiento (base, propio o de comunidad): volver, estados de carga
@@ -21,9 +22,34 @@ import { VARIANTE_NIVEL } from './tarjeta-entrenamiento';
     CardComponent,
     ErrorDetalleComponent,
     MigasComponent,
+    IconoCategoriaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../../compartido/pagina.css',
+  styles: `
+    .detalle {
+      padding: 8px;
+    }
+    .cabecera-detalle {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--df-font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .datos {
+      padding-block: 14px;
+      border-block: 3px double var(--df-border);
+    }
+    .detalle .acciones {
+      position: sticky;
+      bottom: 0;
+      padding-block: 12px;
+      background: var(--df-surface);
+      border-top: 1px solid var(--df-border);
+    }
+  `,
   template: `
     @let t = i18n.t().entrenamientos;
     <app-migas />
@@ -52,7 +78,9 @@ import { VARIANTE_NIVEL } from './tarjeta-entrenamiento';
                 <span df-badge [variant]="varianteNivel[e.nivel]">{{ t.niveles[e.nivel] }}</span>
                 <ng-content select="[chip]" />
               </div>
-              <h1 class="cabecera-detalle">{{ e.nombre }}</h1>
+              <h1 class="cabecera-detalle">
+                <app-icono-categoria [categoria]="e.categoria" />{{ e.nombre }}
+              </h1>
               <dl class="datos">
                 <div class="dato">
                   <dt>{{ t.campoDuracion }}</dt>

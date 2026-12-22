@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (rediseño, bloque 4: listados «tablillas»; rama `feature/tablillas`):** tarjetas como tablillas con icono por tipo, duración y barras de nivel; fichas de nivel en el filtro; acciones siempre visibles en el detalle; historial agrupado por mes.
+> - Comprobaciones: 376 tests, lint sin errores, build y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
+
 > **2026-12-22 (rediseño, bloque 3: Explorar «mapa protagonista»; rama `feature/explorar-mapa`):** en escritorio el mapa ocupa toda la pantalla y la barra y la lista flotan encima (la lista se puede ocultar); los marcadores usan iconos SVG en lugar de emojis. El móvil no cambia.
 > - Comprobaciones: 374 tests, lint sin errores, build y capturas a 1280, 900 y 390 px con API simulada. Codex no pudo revisar (cupo agotado). Sin verificar: móvil real, lector de pantalla y backend real.
 > - `explorar.css` supera el aviso de 8 kB (unos 10,5 kB; el límite que rompe el build es 12 kB).

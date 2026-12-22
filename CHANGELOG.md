@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Entrenamientos: tarjetas como tablillas, fichas de nivel, detalle con las acciones a mano e historial por meses.
 - Explorar: el mapa ocupa toda la pantalla en escritorio, con la búsqueda y la lista flotando encima, y los marcadores usan iconos propios.
 - Retiradas las pantallas antiguas de centros y lugares; sus direcciones llevan a Explorar o Mis sitios.
 

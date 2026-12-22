@@ -485,6 +485,7 @@ export interface DiccionarioEntrenamientos {
   campoDescripcion: string;
   filtrarPor: string;
   filtroDuracionMax: string;
+  todosNiveles: string;
   valorFiltro: string;
   nombrePlaceholder: string;
   seleccionar: string;

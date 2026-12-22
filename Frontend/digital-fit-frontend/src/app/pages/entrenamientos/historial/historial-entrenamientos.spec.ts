@@ -65,6 +65,20 @@ describe('HistorialEntrenamientosComponent', () => {
     expect(component.entrenamientoSeleccionado).toBe('MIS-4');
   });
 
+  it('agrupa las sesiones por mes', () => {
+    const registro = (id: number, fecha: string) => ({ id, entrenamiento: 'Fuerza', fecha });
+    const content = [
+      registro(3, '2026-12-05 10:00:00'),
+      registro(2, '2026-12-01 10:00:00'),
+      registro(1, '2026-11-20 10:00:00'),
+    ];
+    http
+      .expectOne((r) => r.url === '/api/entrenamientos/mi-historial')
+      .flush({ content, page: 0, size: 12, totalElements: 3, totalPages: 1 });
+    fixture.detectChanges();
+    expect(component.meses().map((g) => g.registros.length)).toEqual([2, 1]);
+    expect(fixture.nativeElement.querySelectorAll('h3.mes').length).toBe(2);
+  });
   it('valida el formulario sin enviar nada', () => {
     http.expectOne((r) => r.url === '/api/entrenamientos/mi-historial').flush(VACIA);
     component.crearRegistro();
