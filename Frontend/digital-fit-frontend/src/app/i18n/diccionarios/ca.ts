@@ -332,6 +332,10 @@ export const diccionarioCa: DiccionarioTraduccion = {
     perfil: {
       titulo: 'Perfil',
       descripcion: 'Consulta les dades del teu compte i ajusta l’idioma i l’aparença.',
+      estatua: 'La teua estàtua',
+      estatuaEl: 'Ell',
+      estatuaElla: 'Ella',
+      totales: 'Entrenaments: {n} · {m} min',
       cuenta: 'El teu compte',
       cargando: 'Carregant el teu compte…',
       error: 'No s’han pogut carregar les dades del teu compte.',

@@ -2,6 +2,8 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (rediseño, bloque 2: Perfil «tu pedestal»; rama `feature/perfil-pedestal`):** estatua a elegir (se guarda en el navegador), totales y ajustes al lado. Tests, build y capturas con API simulada; sin verificar móvil real, lector de pantalla ni backend real.
+
 > **2026-12-22 (rediseño por pantallas, bloque 1: Entrenar y cursor; rama `feature/entrenar-hornacinas`, en automático):**
 > - Decisiones de Manuel: Entrenar «tres puertas», Explorar «mapa protagonista», Perfil «tu pedestal», cursor de lanza, listados «tablillas», retirar las pantallas antiguas, valoraciones «laureles» y portada «como el templo».
 > - Comprobaciones: tests, build y capturas a 390 y 1280 px con API simulada. Sin verificar: móvil real, lector de pantalla y backend real.

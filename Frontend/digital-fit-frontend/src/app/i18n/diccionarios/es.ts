@@ -333,6 +333,10 @@ export const diccionarioEs: DiccionarioTraduccion = {
     perfil: {
       titulo: 'Perfil',
       descripcion: 'Consulta los datos de tu cuenta y ajusta el idioma y la apariencia.',
+      estatua: 'Tu estatua',
+      estatuaEl: 'Él',
+      estatuaElla: 'Ella',
+      totales: 'Entrenos: {n} · {m} min',
       cuenta: 'Tu cuenta',
       cargando: 'Cargando tu cuenta…',
       error: 'No se pudieron cargar los datos de tu cuenta.',

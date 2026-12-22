@@ -41,6 +41,7 @@ describe('PerfilComponent', () => {
     expect(TestBed.inject(I18nService).idiomaActual()).toBe('en');
     expect(main.querySelector('h1')?.textContent).toBe('Profile');
     expect(ingles?.getAttribute('aria-pressed')).toBe('true');
+    http.match('/api/estadisticas');
     http.verify();
   });
 
@@ -62,6 +63,7 @@ describe('PerfilComponent', () => {
     boton?.click();
     expect(recorrido.paso()?.clave).toBe('hoy');
     expect(navegar).toHaveBeenCalledWith(['/dashboard']);
+    http.match('/api/estadisticas');
     http.verify();
   });
 
@@ -101,10 +103,11 @@ describe('PerfilComponent', () => {
       'false',
       'true',
     ]);
+    http.match('/api/estadisticas');
     http.verify();
   });
 
-  it('muestra la estatua como avatar junto a los datos de la cuenta', () => {
+  it('muestra la estatua elegida en el pedestal y la recuerda', () => {
     const fixture = TestBed.createComponent(PerfilComponent);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -116,6 +119,19 @@ describe('PerfilComponent', () => {
     const avatar = fixture.nativeElement.querySelector('.perfil-avatar') as HTMLElement;
     expect(avatar.getAttribute('aria-hidden')).toBe('true');
     expect(fixture.nativeElement.querySelector('.perfil-datos')).not.toBeNull();
+
+    http
+      .expectOne('/api/estadisticas')
+      .flush({ entrenamientosRealizados: 3, minutosEntrenados: 90 });
+    const ella = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((b) => b.textContent?.trim() === 'Ella')!;
+    ella.click();
+    fixture.detectChanges();
+    expect(avatar.querySelector('img')?.getAttribute('src')).toContain('estatua-mujer');
+    expect(localStorage.getItem('digitalfit_estatua')).toBe('estatua-mujer');
+    expect(fixture.nativeElement.textContent).toContain('Entrenos: 3 · 90 min');
+    http.match('/api/estadisticas');
     http.verify();
   });
 
@@ -140,6 +156,7 @@ describe('PerfilComponent', () => {
 
     expect(main.querySelector('[role="alert"]')).toBeNull();
     expect(main.textContent).toContain('ana@example.test');
+    http.match('/api/estadisticas');
     http.verify();
   });
 
@@ -155,6 +172,7 @@ describe('PerfilComponent', () => {
     const main = fixture.nativeElement.querySelector('main') as HTMLElement;
     expect(main.textContent).toContain('admin@example.test');
     expect(main.querySelector('#guia-perfil')).toBeNull();
+    http.match('/api/estadisticas');
     http.verify();
   });
 });
