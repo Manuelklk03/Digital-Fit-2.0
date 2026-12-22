@@ -52,7 +52,7 @@ html {
 
 /* ========================================= */
 /* ========================================= */
-/* DIGITAL-FIT 2.0 — DESIGN TOKENS (ESTOICO GRIEGO: carbón, mármol y cobre) */
+/* DIGITAL-FIT 2.0 — DESIGN TOKENS (ESTOICO GRIEGO: mármol y bronce) */
 /* ========================================= */
 
 /* Cada color se define una vez con light-dark(claro, oscuro). El tema sale de `color-scheme`:
@@ -69,37 +69,44 @@ html {
 
 /* Las teselas de OpenStreetMap solo existen en claro: en el tema oscuro se invierten y se baja el brillo.
    Solo afecta a la capa de teselas; los marcadores y los popups conservan sus colores. */
+/* Las fotos de portada se apagan en el tema oscuro para que no deslumbren. */
 @media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) :is(.vista-portada-img, .hoy-portada-img) {
+    filter: brightness(0.55) saturate(0.8);
+  }
   :root:not([data-tema='claro']) .leaflet-tile-pane {
     filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
   }
+}
+:root[data-tema='oscuro'] :is(.vista-portada-img, .hoy-portada-img) {
+  filter: brightness(0.55) saturate(0.8);
 }
 :root[data-tema='oscuro'] .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
 }
 
 :root {
-  /* Superficie y fondos: papel cálido de día, carbón de noche */
-  --df-bg: light-dark(#f4f1ea, #171715);
-  --df-surface: light-dark(#fbf9f4, #21211e);
-  --df-surface-hover: light-dark(#efebe1, #2a2a26);
-  --df-surface-active: light-dark(#e4dfd3, #3a3934);
-  --df-border: light-dark(#d8d3c7, #3a3934);
-  --df-border-focus: light-dark(#a44a22, #e08a5b);
+  /* Superficie y fondos: mármol de día, pizarra de noche */
+  --df-bg: light-dark(#e9e8e3, #101214);
+  --df-surface: light-dark(#ffffff, #1b1e22);
+  --df-surface-hover: light-dark(#f3f2ee, #24282d);
+  --df-surface-active: light-dark(#e2e0d9, #30353b);
+  --df-border: light-dark(#cbc8be, #363c43);
+  --df-border-focus: light-dark(#855417, #dcae60);
 
-  /* Acentos y estados: el cobre marca lo que se pulsa o está seleccionado */
-  --df-primary: light-dark(#a44a22, #e08a5b);
-  --df-primary-hover: light-dark(#8a3c1a, #eba27b);
-  --df-primary-contrast: light-dark(#ffffff, #171715);
+  /* Acentos y estados: el bronce marca lo que se pulsa o está seleccionado */
+  --df-primary: light-dark(#855417, #dcae60);
+  --df-primary-hover: light-dark(#6c430f, #e9c27c);
+  --df-primary-contrast: light-dark(#ffffff, #101214);
   --df-accent: light-dark(#2f6b3f, #7cc38f);
   --df-accent-hover: light-dark(#25563a, #5fae76);
   --df-warning: light-dark(#8a5a00, #e3b04b);
   --df-danger: light-dark(#a3261d, #f0857d);
 
-  /* Textos (contraste AA sobre papel y sobre carbón) */
-  --df-text: light-dark(#171715, #f4f1ea);
-  --df-text-muted: light-dark(#5c5850, #a9a59b);
-  --df-text-subtle: light-dark(#6b675d, #8a867c);
+  /* Textos (contraste AA sobre mármol y sobre pizarra) */
+  --df-text: light-dark(#16181a, #eeece6);
+  --df-text-muted: light-dark(#4f5154, #a7acb2);
+  --df-text-subtle: light-dark(#5f6164, #979ca2);
 
   /* Color base de las sombras: suave de día, profundo de noche */
   --df-shadow-color: light-dark(rgba(23, 23, 21, 0.14), rgba(0, 0, 0, 0.55));
