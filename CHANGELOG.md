@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Retiradas las pantallas antiguas de centros y lugares; sus direcciones llevan a Explorar o Mis sitios.
+
 - Perfil con estatua a elegir y tus totales.
 
 - Entrenar tiene tres hornacinas y permite repetir tus últimas sesiones; cursor de lanza de bronce en ordenador.
