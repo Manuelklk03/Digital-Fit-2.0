@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Entrenar tiene tres hornacinas y permite repetir tus últimas sesiones; cursor de lanza de bronce en ordenador.
+
 - Estadísticas muestra en qué días entrenas y qué rutinas repites.
 
 - Colores nuevos «mármol y bronce» en los temas claro y oscuro, y portadas que ya no deslumbran en oscuro.

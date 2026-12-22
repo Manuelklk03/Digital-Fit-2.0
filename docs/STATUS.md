@@ -2,6 +2,11 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (rediseño por pantallas, bloque 1: Entrenar y cursor; rama `feature/entrenar-hornacinas`, en automático):**
+> - Decisiones de Manuel: Entrenar «tres puertas», Explorar «mapa protagonista», Perfil «tu pedestal», cursor de lanza, listados «tablillas», retirar las pantallas antiguas, valoraciones «laureles» y portada «como el templo».
+> - Comprobaciones: tests, build y capturas a 390 y 1280 px con API simulada. Sin verificar: móvil real, lector de pantalla y backend real.
+> - **Netlify responde 404 en todas las rutas:** no hay nada publicado.
+
 > **2026-12-22 (Estadísticas; rama `feature/estadisticas-ritmo`, en automático):**
 > - Manuel eligió «Cifras con dibujo y ritmo»: totales grandes, sesiones por día de la semana, tres rutinas más repetidas y reparto entre centros y lugares, con las últimas 100 sesiones.
 > - Comprobaciones: tests, build y capturas a 390 y 1280 px en claro y oscuro con API simulada. Sin verificar: backend real, móvil real y lector de pantalla.
