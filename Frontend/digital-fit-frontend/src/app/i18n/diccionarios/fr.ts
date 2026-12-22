@@ -1,6 +1,5 @@
 import { DiccionarioTraduccion } from '../i18n.types';
 import { entrenamientosFr } from './entrenamientos/fr';
-import { lugaresFr } from './lugares/fr';
 import { progresoFr } from './progreso/fr';
 
 export const diccionarioFr: DiccionarioTraduccion = {
@@ -473,7 +472,6 @@ export const diccionarioFr: DiccionarioTraduccion = {
     },
   },
   entrenamientos: entrenamientosFr,
-  lugares: lugaresFr,
   progreso: progresoFr,
   entrada: {
     region: 'Entrée de Digital-Fit',
