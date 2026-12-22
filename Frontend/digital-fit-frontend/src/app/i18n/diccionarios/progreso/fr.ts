@@ -34,7 +34,7 @@ export const progresoFr: DiccionarioProgreso = {
     ritmoTitulo: 'Les jours où tu t’entraînes',
     repiteTitulo: 'Ce que tu répètes le plus',
     dondeTitulo: 'Où tu t’entraînes',
-    muestra: 'Calculé sur tes {n} dernières séances.',
+    muestra: 'Les jours et les routines répétées viennent de tes {n} dernières séances.',
     irValoraciones: 'Voir les avis',
     errorCarga: 'Impossible de charger les statistiques.',
   },

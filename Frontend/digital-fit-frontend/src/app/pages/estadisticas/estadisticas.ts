@@ -118,7 +118,7 @@ import { HistorialEntrenamientosService } from '../../services/entrenamientos/hi
                   <h2 id="titulo-repite">{{ t.repiteTitulo }}</h2>
                   @if (repetidos().length) {
                     <ol class="repetidos">
-                      @for (r of repetidos(); track r.nombre) {
+                      @for (r of repetidos(); track r.clave) {
                         <li>
                           <span class="nombre">{{ r.nombre }}</span>
                           <span class="num">{{ r.total }}</span>
@@ -210,12 +210,17 @@ export class EstadisticasComponent implements OnInit {
 
   /** Las tres rutinas más repetidas en esas sesiones. */
   readonly repetidos = computed(() => {
-    const totales = new Map<string, number>();
-    for (const { entrenamiento } of this.sesiones()) {
-      if (entrenamiento) totales.set(entrenamiento, (totales.get(entrenamiento) ?? 0) + 1);
+    // Una rutina propia y una del catálogo pueden llamarse igual: se cuentan aparte.
+    const totales = new Map<string, { clave: string; nombre: string; total: number }>();
+    for (const { entrenamiento: nombre, tipoEntrenamiento } of this.sesiones()) {
+      if (!nombre) continue;
+      const clave = `${tipoEntrenamiento}|${nombre}`;
+      totales.set(clave, { clave, nombre, total: (totales.get(clave)?.total ?? 0) + 1 });
     }
-    const orden = [...totales].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
-    return orden.map(([nombre, total]) => ({ nombre, total, ancho: (total / orden[0][1]) * 100 }));
+    const orden = [...totales.values()]
+      .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre))
+      .slice(0, 3);
+    return orden.map((r) => ({ ...r, ancho: (r.total / orden[0].total) * 100 }));
   });
 
   ngOnInit(): void {

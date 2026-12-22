@@ -46,13 +46,14 @@ describe('EstadisticasComponent', () => {
         sesion(3, 'Fuerza', '2026-12-13 10:00:00'),
         sesion(4, 'Carrera', '2026-12-09 10:00:00'),
         sesion(5, 'Yoga', '2026-12-09 12:00:00'),
+        { ...sesion(6, 'Movilidad', '2026-12-09 13:00:00'), tipoEntrenamiento: 'PROPIO' },
       ],
     });
     fixture.detectChanges();
     const c = fixture.componentInstance;
-    expect(c.semana().map((d) => d.total)).toEqual([2, 0, 2, 0, 0, 0, 1]);
+    expect(c.semana().map((d) => d.total)).toEqual([2, 0, 3, 0, 0, 0, 1]);
     expect(c.repetidos().map((r) => r.nombre)).toEqual(['Fuerza', 'Carrera', 'Movilidad']);
-    expect(texto()).toContain('tus últimas 5 sesiones');
+    expect(texto()).toContain('tus últimas 6 sesiones');
   });
 
   it('si falla el historial mantiene los totales y deja reintentar', () => {

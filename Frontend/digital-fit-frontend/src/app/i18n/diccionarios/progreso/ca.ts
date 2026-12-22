@@ -34,7 +34,7 @@ export const progresoCa: DiccionarioProgreso = {
     ritmoTitulo: 'Quins dies entrenes',
     repiteTitulo: 'El que més repeteixes',
     dondeTitulo: 'On entrenes',
-    muestra: 'Calculat amb les teues últimes {n} sessions.',
+    muestra: 'Els dies i les rutines repetides ixen de les teues últimes {n} sessions.',
     irValoraciones: 'Veure valoracions',
     errorCarga: "No s'han pogut carregar les estadístiques.",
   },

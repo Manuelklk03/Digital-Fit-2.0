@@ -34,7 +34,7 @@ export const progresoEn: DiccionarioProgreso = {
     ritmoTitulo: 'Which days you train',
     repiteTitulo: 'What you repeat most',
     dondeTitulo: 'Where you train',
-    muestra: 'Based on your last {n} sessions.',
+    muestra: 'Days and repeated routines come from your last {n} sessions.',
     irValoraciones: 'See ratings',
     errorCarga: 'Could not load statistics.',
   },
