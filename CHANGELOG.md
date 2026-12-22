@@ -47,6 +47,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Cambiado
 
+- La migración `V9` neutraliza la cuenta demo `admin1`: deja su contraseña inutilizable sin borrar la cuenta ni su contenido. **No debe aplicarse en un entorno real hasta que exista otro administrador** (variables `ADMIN_INICIAL_*`).
 - El contador de resultados de Explorar usa la serif de capitales, como los titulillos del resto de pantallas. Solo estilo.
 - Hoy, Entrenar, Progreso y Perfil adoptan el lenguaje del acceso: títulos de sección en la serif de capitales con un filete de cobre, cifras de Hoy y Progreso como «tablillas» (filete arriba, rótulo en capitales pequeñas y número en serif), elevación de 2 px en los tres accesos de Hoy y aparición escalonada de los bloques al cargar (una vez, y sin animación con movimiento reducido). Solo estilos: no cambian textos ni lógica.
 - La transición de la entrada al login ya no parpadea: el destello al cruzar la puerta es un resplandor suave (máximo 0,3 de opacidad) y la escena **se queda como fondo del login** en su último fotograma, sin imagen estática que la sustituya ni recarga. La placa emerge con un fundido. El ambiente sonoro sigue en el login, con un botón para silenciarlo (WCAG 1.4.2); en las visitas siguientes, sin entrada, el login es silencioso con la imagen estática.
