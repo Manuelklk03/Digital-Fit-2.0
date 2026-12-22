@@ -70,6 +70,17 @@ describe('ValoracionesComponent', () => {
     expect(tarjetas[0].textContent).toContain('4 de 5');
   });
 
+  it('pinta las hojas según la puntuación y cierra el panel con Escape', () => {
+    const tarjeta = fixture.nativeElement.querySelector('.valoracion');
+    expect(tarjeta.querySelectorAll('.hoja-fija:not(.apagada)').length).toBe(4);
+
+    component.abrirNueva();
+    fixture.detectChanges();
+    const panel = fixture.nativeElement.querySelector('.panel-valorar') as HTMLElement;
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(component.enEdicion()).toBeUndefined();
+  });
   it('carga solo las listas de la categoría elegida y valida antes de enviar', () => {
     component.abrirNueva();
     for (const url of [
