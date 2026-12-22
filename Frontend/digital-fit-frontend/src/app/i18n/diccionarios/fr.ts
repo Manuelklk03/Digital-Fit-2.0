@@ -332,6 +332,10 @@ export const diccionarioFr: DiccionarioTraduccion = {
     perfil: {
       titulo: 'Profil',
       descripcion: 'Consultez les données de votre compte et réglez la langue et l’apparence.',
+      estatua: 'Ta statue',
+      estatuaEl: 'Lui',
+      estatuaElla: 'Elle',
+      totales: 'Séances : {n} · {m} min',
       cuenta: 'Votre compte',
       cargando: 'Chargement de votre compte…',
       error: 'Impossible de charger les données de votre compte.',

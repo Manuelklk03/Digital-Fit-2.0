@@ -327,6 +327,10 @@ export interface DiccionarioTraduccion {
     perfil: {
       titulo: string;
       descripcion: string;
+      estatua: string;
+      estatuaEl: string;
+      estatuaElla: string;
+      totales: string;
       cuenta: string;
       cargando: string;
       error: string;

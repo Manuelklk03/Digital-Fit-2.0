@@ -330,6 +330,10 @@ export const diccionarioEn: DiccionarioTraduccion = {
     perfil: {
       titulo: 'Profile',
       descripcion: 'View your account details and adjust the language and appearance.',
+      estatua: 'Your statue',
+      estatuaEl: 'Him',
+      estatuaElla: 'Her',
+      totales: 'Workouts: {n} · {m} min',
       cuenta: 'Your account',
       cargando: 'Loading your account…',
       error: 'Could not load your account details.',
