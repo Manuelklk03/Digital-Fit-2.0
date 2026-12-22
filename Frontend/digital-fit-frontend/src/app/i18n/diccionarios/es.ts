@@ -148,6 +148,9 @@ export const diccionarioEs: DiccionarioTraduccion = {
     demoTitulo: 'Acceso rápido de demostración',
     demoUsuario: 'Usuario estándar',
     demoClickLlenar: 'Rellenar datos de prueba',
+    mostrarContrasena: 'Mostrar la clave',
+    ocultarContrasena: 'Ocultar la clave',
+    bloqMayus: 'Bloq Mayús activado',
     errorCamposObligatorios: 'Debes completar todos los campos obligatorios.',
     errorCredenciales: 'Usuario o contraseña incorrectos.',
     errorDemasiadosIntentos:
@@ -449,4 +452,13 @@ export const diccionarioEs: DiccionarioTraduccion = {
   entrenamientos: entrenamientosEs,
   lugares: lugaresEs,
   progreso: progresoEs,
+  entrada: {
+    region: 'Entrada a Digital-Fit',
+    lema: 'Entrena · Explora · Constancia',
+    saltar: 'Ir al acceso',
+    cargando: 'Preparando la entrada…',
+    avisoSonido: 'Toca la pantalla para oír la entrada',
+    volverAVer: 'Volver a ver la entrada',
+    sonidoAmbiente: 'Sonido ambiente',
+  },
 };

@@ -147,6 +147,9 @@ export const diccionarioFr: DiccionarioTraduccion = {
     demoTitulo: 'Accès démo rapide',
     demoUsuario: 'Utilisateur standard',
     demoClickLlenar: 'Remplir les données démo',
+    mostrarContrasena: 'Afficher le mot de passe',
+    ocultarContrasena: 'Masquer le mot de passe',
+    bloqMayus: 'Verr. Maj activé',
     errorCamposObligatorios: 'Veuillez remplir tous les champs obligatoires.',
     errorCredenciales: "Nom d'utilisateur ou mot de passe incorrect.",
     errorDemasiadosIntentos: 'Trop de tentatives échouées. Patientez un instant et réessayez.',
@@ -451,4 +454,13 @@ export const diccionarioFr: DiccionarioTraduccion = {
   entrenamientos: entrenamientosFr,
   lugares: lugaresFr,
   progreso: progresoFr,
+  entrada: {
+    region: 'Entrée de Digital-Fit',
+    lema: 'Entraînez-vous · Explorez · Constance',
+    saltar: 'Aller à la connexion',
+    cargando: "Préparation de l'entrée…",
+    avisoSonido: "Touchez l'écran pour entendre l'entrée",
+    volverAVer: "Revoir l'entrée",
+    sonidoAmbiente: "Son d'ambiance",
+  },
 };

@@ -1,0 +1,196 @@
+/* Cinzel (SIL OFL 1.1): solo se descarga cuando la entrada se muestra; la escena la usa también para el rótulo del friso. */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/assets/entrada/fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:host {
+  display: contents;
+}
+
+.entrada {
+  --entrada-caps: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #0f0d0b;
+  color: #f1eee6;
+}
+
+/* Desde que se cruza la puerta la escena pasa a ser el fondo del login: baja detrás de la página (z-index 1) y no recibe clics.
+   No se retira ni se sustituye por una imagen, así que no hay salto de encuadre ni recarga. */
+.entrada.revelado {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vineta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(8 6 4 / 0.5));
+}
+
+.grano {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.oro {
+  color: #d9b25a;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .oro {
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-image: linear-gradient(
+      104deg,
+      #8d6722 0%,
+      #d6ad54 20%,
+      #fff1bd 36%,
+      #c99a3d 50%,
+      #8a6320 66%,
+      #e5c26c 84%,
+      #a37a2b 100%
+    );
+    background-size: 240% 100%;
+    filter: drop-shadow(0 1px 0 rgb(255 236 170 / 0.25)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.75))
+      drop-shadow(0 6px 18px rgb(0 0 0 / 0.45));
+  }
+}
+
+.titulo {
+  position: absolute;
+  left: 50%;
+  bottom: 15vh;
+  transform: translateX(-50%);
+  margin: 0;
+  font: 600 clamp(2rem, 7.4vw, 5.6rem) / 1 var(--entrada-caps);
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+}
+
+.titulo small {
+  display: block;
+  margin-top: 0.9rem;
+  font: 500 clamp(0.7rem, 1.5vw, 1rem) var(--entrada-caps);
+  letter-spacing: 0.5em;
+  color: #e9d6a1;
+  -webkit-text-fill-color: #e9d6a1;
+  filter: none;
+  opacity: 0.9;
+}
+
+.destello {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 56%, #fff6dc, #ffe7b4 55%, #f4cf8b);
+}
+
+.barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #8d6722, #fff1bd);
+}
+
+.revelado .barra {
+  opacity: 0;
+}
+
+.cargando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0f0d0b;
+  font: 600 0.8rem var(--entrada-caps);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #bd9544;
+}
+
+.saltar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgb(216 178 90 / 0.55);
+  background: rgb(15 13 11 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #e9d6a1;
+  font: 700 0.72rem var(--entrada-caps);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.saltar:hover {
+  background: rgb(216 178 90 / 0.25);
+}
+
+.saltar:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+.aviso-sonido {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100% - 200px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgb(216 178 90 / 0.4);
+  background: rgb(15 13 11 / 0.6);
+  backdrop-filter: blur(6px);
+  color: #e9d6a1;
+  font: 600 0.7rem var(--entrada-caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .aviso-sonido {
+    top: 72px;
+    max-width: calc(100% - 32px);
+  }
+}

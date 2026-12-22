@@ -145,6 +145,9 @@ export interface DiccionarioTraduccion {
     demoTitulo: string;
     demoUsuario: string;
     demoClickLlenar: string;
+    mostrarContrasena: string;
+    ocultarContrasena: string;
+    bloqMayus: string;
     errorCamposObligatorios: string;
     errorCredenciales: string;
     errorDemasiadosIntentos: string;
@@ -436,6 +439,15 @@ export interface DiccionarioTraduccion {
   entrenamientos: DiccionarioEntrenamientos;
   lugares: DiccionarioLugares;
   progreso: DiccionarioProgreso;
+  entrada: {
+    region: string;
+    lema: string;
+    saltar: string;
+    cargando: string;
+    avisoSonido: string;
+    volverAVer: string;
+    sonidoAmbiente: string;
+  };
 }
 
 /** Textos del recorrido de entrenamientos (catálogo, mis entrenamientos, comunidad, historial y detalles). */

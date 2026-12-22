@@ -51,8 +51,8 @@ test.describe("Flujo de Autenticación", () => {
 
     // 7. Cerrar sesión
     await logoutViaUI(page);
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Entrar" }),
-    ).toBeVisible({ timeout: 10000 });
+    await expect(page.getByLabel("Nombre de usuario")).toBeVisible({
+      timeout: 10000,
+    });
   });
 });

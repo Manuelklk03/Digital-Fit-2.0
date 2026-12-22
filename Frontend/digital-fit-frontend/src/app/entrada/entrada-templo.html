@@ -1,0 +1,32 @@
+<div
+  class="entrada"
+  [class.revelado]="revelado()"
+  role="region"
+  [attr.aria-label]="i18n.t().entrada.region"
+>
+  <canvas #lienzo class="lienzo" aria-hidden="true"></canvas>
+  <div class="vineta" aria-hidden="true"></div>
+  <div class="grano" aria-hidden="true"></div>
+
+  <p #titulo class="titulo" aria-hidden="true">
+    <span class="oro">Digital·Fit</span>
+    <small>{{ i18n.t().entrada.lema }}</small>
+  </p>
+
+  <div #destello class="destello" aria-hidden="true"></div>
+  <div class="barra" aria-hidden="true"><i #progreso></i></div>
+
+  @if (!listo()) {
+    <div class="cargando" role="status">{{ i18n.t().entrada.cargando }}</div>
+  }
+
+  @if (!revelado()) {
+    <button type="button" class="saltar" (click)="saltar()">
+      {{ i18n.t().entrada.saltar }}
+    </button>
+  }
+
+  @if (listo() && !sonando() && !revelado()) {
+    <p class="aviso-sonido" role="status">{{ i18n.t().entrada.avisoSonido }}</p>
+  }
+</div>

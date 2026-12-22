@@ -16,10 +16,8 @@ test.describe("Control de Acceso y Permisos por Rol", () => {
     await expect(page).toHaveURL(/.*\/login/, { timeout: 10000 });
     await expect(page).toHaveURL(/returnUrl=%2Fmis-entrenamientos/);
 
-    // 3. En la cabecera no existen enlaces administrativos ni sesión iniciada
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Entrar" }),
-    ).toBeVisible();
+    // 3. El acceso no ofrece enlaces administrativos ni sesión iniciada (el login no lleva la cabecera de la app)
+    await expect(page.getByLabel("Nombre de usuario")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Crear admin" }),
     ).not.toBeVisible();
