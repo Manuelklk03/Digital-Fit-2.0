@@ -1,7 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { getContenido, getPagina, PaginaResponse } from '../../models/pagina-response';
+import {
+  getContenido,
+  getPagina,
+  PaginaResponse,
+  TAMANO_MAXIMO_PAGINA,
+} from '../../models/pagina-response';
 import {
   CrearHistorial,
   EntrenamientoUsuario,
@@ -26,6 +31,12 @@ export class HistorialEntrenamientosService {
    */
   getPaginaHistorial(page = 0, q = ''): Observable<PaginaResponse<HistorialEntrenamiento>> {
     return getPagina<HistorialEntrenamiento>(this.http, this.apiUrl, { q: q.trim() }, page);
+  }
+
+  /** Las sesiones más recientes (el máximo que admite la API) para los gráficos por fechas. */
+  // shortcut: con más de 100 sesiones en 90 días faltarían las antiguas; entonces, agregar en el servidor.
+  getHistorialReciente(): Observable<PaginaResponse<HistorialEntrenamiento>> {
+    return getPagina<HistorialEntrenamiento>(this.http, this.apiUrl, {}, 0, TAMANO_MAXIMO_PAGINA);
   }
 
   getHistorialById(id: number): Observable<HistorialEntrenamiento> {
