@@ -1,3 +1,22 @@
+.panel-valorar {
+  padding: 22px;
+  background: var(--df-surface);
+  border: 1px solid var(--df-border);
+  border-radius: 6px;
+}
+@media (min-width: 900px) {
+  .panel-valorar {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 3200; /* por encima de la cabecera (3000) */
+    box-sizing: border-box;
+    width: 26rem;
+    overflow-y: auto;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: var(--df-shadow-lg);
+  }
+}
 .formulario {
   display: flex;
   flex-direction: column;
@@ -70,17 +89,48 @@ legend {
   align-items: center;
   gap: 4px;
 }
+.hoja {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.limbo {
+  fill: currentColor;
+}
+.tallo {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.nervio {
+  stroke: var(--df-surface);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
 .estrella {
-  font-size: 28px;
-  line-height: 1;
-  padding: 2px 4px;
+  font-size: 34px;
+  padding: 4px;
   border-radius: 6px;
   cursor: pointer;
-  color: var(--df-text-subtle);
-  transition: color var(--df-transition-fast);
+  color: var(--df-surface-active);
+  transform: rotate(35deg);
+  transition:
+    color var(--df-transition-fast),
+    transform var(--df-transition-fast);
 }
 .estrella.activa {
-  color: var(--df-warning);
+  color: var(--df-primary);
+}
+@media (hover: hover) {
+  .estrellas:hover .estrella {
+    color: var(--df-primary);
+  }
+  .estrellas .estrella:hover {
+    transform: rotate(0) scale(1.15);
+  }
+  .estrellas .estrella:hover ~ .estrella {
+    color: var(--df-surface-active);
+  }
 }
 input:focus-visible + .estrella {
   outline: 2px solid var(--df-border-focus);
@@ -143,44 +193,66 @@ input:focus-visible + .estrella {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: 22px;
   background: var(--df-surface);
   border: 1px solid var(--df-border);
-  border-radius: 16px;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 4px var(--df-surface),
+    inset 0 0 0 5px var(--df-border);
 }
 .valoracion-cabecera {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 .valor-estrellas {
-  font-size: 16px;
-  letter-spacing: 1px;
-  color: var(--df-warning);
+  display: flex;
+  gap: 2px;
+  font-size: 20px;
 }
-.apagadas {
-  color: var(--df-text-subtle);
+.hoja-fija {
+  color: var(--df-primary);
+  transform: rotate(35deg);
+}
+.hoja-fija.apagada {
+  color: var(--df-surface-active);
 }
 .valoracion h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--df-border);
+  font-family: var(--df-font-display);
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 .comentario {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--df-text-muted);
+  font-family: var(--df-font-display);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+.comentario::before {
+  content: '«';
+}
+.comentario::after {
+  content: '»';
 }
 .meta-valoracion {
   margin: 0;
   margin-top: auto;
   font-size: 12px;
+  text-align: center;
   color: var(--df-text-muted);
 }
 .meta-valoracion strong {
@@ -190,6 +262,9 @@ input:focus-visible + .estrella {
 @media (prefers-reduced-motion: reduce) {
   .estrella {
     transition: none;
+  }
+  .estrellas .estrella:hover {
+    transform: rotate(35deg);
   }
 }
 @media (forced-colors: active) {

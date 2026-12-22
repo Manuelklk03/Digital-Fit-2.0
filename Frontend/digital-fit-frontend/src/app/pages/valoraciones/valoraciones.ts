@@ -17,7 +17,6 @@ import {
   AlertComponent,
   BadgeComponent,
   ButtonComponent,
-  CardComponent,
   InputDirective,
 } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
@@ -65,7 +64,6 @@ interface GrupoOpciones {
     AlertComponent,
     BadgeComponent,
     ButtonComponent,
-    CardComponent,
     InputDirective,
     EncabezadoPaginaComponent,
     EstadoListadoComponent,
