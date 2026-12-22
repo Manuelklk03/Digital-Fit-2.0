@@ -200,14 +200,7 @@ export interface DiccionarioTraduccion {
     minutosAbreviado: string;
     errorLista: string;
     cargandoLista: string;
-    accionesTitulo: string;
-    accionesNav: string;
     explorarTitulo: string;
-    explorarDescripcion: string;
-    progresoTitulo: string;
-    progresoDescripcion: string;
-    entrenamientosTitulo: string;
-    entrenamientosDescripcion: string;
     actividadTitulo: string;
     actividadDescripcion: string;
     cargando: string;
@@ -222,6 +215,11 @@ export interface DiccionarioTraduccion {
     continuarNav: string;
     misEntrenamientos: string;
     historial: string;
+    quincenaTitulo: string;
+    quincenaResumen: string;
+    quincenaSinEntreno: string;
+    quincenaRegistrar: string;
+    quincenaDia: string;
   };
   guia: {
     titulo: string;

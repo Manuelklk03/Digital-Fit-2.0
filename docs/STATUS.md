@@ -2,6 +2,13 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-22 (diseño pantalla por pantalla: «Hoy»; rama `feature/diseno-hoy`, en automático, pendiente de visto bueno de Manuel):**
+> - Manuel eligió «El estadio y tu quincena». Portada a todo el ancho, componente `app-quincena` (14 días con datos de la primera página del historial), totales en una línea, guía en franja y sin los accesos repetidos. Solo frontend y textos.
+> - #124 fusionada a petición de Manuel: `V9` inutiliza `admin1`. Hasta poner `ADMIN_INICIAL_*` en Render no hay administrador.
+> - Comprobaciones reales: 77 suites y 455 tests en verde, Prettier correcto, lint con 0 errores (3 avisos previos), `ng build` (solo el aviso conocido de `explorar.css`) y capturas con API simulada a 390 y 1440 px, claro y oscuro, sin errores ni scroll horizontal.
+> - **Sin verificar:** E2E, backend real, móvil real, lector de pantalla, contraste medido y revisión de Codex. La web de Netlify respondía 404 en `/` y `/login`.
+> - **Siguiente:** visto bueno de «Hoy» y pasar a Entrenar.
+
 > **2026-12-21 (pulido de las páginas, bloque 2: Explorar y comprobación de Entrenar; rama `feature/pulido-explorar`, en automático):**
 > - #129 (bloque 1: Hoy, Entrenar, Progreso y Perfil con titulillos, tablillas y aparición escalonada) ya está fusionada. Este bloque cierra Explorar: el contador de resultados («12 lugares encontrados») pasa a la serif de capitales con espaciado, igual que los titulillos del resto. Es un único cambio en `explorar.css`; no se tocan el mapa, los marcadores, la ficha ni la lógica.
 > - Entrenar, que hereda los titulillos de `vistas.css`, se ha vuelto a capturar con datos (oscuro, 1440 px): sin errores de página ni scroll horizontal, y el enlace «Registrar un entreno» sigue llegando al formulario con el foco en el título.

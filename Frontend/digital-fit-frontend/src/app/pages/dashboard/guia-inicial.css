@@ -349,3 +349,35 @@
     transition: none !important;
   }
 }
+
+/* La guia es una franja: la descripcion y la nota sobran cuando los pasos ya se explican. */
+.guia-descripcion,
+.dashboard-guia-nota {
+  display: none;
+}
+
+.dashboard-guia-avance {
+  margin-top: var(--df-space-md);
+}
+
+@media (max-width: 859px) {
+  .guia-fila:not(.siguiente) .guia-paso-detalle {
+    display: none;
+  }
+}
+
+/* En pantallas anchas los tres pasos se leen de izquierda a derecha y ocupan poco alto. */
+@media (min-width: 860px) {
+  .guia-pasos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--df-space-sm);
+  }
+
+  .guia-fila,
+  .guia-paso {
+    height: 100%;
+    box-sizing: border-box;
+  }
+}

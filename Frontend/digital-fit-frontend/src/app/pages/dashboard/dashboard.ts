@@ -24,6 +24,7 @@ import { AuthService } from '../../services/auth-service';
 import { GuiaInicialService } from '../../services/guia-inicial.service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
 import { EstadoPaso, GuiaInicialComponent, PasoGuia } from './guia-inicial';
+import { QuincenaComponent } from './quincena';
 
 /** Cuántos elementos recientes se enseñan en cada bloque de «Hoy». */
 const RECIENTES = 3;
@@ -37,6 +38,7 @@ const RECIENTES = 3;
     ButtonComponent,
     SkeletonComponent,
     GuiaInicialComponent,
+    QuincenaComponent,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -61,10 +63,11 @@ export class DashboardComponent implements OnInit {
   readonly estadisticas = new Detalle<EstadisticaUsuario>(() =>
     this.estadisticasService.getEstadisticas(),
   );
-  /** Los tres entrenos más recientes (el backend ya devuelve el historial del más nuevo al más antiguo). */
+  /** Primera página del historial (100, del más nuevo al más antiguo): basta para la quincena. */
   readonly entrenos = new Detalle<HistorialEntrenamiento[]>(() =>
-    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content.slice(0, RECIENTES))),
+    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content)),
   );
+  readonly entrenosRecientes = computed(() => this.entrenos.item()?.slice(0, RECIENTES) ?? []);
   readonly sitios = new Detalle<PaginaResponse<MiSitio>>(() => this.misSitios.listar());
   readonly sitiosRecientes = computed(() => this.sitios.item()?.content.slice(0, RECIENTES) ?? []);
 
