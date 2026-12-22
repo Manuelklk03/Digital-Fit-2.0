@@ -1,61 +1,93 @@
 .perfil-greca {
   height: 12px;
-  margin-bottom: var(--df-space-md);
+  margin-bottom: var(--df-space-lg);
   opacity: 0.85;
 }
 
-/* Cuenta: una sola ficha, con la estatua de avatar y usuario y correo apilados al lado. */
-.perfil-cuenta {
+.perfil-columnas {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--df-space-xl);
+}
+
+/* El pedestal: la estatua elegida sobre su zócalo, con el nombre inscrito. */
+.pedestal {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--df-space-lg);
+  gap: var(--df-space-md);
   padding: var(--df-space-lg);
   border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: var(--df-surface);
+  border-radius: 11rem 11rem var(--df-radius-lg) var(--df-radius-lg);
+  background: radial-gradient(
+      ellipse at 50% 26%,
+      color-mix(in srgb, var(--df-primary) 18%, transparent),
+      transparent 60%
+    )
+    var(--df-surface);
+  text-align: center;
 }
 
 .perfil-avatar {
-  flex: none;
-  width: 5.5rem;
+  width: 100%;
+  border-bottom: 6px double var(--df-primary);
 }
 
-.perfil-cuenta .perfil-datos {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: 1fr;
-  gap: var(--df-space-md);
-  min-width: 0;
-  margin: 0;
-}
-
-.perfil-cuenta .perfil-datos > div {
+.perfil-avatar img {
   display: block;
-  padding: 0;
-  border: 0;
-  background: none;
+  width: 100%;
+  height: 19rem;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 10px 12px var(--df-shadow-color));
 }
 
-.perfil-cuenta .perfil-datos dt {
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.perfil-datos {
+  margin: 0;
+  max-width: 100%;
 }
 
-.perfil-cuenta .perfil-datos dd {
-  margin: 2px 0 0;
-  font-size: 1.125rem;
-  text-align: left;
+.perfil-datos dd {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 700px) {
-  .perfil-cuenta {
-    gap: var(--df-space-md);
-    padding: var(--df-space-md);
+.perfil-nombre {
+  font-family: var(--df-font-display);
+  font-size: 1.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.perfil-correo {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+
+.perfil-totales {
+  margin: 0;
+  color: var(--df-primary);
+  font-family: var(--df-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.perfil-ajustes > section:first-child h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 800px) {
+  .perfil-columnas {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .perfil-avatar {
-    width: 4.5rem;
+  .perfil-avatar img {
+    height: 14rem;
   }
+}
+
+.vista h1 {
+  font-family: var(--df-font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
