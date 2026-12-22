@@ -16,8 +16,7 @@
   width: min(24rem, calc(100vw - 2 * var(--df-space-md)));
   box-sizing: border-box;
   padding: var(--df-space-lg);
-  border: 1px solid var(--df-border);
-  border-top: 3px solid var(--df-primary);
+  border: 1px solid var(--df-primary);
   border-radius: var(--df-radius-lg);
   background-color: var(--df-surface);
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
