@@ -70,36 +70,6 @@ export const routes: Routes = [
   },
 
   {
-    path: 'privados',
-    loadComponent: () => import('./pages/privados/privados').then((m) => m.PrivadosComponent),
-    canActivate: [authGuard],
-    data: { migas: ['centros'] },
-  },
-  {
-    path: 'privados/:id',
-    loadComponent: () =>
-      import('./pages/detalle-privado/detalle-privado').then((m) => m.DetallePrivadoComponent),
-    canActivate: [authGuard],
-    data: { migas: ['centros', 'detalle'] },
-  },
-
-  {
-    path: 'publicos',
-    loadComponent: () => import('./pages/publicos/publicos').then((m) => m.PublicosComponent),
-    canActivate: [authGuard],
-    data: { migas: ['lugares'] },
-  },
-  {
-    path: 'publicos/:id',
-    loadComponent: () =>
-      import('./pages/detalle-publico/detalle-publico/detalle-publico').then(
-        (m) => m.DetallePublicoComponent,
-      ),
-    canActivate: [authGuard],
-    data: { migas: ['lugares', 'detalle'] },
-  },
-
-  {
     path: 'entrenamientos',
     component: EntrenamientosComponent,
     canActivate: [authGuard],
@@ -139,43 +109,10 @@ export const routes: Routes = [
   },
 
   {
-    path: 'mis-centros',
-    loadComponent: () =>
-      import('./pages/privados/mis-centros/mis-centros').then((m) => m.MisCentrosComponent),
-    canActivate: [userGuard],
-    data: { tituloNav: 'misCentros', migas: ['misCentros'] },
-  },
-  {
-    path: 'mis-centros/:id',
-    loadComponent: () =>
-      import('./pages/detalle-privado/detalle-mi-centro/detalle-mi-centro').then(
-        (m) => m.DetalleMiCentroComponent,
-      ),
-    canActivate: [userGuard],
-    data: { migas: ['misCentros', 'detalle'] },
-  },
-
-  {
     path: 'mis-sitios',
     loadComponent: () => import('./pages/mis-sitios/mis-sitios').then((m) => m.MisSitiosComponent),
     canActivate: [userGuard],
     data: { tituloNav: 'misSitios', migas: ['misSitios'] },
-  },
-  {
-    path: 'mis-lugares',
-    loadComponent: () =>
-      import('./pages/publicos/mis-lugares/mis-lugares').then((m) => m.MisLugaresComponent),
-    canActivate: [userGuard],
-    data: { tituloNav: 'misLugares', migas: ['misLugares'] },
-  },
-  {
-    path: 'mis-lugares/:id',
-    loadComponent: () =>
-      import('./pages/detalle-publico/detalle-mis-lugares/detalle-mi-lugar/detalle-mi-lugar').then(
-        (m) => m.DetalleMiLugarComponent,
-      ),
-    canActivate: [userGuard],
-    data: { migas: ['misLugares', 'detalle'] },
   },
 
   {
@@ -211,6 +148,16 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     data: { tituloNav: 'crearAdmin', migas: ['crearAdmin'] },
   },
+
+  // Direcciones de las pantallas retiradas: llevan a lo que las sustituye.
+  { path: 'privados', redirectTo: 'explorar' },
+  { path: 'privados/:id', redirectTo: 'explorar' },
+  { path: 'publicos', redirectTo: 'explorar' },
+  { path: 'publicos/:id', redirectTo: 'explorar' },
+  { path: 'mis-centros', redirectTo: 'mis-sitios' },
+  { path: 'mis-centros/:id', redirectTo: 'mis-sitios' },
+  { path: 'mis-lugares', redirectTo: 'mis-sitios' },
+  { path: 'mis-lugares/:id', redirectTo: 'mis-sitios' },
 
   {
     path: '**',
