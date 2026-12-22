@@ -174,6 +174,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly lugarSeleccionado = signal<LugarDeportivo | null>(null);
   /** En móvil se ve una sola parte; en escritorio el CSS enseña las dos y oculta el selector. */
   readonly vista = signal<VistaExplorar>(this.recuerdo.estado.vista);
+  /** En escritorio la lista flota sobre el mapa y se puede apartar. */
+  readonly listaPlegada = signal(false);
   /** Desplazamiento de la lista que aún hay que devolver cuando la lista vuelva a pintarse. */
   private scrollPendiente = this.recuerdo.estado.scrollLista;
   readonly claveSeleccionada = computed(() => {
@@ -576,7 +578,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const marker = L.marker([lugar.latitud, lugar.longitud], { icon });
 
-      marker.bindPopup(() => this.crearContenidoPopup(lugar));
+      // El margen superior izquierdo evita que la barra y la lista flotantes tapen el popup.
+      marker.bindPopup(() => this.crearContenidoPopup(lugar), {
+        autoPanPaddingTopLeft: [20, 260],
+      });
 
       marker.on('click', () => {
         this.lugarSeleccionado.set(lugar);
@@ -846,18 +851,15 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** Icono del marcador: SVG fijo, sin datos externos. */
   obtenerSimboloCategoria(cat: CategoriaLugar): string {
-    switch (cat) {
-      case 'GIMNASIO':
-        return '🏋️';
-      case 'CALISTENIA':
-        return '🤸';
-      case 'POLIDEPORTIVO':
-        return '🏟️';
-      case 'PISCINA':
-        return '🏊';
-      default:
-        return '📍';
-    }
+    const trazos: Partial<Record<CategoriaLugar, string>> = {
+      GIMNASIO: '<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',
+      CALISTENIA: '<path d="M3 4h18M7 4v17M17 4v17M7 9h10"/>',
+      POLIDEPORTIVO: '<path d="M3 9l9-5 9 5M5 10v9M10 10v9M14 10v9M19 10v9M3 20h18"/>',
+      PISCINA: '<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>',
+    };
+    const trazo = trazos[cat] ?? '<circle cx="12" cy="12" r="5"/>';
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${trazo}</svg>`;
   }
 }

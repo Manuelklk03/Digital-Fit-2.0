@@ -367,6 +367,8 @@ export const diccionarioFr: DiccionarioTraduccion = {
     mapa: 'Carte',
     verEnMapa: 'Voir sur la carte',
     buscarZona: 'Chercher dans cette zone',
+    ocultarLista: 'Masquer la liste',
+    verLista: 'Voir la liste',
     cerrarFicha: 'Fermer la fiche',
   },
   estadosExplorar: {

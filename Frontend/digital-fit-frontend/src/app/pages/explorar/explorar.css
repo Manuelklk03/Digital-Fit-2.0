@@ -313,8 +313,18 @@
 }
 
 :host ::ng-deep .marker-pin span {
+  display: flex;
   transform: rotate(45deg);
-  font-size: 14px;
+}
+
+:host ::ng-deep .marker-pin svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--df-primary-contrast);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 :host ::ng-deep .pin-gimnasio {
@@ -612,4 +622,101 @@
 .resultados-direccion button:hover,
 .resultados-direccion button:focus-visible {
   background-color: var(--df-surface-hover);
+}
+
+:host ::ng-deep .leaflet-bar a {
+  background: var(--df-surface);
+  border-color: var(--df-border);
+  color: var(--df-text);
+}
+
+.boton-plegar {
+  display: none;
+}
+
+/* Escritorio: el mapa ocupa todo; la barra y la lista flotan encima. */
+@media (min-width: 841px) {
+  .explorar-contenedor {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 25rem minmax(0, 1fr);
+  }
+
+  .explorar-cuerpo {
+    display: contents;
+  }
+
+  .panel-mapa {
+    grid-area: 1 / 1 / -1 / -1;
+    min-height: 0;
+  }
+
+  .explorar-barra-superior,
+  .panel-resultados {
+    margin: var(--df-space-md);
+    border: 1px solid var(--df-border);
+    border-radius: var(--df-radius-lg);
+    box-shadow: var(--df-shadow-lg);
+  }
+
+  .explorar-barra-superior {
+    grid-area: 1 / 1 / 2 / -1;
+    z-index: 1001;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    padding: var(--df-space-md);
+  }
+
+  .explorar-barra-superior > :not(.fila-busqueda, .fila-direccion) {
+    grid-column: 1 / -1;
+  }
+
+  .fila-direccion {
+    margin: 0;
+  }
+
+  .mensaje-direccion:empty {
+    display: none;
+  }
+
+  .panel-resultados {
+    grid-area: 2 / 1;
+    width: auto;
+    min-height: 0;
+    margin-top: 0;
+    z-index: 1001;
+  }
+
+  .lista-plegada .panel-resultados {
+    display: none;
+  }
+
+  .boton-plegar {
+    display: block;
+    position: absolute;
+    right: var(--df-space-md);
+    bottom: 2.5rem;
+    z-index: 1002;
+    min-height: 44px;
+    padding: 0 var(--df-space-md);
+    border: 1px solid var(--df-border);
+    border-radius: 9999px;
+    background: var(--df-surface);
+    box-shadow: var(--df-shadow-md);
+    color: var(--df-text);
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .flotante-buscar-zona {
+    top: auto;
+    bottom: 1rem;
+  }
+
+  :host ::ng-deep .leaflet-top.leaflet-left {
+    top: auto;
+    right: var(--df-space-md);
+    bottom: 6rem;
+    left: auto;
+  }
 }

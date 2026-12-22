@@ -23,7 +23,11 @@
         [loading]="geolocalizando()"
         aria-label="Usar mi ubicación actual"
       >
-        📍 Mi ubicación
+        <svg class="tarjeta-lugar-icono" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+        </svg>
+        Mi ubicación
       </button>
 
       <!-- Selector de Radio -->
@@ -136,6 +140,7 @@
     class="explorar-cuerpo"
     [class.vista-lista]="vista() === 'lista'"
     [class.vista-mapa]="vista() === 'mapa'"
+    [class.lista-plegada]="listaPlegada()"
   >
     <!-- Panel Izquierdo: Lista de Resultados -->
     <aside class="panel-resultados" aria-label="Lista de centros deportivos">
@@ -326,6 +331,15 @@
       }
 
       <div #mapContainer class="mapa-lienzo"></div>
+
+      <button
+        type="button"
+        class="boton-plegar"
+        [attr.aria-expanded]="!listaPlegada()"
+        (click)="listaPlegada.set(!listaPlegada())"
+      >
+        {{ listaPlegada() ? i18n.t().vistaExplorar.verLista : i18n.t().vistaExplorar.ocultarLista }}
+      </button>
 
       <!-- Ficha del sitio tocado en el mapa: sube desde abajo, solo en móvil y en la vista Mapa -->
       @if (lugarSeleccionado(); as sitio) {

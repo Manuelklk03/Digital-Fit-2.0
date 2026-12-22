@@ -186,11 +186,11 @@ describe('ExplorarComponent', () => {
     expect(component.obtenerClaseIcono('PISCINA')).toBe('pin-piscina');
     expect(component.obtenerClaseIcono('OTRO')).toBe('pin-neutral');
 
-    expect(component.obtenerSimboloCategoria('GIMNASIO')).toBe('🏋️');
-    expect(component.obtenerSimboloCategoria('CALISTENIA')).toBe('🤸');
-    expect(component.obtenerSimboloCategoria('POLIDEPORTIVO')).toBe('🏟️');
-    expect(component.obtenerSimboloCategoria('PISCINA')).toBe('🏊');
-    expect(component.obtenerSimboloCategoria('OTRO')).toBe('📍');
+    expect(component.obtenerSimboloCategoria('GIMNASIO')).toContain('<svg');
+    expect(component.obtenerSimboloCategoria('CALISTENIA')).toContain('<svg');
+    expect(component.obtenerSimboloCategoria('POLIDEPORTIVO')).toContain('<svg');
+    expect(component.obtenerSimboloCategoria('PISCINA')).toContain('<svg');
+    expect(component.obtenerSimboloCategoria('OTRO')).toContain('<svg');
   });
 
   it('debe reaccionar a buscarEnEstaZona recalculando distancias al centro', () => {
@@ -545,6 +545,13 @@ describe('ExplorarComponent', () => {
   });
 
   describe('Lista | Mapa y ficha del sitio', () => {
+    it('aparta y recupera la lista flotante', () => {
+      const boton = fixture.nativeElement.querySelector('.boton-plegar') as HTMLButtonElement;
+      boton.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.explorar-cuerpo.lista-plegada')).not.toBeNull();
+      expect(boton.getAttribute('aria-expanded')).toBe('false');
+    });
     const lugarFicha = () => ({ ...component.lugares()[0], distanciaKm: 0.4 });
     const cuerpo = () =>
       (fixture.nativeElement as HTMLElement).querySelector('.explorar-cuerpo') as HTMLElement;
