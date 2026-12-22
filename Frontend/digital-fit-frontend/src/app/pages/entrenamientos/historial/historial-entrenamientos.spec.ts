@@ -51,6 +51,20 @@ describe('HistorialEntrenamientosComponent', () => {
     expect(component.hayBusqueda()).toBe(false);
   });
 
+  it('«Repetir» deja elegida la rutina al llegar las opciones', () => {
+    const ruta = TestBed.inject(ActivatedRoute);
+    Object.defineProperty(ruta.snapshot, 'queryParamMap', {
+      value: convertToParamMap({ repetir: 'Fuerza', tipo: 'MI_ENTRENAMIENTO' }),
+    });
+    component.cargarOpciones();
+    for (const peticion of http.match((r) => !r.url.endsWith('mi-historial'))) {
+      const mias = peticion.request.url.includes('mis-entrenamientos');
+      const content = mias ? [{ id: 4, nombre: 'Fuerza' }] : [];
+      peticion.flush({ content, page: 0, size: 100, totalElements: content.length, totalPages: 1 });
+    }
+    expect(component.entrenamientoSeleccionado).toBe('MIS-4');
+  });
+
   it('valida el formulario sin enviar nada', () => {
     http.expectOne((r) => r.url === '/api/entrenamientos/mi-historial').flush(VACIA);
     component.crearRegistro();

@@ -20,11 +20,11 @@ export class EntrenarComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly historial = inject(HistorialEntrenamientosService);
 
-  /** Solo hace falta el más reciente: la API devuelve el historial por fecha descendente. */
+  /** Las tres más recientes: la API devuelve el historial por fecha descendente. */
   readonly entrenos = new Detalle<HistorialEntrenamiento[]>(() =>
-    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content.slice(0, 1))),
+    this.historial.getPaginaHistorial(0).pipe(map((pagina) => pagina.content.slice(0, 3))),
   );
-  readonly ultimo = computed(() => this.entrenos.item()?.[0] ?? null);
+  readonly recientes = computed(() => this.entrenos.item() ?? []);
 
   ngOnInit(): void {
     this.entrenos.cargar();

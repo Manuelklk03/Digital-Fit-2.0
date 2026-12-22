@@ -288,6 +288,7 @@ export interface DiccionarioTraduccion {
       verHistorial: string;
       rutinasTitulo: string;
       ultimoTitulo: string;
+      repetir: string;
       ultimoVacio: string;
       ultimoCargando: string;
       ultimoError: string;
