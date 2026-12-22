@@ -92,36 +92,27 @@ describe('ProgresoComponent', () => {
     expect(secundario.getAttribute('href')).toBe('/historial-entrenamientos');
   });
 
-  it('dibuja una barra por sesión, proporcional a la más larga, con el dato en texto', () => {
+  it('dibuja columnas por día con selector de periodo y media', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 22, 12));
     http.expectOne('/api/estadisticas').flush(DATOS);
     historial().flush(pagina([entreno(3, 'Cardio', 60), entreno(2, 'Fuerza total', 30)]));
     fixture.detectChanges();
 
-    const filas = Array.from(main().querySelectorAll('.progreso-barra')) as HTMLAnchorElement[];
-    expect(filas.map((f) => f.getAttribute('href'))).toEqual([
-      '/historial-entrenamientos/3',
-      '/historial-entrenamientos/2',
-    ]);
-    expect(filas[0].textContent).toContain('Cardio');
-    expect(filas[0].textContent).toContain('60 min');
-    const anchos = filas.map(
-      (f) => (f.querySelector('.progreso-barra-relleno') as HTMLElement).style.width,
-    );
-    expect(anchos).toEqual(['100%', '50%']);
-    // La barra es decorativa: el lector de pantalla lee el texto.
-    expect(filas[0].querySelector('.progreso-barra-pista')?.getAttribute('aria-hidden')).toBe(
-      'true',
-    );
-  });
+    const periodos = Array.from(main().querySelectorAll<HTMLButtonElement>('.periodos button'));
+    expect(periodos.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(main().querySelectorAll('.dia').length).toBe(30);
+    expect(main().textContent).toContain('45');
 
-  it('limita el gráfico a las ocho sesiones más recientes', () => {
-    http.expectOne('/api/estadisticas').flush(DATOS);
-    historial().flush(
-      pagina(Array.from({ length: 12 }, (_, i) => entreno(i + 1, `Sesión ${i + 1}`, 20 + i))),
-    );
+    periodos[2].click();
     fixture.detectChanges();
+    expect(main().querySelectorAll('.dia').length).toBe(13);
 
-    expect(main().querySelectorAll('.progreso-barra').length).toBe(8);
+    periodos[0].click();
+    fixture.detectChanges();
+    expect(main().querySelectorAll('.dia').length).toBe(7);
+    expect(main().querySelectorAll('.con-entreno').length).toBe(0);
+    vi.useRealTimers();
   });
 
   it('enseña un vacío con estatua cuando no hay entrenos', () => {
@@ -129,7 +120,7 @@ describe('ProgresoComponent', () => {
     historial().flush(pagina([]));
     fixture.detectChanges();
 
-    expect(main().querySelector('.progreso-barra')).toBeNull();
+    expect(main().querySelector('app-quincena')).toBeNull();
     expect(main().querySelector('.progreso-vacio')?.textContent).toContain('Registra un entreno');
     expect(main().querySelector('.progreso-vacio .df-nicho')).not.toBeNull();
     expect(main().textContent).toContain('Todavía no tienes entrenamientos registrados.');

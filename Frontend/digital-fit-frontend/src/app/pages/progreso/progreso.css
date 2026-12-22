@@ -29,79 +29,6 @@
   margin-top: var(--df-space-xl);
 }
 
-/* Gráfico de barras horizontales: el dato va siempre en texto; la barra solo ayuda a comparar. */
-.progreso-barras {
-  display: grid;
-  gap: var(--df-space-sm);
-  margin: var(--df-space-md) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.progreso-barra {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--df-space-xs, 4px) var(--df-space-md);
-  align-items: baseline;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: var(--df-space-sm) var(--df-space-md);
-  border: 1px solid var(--df-border);
-  border-radius: var(--df-radius-lg);
-  background-color: var(--df-surface);
-  color: var(--df-text);
-  text-decoration: none;
-}
-
-.progreso-barra:hover {
-  border-color: var(--df-primary);
-  background-color: var(--df-surface-hover);
-}
-
-.progreso-barra:focus-visible {
-  outline: 2px solid var(--df-border-focus);
-  outline-offset: 3px;
-}
-
-.progreso-barra-texto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--df-space-sm);
-  min-width: 0;
-}
-
-.progreso-barra-titulo {
-  font-weight: 600;
-}
-
-.progreso-barra-fecha,
-.progreso-barra-min {
-  color: var(--df-text-muted);
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.progreso-barra-min {
-  color: var(--df-text);
-  font-weight: 600;
-}
-
-.progreso-barra-pista {
-  grid-column: 1 / -1;
-  height: 8px;
-  border-radius: var(--df-radius-full);
-  background-color: var(--df-surface-active);
-  overflow: hidden;
-}
-
-.progreso-barra-relleno {
-  display: block;
-  height: 100%;
-  border-radius: var(--df-radius-full);
-  background-color: var(--df-primary);
-}
-
 .progreso-vacio {
   display: flex;
   align-items: center;
@@ -114,12 +41,6 @@
   flex: none;
   width: 4.5rem;
   margin: 0;
-}
-
-/* Las barras crecen desde cero al aparecer; con movimiento reducido salen ya llenas. */
-.progreso-barra-relleno {
-  transform-origin: left center;
-  animation: progreso-crecer 500ms ease-out both;
 }
 
 @keyframes progreso-crecer {
@@ -166,10 +87,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progreso-barra-relleno {
-    animation: none;
-  }
-
   .progreso-detalle a,
   .progreso-detalle a::after {
     transition: none;
