@@ -580,4 +580,14 @@ class ExploracionOsmServiceTest {
         assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
         assertThrows(RecursoNoEncontradoException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void unFalloDeConexionConOverpassSeTrataComoServicioNoDisponible() throws Exception {
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class)))
+                .thenThrow(new java.net.ConnectException());
+
+        ReferenciaOsm ref = new ReferenciaOsm(TipoElementoOsm.NODE, 778L);
+        assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
+    }
 }
