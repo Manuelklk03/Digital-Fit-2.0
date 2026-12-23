@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Explorar encuentra sitios en todos los filtros y busca al entrar, sin pulsar nada.
 - Cursores propios para cada acción en ordenador y favicon con la columna de la marca.
 - La entrada al templo descarga unos 800 kB menos.
 - Portada nueva con la fachada del templo y tres apartados de lo que hace la aplicación; se retira la dependencia GSAP.

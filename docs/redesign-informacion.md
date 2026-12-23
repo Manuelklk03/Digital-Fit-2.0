@@ -136,7 +136,7 @@ Especificación estable implementada en el backend para consumo directo desde el
 
 | Endpoint | Método | Parámetros query | Reglas y límites |
 |---|---|---|---|
-| `/api/explorar/lugares` | `GET` | `lat` (`Double`, **obligatorio**), `lon` (`Double`, **obligatorio**), `radioKm` (`Double`, opcional, defecto `5.0`), `actividad` (`String`, opcional, defecto `TODOS`; alias heredado `categoria`) | `lat` en `[-90.0, 90.0]`; `lon` en `[-180.0, 180.0]`; `radioKm` en `(0, 20.0]`. Máximo **80 resultados** ordenados por `distanciaKm` ascendente. Si vienen `actividad` y `categoria`, prevalece `actividad`. |
+| `/api/explorar/lugares` | `GET` | `lat` (`Double`, **obligatorio**), `lon` (`Double`, **obligatorio**), `radioKm` (`Double`, opcional, defecto `5.0`), `actividad` (`String`, opcional, defecto `TODOS`; alias heredado `categoria`) | `lat` en `[-90.0, 90.0]`; `lon` en `[-180.0, 180.0]`; `radioKm` en `(0, 20.0]`. Ordenados por `distanciaKm` ascendente: con `actividad`, máximo **150**; sin ella, máximo **40 por actividad**. Se omiten las piscinas y pistas particulares sin nombre. Si vienen `actividad` y `categoria`, prevalece `actividad`. |
 | `/api/explorar/geocodificar` | `GET` | `q` (`String`, **obligatorio**) | Entre **3 y 200 caracteres** útiles (sin contar espacios extremos). Busca en Nominatim (`limit=5`, `countrycodes=es`). Rechaza `< 3` caracteres para impedir autocompletado pulsación a pulsación. |
 | `/api/explorar/geocodificar/inversa` | `GET` | `lat` (`Double`, **obligatorio**), `lon` (`Double`, **obligatorio**) | `lat` en `[-90.0, 90.0]`; `lon` en `[-180.0, 180.0]`. Devuelve `200 OK` con `GeocodificacionResultadoDTO` o `204 No Content` si no hay dirección. |
 
@@ -152,8 +152,8 @@ Especificación estable implementada en el backend para consumo directo desde el
 | `PING_PONG` | `sport=table_tennis` | Aprobado en `8.M1`. |
 | `PADEL` | `sport=padel` | Aprobado en `8.M1`. |
 | `TENIS` | `sport=tennis` | Aprobado en `8.M1`. |
-| `SKATE` | `sport=skateboard` (excluyendo `shop=*` sin `leisure`) | Solo mostrar filtro en UI cuando la búsqueda devuelva resultados en la zona. |
-| `ESCALADA` | `sport=climbing` (excluyendo `shop=*` sin `leisure`) | Solo mostrar filtro en UI cuando la búsqueda devuelva resultados en la zona. |
+| `SKATE` | `sport=skateboard` (excluyendo `shop=*` sin `leisure`) | El filtro se muestra siempre (2026-12-23; antes solo con resultados en la zona). |
+| `ESCALADA` | `sport=climbing` (excluyendo `shop=*` sin `leisure`) | El filtro se muestra siempre (2026-12-23; antes solo con resultados en la zona). |
 | `OTRO` | Otros tipos locales no cubiertos arriba | Fallback de compatibilidad. |
 
 - **Exclusión expresa de juegos de mesa:** El backend no consulta `shop=games`, `club=games`, `leisure=amusement_arcade` ni `board_game=yes`. Solicitar `JUEGOS_MESA` o un código desconocido devuelve `400 Bad Request`.
