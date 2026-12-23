@@ -48,7 +48,7 @@ public class ExploracionOsmService {
     private static final String DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
     private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
-    private static final String SIN_DIRECCION = "Coordenadas OpenStreetMap";
+    private static final String SIN_DIRECCION = "";
     public static final double RADIO_DEFECTO_KM = 5.0;
     public static final double RADIO_MAX_KM = 20.0;
     public static final int MAX_RESULTADOS = 150;
@@ -149,7 +149,9 @@ public class ExploracionOsmService {
 
     /** Añade a los sitios sin nombre el parque o la calle donde están. Si Overpass falla, quedan como están. */
     private void completarNombres(List<LugarExploracionDTO> lugares) {
-        List<LugarExploracionDTO> anonimos = lugares.stream().filter(LugarExploracionDTO::isSinNombre).toList();
+        List<LugarExploracionDTO> anonimos = lugares.stream()
+                .filter(l -> l.getOsmId() != null && (l.isSinNombre() || SIN_DIRECCION.equals(l.getDireccion())))
+                .toList();
         List<LugarExploracionDTO> nuevos = anonimos.stream()
                 .filter(l -> !cacheCercanias.containsKey(new ReferenciaOsm(l.getOsmTipo(), l.getOsmId())))
                 .toList();
@@ -190,11 +192,14 @@ public class ExploracionOsmService {
 
         for (LugarExploracionDTO l : anonimos) {
             String cerca = cacheCercanias.getOrDefault(new ReferenciaOsm(l.getOsmTipo(), l.getOsmId()), "");
-            if (!cerca.isEmpty()) {
+            if (cerca.isEmpty()) {
+                continue;
+            }
+            if (l.isSinNombre()) {
                 l.setNombre(l.getNombre() + " · " + cerca);
-                if (SIN_DIRECCION.equals(l.getDireccion())) {
-                    l.setDireccion(cerca);
-                }
+            }
+            if (SIN_DIRECCION.equals(l.getDireccion())) {
+                l.setDireccion(cerca);
             }
         }
     }
@@ -332,6 +337,7 @@ public class ExploracionOsmService {
                         .telefono(osm.getTelefono())
                         .horario(osm.getHorario())
                         .equipamiento(osm.getEquipamiento())
+                .deportes(osm.getDeportes())
                         .acceso(osm.getAcceso())
                         .sinNombre(osm.isSinNombre())
                         .distanciaKm(dist)
@@ -514,9 +520,11 @@ public class ExploracionOsmService {
                 tags.path("phone").asText(""),
                 tags.path("contact:phone").asText(""));
         String horario = tags.path("opening_hours").asText("");
-        String equipamiento = primerValorNoVacio(
-                tags.path("sport").asText(""),
-                tags.path("description").asText(""));
+        String equipamiento = tags.path("description").asText("").trim();
+        List<String> deportes = java.util.Arrays.stream(tags.path("sport").asText("").split("[;,]"))
+                .map(d -> d.trim().toLowerCase(Locale.ROOT))
+                .filter(d -> !d.isEmpty())
+                .toList();
         String acceso = tags.path("access").asText("").trim().toLowerCase(Locale.ROOT);
 
         return LugarExploracionDTO.builder()
@@ -532,6 +540,7 @@ public class ExploracionOsmService {
                 .telefono(telefono)
                 .horario(horario)
                 .equipamiento(equipamiento)
+                .deportes(deportes)
                 .acceso(acceso.isBlank() ? null : acceso)
                 .sinNombre(sinNombre)
                 .build();
