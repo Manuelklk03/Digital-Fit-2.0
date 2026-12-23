@@ -172,6 +172,17 @@ El frontend en Netlify reenvía las llamadas `/api/*` mediante las reglas de red
 
 **Límite conocido (revisión de Codex, 2026-11-11):** `netlify.toml` reenvía `/api/*` siempre al backend de **producción** en Render (`digital-fit-backend.onrender.com`). Mientras no exista un backend de staging, los *deploy previews* y *branch deploys* de Netlify usarían los datos de producción: no los actives para este sitio. Un staging real exigiría un sitio de Netlify propio con su `netlify.toml` y su destino de proxy. **Comprobado en la documentación de Netlify (2026-12-18):** las reglas `[[redirects]]` y `[[headers]]` de `netlify.toml` son globales y no se pueden limitar a un contexto de despliegue (a diferencia de `[build]`). Para que las vistas previas apunten a otro backend hay que generar un archivo `_redirects` por despliegue a partir de la variable `CONTEXT` durante la construcción, o usar un sitio de Netlify separado. Mientras no exista ese staging, lo más simple es desactivar las vistas previas y los *branch deploys* del sitio en su configuración de despliegue continuo (revisar el nombre exacto del menú en Netlify). Esto no está probado: no se ha ejecutado nada contra Netlify.
 
+### 4.2 Volver a publicar el frontend
+
+El backend se despliega solo en cada fusión a `main` (deploy hook de Render). El frontend, al tener las construcciones paradas en Netlify, no.
+
+1. En Netlify: *Project configuration → Developer settings → Continuous deployment → Branches and deploy contexts → Configure*. Desactiva *Deploy Previews* y deja *Branch deploys* en *None*. Así las PR no construyen nada ([documentación](https://docs.netlify.com/deploy/deploy-types/deploy-previews/)).
+2. Reactiva las construcciones ([Stop or activate builds](https://docs.netlify.com/build/configure-builds/stop-or-activate-builds/)) y lanza *Deploys → Trigger deploy*.
+3. Si quieres publicar solo cuando tú lo decidas, bloquea la publicación automática después del primer despliegue ([Manage deploys](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/)).
+4. En Render no cambia nada si la URL de Netlify es la misma. Para tener administrador, añade `ADMIN_INICIAL_*` (sección 4.1).
+
+**Problema conocido (2026-12-23):** desde Render fallan las consultas a OpenStreetMap: Explorar solo devuelve los sitios de la base de datos y la búsqueda de direcciones vuelve vacía. En local funcionan. Para ver el motivo, busca en los logs de Render `Overpass respondió con HTTP` o `Fallo consultando Overpass`. Se puede probar otro servidor con la variable `APP_OSM_OVERPASS_URL`.
+
 ## 5. Verificación de un despliegue
 
 1. Backend: un endpoint de salud responde (por ejemplo `/actuator/health`, si se expone) y los logs no muestran errores de conexión.

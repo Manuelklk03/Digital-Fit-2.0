@@ -118,3 +118,11 @@ Lighthouse 13.6.0 con Chrome sin interfaz, perfil móvil simulado por defecto. �
 2. **Fuente bloqueante:** la hoja de Google Fonts (Inter) bloquea el primer pintado unos 850 ms. Opciones: alojar la fuente o cargar la hoja sin bloquear.
 3. **Consola:** cada visita anónima registra dos `401` de `/api/auth/me` (cabecera y guard). Es el comportamiento esperado de la API, pero Lighthouse lo cuenta como error en consola.
 4. **JavaScript sin usar:** 214–289 KiB estimados en la primera carga; el mayor bloque es el chunk compartido de las pantallas privadas.
+
+## Rendimiento (2026-12-23)
+
+- `ng build`: carga inicial 801 kB sin comprimir, 172 kB transferidos; `/inicio`, `/login` y `/register` prerenderizadas.
+- La carpeta publicada pesa 5,4 MB en total; el grueso son las texturas y fragmentos de la intro, que se descargan solo al verla.
+- Netlify guarda `/assets/*` una semana en el navegador.
+- Avisos abiertos: `explorar.css` y `login.css` superan el presupuesto de 8 kB de estilos (el límite que rompe el build es 12 kB).
+- Sin medir: Lighthouse en la web publicada, que ahora mismo no está en línea.
