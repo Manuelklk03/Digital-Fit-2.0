@@ -27,9 +27,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class LugarPublicoBaseService {
 
-    private static final String SUFIJO_NO_ENCONTRADO = " No encontrado.";
-    private static final String LUGAR_CON_ID = "Lugar con id: ";
-
     private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(LugarPublicoBaseService.class);
@@ -88,7 +85,7 @@ public class LugarPublicoBaseService {
         log.debug("Buscando lugar con id: {}", id);
 
         LugarPublicoBase lugar = lugarPublicoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(LUGAR_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
 
         return entityToDto(lugar);
     }
@@ -125,7 +122,7 @@ public class LugarPublicoBaseService {
         log.info("Actualizando lugar publico con id: {}", id);
 
         LugarPublicoBase lugar = lugarPublicoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(LUGAR_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
 
         lugarPublicoBaseRepository.findByNombreIgnoreCase(dto.getNombre()).ifPresent(existente -> {
             if (!existente.getId().equals(id)) {
@@ -155,7 +152,7 @@ public class LugarPublicoBaseService {
         log.info("Eliminando lugar publico con id: {}", id);
 
         LugarPublicoBase lugar = lugarPublicoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(LUGAR_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
 
         lugarPublicoBaseRepository.delete(lugar);
 

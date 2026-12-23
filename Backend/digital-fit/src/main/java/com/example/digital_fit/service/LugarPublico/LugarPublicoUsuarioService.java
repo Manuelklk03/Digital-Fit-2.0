@@ -30,9 +30,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class LugarPublicoUsuarioService {
 
-    private static final String SUFIJO_NO_ENCONTRADO = " No encontrado.";
-    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
-
     private final LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
 
     private final UsuarioRepository usuarioRepository;
@@ -112,10 +109,10 @@ public class LugarPublicoUsuarioService {
         log.debug("Buscando lugar con id: {}", id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         LugarPublicoUsuario lugar = lugarPublicoUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
 
         if (!lugar.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para ver este lugar.");
@@ -129,10 +126,10 @@ public class LugarPublicoUsuarioService {
         log.info("Borrando lugar con id: {}", id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         LugarPublicoUsuario lugar = lugarPublicoUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
 
         if (!lugar.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para borrar este lugar.");
@@ -150,11 +147,11 @@ public class LugarPublicoUsuarioService {
         log.debug("Guardando lugar desde base con id: {}", lugarId);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         LugarPublicoBase lugarBase = lugarPublicoBaseRepository.findById(lugarId)
                 .orElseThrow(
-                        () -> new RecursoNoEncontradoException("Lugar base con id: " + lugarId + SUFIJO_NO_ENCONTRADO));
+                        () -> new RecursoNoEncontradoException("Lugar base con id: " + lugarId + " No encontrado."));
 
         if (lugarPublicoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, lugarBase.getNombre())
                 .isPresent()) {
@@ -187,7 +184,7 @@ public class LugarPublicoUsuarioService {
         log.debug("Guardando lugar desde maps");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         if (lugarPublicoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, dto.getNombre()).isPresent()) {
             throw new OperacionNoPermitida("Ya tienes un lugar con ese nombre en mis lugares.");

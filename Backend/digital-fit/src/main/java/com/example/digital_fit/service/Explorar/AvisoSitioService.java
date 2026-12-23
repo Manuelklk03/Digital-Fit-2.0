@@ -57,9 +57,6 @@ import com.example.digital_fit.util.PaginacionUtil;
 @Service
 public class AvisoSitioService {
 
-    private static final String AVISO_DE_SITIO_NO_ENCONTRADO = "Aviso de sitio no encontrado";
-    private static final String FECHA_CREACION = "fechaCreacion";
-
     private static final Logger log = LoggerFactory.getLogger(AvisoSitioService.class);
 
     public static final String TIPO_ORIGEN_AVISO = "AVISO_SIN_VERIFICAR";
@@ -76,14 +73,14 @@ public class AvisoSitioService {
             EstadoAvisoSitio.EN_REVISION);
 
     public static final Set<String> CAMPOS_ORDEN_PUBLICOS = Set.of(
-            FECHA_CREACION,
+            "fechaCreacion",
             "nombre",
             "actividad",
             "estado",
             "id");
 
     public static final Set<String> CAMPOS_ORDEN_ADMIN = Set.of(
-            FECHA_CREACION,
+            "fechaCreacion",
             "fechaModeracion",
             "fechaResolucion",
             "estado",
@@ -91,7 +88,7 @@ public class AvisoSitioService {
             "actividad",
             "id");
 
-    private static final Sort ORDEN_POR_DEFECTO = Sort.by(Sort.Direction.DESC, FECHA_CREACION);
+    private static final Sort ORDEN_POR_DEFECTO = Sort.by(Sort.Direction.DESC, "fechaCreacion");
 
     private final AvisoSitioRepository avisoSitioRepository;
     private final ReporteAbusoAvisoRepository reporteAbusoAvisoRepository;
@@ -238,10 +235,10 @@ public class AvisoSitioService {
      */
     public AvisoSitioPublicoDTO obtenerPublicoPorId(Long id) {
         AvisoSitio aviso = avisoSitioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
 
         if (aviso.getEstado() == EstadoAvisoSitio.RECHAZADO) {
-            throw new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO);
+            throw new RecursoNoEncontradoException("Aviso de sitio no encontrado");
         }
         return entityToPublicoDto(aviso, null);
     }
@@ -264,7 +261,7 @@ public class AvisoSitioService {
     public void retirarMio(Long id, String username) {
         Usuario usuario = obtenerUsuarioAutenticado(username);
         AvisoSitio aviso = avisoSitioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
 
         if (!aviso.getAutor().getId().equals(usuario.getId())) {
             log.warn("Usuario {} intentó retirar sin permiso el aviso {}", LogSanitizer.sanitize(username), id);
@@ -306,7 +303,7 @@ public class AvisoSitioService {
                 "Has enviado demasiados reportes en poco tiempo. Espera antes de volver a reportar.");
 
         AvisoSitio aviso = avisoSitioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
 
         if (!ESTADOS_ABIERTOS.contains(aviso.getEstado())) {
             throw new ErrorArgumentoException("Solo pueden reportarse avisos abiertos en revisión o sin verificar");
@@ -361,7 +358,7 @@ public class AvisoSitioService {
      */
     public AvisoSitioAdminDTO obtenerAdminPorId(Long id) {
         AvisoSitio aviso = avisoSitioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
         return entityToAdminDto(aviso);
     }
 
@@ -394,7 +391,7 @@ public class AvisoSitioService {
 
         Usuario admin = obtenerUsuarioAutenticado(adminUsername);
         AvisoSitio aviso = avisoSitioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(AVISO_DE_SITIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Aviso de sitio no encontrado"));
 
         if (!ESTADOS_ABIERTOS.contains(aviso.getEstado())) {
             throw new ErrorArgumentoException("El aviso ya fue moderado en estado " + aviso.getEstado());

@@ -21,9 +21,6 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AutocompletadoLugarPublicoService {
 
-    private static final String BEACH = "beach";
-    private static final String CENTER = "center";
-
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -206,8 +203,8 @@ public class AutocompletadoLugarPublicoService {
             return elemento.path("lat").asDouble();
         }
 
-        if (elemento.has(CENTER) && elemento.path(CENTER).has("lat")) {
-            return elemento.path(CENTER).path("lat").asDouble();
+        if (elemento.has("center") && elemento.path("center").has("lat")) {
+            return elemento.path("center").path("lat").asDouble();
         }
 
         return valorPorDefecto;
@@ -218,8 +215,8 @@ public class AutocompletadoLugarPublicoService {
             return elemento.path("lon").asDouble();
         }
 
-        if (elemento.has(CENTER) && elemento.path(CENTER).has("lon")) {
-            return elemento.path(CENTER).path("lon").asDouble();
+        if (elemento.has("center") && elemento.path("center").has("lon")) {
+            return elemento.path("center").path("lon").asDouble();
         }
 
         return valorPorDefecto;
@@ -306,7 +303,7 @@ public class AutocompletadoLugarPublicoService {
             return TipoLugarPublico.ZONA_MULTIDEPORTE;
         }
 
-        if (natural.equals(BEACH))
+        if (natural.equals("beach"))
             return TipoLugarPublico.PLAYA_DEPORTIVA;
 
         if (contieneDeporte(deportes, "paddle_tennis", "padel", "paddle"))
@@ -321,7 +318,7 @@ public class AutocompletadoLugarPublicoService {
             return TipoLugarPublico.PISTA_BALONCESTO;
 
         if (contieneDeporte(deportes, "volleyball")) {
-            if (natural.equals(BEACH) || surface.equals("sand") || name.contains("playa")) {
+            if (natural.equals("beach") || surface.equals("sand") || name.contains("playa")) {
                 return TipoLugarPublico.ZONA_VOLEY_PLAYA;
             }
             return TipoLugarPublico.PISTA_VOLEIBOL;
@@ -373,7 +370,7 @@ public class AutocompletadoLugarPublicoService {
         String display = root.path("display_name").asString("").toLowerCase();
         String road = address.path("road").asString("").toLowerCase();
 
-        if (type.contains(BEACH))
+        if (type.contains("beach"))
             return TipoLugarPublico.PLAYA_DEPORTIVA;
         if (type.contains("park") || category.contains("leisure"))
             return TipoLugarPublico.PARQUE_PUBLICO;

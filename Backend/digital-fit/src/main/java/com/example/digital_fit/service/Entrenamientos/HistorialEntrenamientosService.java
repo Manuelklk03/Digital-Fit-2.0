@@ -41,9 +41,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class HistorialEntrenamientosService {
 
-    private static final String SUFIJO_NO_ENCONTRADO = " No encontrado.";
-    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
-
     private final HistorialEntrenamientosRepository historialEntrenamientosRepository;
 
     private final UsuarioRepository usuarioRepository;
@@ -72,7 +69,7 @@ public class HistorialEntrenamientosService {
         log.info("Listar historial de entrenamientos con paginación");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, "fechaHora"));
         Page<HistorialEntrenamientos> pagina;
@@ -107,7 +104,7 @@ public class HistorialEntrenamientosService {
         log.info("Listar historial de entrenamientos");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         List<HistorialEntrenamientos> registros;
 
@@ -136,10 +133,10 @@ public class HistorialEntrenamientosService {
         log.debug("Buscando registro con id: {}", id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         HistorialEntrenamientos historial = historialEntrenamientosRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Registro con id: " + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Registro con id: " + id + " No encontrado."));
 
         if (!historial.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para ver este registro.");
@@ -155,7 +152,7 @@ public class HistorialEntrenamientosService {
         log.info("Usuario {} crea registro de entrenamiento realizado", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         boolean tieneEntrenamientoBase = dto.getEntrenamientoBaseId() != null;
         boolean tieneEntrenamientoUsuario = dto.getEntrenamientoUsuarioId() != null;
@@ -184,7 +181,7 @@ public class HistorialEntrenamientosService {
         if (dto.getEntrenamientoBaseId() != null) {
             EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(dto.getEntrenamientoBaseId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Entrenamiento base con id: " + dto.getEntrenamientoBaseId() + SUFIJO_NO_ENCONTRADO));
+                            "Entrenamiento base con id: " + dto.getEntrenamientoBaseId() + " No encontrado."));
 
             historial.setEntrenamientoBase(entrenamientoBase);
         }
@@ -194,7 +191,7 @@ public class HistorialEntrenamientosService {
             EntrenamientoUsuario entrenamientoUsuario = entrenamientoUsuarioRepository
                     .findById(dto.getEntrenamientoUsuarioId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Entrenamiento usuario con id: " + dto.getEntrenamientoUsuarioId() + SUFIJO_NO_ENCONTRADO));
+                            "Entrenamiento usuario con id: " + dto.getEntrenamientoUsuarioId() + " No encontrado."));
 
             if (!entrenamientoUsuario.getUsuario().getId().equals(usuario.getId())) {
                 throw new OperacionNoPermitida("No puedes usar un entrenamiento que no es tuyo.");
@@ -207,7 +204,7 @@ public class HistorialEntrenamientosService {
         if (dto.getLugarPublicoBaseId() != null) {
             LugarPublicoBase lugarPublicoBase = lugarPublicoBaseRepository.findById(dto.getLugarPublicoBaseId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Lugar público base con id: " + dto.getLugarPublicoBaseId() + SUFIJO_NO_ENCONTRADO));
+                            "Lugar público base con id: " + dto.getLugarPublicoBaseId() + " No encontrado."));
 
             historial.setLugarPublicoBase(lugarPublicoBase);
         }
@@ -216,7 +213,7 @@ public class HistorialEntrenamientosService {
         if (dto.getLugarPublicoUsuarioId() != null) {
             LugarPublicoUsuario lugarPublicoUsuario = lugarPublicoUsuarioRepository.findById(dto.getLugarPublicoUsuarioId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Lugar público usuario con id: " + dto.getLugarPublicoUsuarioId() + SUFIJO_NO_ENCONTRADO));
+                            "Lugar público usuario con id: " + dto.getLugarPublicoUsuarioId() + " No encontrado."));
 
             if (!lugarPublicoUsuario.getUsuario().getId().equals(usuario.getId())) {
                 throw new OperacionNoPermitida("No puedes usar un lugar público que no es tuyo.");
@@ -229,7 +226,7 @@ public class HistorialEntrenamientosService {
         if (dto.getCentroPrivadoBaseId() != null) {
             CentroPrivadoBase centroPrivadoBase = centroPrivadoBaseRepository.findById(dto.getCentroPrivadoBaseId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Centro privado base con id: " + dto.getCentroPrivadoBaseId() + SUFIJO_NO_ENCONTRADO));
+                            "Centro privado base con id: " + dto.getCentroPrivadoBaseId() + " No encontrado."));
 
             historial.setCentroPrivadoBase(centroPrivadoBase);
         }
@@ -238,7 +235,7 @@ public class HistorialEntrenamientosService {
         if (dto.getCentroPrivadoUsuarioId() != null) {
             CentroPrivadoUsuario centroPrivadoUsuario = centroPrivadoUsuarioRepository.findById(dto.getCentroPrivadoUsuarioId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
-                            "Centro privado usuario con id: " + dto.getCentroPrivadoUsuarioId() + SUFIJO_NO_ENCONTRADO));
+                            "Centro privado usuario con id: " + dto.getCentroPrivadoUsuarioId() + " No encontrado."));
 
             if (!centroPrivadoUsuario.getUsuario().getId().equals(usuario.getId())) {
                 throw new OperacionNoPermitida("No puedes usar un centro privado que no es tuyo.");
@@ -261,10 +258,10 @@ public class HistorialEntrenamientosService {
         log.info("Usuario {} borra registro con id: {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         HistorialEntrenamientos historial = historialEntrenamientosRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Registro con id: " + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Registro con id: " + id + " No encontrado."));
 
         if (!historial.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para borrar este registro.");

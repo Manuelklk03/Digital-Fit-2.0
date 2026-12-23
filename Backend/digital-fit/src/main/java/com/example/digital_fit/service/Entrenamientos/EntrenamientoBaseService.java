@@ -28,8 +28,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class EntrenamientoBaseService {
 
-    private static final String ENTRENAMIENTO_BASE_NO_ENCONTRADO_CON_ID = "Entrenamiento base no encontrado con ID: ";
-
     private final EntrenamientoBaseRepository entrenamientoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(EntrenamientoBaseService.class);
@@ -94,7 +92,7 @@ public class EntrenamientoBaseService {
         log.debug("Buscando entrenamiento base con id: {}", id);
 
         EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_BASE_NO_ENCONTRADO_CON_ID + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento base no encontrado con ID: " + id));
 
         return entityToDto(entrenamientoBase);
     }
@@ -150,7 +148,7 @@ public class EntrenamientoBaseService {
         log.info("Actualizando entrenamiento base con id {}", id);
 
         EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_BASE_NO_ENCONTRADO_CON_ID + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento base no encontrado con ID: " + id));
 
         entrenamientoBaseRepository.findByNombreIgnoreCase(dto.getNombre()).ifPresent(existente -> {
             if (!existente.getId().equals(id)) {
@@ -177,7 +175,7 @@ public class EntrenamientoBaseService {
         log.info("Eliminando entrenamiento base con id {}", id);
 
         EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_BASE_NO_ENCONTRADO_CON_ID + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento base no encontrado con ID: " + id));
 
         entrenamientoBaseRepository.delete(entrenamientoBase);
 

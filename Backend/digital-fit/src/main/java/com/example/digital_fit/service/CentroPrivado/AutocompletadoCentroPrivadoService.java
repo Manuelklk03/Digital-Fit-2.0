@@ -22,8 +22,6 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AutocompletadoCentroPrivadoService {
 
-    private static final String CENTER = "center";
-
     private final HttpClient httpClient = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -192,8 +190,8 @@ public class AutocompletadoCentroPrivadoService {
             return elemento.path("lat").asDouble();
         }
 
-        if (elemento.has(CENTER) && elemento.path(CENTER).has("lat")) {
-            return elemento.path(CENTER).path("lat").asDouble();
+        if (elemento.has("center") && elemento.path("center").has("lat")) {
+            return elemento.path("center").path("lat").asDouble();
         }
 
         return valorPorDefecto;
@@ -204,8 +202,8 @@ public class AutocompletadoCentroPrivadoService {
             return elemento.path("lon").asDouble();
         }
 
-        if (elemento.has(CENTER) && elemento.path(CENTER).has("lon")) {
-            return elemento.path(CENTER).path("lon").asDouble();
+        if (elemento.has("center") && elemento.path("center").has("lon")) {
+            return elemento.path("center").path("lon").asDouble();
         }
 
         return valorPorDefecto;

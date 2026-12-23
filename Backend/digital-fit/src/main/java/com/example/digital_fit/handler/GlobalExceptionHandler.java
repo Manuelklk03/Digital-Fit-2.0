@@ -40,9 +40,6 @@ import com.example.digital_fit.exception.UsernameYaExiste;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final String TIMESTAMP = "timestamp";
-    private static final String TIPO_ARGUMENTO_INVALIDO = "urn:problem-type:argumento-invalido";
-
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
@@ -50,7 +47,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Recurso no encontrado");
         problem.setType(URI.create("urn:problem-type:recurso-no-encontrado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -59,7 +56,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Recurso no encontrado: " + ex.getResourcePath());
         problem.setTitle("Recurso no encontrado");
         problem.setType(URI.create("urn:problem-type:recurso-no-encontrado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -68,7 +65,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Nombre de usuario no disponible");
         problem.setType(URI.create("urn:problem-type:username-duplicado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -77,7 +74,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Correo electrónico duplicado");
         problem.setType(URI.create("urn:problem-type:email-duplicado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -86,7 +83,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Recurso duplicado");
         problem.setType(URI.create("urn:problem-type:recurso-duplicado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -95,7 +92,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
         problem.setTitle("Demasiadas peticiones");
         problem.setType(URI.create("urn:problem-type:demasiadas-peticiones"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
 
         HttpHeaders headers = new HttpHeaders();
         if (ex.getRetryAfterSeconds() > 0) {
@@ -110,7 +107,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
         problem.setTitle("Servicio externo no disponible");
         problem.setType(URI.create("urn:problem-type:servicio-externo-no-disponible"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -120,8 +117,8 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 "El cuerpo de la petición es inválido o contiene valores no admitidos");
         problem.setTitle("Cuerpo de petición inválido");
-        problem.setType(URI.create(TIPO_ARGUMENTO_INVALIDO));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setType(URI.create("urn:problem-type:argumento-invalido"));
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -130,7 +127,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         problem.setTitle("Operación no permitida");
         problem.setType(URI.create("urn:problem-type:operacion-no-permitida"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -139,7 +136,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Acceso denegado: no tienes permisos para este recurso");
         problem.setTitle("Acceso denegado");
         problem.setType(URI.create("urn:problem-type:acceso-denegado"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -147,8 +144,8 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleErrorArgumento(ErrorArgumentoException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Parámetro inválido");
-        problem.setType(URI.create(TIPO_ARGUMENTO_INVALIDO));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setType(URI.create("urn:problem-type:argumento-invalido"));
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -159,7 +156,7 @@ public class GlobalExceptionHandler {
                 "Falta el parámetro obligatorio '" + ex.getParameterName() + "'");
         problem.setTitle("Parámetro obligatorio ausente");
         problem.setType(URI.create("urn:problem-type:parametro-requerido"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -169,8 +166,8 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 "El parámetro '" + ex.getName() + "' tiene un formato inválido");
         problem.setTitle("Parámetro inválido");
-        problem.setType(URI.create(TIPO_ARGUMENTO_INVALIDO));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setType(URI.create("urn:problem-type:argumento-invalido"));
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 
@@ -179,7 +176,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Los datos enviados no superaron las validaciones requeridas");
         problem.setTitle("Error de validación");
         problem.setType(URI.create("urn:problem-type:validacion-datos"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
 
         Map<String, String> erroresPorCampo = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error ->
@@ -198,7 +195,7 @@ public class GlobalExceptionHandler {
         );
         problem.setTitle("Método no permitido");
         problem.setType(URI.create("urn:problem-type:metodo-no-permitido"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
 
         HttpHeaders headers = new HttpHeaders();
         Set<HttpMethod> supportedMethods = ex.getSupportedHttpMethods();
@@ -214,7 +211,7 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Ha ocurrido un error interno en el servidor");
         problem.setTitle("Error interno del servidor");
         problem.setType(URI.create("urn:problem-type:error-interno"));
-        problem.setProperty(TIMESTAMP, Instant.now());
+        problem.setProperty("timestamp", Instant.now());
         return problem;
     }
 }

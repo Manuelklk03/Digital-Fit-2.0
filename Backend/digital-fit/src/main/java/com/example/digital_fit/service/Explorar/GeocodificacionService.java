@@ -28,8 +28,6 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class GeocodificacionService {
 
-    private static final String DISPLAY_NAME = "display_name";
-
     private static final Logger log = LoggerFactory.getLogger(GeocodificacionService.class);
     private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
@@ -88,8 +86,8 @@ public class GeocodificacionService {
                     for (JsonNode item : root) {
                         double lat = item.path("lat").asDouble(0.0);
                         double lon = item.path("lon").asDouble(0.0);
-                        String nombre = item.path("name").asText(item.path(DISPLAY_NAME).asText(""));
-                        String direccion = item.path(DISPLAY_NAME).asText("");
+                        String nombre = item.path("name").asText(item.path("display_name").asText(""));
+                        String direccion = item.path("display_name").asText("");
                         String tipo = item.path("type").asText("");
 
                         resultados.add(GeocodificacionResultadoDTO.builder()
@@ -147,7 +145,7 @@ public class GeocodificacionService {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
                 JsonNode root = objectMapper.readTree(response.body());
-                String direccion = root.path(DISPLAY_NAME).asText("");
+                String direccion = root.path("display_name").asText("");
                 String nombre = root.path("name").asText(direccion);
                 String tipo = root.path("type").asText("");
 

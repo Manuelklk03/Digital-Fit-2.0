@@ -32,9 +32,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class EntrenamientoComunidadService {
 
-    private static final String ENTRENAMIENTO_NO_ENCONTRADO = "Entrenamiento no encontrado";
-    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
-
     private final EntrenamientoComunidadRepository entrenamientoComunidadRepository;
 
     private final UsuarioRepository usuarioRepository;
@@ -102,7 +99,7 @@ public class EntrenamientoComunidadService {
         log.debug("Buscando entrenamiento con id: {}", id);
 
         EntrenamientoComunidad entrenamiento = entrenamientoComunidadRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento no encontrado"));
 
         return entityToDto(entrenamiento);
     }
@@ -113,7 +110,7 @@ public class EntrenamientoComunidadService {
         log.info("Usuario {} crea entrenamiento de la comunidad", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         if (entrenamientoComunidadRepository.findByUsuarioAndNombreIgnoreCase(usuario, dto.getNombre()).isPresent()) {
             throw new OperacionNoPermitida("Ya has publicado un entrenamiento de comunidad con ese nombre.");
@@ -141,10 +138,10 @@ public class EntrenamientoComunidadService {
         log.info("Usuario {} borra entrenamiento {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         EntrenamientoComunidad entrenamiento = entrenamientoComunidadRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento no encontrado"));
 
         if (!entrenamiento.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para borrar este entrenamiento");
@@ -162,10 +159,10 @@ public class EntrenamientoComunidadService {
         log.info("Usuario {} actualiza entrenamiento {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         EntrenamientoComunidad entrenamiento = entrenamientoComunidadRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(ENTRENAMIENTO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento no encontrado"));
 
         if (!entrenamiento.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para actualizar este entrenamiento");

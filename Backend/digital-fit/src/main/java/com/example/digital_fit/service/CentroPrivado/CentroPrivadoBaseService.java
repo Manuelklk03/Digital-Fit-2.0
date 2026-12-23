@@ -26,9 +26,6 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class CentroPrivadoBaseService {
 
-    private static final String SUFIJO_NO_ENCONTRADO = " No encontrado.";
-    private static final String CENTRO_CON_ID = "Centro con id: ";
-
     private final CentroPrivadoBaseRepository centroPrivadoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(CentroPrivadoBaseService.class);
@@ -87,7 +84,7 @@ public class CentroPrivadoBaseService {
         log.debug("Buscando centro privado con id: {}", id);
 
         CentroPrivadoBase entidad = centroPrivadoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(CENTRO_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Centro con id: " + id + " No encontrado."));
 
         return entityToDto(entidad);
     }
@@ -124,7 +121,7 @@ public class CentroPrivadoBaseService {
         log.info("Actualizando centro privado con id: {}", id);
 
         CentroPrivadoBase centroPrivadoBase = centroPrivadoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(CENTRO_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Centro con id: " + id + " No encontrado."));
 
         centroPrivadoBaseRepository.findByNombreIgnoreCase(dto.getNombre()).ifPresent(existente -> {
             if (!existente.getId().equals(id)) {
@@ -154,7 +151,7 @@ public class CentroPrivadoBaseService {
         log.info("Borrando centro privado con id: {}", id);
 
         CentroPrivadoBase entidad = centroPrivadoBaseRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(CENTRO_CON_ID + id + SUFIJO_NO_ENCONTRADO));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Centro con id: " + id + " No encontrado."));
 
         centroPrivadoBaseRepository.delete(entidad);
 
