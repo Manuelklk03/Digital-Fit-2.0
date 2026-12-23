@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   Injector,
   OnInit,
@@ -84,6 +85,8 @@ export class EntrenamientosComunidadComponent implements OnInit {
     return !!u && nombrePublico(u) === entrenamiento.usuario;
   }
 
+  readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
+
   fecha(entrenamiento: EntrenamientoComunidad): string {
     return fechaLegible(entrenamiento.fechaPublicacion, this.i18n.idiomaActual());
   }
@@ -128,7 +131,10 @@ export class EntrenamientosComunidadComponent implements OnInit {
       return;
     }
     this.ocupado.set(entrenamiento.id);
-    ejecutarAccion(this.comunidadService.borrarEntrenamientoComunidad(entrenamiento.id), {
+    const peticion = this.esMio(entrenamiento)
+      ? this.comunidadService.borrarEntrenamientoComunidad(entrenamiento.id)
+      : this.comunidadService.moderar(entrenamiento.id);
+    ejecutarAccion(peticion, {
       aviso: this.aviso,
       exito: t.exitoBorrado,
       error: t.errorBorrar,

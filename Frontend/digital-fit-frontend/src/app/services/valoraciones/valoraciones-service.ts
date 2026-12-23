@@ -39,6 +39,11 @@ export class ValoracionesService {
     });
   }
 
+  /** Solo ADMIN: borra contenido ajeno. */
+  moderar(id: number): Observable<unknown> {
+    return this.http.delete(`/api/admin/moderacion/valoraciones/${id}`, { withCredentials: true });
+  }
+
   borrarValoracion(tipo: TipoValoracion, idContenido: number): Observable<unknown> {
     return this.http.delete(`${this.apiUrl}/${tipo}/${idContenido}`, {
       withCredentials: true,

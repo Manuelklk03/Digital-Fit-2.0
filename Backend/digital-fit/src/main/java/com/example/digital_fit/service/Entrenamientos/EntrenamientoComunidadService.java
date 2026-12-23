@@ -132,6 +132,14 @@ public class EntrenamientoComunidadService {
         return entityToDto(entrenamientoGuardado);
     }
 
+    /** Moderación: quien llama ya es ADMIN (la ruta lo exige). */
+    @org.springframework.transaction.annotation.Transactional
+    public void moderar(Long id) {
+        log.info("Moderación: se borra la publicación {}", id);
+        entrenamientoComunidadRepository.delete(entrenamientoComunidadRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento no encontrado")));
+    }
+
     @Transactional
     public void borrarEntrenamiento(Long id, String username) {
 

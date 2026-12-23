@@ -271,7 +271,10 @@ export class ValoracionesComponent implements OnInit {
       return;
     }
     this.ocupado.set(v.id);
-    ejecutarAccion(this.valoracionesService.borrarValoracion(v.tipoDeValoracion, v.contenidoId), {
+    const peticion = this.esMia(v)
+      ? this.valoracionesService.borrarValoracion(v.tipoDeValoracion, v.contenidoId)
+      : this.valoracionesService.moderar(v.id);
+    ejecutarAccion(peticion, {
       aviso: this.aviso,
       exito: t.exitoBorrada,
       error: t.errorBorrar,
@@ -293,6 +296,10 @@ export class ValoracionesComponent implements OnInit {
   esMia(v: Valoracion): boolean {
     const u = this.usuario();
     return !!u && v.username === (u.nombreVisible || u.username);
+  }
+
+  esAdmin(): boolean {
+    return this.usuario()?.rol === 'ADMIN';
   }
 
   textoCategoria(v: Valoracion): string {
