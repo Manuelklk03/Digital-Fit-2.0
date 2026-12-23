@@ -51,6 +51,8 @@ public class LoginRateLimiterService {
 
     private static final Pattern IPV4_PATTERN = Pattern.compile("^(\\d{1,3}\\.){3}\\d{1,3}$");
 
+    private static final int MAX_CLAVES = 10_000;
+
     private final int maxAttemptsUser;
     private final int maxAttemptsIp;
     private final Duration lockoutDuration;
@@ -166,6 +168,8 @@ public class LoginRateLimiterService {
      */
     public void recordFailure(String ip, String username) {
         Instant now = Instant.now();
+        purgar(attemptsByIp, now);
+        purgar(attemptsByUser, now);
         recordFailureForKey(attemptsByIp, ip, maxAttemptsIp, now);
         if (StringUtils.hasText(username)) {
             recordFailureForKey(attemptsByUser, username.toLowerCase().trim(), maxAttemptsUser, now);
@@ -173,12 +177,10 @@ public class LoginRateLimiterService {
     }
 
     /**
-     * Registra un éxito de autenticación, limpiando los intentos acumulados para la IP y el usuario.
+     * Registra un éxito de autenticación y limpia los intentos del usuario. Los de la IP se conservan:
+     * si no, bastaría entrar con una cuenta propia para seguir probando contraseñas ajenas.
      */
     public void recordSuccess(String ip, String username) {
-        if (StringUtils.hasText(ip)) {
-            attemptsByIp.remove(ip);
-        }
         if (StringUtils.hasText(username)) {
             attemptsByUser.remove(username.toLowerCase().trim());
         }
@@ -190,6 +192,13 @@ public class LoginRateLimiterService {
     public void resetAll() {
         attemptsByIp.clear();
         attemptsByUser.clear();
+    }
+
+    /** Nombres e IPs inventados no deben llenar la memoria: al pasar el tope se olvida todo lo no bloqueado. */
+    private void purgar(Map<String, AttemptTracker> map, Instant now) {
+        if (map.size() >= MAX_CLAVES) {
+            map.values().removeIf(t -> t.lockedUntil == null || now.isAfter(t.lockedUntil));
+        }
     }
 
     private boolean isKeyBlocked(Map<String, AttemptTracker> map, String key, Instant now) {

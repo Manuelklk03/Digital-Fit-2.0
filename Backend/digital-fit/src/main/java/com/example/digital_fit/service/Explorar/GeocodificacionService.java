@@ -63,6 +63,9 @@ public class GeocodificacionService {
             return cacheBusqueda.get(claveCache);
         }
 
+        if (!cupoExterno.tryAcquire()) {
+            return new ArrayList<>();
+        }
         aplicarRateLimit();
 
         List<GeocodificacionResultadoDTO> resultados = new ArrayList<>();
@@ -110,6 +113,8 @@ public class GeocodificacionService {
             log.warn("Petición de geocodificación interrumpida para '{}': {}", LogSanitizer.sanitize(consulta), e.getMessage());
         } catch (Exception e) {
             log.warn("Error consultando geocodificación en Nominatim para '{}': {}", LogSanitizer.sanitize(consulta), e.getClass().getSimpleName() + " " + e.getMessage());
+        } finally {
+            cupoExterno.release();
         }
 
         return resultados;
@@ -125,6 +130,9 @@ public class GeocodificacionService {
             return cacheInversa.get(claveCache);
         }
 
+        if (!cupoExterno.tryAcquire()) {
+            return null;
+        }
         aplicarRateLimit();
 
         try {
@@ -169,10 +177,15 @@ public class GeocodificacionService {
             log.warn("Petición de geocodificación inversa interrumpida para ({}, {}): {}", latitud, longitud, e.getMessage());
         } catch (Exception e) {
             log.warn("Error en geocodificación inversa para ({}, {}): {}", latitud, longitud, e.getMessage());
+        } finally {
+            cupoExterno.release();
         }
 
         return null;
     }
+
+    /** Consultas externas a la vez: sin tope, peticiones anónimas agotan los hilos del servidor. */
+    private final java.util.concurrent.Semaphore cupoExterno = new java.util.concurrent.Semaphore(5);
 
     // ReentrantLock en lugar de synchronized: dormir con el monitor tomado es un bug (Sonar java:S2276).
     private void aplicarRateLimit() {

@@ -11,14 +11,16 @@ import lombok.NoArgsConstructor;
 public class UsuarioDTO {
 
     @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Size(max = 50, message = "El nombre de usuario no puede superar los 50 caracteres")
     private String username;
 
     @NotBlank(message = "El email es obligatorio")
     @Email(message = "El email debe de llevar formato correcto.")
+    @Size(max = 254, message = "El email es demasiado largo")
     private String email;
 
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+    @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
     private String password;
 
 }
