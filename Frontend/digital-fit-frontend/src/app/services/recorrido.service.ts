@@ -3,8 +3,12 @@ import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core
 
 export type TipoRecorrido = 'invitado' | 'usuario';
 export type ClavePaso =
+  | 'bienvenida'
   | 'hoy'
   | 'sitio'
+  | 'guardar'
+  | 'rutinas'
+  | 'perfil'
   | 'registro'
   | 'progreso'
   | 'portada'
@@ -22,8 +26,11 @@ export interface PasoRecorrido {
 
 export const PASOS: Record<TipoRecorrido, PasoRecorrido[]> = {
   usuario: [
+    { clave: 'bienvenida', ruta: '/inicio', objetivo: '.anim-hero-cta' },
     { clave: 'hoy', ruta: '/dashboard', objetivo: '.hoy-acciones' },
-    { clave: 'sitio', ruta: '/explorar', objetivo: '.panel-resultados' },
+    { clave: 'sitio', ruta: '/explorar', objetivo: '.explorar-barra-superior' },
+    { clave: 'guardar', ruta: '/explorar', objetivo: '.panel-resultados' },
+    { clave: 'rutinas', ruta: '/entrenar', objetivo: '.hornacinas' },
     {
       clave: 'registro',
       ruta: '/historial-entrenamientos',
@@ -31,6 +38,7 @@ export const PASOS: Record<TipoRecorrido, PasoRecorrido[]> = {
       objetivo: 'form[aria-labelledby="titulo-registro"]',
     },
     { clave: 'progreso', ruta: '/progreso', objetivo: '.progreso-grafico' },
+    { clave: 'perfil', ruta: '/perfil', objetivo: 'main h1' },
   ],
   invitado: [
     { clave: 'portada', ruta: '/inicio', objetivo: '.anim-hero-cta' },

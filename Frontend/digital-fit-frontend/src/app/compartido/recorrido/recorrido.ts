@@ -62,20 +62,14 @@ export class RecorridoComponent {
         // Cada navegación cancela la consulta de sesión anterior: no puede reabrirlo tarde.
         switchMap((ruta) => {
           this.seguir(ruta);
-          if (ruta !== '/dashboard' && ruta !== '/inicio' && ruta !== '/') return EMPTY;
-          return this.auth.me().pipe(
-            catchError(() => of(null)),
-            map((usuario) => ({ ruta, usuario })),
-          );
+          if (ruta !== '/inicio' && ruta !== '/') return EMPTY;
+          return this.auth.me().pipe(catchError(() => of(null)));
         }),
         takeUntilDestroyed(),
       )
-      .subscribe(({ ruta, usuario }) => {
-        if (ruta === '/dashboard') {
-          if (usuario?.rol === 'USER') this.recorrido.iniciarSiEsNuevo(usuario.username);
-        } else if (!usuario) {
-          this.recorrido.iniciarSiEsNuevo(null);
-        }
+      // Con cuenta, el recorrido lo lanza el registro: quien inicia sesión ya lo conoce.
+      .subscribe((usuario) => {
+        if (!usuario) this.recorrido.iniciarSiEsNuevo(null);
       });
 
     // Al cambiar de paso se va a su pantalla y se enfoca el bocadillo.
@@ -117,13 +111,12 @@ export class RecorridoComponent {
     principal?.focus({ preventScroll: true });
   }
 
-  /** El último paso cierra el recorrido y devuelve al inicio: «Hoy» con cuenta, la portada sin ella. */
+  /** El último paso cierra el recorrido y devuelve al inicio. */
   avanzar(): void {
     if (this.recorrido.indice() + 1 < this.recorrido.total()) return this.recorrido.siguiente();
-    const inicio = this.recorrido.tipo() === 'usuario' ? '/dashboard' : '/inicio';
     this.recorrido.terminar();
     void this.router
-      .navigate([inicio])
+      .navigate(['/inicio'])
       .then(() => this.documento.defaultView?.scrollTo?.({ top: 0 }));
   }
 
