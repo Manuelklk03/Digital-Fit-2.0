@@ -55,6 +55,7 @@ export interface DiccionarioTraduccion {
     inicio: { titulo: string; descripcion: string };
     login: { titulo: string; descripcion: string };
     registro: { titulo: string; descripcion: string };
+    privacidad: { titulo: string; descripcion: string };
   };
   migas: {
     etiqueta: string;

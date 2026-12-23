@@ -160,6 +160,12 @@ export const routes: Routes = [
   { path: 'mis-lugares/:id', redirectTo: 'mis-sitios' },
 
   {
+    path: 'privacidad',
+    loadComponent: () => import('./pages/privacidad/privacidad').then((m) => m.PrivacidadComponent),
+    data: { seo: 'privacidad' },
+  },
+
+  {
     path: '**',
     loadComponent: () =>
       import('./pages/no-encontrado/no-encontrado').then((m) => m.NoEncontradoComponent),

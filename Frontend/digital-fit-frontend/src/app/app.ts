@@ -1,3 +1,4 @@
+import { AvisoCookiesComponent } from './components/aviso-cookies/aviso-cookies';
 import {
   Component,
   DestroyRef,
@@ -26,7 +27,7 @@ import { TemaService } from './services/tema.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SkeletonComponent, RecorridoComponent],
+  imports: [RouterOutlet, SkeletonComponent, RecorridoComponent, AvisoCookiesComponent],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css',
