@@ -1,13 +1,11 @@
 import { FormsModule } from '@angular/forms';
 import { Observable, tap } from 'rxjs';
-import { AlertComponent, InputDirective } from '../../components/ui';
-import { Aviso, ejecutarAccion } from '../../compartido/estado';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Detalle } from '../../compartido/estado';
+import { Aviso, Detalle, ejecutarAccion } from '../../compartido/estado';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
-import { SkeletonComponent } from '../../components/ui';
+import { AlertComponent, InputDirective, SkeletonComponent } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
 import { UsuarioSesion } from '../../models/entrenamiento';
