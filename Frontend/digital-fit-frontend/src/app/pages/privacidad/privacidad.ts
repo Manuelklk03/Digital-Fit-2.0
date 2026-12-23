@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Footer } from '../../components/footer/footer';
 import { HeaderComponent } from '../../components/header/header';
 import { I18nService } from '../../i18n/i18n.service';
-import { TEXTOS_PRIVACIDAD, URL_CONTACTO } from './textos';
+import { TEXTOS_PRIVACIDAD, URL_CONTACTO } from '../../i18n/privacidad';
 
 @Component({
   selector: 'app-privacidad',

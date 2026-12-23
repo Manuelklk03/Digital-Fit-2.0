@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PrivacidadComponent } from './privacidad';
-import { TEXTOS_PRIVACIDAD } from './textos';
+import { TEXTOS_PRIVACIDAD } from '../../i18n/privacidad';
 
 describe('PrivacidadComponent', () => {
   it('explica los datos, el envío de la ubicación y el contacto', () => {

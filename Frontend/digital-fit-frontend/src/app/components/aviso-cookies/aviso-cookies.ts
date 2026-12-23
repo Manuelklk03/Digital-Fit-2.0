@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { I18nService } from '../../i18n/i18n.service';
-import { TEXTOS_PRIVACIDAD } from '../../pages/privacidad/textos';
+import { TEXTOS_PRIVACIDAD } from '../../i18n/privacidad';
 
 const CLAVE = 'digitalfit_cookies';
 

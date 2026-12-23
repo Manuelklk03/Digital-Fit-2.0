@@ -1,4 +1,4 @@
-import { Idioma } from '../../i18n/i18n.types';
+import { Idioma } from './i18n.types';
 
 export interface TextosPrivacidad {
   titulo: string;

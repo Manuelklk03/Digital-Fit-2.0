@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MarcaComponent } from '../marca/marca';
 import { I18nService } from '../../i18n/i18n.service';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TEXTOS_PRIVACIDAD } from '../../pages/privacidad/textos';
+import { TEXTOS_PRIVACIDAD } from '../../i18n/privacidad';
 import { AuthService } from '../../services/auth-service';
 
 @Component({
