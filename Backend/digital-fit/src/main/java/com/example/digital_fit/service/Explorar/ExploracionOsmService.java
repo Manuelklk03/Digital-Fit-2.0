@@ -457,7 +457,7 @@ public class ExploracionOsmService {
             Thread.currentThread().interrupt();
             log.warn("Petición Overpass interrumpida para {}: {}", contextoLog, e.getMessage());
         } catch (Exception e) {
-            log.warn("Fallo consultando Overpass API para {}: {}", contextoLog, e.getMessage());
+            log.warn("Fallo consultando Overpass API para {}: {} (causa: {})", contextoLog, e, e.getCause());
         }
         return null;
     }
