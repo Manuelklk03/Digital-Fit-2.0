@@ -386,39 +386,6 @@ describe('ExplorarComponent', () => {
     expect(component.claveLugar(osmAntiguo)).not.toBe(component.claveLugar(otroOsmAntiguo));
   });
 
-  it('debe mostrar texto OSM en el popup sin interpretarlo como HTML ni inventar un precio', () => {
-    TestBed.inject(I18nService).cambiarIdioma('es');
-    const lugar = component.lugares()[0];
-    const nombre = '<img src=x onerror=alert(1)>';
-    const direccion = '<script>alert(1)</script>';
-
-    const popup = component.crearContenidoPopup({
-      ...lugar,
-      nombre,
-      direccion,
-      precioMensual: undefined,
-    });
-
-    expect(popup.querySelector('img')).toBeNull();
-    expect(popup.querySelector('script')).toBeNull();
-    expect(popup.textContent).toContain(nombre);
-    expect(popup.textContent).toContain(direccion);
-    expect(popup.textContent).toContain('Precio no indicado');
-    expect(popup.textContent).not.toContain('Acceso libre');
-  });
-
-  it('debe distinguir precio cero de precio positivo en el popup', () => {
-    TestBed.inject(I18nService).cambiarIdioma('es');
-    const lugar = component.lugares()[0];
-
-    expect(component.crearContenidoPopup({ ...lugar, precioMensual: 0 }).textContent).toContain(
-      'Gratis',
-    );
-    expect(component.crearContenidoPopup({ ...lugar, precioMensual: 25 }).textContent).toContain(
-      '25 €/mes',
-    );
-  });
-
   describe('buscar por dirección', () => {
     const resultado = {
       nombre: 'Colón',
@@ -634,7 +601,30 @@ describe('ExplorarComponent', () => {
       window.matchMedia = original;
     });
 
-    it('en móvil, tocar un pin abre la ficha y cierra el popup repetido', () => {
+    it('en escritorio la ficha ofrece cómo llegar y el enlace a OpenStreetMap', () => {
+      component.lugarSeleccionado.set({
+        ...lugarFicha(),
+        osmTipo: 'WAY',
+        osmId: 123,
+        latitud: 39.5,
+        longitud: -0.4,
+        telefono: '963000000',
+      });
+      fixture.detectChanges();
+
+      const enlaces = Array.from(
+        fixture.nativeElement.querySelectorAll('.ficha-enlaces a') as NodeListOf<HTMLAnchorElement>,
+      ).map((a) => a.getAttribute('href'));
+
+      expect(enlaces).toEqual([
+        'https://www.google.com/maps/dir/?api=1&destination=39.5,-0.4',
+        'https://www.openstreetmap.org/way/123',
+        'tel:963000000',
+      ]);
+      expect(component.urlMapaOsm({ ...lugarFicha(), osmId: undefined })).toContain('mlat=');
+    });
+
+    it('tocar un pin abre la ficha, sin popup duplicado', () => {
       fixture.detectChanges();
       const original = window.matchMedia;
       window.matchMedia = vi
@@ -642,12 +632,11 @@ describe('ExplorarComponent', () => {
         .mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
       const capas = (component['markersLayer']?.getLayers() ?? []) as L.Marker[];
       expect(capas.length).toBeGreaterThan(0);
-      const cerrar = vi.spyOn(capas[0], 'closePopup');
 
       capas[0].fire('click');
 
       expect(component.lugarSeleccionado()).not.toBeNull();
-      expect(cerrar).toHaveBeenCalled();
+      expect(capas[0].getPopup()).toBeUndefined();
       window.matchMedia = original;
     });
     it('«Ver en mapa» pasa a la vista Mapa y, al pintarse, selecciona el sitio', async () => {
@@ -663,6 +652,8 @@ describe('ExplorarComponent', () => {
     });
 
     it('la ficha solo aparece en la vista Mapa y se cierra con el botón', () => {
+      // En móvil la ficha va ligada a la vista Mapa; en escritorio se ve siempre.
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
       component.lugarSeleccionado.set(lugarFicha());
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.ficha-sitio')).toBeNull();
@@ -677,9 +668,12 @@ describe('ExplorarComponent', () => {
       fixture.detectChanges();
       expect(component.lugarSeleccionado()).toBeNull();
       expect(fixture.nativeElement.querySelector('.ficha-sitio')).toBeNull();
+      vi.unstubAllGlobals();
     });
 
     it('Escape cierra la ficha, pero solo si se está en la vista Mapa', () => {
+      // En móvil la ficha va ligada a la vista Mapa; en escritorio se ve siempre.
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
       component.lugarSeleccionado.set(lugarFicha());
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -688,6 +682,7 @@ describe('ExplorarComponent', () => {
       component.cambiarVista('mapa');
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       expect(component.lugarSeleccionado()).toBeNull();
+      vi.unstubAllGlobals();
     });
 
     it('la ficha ofrece «Guardar» con la misma plantilla que la tarjeta', () => {

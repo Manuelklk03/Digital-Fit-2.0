@@ -393,6 +393,8 @@ export const diccionarioCa: DiccionarioTraduccion = {
     ocultarLista: 'Amaga la llista',
     verLista: 'Mostra la llista',
     cerrarFicha: 'Tancar la fitxa',
+    comoLlegar: 'Com arribar-hi',
+    verEnOsm: 'Veure en OpenStreetMap',
   },
   estadosExplorar: {
     buscando: 'Cercant llocs…',

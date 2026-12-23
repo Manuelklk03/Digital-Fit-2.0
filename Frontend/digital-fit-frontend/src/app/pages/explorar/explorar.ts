@@ -111,6 +111,7 @@ export interface LugarDeportivo {
   actividades?: CategoriaLugar[];
   tipoOrigen: 'PRIVADO' | 'PUBLICO' | 'OSM';
   direccion: string;
+  telefono?: string;
   latitud: number;
   longitud: number;
   precioMensual?: number;
@@ -383,16 +384,31 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /** Mismo punto de corte que el CSS (840 px). `matchMedia` no existe en algunos entornos de test. */
-  private esVistaMovil(): boolean {
+  protected esVistaMovil(): boolean {
     return (
       typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 840px)').matches
     );
   }
 
+  /** Indicaciones hasta el sitio en Google Maps: abre la app del móvil si está instalada. */
+  urlComoLlegar(lugar: LugarDeportivo): string {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`;
+  }
+
+  /** Página del elemento en OpenStreetMap; los sitios propios, sin referencia, abren el punto en el mapa. */
+  urlMapaOsm(lugar: LugarDeportivo): string {
+    const base = 'https://www.openstreetmap.org';
+    return lugar.osmTipo && lugar.osmId
+      ? `${base}/${lugar.osmTipo.toLowerCase()}/${lugar.osmId}`
+      : `${base}/?mlat=${lugar.latitud}&mlon=${lugar.longitud}#map=18/${lugar.latitud}/${lugar.longitud}`;
+  }
+
   /** Escape cierra la ficha del mapa desde cualquier punto de la página. */
   @HostListener('document:keydown.escape')
   protected cerrarFichaConEscape(): void {
-    if (this.vista() === 'mapa' && this.lugarSeleccionado()) this.cerrarFicha();
+    if (this.lugarSeleccionado() && (this.vista() === 'mapa' || !this.esVistaMovil())) {
+      this.cerrarFicha();
+    }
   }
 
   private programarRestauracionScroll(): void {
@@ -569,47 +585,10 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const marker = L.marker([lugar.latitud, lugar.longitud], { icon });
 
-      // El margen superior izquierdo evita que la barra y la lista flotantes tapen el popup.
-      marker.bindPopup(() => this.crearContenidoPopup(lugar), {
-        autoPanPaddingTopLeft: [20, 260],
-      });
-
-      marker.on('click', () => {
-        this.lugarSeleccionado.set(lugar);
-        // En móvil la ficha de abajo ya da esta información: el popup solo la repetiría.
-        if (this.esVistaMovil()) marker.closePopup();
-      });
+      marker.on('click', () => this.lugarSeleccionado.set(lugar));
 
       this.markersLayer?.addLayer(marker);
     });
-  }
-
-  crearContenidoPopup(lugar: LugarDeportivo): HTMLElement {
-    const contenido = document.createElement('div');
-    contenido.className = 'popup-contenido';
-
-    const nombre = document.createElement('strong');
-    nombre.textContent = lugar.nombre;
-    contenido.appendChild(nombre);
-
-    const direccion = document.createElement('p');
-    direccion.textContent = lugar.direccion;
-    contenido.appendChild(direccion);
-
-    const precio = document.createElement('p');
-    if (lugar.precioMensual === undefined) {
-      precio.className = 'popup-gratis';
-      precio.textContent = this.i18n.t().comun.precioNoIndicado;
-    } else if (lugar.precioMensual === 0) {
-      precio.className = 'popup-gratis';
-      precio.textContent = this.i18n.t().comun.gratis;
-    } else {
-      precio.className = 'popup-precio';
-      precio.textContent = `${lugar.precioMensual} ${this.i18n.t().comun.precioMensualUnidad}`;
-    }
-    contenido.appendChild(precio);
-
-    return contenido;
   }
 
   seleccionarLugar(lugar: LugarDeportivo): void {
@@ -752,6 +731,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             direccion: r.direccion,
             latitud: r.latitud,
             longitud: r.longitud,
+            telefono: r.telefono ?? undefined,
             precioMensual: r.precioMensual ?? undefined,
             equipamiento: r.equipamiento ?? undefined,
             horario: r.horario ?? undefined,

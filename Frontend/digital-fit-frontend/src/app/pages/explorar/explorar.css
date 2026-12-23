@@ -383,44 +383,6 @@
   }
 }
 
-/* Popups de Leaflet con los colores del tema */
-:host ::ng-deep .leaflet-popup-content-wrapper {
-  background-color: var(--df-surface);
-  color: var(--df-text);
-  border: 1px solid var(--df-border);
-  border-radius: 12px;
-  box-shadow: var(--df-shadow-lg);
-  font-family: var(--df-font-sans);
-}
-
-:host ::ng-deep .leaflet-popup-tip {
-  background-color: var(--df-surface);
-  border: 1px solid var(--df-border);
-}
-
-:host ::ng-deep .popup-contenido strong {
-  display: block;
-  font-size: 14px;
-  margin-bottom: 4px;
-  color: var(--df-text);
-}
-
-:host ::ng-deep .popup-contenido p {
-  margin: 0 0 6px;
-  font-size: 12px;
-  color: var(--df-text-muted);
-}
-
-:host ::ng-deep .popup-precio {
-  font-weight: 700;
-  color: var(--df-accent) !important;
-}
-
-:host ::ng-deep .popup-gratis {
-  font-weight: 600;
-  color: var(--df-primary) !important;
-}
-
 /* Selector Lista | Mapa: solo se muestra en móvil */
 .selector-vista {
   display: none;
@@ -467,9 +429,67 @@
   content: '✓ ';
 }
 
-/* Ficha del sitio tocado en el mapa: solo en móvil */
+/* Ficha del sitio elegido */
 .ficha-sitio {
-  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  padding: 20px 20px 24px;
+  background: var(--df-surface);
+  border-top: 1px solid var(--df-border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--df-shadow-lg);
+  animation: subirFicha 0.2s ease-out;
+}
+
+.ficha-cerrar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--df-text-muted);
+  font-size: 28px;
+  line-height: 1;
+  cursor: var(--df-cursor-accion, pointer);
+}
+
+.ficha-cerrar:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 2px;
+}
+
+.ficha-sitio .tarjeta-lugar-header {
+  padding-right: 36px;
+}
+
+.ficha-dato {
+  margin: 4px 0;
+  color: var(--df-text-muted);
+}
+
+.ficha-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+@media (min-width: 841px) {
+  .ficha-sitio {
+    left: auto;
+    right: 16px;
+    bottom: 32px;
+    width: 340px;
+    max-height: 70%;
+    overflow-y: auto;
+    border: 1px solid var(--df-border);
+    border-radius: 16px;
+  }
 }
 
 /* Adaptación responsive en móviles: una sola vista a la vez, Lista por defecto */
@@ -503,40 +523,6 @@
   .explorar-cuerpo.vista-lista .panel-mapa,
   .explorar-cuerpo.vista-mapa .panel-resultados {
     display: none;
-  }
-
-  .ficha-sitio {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1100;
-    padding: 20px 20px 24px;
-    background: var(--df-surface);
-    border-top: 1px solid var(--df-border);
-    border-radius: 16px 16px 0 0;
-    box-shadow: var(--df-shadow-lg);
-    animation: subirFicha 0.2s ease-out;
-  }
-
-  .ficha-cerrar {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    background: transparent;
-    color: var(--df-text-muted);
-    font-size: 28px;
-    line-height: 1;
-    cursor: var(--df-cursor-accion, pointer);
-  }
-
-  .ficha-cerrar:focus-visible {
-    outline: 2px solid var(--df-border-focus);
-    outline-offset: 2px;
   }
 }
 
