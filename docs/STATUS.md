@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (diagnóstico de OpenStreetMap, scroll suave y esqueletos; rama `feature/diagnostico-osm-y-scroll`):** el log de Overpass y Nominatim registra el tipo de error (en Render solo salía `null`); desplazamiento suave con Lenis (MIT, dependencia pedida por Manuel; el mapa conserva la rueda) y esqueletos en Mi espacio, Progreso y Perfil.
+> - Comprobaciones: 377 tests, lint sin errores, formato y build. Sin verificar: Lenis en navegador y móvil real.
+
 > **2026-12-23 (SonarQube, rendimiento y publicación; rama `fix/sonar-frontend`):** corregidos los errores y vulnerabilidades del backend (#152) y avisos de estilo, contraste y animación del frontend.
 > - Netlify sigue sin publicar. **Desde Render fallan Overpass y Nominatim** (ver `docs/deployment.md` 4.2): bloquea el mapa en producción.
 > - Quedan sin corregir avisos cosméticos: nombres de paquetes en mayúscula, `role="group"`, complejidad y logs.

@@ -109,7 +109,7 @@ public class GeocodificacionService {
             Thread.currentThread().interrupt();
             log.warn("Petición de geocodificación interrumpida para '{}': {}", LogSanitizer.sanitize(consulta), e.getMessage());
         } catch (Exception e) {
-            log.warn("Error consultando geocodificación en Nominatim para '{}': {}", LogSanitizer.sanitize(consulta), e.getMessage());
+            log.warn("Error consultando geocodificación en Nominatim para '{}': {}", LogSanitizer.sanitize(consulta), e.getClass().getSimpleName() + " " + e.getMessage());
         }
 
         return resultados;

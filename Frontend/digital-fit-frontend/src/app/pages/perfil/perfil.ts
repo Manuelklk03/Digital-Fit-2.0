@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Detalle } from '../../compartido/estado';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
+import { SkeletonComponent } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
 import { UsuarioSesion } from '../../models/entrenamiento';
@@ -16,7 +17,7 @@ const CLAVE_ESTATUA = 'digitalfit_estatua';
 
 @Component({
   selector: 'app-perfil',
-  imports: [HeaderComponent, Footer],
+  imports: [HeaderComponent, Footer, SkeletonComponent],
   templateUrl: './perfil.html',
   styleUrls: ['../vistas.css', './perfil.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

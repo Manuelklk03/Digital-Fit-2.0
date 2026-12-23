@@ -34,7 +34,10 @@
     <h2 id="resumen-progreso">{{ t.resumen }}</h2>
     @switch (estadisticas.estado()) {
       @case ('cargando') {
-        <p role="status">{{ t.cargando }}</p>
+        <div role="status">
+          <span class="sr-only">{{ t.cargando }}</span>
+          <div df-skeleton alto="92px"></div>
+        </div>
       }
       @case ('error') {
         <div role="alert">
