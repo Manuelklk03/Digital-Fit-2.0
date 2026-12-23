@@ -1,159 +1,152 @@
-.pagina-inicio {
-  min-height: 100vh;
-  background-color: var(--df-bg, #0d1117);
-  color: var(--df-text, #f0f6fc);
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/assets/entrada/fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+.portada {
+  background: var(--df-bg);
+  color: var(--df-text);
+  overflow-x: clip;
+}
+
+/* Fachada: la foto a todo el ancho y el texto sobre un velo oscuro, igual en los dos temas. */
+.hero-section {
   position: relative;
-  overflow-x: hidden;
+  display: grid;
+  min-height: min(82vh, 760px);
+  color-scheme: dark;
+  background: #0f0d0b;
 }
-
-/* Panel superior para usuario conectado */
-.panel-usuario-activo {
-  background-color: var(--df-surface, #161b22);
-  border: 1px solid var(--df-border, #30363d);
+.fachada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-
-.usuario-icono-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background-color: var(--df-surface-hover, #21262d);
-  border: 1px solid var(--df-border, #30363d);
+.hero-texto {
+  position: relative;
+  align-self: end;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 14px;
+  padding: 96px 16px 56px;
+  text-align: center;
+  color: #f3ead9;
+  background: linear-gradient(transparent, rgb(8 6 4 / 0.78) 35%, rgb(8 6 4 / 0.92));
 }
-
-/* Hero Typography */
-.hero-titulo {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800;
-  color: var(--df-text, #f0f6fc);
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  margin: 0 0 1rem;
+.rotulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e5c26c;
 }
-
+h1,
+h2 {
+  margin: 0;
+  font-family: 'Cinzel', var(--df-font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(2.2rem, 7vw, 4.4rem);
+  line-height: 1.1;
+}
 .hero-subtitulo {
-  max-width: 44rem;
-  margin: 0 auto 2.5rem;
-  font-size: clamp(1rem, 2vw, 1.15rem);
-  color: var(--df-text-muted, #8b949e);
+  max-width: 36rem;
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
   line-height: 1.6;
 }
-
-/* Tarjetas de demostración */
-.tarjeta-entreno-demo,
-.tarjeta-mapa-preview {
-  background-color: var(--df-surface, #161b22);
-  border: 1px solid var(--df-border, #30363d);
-  border-radius: 18px;
-}
-
-/* Cronómetro de descanso regresivo */
-.cronometro-digitos {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-
-.tnum {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Botones de control del asistente interactivo */
-.boton-control-descanso {
-  padding: 6px 14px;
-  font-size: 12px;
+.saludo {
+  margin: 0;
   font-weight: 600;
-  border-radius: 8px;
-  background-color: var(--df-surface-hover, #21262d);
-  border: 1px solid var(--df-border, #30363d);
-  color: var(--df-text, #f0f6fc);
-  cursor: pointer;
-  transition: all 0.15s ease;
 }
-
-.boton-control-descanso:hover {
-  background-color: var(--df-surface-active, #30363d);
-  border-color: var(--df-primary, #3b82f6);
-}
-
-.boton-incremento {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background-color: var(--df-surface-hover, #21262d);
-  border: 1px solid var(--df-border, #30363d);
-  color: var(--df-text, #f0f6fc);
-  font-weight: 700;
+.anim-hero-cta {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  gap: 12px;
+  margin-top: 8px;
 }
 
-.boton-incremento:hover {
-  background-color: var(--df-surface-active, #30363d);
-  border-color: var(--df-primary, #3b82f6);
+.estacion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(24px, 6vw, 72px);
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(48px, 8vw, 96px) 16px;
+  border-bottom: 3px double var(--df-border);
+}
+.estacion img {
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+}
+.invertida img {
+  order: 1;
+}
+.estacion h2,
+.cierre h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+}
+.estacion p,
+.cierre p {
+  margin: 14px 0 0;
+  line-height: 1.7;
+  color: var(--df-text-muted);
 }
 
-/* Elementos de la tarjeta de mapa */
-.radar-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--df-primary, #3b82f6);
-}
-
-.spot-categoria-icono {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background-color: var(--df-surface-hover, #21262d);
-  border: 1px solid var(--df-border, #30363d);
+.cierre {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding: clamp(48px, 8vw, 96px) 16px;
+  text-align: center;
+}
+.cierre .df-greca {
+  width: min(320px, 70%);
+  height: 12px;
+  margin-bottom: 28px;
+}
+.cierre a {
+  margin-top: 24px;
 }
 
-/* Tarjetas de capacidad del sistema */
-.tarjeta-capacidad {
-  padding: 24px;
+@media (max-width: 700px) {
+  .estacion {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+  .invertida img {
+    order: 0;
+  }
+  .estacion img {
+    max-height: 220px;
+  }
 }
 
-.capacidad-icono {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background-color: var(--df-surface-hover, #21262d);
-  border: 1px solid var(--df-border, #30363d);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
+/* Las secciones aparecen al bajar, sin JavaScript; donde no hay soporte se ven quietas. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .estacion,
+    .cierre {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
 }
-
-/* Animaciones de scroll con fallback */
-.anim-hero-badge,
-.anim-hero-title,
-.anim-hero-text,
-.anim-hero-cta,
-.anim-scroll-seccion,
-.anim-scroll-card {
-  will-change: transform, opacity;
-}
-
-/* Respeto a prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  .anim-hero-badge,
-  .anim-hero-title,
-  .anim-hero-text,
-  .anim-hero-cta,
-  .anim-scroll-seccion,
-  .anim-scroll-card {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-    animation: none !important;
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
   }
 }

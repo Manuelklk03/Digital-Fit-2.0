@@ -41,7 +41,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     inicio: {
       titulo: 'Digital-FIT · Workouts, places and training tracking',
       descripcion:
-        'Log sets, weights and rest times, find gyms, calisthenics parks and pools on the map, and follow your progress.',
+        'Keep your routines and sessions, find gyms, calisthenics parks and pools on the map and follow your progress.',
     },
     login: {
       titulo: 'Sign in · Digital-FIT',
@@ -75,47 +75,24 @@ export const diccionarioEn: DiccionarioTraduccion = {
     noEncontrado: 'Page not found',
   },
   inicio: {
-    badge: 'OPEN SOURCE PROJECT • VALENCIA & COMMUNITY',
-    heroTitulo: 'Organize your workouts and discover where to train',
-    heroSubtitulo:
-      'Live rest timer assistant, structured workout catalog, and search for gyms, calisthenics, and sports centers in Valencia with OpenStreetMap.',
-    ctaEmpezar: 'Start workout',
-    ctaExplorar: 'Explore facilities',
-    metricasRutinas: 'verified workout routines',
-    metricasInstalaciones: 'OpenStreetMap open data',
-    metricasEnVivo: 'interactive rest stopwatch',
-    metricasCodigoLibre: 'no ads or paywalls',
-    seccionAsistenteTitulo: 'Session Assistant',
-    seccionAsistenteDesc: 'Live control of sets, rest periods, and loads',
-    ejercicioActual: 'Flat bench press',
-    serie: 'Set',
-    peso: 'Weight (kg)',
-    reps: 'Reps',
-    completarSerie: 'Complete set',
-    descansoEnCurso: 'Rest in progress',
-    segundos: 'seconds',
-    seccionRadarTitulo: 'Sports Explorer',
-    seccionRadarDesc: 'Locate public and private sports spots on the map',
-    distanciaHaversine: 'real geodesic distance',
-    ctaVerMapa: 'Open interactive map',
-    seccionComunidadTitulo: 'Training Ecosystem',
-    seccionComunidadDesc:
-      'Three focused tools built for individual and community athletic training',
-    ctaUnirse: 'Create free account',
-    instalacionGimnasio: 'Fitness Gym',
-    instalacionCalistenia: 'Calisthenics',
-    instalacionPiscina: 'Swimming Pool',
-    instalacionPolideportivo: 'Sports Center',
-    tarjeta1Titulo: 'Live Assistant',
-    tarjeta1Desc: 'Tactile countdown timers and rep tracking without navigating away.',
-    tarjeta2Titulo: 'Sports Map',
-    tarjeta2Desc:
-      'OpenStreetMap integration via Overpass API and proximity sorted by Haversine formula.',
-    tarjeta3Titulo: 'Catalog & Community',
-    tarjeta3Desc: 'Categorized base workouts, personal routine creation, and community ratings.',
-    ctaFinalTitulo: 'Everything you need for your session, without friction',
-    ctaFinalDesc:
-      'Test the assistant right away or search nearby sports spots without creating an account.',
+    badge: 'Portfolio project · open source',
+    titulo: 'Train with order',
+    subtitulo: 'Keep your routines and sessions, and find where to train on the map.',
+    crear: 'Create account',
+    entrar: 'Sign in',
+    saludo: 'Hi',
+    miEspacio: 'Go to my space',
+    entrenosTitulo: 'Your workouts',
+    entrenosTexto:
+      'Base, personal and community routines. Log every session with its date, duration, place and notes.',
+    mapaTitulo: 'Where to train',
+    mapaTexto:
+      'Gyms, calisthenics areas, sports centres, pools and courts from OpenStreetMap data. Save the ones you like.',
+    progresoTitulo: 'Your progress',
+    progresoTexto:
+      'Minutes per session over the last 7, 30 or 90 days, the days you train and the routines you repeat most.',
+    finalTitulo: 'Start your logbook',
+    finalTexto: 'With an account your workouts and places are kept.',
   },
   comun: {
     cargando: 'Loading...',
@@ -258,7 +235,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
       },
       asistente: {
         titulo: 'Train with structure',
-        texto: 'Sets, reps and rest times at a glance.',
+        texto: 'Routines and logged sessions, with date and duration.',
       },
       mapa: {
         titulo: 'Where to train',

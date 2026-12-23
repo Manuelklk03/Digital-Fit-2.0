@@ -41,7 +41,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
     inicio: {
       titulo: 'Digital-FIT · Entraînements, lieux et suivi sportif',
       descripcion:
-        'Enregistrez séries, charges et repos, trouvez salles, parcs de callisthénie et piscines sur la carte, et suivez vos progrès.',
+        'Garde tes routines et tes séances, trouve des salles, des aires de calisthénie et des piscines sur la carte et suis ta progression.',
     },
     login: {
       titulo: 'Se connecter · Digital-FIT',
@@ -75,48 +75,24 @@ export const diccionarioFr: DiccionarioTraduccion = {
     noEncontrado: 'Page introuvable',
   },
   inicio: {
-    badge: 'PROJET OPEN SOURCE • VALENCE ET COMMUNAUTÉ',
-    heroTitulo: 'Organisez vos entraînements et trouvez où vous entraîner',
-    heroSubtitulo:
-      'Assistant de repos en direct, catalogue de routines structurées et recherche de salles, calisthénie et complexes sportifs à Valence avec OpenStreetMap.',
-    ctaEmpezar: 'Commencer l’entraînement',
-    ctaExplorar: 'Explorer les installations',
-    metricasRutinas: 'routines de base vérifiées',
-    metricasInstalaciones: 'données ouvertes OpenStreetMap',
-    metricasEnVivo: 'chronomètre de repos interactif',
-    metricasCodigoLibre: 'sans publicité ni abonnement',
-    seccionAsistenteTitulo: 'Assistant de séance',
-    seccionAsistenteDesc: 'Contrôle en direct des séries, temps de repos et charges',
-    ejercicioActual: 'Développé couché à plat',
-    serie: 'Série',
-    peso: 'Poids (kg)',
-    reps: 'Répétitions',
-    completarSerie: 'Valider la série',
-    descansoEnCurso: 'Repos en cours',
-    segundos: 'secondes',
-    seccionRadarTitulo: 'Explorateur sportif',
-    seccionRadarDesc: 'Localisez les installations publiques et privées sur la carte',
-    distanciaHaversine: 'distance géodésique réelle',
-    ctaVerMapa: 'Ouvrir la carte interactive',
-    seccionComunidadTitulo: 'Écosystème d’entraînement',
-    seccionComunidadDesc: 'Trois outils conçus pour l’entraînement individuel et collectif',
-    ctaUnirse: 'Créer un compte gratuit',
-    instalacionGimnasio: 'Salle de sport',
-    instalacionCalistenia: 'Calisthénie',
-    instalacionPiscina: 'Piscine',
-    instalacionPolideportivo: 'Centre Omnisports',
-    tarjeta1Titulo: 'Assistant en direct',
-    tarjeta1Desc:
-      'Contrôle tactile du décompte de repos et suivi des répétitions sans quitter l’écran.',
-    tarjeta2Titulo: 'Carte sportive',
-    tarjeta2Desc:
-      'Intégration OpenStreetMap via Overpass API et calcul de proximité par la formule de Haversine.',
-    tarjeta3Titulo: 'Catalogue et Communauté',
-    tarjeta3Desc:
-      'Routines de base catégorisées, création de séances personnelles et avis de la communauté.',
-    ctaFinalTitulo: 'Tout ce dont vous avez besoin pour votre séance, sans friction',
-    ctaFinalDesc:
-      'Testez l’assistant immédiatement ou explorez les installations proches sans obligation d’inscription.',
+    badge: 'Projet de portfolio · code ouvert',
+    titulo: 'Entraîne-toi avec méthode',
+    subtitulo: "Garde tes routines et tes séances, et trouve où t'entraîner sur la carte.",
+    crear: 'Créer un compte',
+    entrar: 'Se connecter',
+    saludo: 'Salut',
+    miEspacio: 'Aller à mon espace',
+    entrenosTitulo: 'Tes entraînements',
+    entrenosTexto:
+      'Routines de base, personnelles et de la communauté. Note chaque séance avec sa date, sa durée, son lieu et des remarques.',
+    mapaTitulo: "Où t'entraîner",
+    mapaTexto:
+      "Salles, aires de calisthénie, complexes sportifs, piscines et courts à partir des données OpenStreetMap. Garde ceux qui t'intéressent.",
+    progresoTitulo: 'Ta progression',
+    progresoTexto:
+      "Minutes par séance sur les 7, 30 ou 90 derniers jours, les jours où tu t'entraînes et les routines que tu répètes le plus.",
+    finalTitulo: 'Commence ton carnet',
+    finalTexto: 'Avec un compte, tes séances et tes lieux sont conservés.',
   },
   comun: {
     cargando: 'Chargement...',
@@ -259,7 +235,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
       },
       asistente: {
         titulo: 'Entraînez-vous avec méthode',
-        texto: 'Séries, répétitions et repos sous les yeux.',
+        texto: 'Routines et séances notées, avec date et durée.',
       },
       mapa: {
         titulo: 'Où s’entraîner',

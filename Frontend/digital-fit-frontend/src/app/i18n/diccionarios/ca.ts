@@ -41,7 +41,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
     inicio: {
       titulo: 'Digital-FIT · Entrenaments, llocs i seguiment esportiu',
       descripcion:
-        'Registra sèries, pesos i descansos, troba gimnasos, parcs de calistènia i piscines al mapa i segueix el teu progrés.',
+        'Guarda les teues rutines i sessions, troba gimnasos, parcs de calistènia i piscines al mapa i segueix el teu progrés.',
     },
     login: {
       titulo: 'Iniciar sessió · Digital-FIT',
@@ -75,48 +75,24 @@ export const diccionarioCa: DiccionarioTraduccion = {
     noEncontrado: 'Pàgina no trobada',
   },
   inicio: {
-    badge: 'PROJECTE OPEN SOURCE • VALÈNCIA I COMUNITAT',
-    heroTitulo: 'Organitza els teus entrenaments i troba on entrenar',
-    heroSubtitulo:
-      'Assistent de descans en directe, catàleg de rutines estructurades i cercador de gimnasos, cal·listènia i poliesportius a València amb OpenStreetMap.',
-    ctaEmpezar: 'Començar entrenament',
-    ctaExplorar: 'Explorar instal·lacions',
-    metricasRutinas: 'rutines base en catàleg',
-    metricasInstalaciones: 'dades obertes OpenStreetMap',
-    metricasEnVivo: 'cronòmetre de descans interactiu',
-    metricasCodigoLibre: 'sense publicitat ni quotes',
-    seccionAsistenteTitulo: 'Assistent de sessió',
-    seccionAsistenteDesc: 'Control en viu de sèries, descansos i càrregues',
-    ejercicioActual: 'Press de banca pla',
-    serie: 'Sèrie',
-    peso: 'Pes (kg)',
-    reps: 'Repeticions',
-    completarSerie: 'Completar sèrie',
-    descansoEnCurso: 'Descans en curs',
-    segundos: 'segons',
-    seccionRadarTitulo: 'Explorador esportiu',
-    seccionRadarDesc: 'Localitza instal·lacions públiques i privades al mapa',
-    distanciaHaversine: 'distància geodèsica real',
-    ctaVerMapa: 'Obrir mapa interactiu',
-    seccionComunidadTitulo: 'Ecosistema d’entrenament',
-    seccionComunidadDesc: 'Tres eines dissenyades per a l’entrenament individual i col·lectiu',
-    ctaUnirse: 'Crear compte gratuït',
-    instalacionGimnasio: 'Gimnàs',
-    instalacionCalistenia: 'Cal·listènia',
-    instalacionPiscina: 'Piscina',
-    instalacionPolideportivo: 'Poliesportiu',
-    tarjeta1Titulo: 'Assistent en viu',
-    tarjeta1Desc:
-      'Control tàctil de descansos regressius i registre de repeticions sense eixir de la pantalla.',
-    tarjeta2Titulo: 'Mapa esportiu',
-    tarjeta2Desc:
-      'Integració amb OpenStreetMap via Overpass API i càlcul de proximitat per fórmula Haversine.',
-    tarjeta3Titulo: 'Catàleg i Comunitat',
-    tarjeta3Desc:
-      'Entrenaments base categoritzats, creació de rutines pròpies i valoracions de la comunitat.',
-    ctaFinalTitulo: 'Tot el que necessites per a la teua sessió, sense fricció',
-    ctaFinalDesc:
-      'Prova l’assistent immediatament o cerca instal·lacions esportives properes sense necessitat de registre.',
+    badge: 'Projecte de portfolio · codi obert',
+    titulo: 'Entrena amb ordre',
+    subtitulo: 'Guarda les teues rutines i sessions, i troba on entrenar al mapa.',
+    crear: 'Crear compte',
+    entrar: 'Entrar',
+    saludo: 'Hola',
+    miEspacio: 'Anar al meu espai',
+    entrenosTitulo: 'Els teus entrenaments',
+    entrenosTexto:
+      'Rutines base, pròpies i de la comunitat. Anota cada sessió amb la data, la durada, el lloc i les notes.',
+    mapaTitulo: 'On entrenar',
+    mapaTexto:
+      "Gimnasos, zones de calistènia, poliesportius, piscines i pistes sobre dades d'OpenStreetMap. Guarda els que t'interessen.",
+    progresoTitulo: 'El teu progrés',
+    progresoTexto:
+      'Minuts per sessió dels últims 7, 30 o 90 dies, els dies que entrenes i les rutines que més repeteixes.',
+    finalTitulo: 'Comença el teu quadern',
+    finalTexto: 'Amb un compte es conserven els teus entrenaments i els teus llocs.',
   },
   comun: {
     cargando: 'Carregant...',
@@ -260,7 +236,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
       },
       asistente: {
         titulo: 'Entrena amb ordre',
-        texto: 'Sèries, repeticions i descansos a la vista.',
+        texto: 'Rutines i sessions anotades, amb la data i la durada.',
       },
       mapa: {
         titulo: 'On entrenar',
