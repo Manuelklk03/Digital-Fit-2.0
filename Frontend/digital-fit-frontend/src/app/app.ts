@@ -1,4 +1,11 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  afterNextRender,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import {
   NavigationCancel,
@@ -10,6 +17,7 @@ import {
 } from '@angular/router';
 import { filter, take } from 'rxjs';
 import { RecorridoComponent } from './compartido/recorrido/recorrido';
+import { activarCursorRaton } from './compartido/cursor-raton';
 import { SkeletonComponent } from './components/ui';
 import { I18nService } from './i18n/i18n.service';
 import { SeoService } from './services/seo';
@@ -36,6 +44,9 @@ export class App {
   constructor() {
     inject(SeoService); // empieza a aplicar título, descripción y robots por ruta
     inject(TemaService); // aplica el tema guardado (claro, oscuro o el del dispositivo)
+    const doc = inject(DOCUMENT);
+    const alDestruir = inject(DestroyRef);
+    afterNextRender(() => alDestruir.onDestroy(activarCursorRaton(doc))); // solo en el navegador
     inject(Router)
       .events.pipe(
         filter(

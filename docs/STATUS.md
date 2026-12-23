@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (cursores de la rueda y del clic derecho; rama `feature/cursor-rueda`):** con la rueda pulsada el desplazamiento lo hace la app (el del navegador pinta su propio icono) con cursores de dirección; con el clic derecho cambia el cursor mientras se mantiene. El menú que abre el navegador usa el cursor del sistema. Sobre enlaces, campos y el mapa la rueda pulsada sigue como antes.
+> - Comprobaciones: 375 tests, lint sin errores, build y recorrido en Chromium. Sin verificar: Firefox, Safari y ratón real.
+
 > **2026-12-23 (Explorar: filtros que encuentran sitios; rama `fix/explorar-filtros`, en automático a petición de Manuel aunque es lógica del mapa):** los filtros y el radio vuelven a consultar el servidor (antes filtraban los 80 más cercanos de cualquier tipo), la primera visita busca sola en el centro de València, el tope es por actividad y se omiten piscinas y pistas particulares sin nombre. No hace falta registrar sitios a mano: OpenStreetMap tiene datos para todos los filtros.
 > - Comprobaciones: 371 tests de frontend, 59 de backend (Exploración y Mis sitios), lint sin errores. Contra Overpass real desde Docker, a 5 y 20 km del centro de València, todos los filtros devuelven resultados (el mínimo, escalada: 9 y 17) en menos de 1 s. Sin verificar: otras ciudades, carga con varios usuarios y móvil real.
 
