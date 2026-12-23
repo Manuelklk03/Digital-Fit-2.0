@@ -60,7 +60,8 @@ export type TipoUbicacionHistorial =
   | 'LUGAR_PUBLICO_BASE'
   | 'MI_LUGAR_PUBLICO'
   | 'CENTRO_PRIVADO_BASE'
-  | 'MI_CENTRO_PRIVADO';
+  | 'MI_CENTRO_PRIVADO'
+  | 'MI_SITIO';
 
 export interface HistorialEntrenamiento {
   id: number;
@@ -81,6 +82,7 @@ export interface CrearHistorial {
   lugarPublicoUsuarioId: number | null;
   centroPrivadoBaseId: number | null;
   centroPrivadoUsuarioId: number | null;
+  misSitioId?: number | null;
   fecha: string;
   duracionEnMinutos: number;
   notas: string;

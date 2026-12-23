@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- El historial deja elegir un sitio de «Mis sitios» o buscar en el catálogo por nombre.
+
 - Se retiran las cuentas de prueba `admin1` y `usuario1`.
 - La cámara del acceso vuelve a seguir el ratón.
 

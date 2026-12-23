@@ -545,10 +545,9 @@ export interface DiccionarioEntrenamientos {
     sinUbicacion: string;
     grupoBase: string;
     grupoMios: string;
-    grupoLugaresBase: string;
-    grupoMisLugares: string;
-    grupoCentrosBase: string;
-    grupoMisCentros: string;
+    grupoMisSitios: string;
+    grupoCatalogo: string;
+    buscarLugar: string;
     guardarRegistro: string;
     errorEntrenamiento: string;
     errorFecha: string;

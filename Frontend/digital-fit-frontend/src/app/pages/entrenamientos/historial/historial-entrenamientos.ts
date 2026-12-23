@@ -31,9 +31,8 @@ import { HistorialEntrenamientosService } from '../../../services/entrenamientos
 import { EntrenamientosService } from '../../../services/entrenamientos/entrenamientos-service';
 import { MisEntrenamientosService } from '../../../services/entrenamientos/mis-entrenamientos-service';
 import { PrivadosService } from '../../../services/centros/privados-service';
-import { MisCentrosService } from '../../../services/centros/mis-centros-service';
 import { PublicosService } from '../../../services/publicos/publicos-service';
-import { MisLugaresService } from '../../../services/publicos/mis-lugares';
+import { MisSitiosService } from '../../../services/mis-sitios/mis-sitios-service';
 import {
   Aviso,
   ejecutarAccion,
@@ -52,10 +51,13 @@ interface OpcionUbicacion {
 interface Opciones {
   base: Entrenamiento[];
   mios: Entrenamiento[];
-  lugaresBase: OpcionUbicacion[];
-  misLugares: OpcionUbicacion[];
-  centrosBase: OpcionUbicacion[];
-  misCentros: OpcionUbicacion[];
+  sitios: OpcionLugar[];
+  catalogo: OpcionLugar[];
+}
+
+interface OpcionLugar {
+  clave: string;
+  nombre: string;
 }
 
 /** Clave del select a campo del cuerpo `CrearHistorial`. */
@@ -63,9 +65,8 @@ const CAMPO_POR_PREFIJO = {
   BASE: 'entrenamientoBaseId',
   MIS: 'entrenamientoUsuarioId',
   LPB: 'lugarPublicoBaseId',
-  LPU: 'lugarPublicoUsuarioId',
   CPB: 'centroPrivadoBaseId',
-  CPU: 'centroPrivadoUsuarioId',
+  SITIO: 'misSitioId',
 } as const;
 
 @Component({
@@ -96,9 +97,8 @@ export class HistorialEntrenamientosComponent implements OnInit {
   private readonly entrenamientosService = inject(EntrenamientosService);
   private readonly misEntrenamientosService = inject(MisEntrenamientosService);
   private readonly privadosService = inject(PrivadosService);
-  private readonly misCentrosService = inject(MisCentrosService);
   private readonly publicosService = inject(PublicosService);
-  private readonly misLugaresService = inject(MisLugaresService);
+  private readonly misSitiosService = inject(MisSitiosService);
 
   private busquedaAplicada = '';
   readonly listado = new ListadoPaginado<HistorialEntrenamiento>((page) =>
@@ -134,6 +134,7 @@ export class HistorialEntrenamientosComponent implements OnInit {
 
   entrenamientoSeleccionado = '';
   ubicacionSeleccionada = '';
+  filtroLugar = '';
   fecha = '';
   duracionEnMinutos = 30;
   notas = '';
@@ -180,15 +181,28 @@ export class HistorialEntrenamientosComponent implements OnInit {
     forkJoin({
       base: vacio(this.entrenamientosService.getEntrenamientos()),
       mios: vacio(this.misEntrenamientosService.getMisEntrenamientos()),
-      lugaresBase: vacio<OpcionUbicacion>(this.publicosService.getLugaresPublicos()),
-      misLugares: vacio<OpcionUbicacion>(this.misLugaresService.getMisLugares()),
-      centrosBase: vacio<OpcionUbicacion>(this.privadosService.getCentrosPrivados()),
-      misCentros: vacio<OpcionUbicacion>(this.misCentrosService.getMisCentros()),
-    }).subscribe((o) => {
+      lugares: vacio<OpcionUbicacion>(this.publicosService.getLugaresPublicos()),
+      centros: vacio<OpcionUbicacion>(this.privadosService.getCentrosPrivados()),
+      guardados: vacio(this.misSitiosService.todos()),
+    }).subscribe(({ base, mios, lugares, centros, guardados }) => {
+      const catalogo = [
+        ...lugares.map((l) => ({ clave: `LPB-${l.id}`, nombre: l.nombre })),
+        ...centros.map((c) => ({ clave: `CPB-${c.id}`, nombre: c.nombre })),
+      ].sort((x, y) => x.nombre.localeCompare(y.nombre));
+      const sitios = guardados.map((s) => ({ clave: `SITIO-${s.id}`, nombre: s.nombre }));
+      const o: Opciones = { base, mios, sitios, catalogo };
       this.errorOpciones.set(fallo);
       this.opciones.set(o);
       this.preseleccionar(o);
     });
+  }
+
+  /** Filtra por nombre sin perder el sitio ya elegido. */
+  filtrarLugares(lugares: OpcionLugar[]): OpcionLugar[] {
+    const texto = this.filtroLugar.trim().toLocaleLowerCase();
+    return lugares.filter(
+      (l) => l.clave === this.ubicacionSeleccionada || l.nombre.toLocaleLowerCase().includes(texto),
+    );
   }
 
   /** «Repetir» de Entrenar trae el nombre y el tipo de la rutina; el historial no guarda su id. */
@@ -227,6 +241,7 @@ export class HistorialEntrenamientosComponent implements OnInit {
       lugarPublicoUsuarioId: null,
       centroPrivadoBaseId: null,
       centroPrivadoUsuarioId: null,
+      misSitioId: null,
       fecha: `${this.fecha.replace('T', ' ')}:00`,
       duracionEnMinutos: duracion,
       notas: this.notas.trim(),

@@ -83,6 +83,14 @@
 
             <div class="campo">
               <label for="reg-ubicacion">{{ h.campoUbicacion }}</label>
+              <input
+                df-input
+                type="search"
+                name="filtroLugar"
+                [placeholder]="h.buscarLugar"
+                [attr.aria-label]="h.buscarLugar"
+                [(ngModel)]="filtroLugar"
+              />
               <select
                 df-input
                 id="reg-ubicacion"
@@ -90,24 +98,14 @@
                 [(ngModel)]="ubicacionSeleccionada"
               >
                 <option value="">{{ h.sinUbicacion }}</option>
-                <optgroup [label]="h.grupoLugaresBase">
-                  @for (l of o.lugaresBase; track l.id) {
-                    <option [value]="'LPB-' + l.id">{{ l.nombre }}</option>
+                <optgroup [label]="h.grupoMisSitios">
+                  @for (l of filtrarLugares(o.sitios); track l.clave) {
+                    <option [value]="l.clave">{{ l.nombre }}</option>
                   }
                 </optgroup>
-                <optgroup [label]="h.grupoMisLugares">
-                  @for (l of o.misLugares; track l.id) {
-                    <option [value]="'LPU-' + l.id">{{ l.nombre }}</option>
-                  }
-                </optgroup>
-                <optgroup [label]="h.grupoCentrosBase">
-                  @for (c of o.centrosBase; track c.id) {
-                    <option [value]="'CPB-' + c.id">{{ c.nombre }}</option>
-                  }
-                </optgroup>
-                <optgroup [label]="h.grupoMisCentros">
-                  @for (c of o.misCentros; track c.id) {
-                    <option [value]="'CPU-' + c.id">{{ c.nombre }}</option>
+                <optgroup [label]="h.grupoCatalogo">
+                  @for (l of filtrarLugares(o.catalogo); track l.clave) {
+                    <option [value]="l.clave">{{ l.nombre }}</option>
                   }
                 </optgroup>
               </select>
