@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (rediseño, bloque 6 parte 2: portada «como el templo»; rama `feature/portada-templo-2`):** fachada a toda pantalla, tres estaciones que aparecen al bajar (entrenos, mapa y progreso) y cierre para crear cuenta. Se retira la dependencia `gsap` (la aparición es CSS) y se corrigen textos que anunciaban cronómetro de descanso o series. Con esto termina el rediseño por pantallas.
+> - Comprobaciones: 369 tests, lint sin errores, build con 3 rutas prerenderizadas y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex. Sin verificar: aparición al bajar (las capturas usan movimiento reducido), móvil real, lector de pantalla y backend real.
+> - **Siguiente:** rendimiento y mejoras de la intro; para publicar, desplegar en Netlify y poner `ADMIN_INICIAL_*` en Render.
+
 > **2026-12-23 (rediseño, bloque 6 parte 1: registro «como el templo»; rama `feature/portada-templo`):** el registro usa la misma placa que el acceso y la portada pierde la demostración de cronómetro, series y lugares inventados, que anunciaba funciones inexistentes. Falta la portada nueva.
 > - Comprobaciones: 370 tests, lint sin errores y build. Capturas del registro a 1280 y 390 px con API simulada. Sin verificar: móvil real, lector de pantalla y backend real.
 
