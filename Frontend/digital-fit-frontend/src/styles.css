@@ -76,14 +76,14 @@ html {
     filter: brightness(0.55) saturate(0.8);
   }
   :root:not([data-tema='claro']) .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+    filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.85);
   }
 }
 :root[data-tema='oscuro'] :is(.vista-portada-img:not(.recorte), .hoy-portada-img) {
   filter: brightness(0.55) saturate(0.8);
 }
 :root[data-tema='oscuro'] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.85);
 }
 
 :root {
