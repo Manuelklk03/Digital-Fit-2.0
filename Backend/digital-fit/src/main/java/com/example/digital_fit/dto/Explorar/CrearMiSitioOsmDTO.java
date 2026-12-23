@@ -31,20 +31,26 @@ public class CrearMiSitioOsmDTO {
     @Positive(message = "El identificador del aviso debe ser positivo")
     private Long avisoId;
 
+    @Positive(message = "El identificador del centro debe ser positivo")
+    private Long centroId;
+
+    @Positive(message = "El identificador del lugar debe ser positivo")
+    private Long lugarId;
+
     @NotNull(message = "El estado personal es obligatorio")
     private EstadoMiSitio estado;
 
     @Size(max = 1000, message = "La nota privada no puede superar los 1000 caracteres")
     private String notaPrivada;
 
-    @AssertTrue(message = "Debes indicar una referencia OSM (osmTipo y osmId) o un avisoId, pero no ambos")
+    @AssertTrue(message = "Indica una sola referencia: OSM (osmTipo y osmId), avisoId, centroId o lugarId")
     public boolean isReferenciaValida() {
         boolean tieneOsm = osmTipo != null && osmId != null;
-        boolean tieneOsmParcial = (osmTipo != null) != (osmId != null);
-        boolean tieneAviso = avisoId != null;
-        if (tieneOsmParcial) {
+        if ((osmTipo != null) != (osmId != null)) {
             return false;
         }
-        return tieneOsm ^ tieneAviso;
+        return java.util.stream.Stream.of(tieneOsm, avisoId != null, centroId != null, lugarId != null)
+                .filter(Boolean::booleanValue)
+                .count() == 1;
     }
 }

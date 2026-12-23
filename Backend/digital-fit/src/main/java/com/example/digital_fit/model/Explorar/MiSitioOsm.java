@@ -69,6 +69,13 @@ public class MiSitioOsm {
     @JoinColumn(name = "aviso_sitio_id")
     private AvisoSitio avisoSitio;
 
+    /** Centro o lugar del catálogo propio; solo una de las referencias está presente. */
+    @Column(name = "centro_base_id")
+    private Long centroBaseId;
+
+    @Column(name = "lugar_base_id")
+    private Long lugarBaseId;
+
     @Builder.Default
     @Column(name = "referencia_obsoleta", nullable = false)
     private boolean referenciaObsoleta = false;
