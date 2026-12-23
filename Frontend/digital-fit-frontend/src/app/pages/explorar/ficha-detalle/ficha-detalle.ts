@@ -13,8 +13,6 @@ export interface DatosFicha {
   precioMensual?: number;
   equipamiento?: string;
   deportes?: string[];
-  osmTipo?: string;
-  osmId?: number;
 }
 
 type EstadoRuta = 'ninguna' | 'calculando' | 'lista' | 'sinUbicacion' | 'sinRuta';
@@ -53,15 +51,6 @@ export class FichaDetalleComponent {
   urlGoogle(): string {
     const { latitud, longitud } = this.sitio();
     return `https://www.google.com/maps/dir/?api=1&destination=${latitud},${longitud}`;
-  }
-
-  /** Página del elemento en OpenStreetMap; los sitios propios, sin referencia, abren el punto en el mapa. */
-  urlOsm(): string {
-    const { osmTipo, osmId, latitud, longitud } = this.sitio();
-    const base = 'https://www.openstreetmap.org';
-    return osmTipo && osmId
-      ? `${base}/${osmTipo.toLowerCase()}/${osmId}`
-      : `${base}/?mlat=${latitud}&mlon=${longitud}#map=18/${latitud}/${longitud}`;
   }
 
   comoLlegar(modo: ModoRuta): void {

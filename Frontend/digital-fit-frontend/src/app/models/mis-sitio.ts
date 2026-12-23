@@ -15,12 +15,14 @@ export type EstadoAvisoSitio =
 /** `MiSitioOsmDTO` de `/api/mis-sitios`. */
 export interface MiSitio {
   id: number;
-  tipoReferencia: 'OSM' | 'AVISO_SIN_VERIFICAR';
+  tipoReferencia: 'OSM' | 'CATALOGO' | 'AVISO_SIN_VERIFICAR';
   verificado: boolean;
   marca: string | null;
   osmTipo: TipoElementoOsm | null;
   osmId: number | null;
   avisoId: number | null;
+  centroId?: number | null;
+  lugarId?: number | null;
   estadoAviso: EstadoAvisoSitio | null;
   estado: EstadoMiSitio;
   notaPrivada: string | null;
@@ -51,8 +53,16 @@ export interface GuardarAviso {
   notaPrivada?: string | null;
 }
 
-/** El servidor exige una referencia OSM o un aviso, nunca las dos. */
-export type CrearMiSitio = GuardarSitioOsm | GuardarAviso;
+/** Cuerpo de `POST /api/mis-sitios` para un centro o lugar del catálogo propio. */
+export interface GuardarDelCatalogo {
+  centroId?: number;
+  lugarId?: number;
+  estado: EstadoMiSitio;
+  notaPrivada?: string | null;
+}
+
+/** El servidor exige una sola referencia. */
+export type CrearMiSitio = GuardarSitioOsm | GuardarAviso | GuardarDelCatalogo;
 
 /** Cuerpo de `PUT /api/mis-sitios/{id}`. Si se omite `notaPrivada`, el servidor la borra. */
 export interface ActualizarMiSitio {

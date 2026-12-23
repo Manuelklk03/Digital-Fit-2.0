@@ -33,8 +33,6 @@ describe('FichaDetalleComponent', () => {
       precioMensual: 0,
       horario: '24 h',
       equipamiento: 'barras',
-      osmTipo: 'WAY',
-      osmId: 123,
     });
     http = TestBed.inject(HttpTestingController);
     trazados = [];
@@ -53,7 +51,6 @@ describe('FichaDetalleComponent', () => {
     expect(texto()).toContain('Teléfono');
     expect(texto()).toContain('No indicado');
     expect(texto()).toContain('Gratis');
-    expect(ficha.urlOsm()).toBe('https://www.openstreetmap.org/way/123');
     expect(ficha.urlGoogle()).toContain('destination=39.5,-0.4');
   });
 

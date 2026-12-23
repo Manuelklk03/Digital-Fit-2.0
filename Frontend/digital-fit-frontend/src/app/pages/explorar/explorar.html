@@ -362,13 +362,13 @@
               }
             </div>
             <h3 class="tarjeta-lugar-titulo">{{ sitio.nombre }}</h3>
-            @for (actual of [sitio]; track claveLugar(actual)) {
-              <app-ficha-detalle [sitio]="actual" (trazado)="dibujarRuta($event)" />
-            }
             <ng-container
               [ngTemplateOutlet]="accionGuardar"
               [ngTemplateOutletContext]="{ $implicit: sitio }"
             />
+            @for (actual of [sitio]; track claveLugar(actual)) {
+              <app-ficha-detalle [sitio]="actual" (trazado)="dibujarRuta($event)" />
+            }
           </aside>
         }
       }
