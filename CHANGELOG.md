@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Cursores propios para cada acción en ordenador y favicon con la columna de la marca.
 - La entrada al templo descarga unos 800 kB menos.
 - Portada nueva con la fachada del templo y tres apartados de lo que hace la aplicación; se retira la dependencia GSAP.
 - Registro con el mismo diseño que el acceso; la portada deja de mostrar un asistente y lugares de ejemplo que no existían.
