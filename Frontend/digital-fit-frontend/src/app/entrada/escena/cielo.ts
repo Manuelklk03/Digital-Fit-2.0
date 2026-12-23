@@ -250,7 +250,7 @@ async function aplicarHdri(
     const hor = media(0.47, 0.52);
     const sue = media(0.3, 0.45);
     const hp = new Uint16Array(px.length);
-    for (let i = 0; i < px.length; i++) hp[i] = THREE.DataUtils.toHalfFloat(px[i]);
+    for (let i = 0; i < px.length; i++) hp[i] = THREE.DataUtils.toHalfFloat(Math.min(px[i], 65504)); // el sol satura el medio flotante
     const tex = new THREE.DataTexture(hp, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.colorSpace = THREE.LinearSRGBColorSpace;
