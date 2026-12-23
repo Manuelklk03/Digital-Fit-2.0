@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (rendimiento de la intro; rama `feature/intro-rendimiento`):** el cielo HDR pasa de 1,55 MB a 0,74 MB (las filas bajo el horizonte, tapadas por el suelo y las montañas, quedan en su color medio) y desaparece el aviso de consola «Value out of range». Las sombras y las texturas ya estaban optimizadas y no se tocan.
+> - Medido con GL por software a 1280x720: recursos de la intro cargados al primer fotograma de 1760 kB a 858 kB (la cifra depende del momento de la medida); 347-352 llamadas y 819.000 triángulos por fotograma, sin cambios. Capturas antes y después sin diferencias visibles en cielo ni acceso. 369 tests y formato correctos.
+> - Sin verificar: fotogramas por segundo en una GPU o un móvil reales.
+
 > **2026-12-23 (rediseño, bloque 6 parte 2: portada «como el templo»; rama `feature/portada-templo-2`):** fachada a toda pantalla, tres estaciones que aparecen al bajar (entrenos, mapa y progreso) y cierre para crear cuenta. Se retira la dependencia `gsap` (la aparición es CSS) y se corrigen textos que anunciaban cronómetro de descanso o series. Con esto termina el rediseño por pantallas.
 > - Comprobaciones: 369 tests, lint sin errores, build con 3 rutas prerenderizadas y capturas a 1280 y 390 px con API simulada. Sin revisión de Codex. Sin verificar: aparición al bajar (las capturas usan movimiento reducido), móvil real, lector de pantalla y backend real.
 > - **Siguiente:** rendimiento y mejoras de la intro; para publicar, desplegar en Netlify y poner `ADMIN_INICIAL_*` en Render.
