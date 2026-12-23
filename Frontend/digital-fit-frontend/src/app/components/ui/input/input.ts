@@ -35,7 +35,7 @@ export type InputSize = 'sm' | 'md' | 'lg';
 
       :host(:disabled) {
         opacity: 0.5;
-        cursor: not-allowed;
+        cursor: var(--df-cursor-bloqueado, not-allowed);
         background-color: var(--df-surface-hover);
       }
 

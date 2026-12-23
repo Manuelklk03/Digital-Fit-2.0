@@ -110,7 +110,7 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .idiomas button:hover {
@@ -150,7 +150,7 @@
   height: 44px;
   padding: 0;
   color: #e5c26c;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .boton-sonido[aria-pressed='false'] {
@@ -369,7 +369,7 @@
   border: 0;
   border-radius: 4px;
   color: #bd9544;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .campo-ojo:hover {
@@ -405,7 +405,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   box-shadow: 0 6px 18px rgb(220 174 96 / 0.25);
   transition:
     background-color 0.15s ease,
@@ -421,7 +421,7 @@
 }
 
 .boton-entrar:disabled {
-  cursor: progress;
+  cursor: var(--df-cursor-progreso, progress);
   opacity: 0.8;
 }
 
@@ -467,7 +467,7 @@
   border-radius: 4px;
   color: #e5c26c;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   transition: background-color 0.15s ease;
 }
 
@@ -477,7 +477,7 @@
 
 .boton-demo:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: var(--df-cursor-bloqueado, not-allowed);
 }
 
 .demo-rol {
@@ -527,7 +527,7 @@
   font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .repetir-entrada:hover {

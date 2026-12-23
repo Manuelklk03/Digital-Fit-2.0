@@ -12,7 +12,7 @@
   background: transparent;
   color: var(--df-text-muted);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .chip-estado.activo {

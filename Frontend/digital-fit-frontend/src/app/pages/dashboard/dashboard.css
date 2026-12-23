@@ -119,7 +119,7 @@
   border-radius: var(--df-radius-lg);
   background-color: var(--df-surface);
   color: var(--df-text);
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 /* Portada: la foto a todo el ancho y el texto apoyado en un velo oscuro. */
@@ -207,7 +207,7 @@
   justify-content: space-between;
   gap: var(--df-space-sm);
   min-height: 44px;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   list-style: none;
 }
 

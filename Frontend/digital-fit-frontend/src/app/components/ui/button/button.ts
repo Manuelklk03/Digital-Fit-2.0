@@ -21,7 +21,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
         font-weight: 600;
         border-radius: 10px;
         transition: all 0.15s ease;
-        cursor: pointer;
+        cursor: var(--df-cursor-accion, pointer);
         text-decoration: none;
         white-space: nowrap;
         user-select: none;
@@ -34,7 +34,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
       :host(:disabled),
       :host([aria-disabled='true']) {
         opacity: 0.5;
-        cursor: not-allowed;
+        cursor: var(--df-cursor-bloqueado, not-allowed);
         pointer-events: none;
       }
 
