@@ -1,9 +1,11 @@
+import { FormsModule } from '@angular/forms';
+import { Observable, tap } from 'rxjs';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Detalle } from '../../compartido/estado';
+import { Aviso, Detalle, ejecutarAccion } from '../../compartido/estado';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
-import { SkeletonComponent } from '../../components/ui';
+import { AlertComponent, InputDirective, SkeletonComponent } from '../../components/ui';
 import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
 import { UsuarioSesion } from '../../models/entrenamiento';
@@ -15,9 +17,18 @@ import { PREFERENCIAS_TEMA, PreferenciaTema, TemaService } from '../../services/
 
 const CLAVE_ESTATUA = 'digitalfit_estatua';
 
+const ESTATUAS = ['estatua-cuerpo', 'estatua-mujer', 'estatua-halterofilo', 'atleta-lanzador'];
+
 @Component({
   selector: 'app-perfil',
-  imports: [HeaderComponent, Footer, SkeletonComponent],
+  imports: [
+    FormsModule,
+    HeaderComponent,
+    Footer,
+    SkeletonComponent,
+    AlertComponent,
+    InputDirective,
+  ],
   templateUrl: './perfil.html',
   styleUrls: ['../vistas.css', './perfil.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +46,22 @@ export class PerfilComponent implements OnInit {
     this.estadisticasService.getEstadisticas(),
   );
   readonly estatua = signal(leerEstatua());
-  readonly cuenta = new Detalle<UsuarioSesion>(() => this.auth.me());
+  readonly cuenta = new Detalle<UsuarioSesion>(() =>
+    this.auth.me().pipe(
+      tap((u) => {
+        this.nombreVisible = u.nombreVisible ?? '';
+        if (u.avatar && ESTATUAS.includes(u.avatar)) this.estatua.set(u.avatar);
+      }),
+    ),
+  );
+  readonly estatuas = ESTATUAS;
+  readonly aviso = new Aviso();
+  readonly ocupado = signal(false);
+
+  nombreVisible = '';
+  claveActual = '';
+  claveNueva = '';
+  claveBorrado = '';
 
   ngOnInit(): void {
     this.cuenta.cargar();
@@ -49,6 +75,64 @@ export class PerfilComponent implements OnInit {
     } catch {
       // Sin almacenamiento, la elección dura lo que la página.
     }
+  }
+
+  nombreEstatua(estatua: string): string {
+    const t = this.i18n.t().vistas.perfil;
+    const nombres: Record<string, string> = {
+      'estatua-cuerpo': t.estatuaEl,
+      'estatua-mujer': t.estatuaElla,
+      'estatua-halterofilo': t.estatuaFuerza,
+      'atleta-lanzador': t.estatuaJabalina,
+    };
+    return nombres[estatua];
+  }
+
+  guardarPerfil(): void {
+    const t = this.i18n.t().vistas.perfil;
+    this.enviar(
+      this.auth.actualizarPerfil({
+        nombreVisible: this.nombreVisible.trim(),
+        avatar: this.estatua(),
+      }),
+      t.perfilGuardado,
+      () => this.cuenta.cargar(),
+    );
+  }
+
+  cambiarClave(): void {
+    const t = this.i18n.t().vistas.perfil;
+    if (this.claveNueva.length < 6 || !this.claveActual) {
+      this.aviso.mostrar(t.claveCorta, 'error');
+      return;
+    }
+    this.enviar(
+      this.auth.cambiarPassword(this.claveActual, this.claveNueva),
+      t.claveCambiada,
+      () => {
+        this.claveActual = '';
+        this.claveNueva = '';
+      },
+    );
+  }
+
+  borrarCuenta(): void {
+    const t = this.i18n.t().vistas.perfil;
+    if (!this.claveBorrado || !confirm(t.confirmarBorrado)) return;
+    this.enviar(this.auth.borrarCuenta(this.claveBorrado), t.cuentaBorrada, () => {
+      void this.router.navigate(['/inicio']);
+    });
+  }
+
+  private enviar(peticion: Observable<unknown>, exito: string, alExito: () => void): void {
+    this.ocupado.set(true);
+    ejecutarAccion(peticion, {
+      aviso: this.aviso,
+      exito,
+      error: this.i18n.t().vistas.perfil.errorGuardar,
+      alTerminar: () => this.ocupado.set(false),
+      alExito,
+    });
   }
 
   cambiarIdioma(idioma: Idioma): void {
@@ -71,9 +155,8 @@ export class PerfilComponent implements OnInit {
 
 function leerEstatua(): string {
   try {
-    return localStorage.getItem(CLAVE_ESTATUA) === 'estatua-mujer'
-      ? 'estatua-mujer'
-      : 'estatua-cuerpo';
+    const guardada = localStorage.getItem(CLAVE_ESTATUA);
+    return guardada && ESTATUAS.includes(guardada) ? guardada : 'estatua-cuerpo';
   } catch {
     return 'estatua-cuerpo';
   }

@@ -353,7 +353,7 @@ public class ValoracionService {
         dto.setContenidoNombre(obtenerNombreContenido(valoracion.getTipoDeValoracion(), valoracion.getIdRelacionado()));
 
         dto.setUsuarioId(valoracion.getUsuario().getId());
-        dto.setUsername(valoracion.getUsuario().getUsername());
+        dto.setUsername(valoracion.getUsuario().getNombrePublico());
 
         dto.setFecha(valoracion.getFecha());
         return dto;

@@ -38,4 +38,15 @@ public class Usuario {
 
     @Enumerated(EnumType.STRING)
     private Rol rol;
+
+    @Column(name = "nombre_visible", length = 40)
+    private String nombreVisible;
+
+    @Column(length = 30)
+    private String avatar;
+
+    /** Lo que ven los demás usuarios. */
+    public String getNombrePublico() {
+        return nombreVisible != null ? nombreVisible : username;
+    }
 }

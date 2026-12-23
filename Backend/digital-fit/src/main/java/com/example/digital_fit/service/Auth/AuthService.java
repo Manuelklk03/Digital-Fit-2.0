@@ -39,6 +39,10 @@ public class AuthService {
             throw new UsernameYaExiste("Nombre de usuario ya existe");
         }
 
+        if (usuarioRepository.existsByNombreVisibleIgnoreCase(usuarioDTO.getUsername())) {
+            throw new UsernameYaExiste("Nombre de usuario ya existe");
+        }
+
         if (usuarioRepository.findByEmail(usuarioDTO.getEmail()).isPresent()) {
             throw new EmailYaExisteException("Email ya existe");
         }
@@ -84,6 +88,7 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encuentra el usuario"));
 
-        return new UsuarioSesionDTO(usuario.getUsername(), usuario.getEmail(), usuario.getRol());
+        return new UsuarioSesionDTO(usuario.getUsername(), usuario.getEmail(), usuario.getRol(),
+                usuario.getNombreVisible(), usuario.getAvatar());
     }
 }

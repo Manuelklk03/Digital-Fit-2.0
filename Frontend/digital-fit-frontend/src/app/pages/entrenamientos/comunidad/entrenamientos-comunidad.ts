@@ -11,6 +11,7 @@ import { Footer } from '../../../components/footer/footer';
 import { AlertComponent, BadgeComponent, ButtonComponent } from '../../../components/ui';
 import { I18nService } from '../../../i18n/i18n.service';
 import {
+  nombrePublico,
   EntrenamientoComunidad,
   EntrenamientoForm,
   fechaLegible,
@@ -79,7 +80,8 @@ export class EntrenamientosComunidadComponent implements OnInit {
   }
 
   esMio(entrenamiento: EntrenamientoComunidad): boolean {
-    return this.usuario()?.username === entrenamiento.usuario;
+    const u = this.usuario();
+    return !!u && nombrePublico(u) === entrenamiento.usuario;
   }
 
   fecha(entrenamiento: EntrenamientoComunidad): string {

@@ -14,7 +14,7 @@ import { ButtonComponent, SkeletonComponent } from '../../components/ui';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
 import { I18nService } from '../../i18n/i18n.service';
-import { HistorialEntrenamiento } from '../../models/entrenamiento';
+import { nombrePublico, HistorialEntrenamiento } from '../../models/entrenamiento';
 import { EstadoMiSitio, MiSitio } from '../../models/mis-sitio';
 import { PaginaResponse } from '../../models/pagina-response';
 import { EstadisticaUsuario } from '../../models/progreso';
@@ -49,7 +49,10 @@ export class DashboardComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly usuario = toSignal(this.auth.usuario$, { initialValue: null });
   readonly usuarioDisponible = computed(() => this.usuario()?.rol === 'USER');
-  readonly nombre = computed(() => this.usuario()?.username ?? '');
+  readonly nombre = computed(() => {
+    const u = this.usuario();
+    return u ? nombrePublico(u) : '';
+  });
 
   readonly estadisticas = new Detalle<EstadisticaUsuario>(() =>
     this.estadisticasService.getEstadisticas(),

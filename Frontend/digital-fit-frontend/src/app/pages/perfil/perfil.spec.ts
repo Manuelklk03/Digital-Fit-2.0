@@ -175,4 +175,71 @@ describe('PerfilComponent', () => {
     http.match('/api/estadisticas');
     http.verify();
   });
+
+  describe('mi cuenta', () => {
+    function abrir() {
+      const fixture = TestBed.createComponent(PerfilComponent);
+      const http = TestBed.inject(HttpTestingController);
+      const perfil = fixture.componentInstance;
+      const sesion = {
+        username: 'ana',
+        email: 'ana@example.test',
+        rol: 'USER',
+        nombreVisible: 'Atleta',
+        avatar: 'atleta-lanzador',
+      };
+      fixture.detectChanges();
+      for (const peticion of http.match('/api/auth/me')) peticion.flush(sesion);
+      http.match('/api/estadisticas');
+      return { fixture, http, perfil, sesion };
+    }
+
+    it('carga el nombre visible y la estatua, y los guarda', () => {
+      const { http, perfil, sesion } = abrir();
+      expect(perfil.nombreVisible).toBe('Atleta');
+      expect(perfil.estatua()).toBe('atleta-lanzador');
+      expect(perfil.estatuas.map((e) => perfil.nombreEstatua(e))).toHaveLength(4);
+
+      perfil.nombreVisible = ' Nueva ';
+      perfil.guardarPerfil();
+      const put = http.expectOne('/api/cuenta/perfil');
+      expect(put.request.body).toEqual({ nombreVisible: 'Nueva', avatar: 'atleta-lanzador' });
+      put.flush(null);
+      for (const peticion of http.match('/api/auth/me')) peticion.flush(sesion);
+      expect(perfil.aviso.actual()?.tipo).toBe('exito');
+    });
+
+    it('cambia la contraseña solo si la nueva es válida', () => {
+      const { http, perfil } = abrir();
+      perfil.claveActual = 'actual1';
+      perfil.claveNueva = '123';
+      perfil.cambiarClave();
+      expect(perfil.aviso.actual()?.tipo).toBe('error');
+      http.expectNone('/api/cuenta/password');
+
+      perfil.claveNueva = 'nueva123';
+      perfil.cambiarClave();
+      http.expectOne('/api/cuenta/password').flush(null);
+      expect(perfil.claveActual).toBe('');
+      expect(perfil.claveNueva).toBe('');
+    });
+
+    it('borra la cuenta solo tras confirmar', () => {
+      const { http, perfil } = abrir();
+      const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      perfil.claveBorrado = 'actual1';
+
+      vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+      perfil.borrarCuenta();
+      http.expectNone('/api/cuenta');
+
+      vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+      perfil.borrarCuenta();
+      const borrado = http.expectOne('/api/cuenta');
+      expect(borrado.request.method).toBe('DELETE');
+      expect(borrado.request.body).toEqual({ password: 'actual1' });
+      borrado.flush(null);
+      expect(navegar).toHaveBeenCalledWith(['/inicio']);
+    });
+  });
 });

@@ -49,7 +49,7 @@
 }
 
 .perfil-datos dd {
-  margin: 0;
+  margin: 0 0 var(--df-space-sm);
   overflow-wrap: anywhere;
 }
 
@@ -90,4 +90,26 @@
   font-family: var(--df-font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.perfil-datos dt {
+  color: var(--df-text-muted);
+  font-size: 0.875rem;
+}
+
+.perfil-form {
+  display: grid;
+  justify-items: start;
+  gap: var(--df-space-sm);
+  max-width: 24rem;
+  margin-top: var(--df-space-md);
+}
+
+.perfil-form input {
+  width: 100%;
+}
+
+.perfil-borrado {
+  border-top: 1px solid var(--df-border);
+  padding-top: var(--df-space-md);
 }

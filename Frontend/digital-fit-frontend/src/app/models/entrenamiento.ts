@@ -100,7 +100,13 @@ export interface UsuarioSesion {
   username: string;
   email: string;
   rol: 'USER' | 'ADMIN';
+  nombreVisible?: string | null;
+  avatar?: string | null;
 }
+
+/** Lo que ven los demás: el nombre visible si lo hay. */
+export const nombrePublico = (u: { username: string; nombreVisible?: string | null }): string =>
+  u.nombreVisible || u.username;
 
 /** Fecha `yyyy-MM-dd HH:mm:ss` del backend a texto legible en el idioma activo. */
 export function fechaLegible(fecha: string | null | undefined, idioma: string): string {
