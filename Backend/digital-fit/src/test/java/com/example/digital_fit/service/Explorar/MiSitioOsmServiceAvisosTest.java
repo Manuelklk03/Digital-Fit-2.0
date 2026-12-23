@@ -58,7 +58,7 @@ class MiSitioOsmServiceAvisosTest {
     @BeforeEach
     void setUp() {
         servicio = new MiSitioOsmService(miSitioOsmRepository, avisoSitioRepository, usuarioRepository,
-                exploracionOsmService, new RateLimiterAccionUsuarioService(), 10, 60);
+                exploracionOsmService, new RateLimiterAccionUsuarioService(), null, null, 10, 60);
         usuario = Usuario.builder().id(1L).username("usuarioA").email("a@test.com").password("h").rol(Rol.USER).build();
         aviso = AvisoSitio.builder()
                 .id(15L).autor(usuario).nombre("Barras Parque Norte").actividad("CALISTENIA")

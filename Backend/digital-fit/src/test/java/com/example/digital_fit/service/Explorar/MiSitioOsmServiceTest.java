@@ -304,6 +304,8 @@ class MiSitioOsmServiceTest {
                 usuarioRepository,
                 exploracionOsmService,
                 limiter,
+                null,
+                null,
                 2,
                 60);
 
@@ -333,6 +335,27 @@ class MiSitioOsmServiceTest {
     }
 
     @Test
+    void guardarDelCatalogoCopiaLosDatosDelCentroSinConsultarOsm() {
+        var centros = org.mockito.Mockito.mock(com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository.class);
+        var centro = org.mockito.Mockito.mock(com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase.class);
+        when(centro.getNombre()).thenReturn("Gimnasio Centro");
+        when(centro.getLatitud()).thenReturn(39.47);
+        when(centro.getLongitud()).thenReturn(-0.37);
+        when(centros.findById(3L)).thenReturn(Optional.of(centro));
+        when(usuarioRepository.findByUsername("usuarioA")).thenReturn(Optional.of(usuarioA));
+        when(miSitioOsmRepository.saveAndFlush(any(MiSitioOsm.class))).thenAnswer(inv -> inv.getArgument(0));
+        MiSitioOsmService servicio = new MiSitioOsmService(miSitioOsmRepository, null, usuarioRepository,
+                exploracionOsmService, new RateLimiterAccionUsuarioService(), centros, null, 10, 60);
+
+        var guardado = servicio.guardar(
+                CrearMiSitioOsmDTO.builder().centroId(3L).estado(EstadoMiSitio.FAVORITO).build(), "usuarioA");
+
+        org.junit.jupiter.api.Assertions.assertEquals("CATALOGO", guardado.getTipoReferencia());
+        org.junit.jupiter.api.Assertions.assertEquals("Gimnasio Centro", guardado.getNombre());
+        org.mockito.Mockito.verifyNoInteractions(exploracionOsmService);
+    }
+
+    @Test
     void guardarAvisoSinVerificarNoInventaOsmIdYMantieneMarcaSinVerificar() {
         AvisoSitioRepository avisoRepo = org.mockito.Mockito.mock(AvisoSitioRepository.class);
         MiSitioOsmService servicioConAvisos = new MiSitioOsmService(
@@ -341,6 +364,8 @@ class MiSitioOsmServiceTest {
                 usuarioRepository,
                 exploracionOsmService,
                 new RateLimiterAccionUsuarioService(),
+                null,
+                null,
                 10,
                 60);
 

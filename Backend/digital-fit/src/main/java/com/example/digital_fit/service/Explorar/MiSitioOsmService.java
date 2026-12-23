@@ -1,5 +1,9 @@
 package com.example.digital_fit.service.Explorar;
 
+import com.example.digital_fit.model.CentroPrivado.CentroPrivadoBase;
+import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
+import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
+import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -69,6 +73,8 @@ public class MiSitioOsmService {
     private final AvisoSitioRepository avisoSitioRepository;
     private final UsuarioRepository usuarioRepository;
     private final ExploracionOsmService exploracionOsmService;
+    private final CentroPrivadoBaseRepository centroRepository;
+    private final LugarPublicoBaseRepository lugarRepository;
     private final RateLimiterAccionUsuarioService rateLimiterService;
     private final int maxPeticionesPorVentana;
     private final int ventanaSegundos;
@@ -80,12 +86,16 @@ public class MiSitioOsmService {
             UsuarioRepository usuarioRepository,
             ExploracionOsmService exploracionOsmService,
             RateLimiterAccionUsuarioService rateLimiterService,
+            CentroPrivadoBaseRepository centroRepository,
+            LugarPublicoBaseRepository lugarRepository,
             @Value("${app.rate-limit.mis-sitios.max-peticiones:10}") int maxPeticionesPorVentana,
             @Value("${app.rate-limit.mis-sitios.ventana-segundos:60}") int ventanaSegundos) {
         this.miSitioOsmRepository = miSitioOsmRepository;
         this.avisoSitioRepository = avisoSitioRepository;
         this.usuarioRepository = usuarioRepository;
         this.exploracionOsmService = exploracionOsmService;
+        this.centroRepository = centroRepository;
+        this.lugarRepository = lugarRepository;
         this.rateLimiterService = rateLimiterService != null ? rateLimiterService : new RateLimiterAccionUsuarioService();
         this.maxPeticionesPorVentana = maxPeticionesPorVentana;
         this.ventanaSegundos = ventanaSegundos;
@@ -101,6 +111,8 @@ public class MiSitioOsmService {
                 usuarioRepository,
                 exploracionOsmService,
                 new RateLimiterAccionUsuarioService(),
+                null,
+                null,
                 10,
                 60);
     }
@@ -121,6 +133,9 @@ public class MiSitioOsmService {
 
         if (dto.getAvisoId() != null) {
             return guardarDesdeAviso(dto, usuario, username);
+        }
+        if (dto.getCentroId() != null || dto.getLugarId() != null) {
+            return guardarDelCatalogo(dto, usuario, username);
         }
 
         if (dto.getOsmTipo() == null || dto.getOsmId() == null) {
@@ -164,6 +179,48 @@ public class MiSitioOsmService {
         log.info("Sitio OSM {}/{} guardado con id {} para usuario {}",
                 referencia.tipo(), referencia.id(), guardado.getId(), LogSanitizer.sanitize(username));
 
+        return entityToDto(guardado);
+    }
+
+    /** Centro o lugar del catálogo propio: los datos salen de la base, sin llamar a OpenStreetMap. */
+    private MiSitioOsmDTO guardarDelCatalogo(CrearMiSitioOsmDTO dto, Usuario usuario, String username) {
+        LocalDateTime ahora = LocalDateTime.now();
+        MiSitioOsm.MiSitioOsmBuilder entidad = MiSitioOsm.builder()
+                .usuario(usuario)
+                .estado(dto.getEstado())
+                .notaPrivada(normalizarNota(dto.getNotaPrivada()))
+                .fechaActualizacionOsm(ahora)
+                .fechaCreacion(ahora);
+        boolean repetido;
+        if (dto.getCentroId() != null) {
+            CentroPrivadoBase centro = centroRepository.findById(dto.getCentroId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Centro no encontrado"));
+            repetido = miSitioOsmRepository.existsByUsuarioAndCentroBaseId(usuario, centro.getId());
+            entidad.centroBaseId(centro.getId())
+                    .nombreSnapshot(truncar(centro.getNombre(), MAX_NOMBRE))
+                    .latitudSnapshot(centro.getLatitud())
+                    .longitudSnapshot(centro.getLongitud())
+                    .direccionSnapshot(truncar(centro.getDireccion(), MAX_DIRECCION));
+        } else {
+            LugarPublicoBase lugar = lugarRepository.findById(dto.getLugarId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Lugar no encontrado"));
+            repetido = miSitioOsmRepository.existsByUsuarioAndLugarBaseId(usuario, lugar.getId());
+            entidad.lugarBaseId(lugar.getId())
+                    .nombreSnapshot(truncar(lugar.getNombre(), MAX_NOMBRE))
+                    .latitudSnapshot(lugar.getLatitud())
+                    .longitudSnapshot(lugar.getLongitud())
+                    .direccionSnapshot(truncar(lugar.getDireccion(), MAX_DIRECCION));
+        }
+        if (repetido) {
+            throw new RecursoDuplicadoException("Ya tienes guardado este sitio en «Mis sitios»");
+        }
+        MiSitioOsm guardado;
+        try {
+            guardado = miSitioOsmRepository.saveAndFlush(entidad.build());
+        } catch (DataIntegrityViolationException ex) {
+            throw new RecursoDuplicadoException("Ya tienes guardado este sitio en «Mis sitios»");
+        }
+        log.info("Sitio del catálogo guardado con id {} para usuario {}", guardado.getId(), LogSanitizer.sanitize(username));
         return entityToDto(guardado);
     }
 
@@ -355,9 +412,10 @@ public class MiSitioOsmService {
         boolean esOsm = sitio.getOsmTipo() != null && sitio.getOsmId() != null;
         AvisoSitio aviso = sitio.getAvisoSitio();
 
-        String tipoReferencia = esOsm ? "OSM" : AvisoSitioService.TIPO_ORIGEN_AVISO;
-        boolean verificado = esOsm || (aviso != null && aviso.getEstado() == EstadoAvisoSitio.RESUELTO);
-        String marca = esOsm ? null : resolverMarcaAviso(aviso);
+        boolean delCatalogo = sitio.getCentroBaseId() != null || sitio.getLugarBaseId() != null;
+        String tipoReferencia = esOsm ? "OSM" : delCatalogo ? "CATALOGO" : AvisoSitioService.TIPO_ORIGEN_AVISO;
+        boolean verificado = esOsm || delCatalogo || (aviso != null && aviso.getEstado() == EstadoAvisoSitio.RESUELTO);
+        String marca = esOsm || delCatalogo ? null : resolverMarcaAviso(aviso);
 
         return MiSitioOsmDTO.builder()
                 .id(sitio.getId())
@@ -367,6 +425,8 @@ public class MiSitioOsmService {
                 .osmTipo(sitio.getOsmTipo())
                 .osmId(sitio.getOsmId())
                 .avisoId(aviso != null ? aviso.getId() : null)
+                .centroId(sitio.getCentroBaseId())
+                .lugarId(sitio.getLugarBaseId())
                 .estadoAviso(aviso != null ? aviso.getEstado() : null)
                 .estado(sitio.getEstado())
                 .notaPrivada(sitio.getNotaPrivada())

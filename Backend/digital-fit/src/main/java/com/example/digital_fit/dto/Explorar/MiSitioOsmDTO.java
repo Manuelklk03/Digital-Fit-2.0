@@ -28,6 +28,8 @@ public class MiSitioOsmDTO {
     private TipoElementoOsm osmTipo;
     private Long osmId;
     private Long avisoId;
+    private Long centroId;
+    private Long lugarId;
     private EstadoAvisoSitio estadoAviso;
     private EstadoMiSitio estado;
     private String notaPrivada;
