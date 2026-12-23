@@ -1,0 +1,54 @@
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 12px 0;
+}
+
+dt {
+  color: var(--df-text-muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--df-primary);
+  text-decoration: underline;
+}
+
+.ruta-titulo {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ruta-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ruta-estado:empty {
+  display: none;
+}
+
+.aviso {
+  margin: 8px 0;
+  color: var(--df-text-muted);
+  font-size: 0.75rem;
+}
+
+.enlaces {
+  margin-bottom: 8px;
+}
