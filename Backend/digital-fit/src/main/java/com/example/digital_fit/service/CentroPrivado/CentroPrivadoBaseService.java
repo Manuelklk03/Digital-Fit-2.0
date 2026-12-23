@@ -1,11 +1,11 @@
 package com.example.digital_fit.service.CentroPrivado;
 
+import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,10 +23,10 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CentroPrivadoBaseService {
 
-    @Autowired
-    private CentroPrivadoBaseRepository centroPrivadoBaseRepository;
+    private final CentroPrivadoBaseRepository centroPrivadoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(CentroPrivadoBaseService.class);
 
@@ -58,7 +58,7 @@ public class CentroPrivadoBaseService {
 
         log.debug("Listando centros privados");
 
-        List<CentroPrivadoBase> centros = new ArrayList<>();
+        List<CentroPrivadoBase> centros;
 
         if (nombre != null) {
             centros = centroPrivadoBaseRepository.findByNombreContainingIgnoreCase(nombre);

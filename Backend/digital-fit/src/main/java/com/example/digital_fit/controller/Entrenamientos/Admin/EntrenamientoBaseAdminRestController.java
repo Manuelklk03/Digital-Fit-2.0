@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.Entrenamientos.Admin;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,10 +17,10 @@ import com.example.digital_fit.service.Entrenamientos.EntrenamientoBaseService;
 
 @RestController
 @RequestMapping("/api/admin/entrenamientos-base")
+@RequiredArgsConstructor
 public class EntrenamientoBaseAdminRestController {
 
-    @Autowired
-    private EntrenamientoBaseService entrenamientoBaseService;
+    private final EntrenamientoBaseService entrenamientoBaseService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")

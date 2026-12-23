@@ -16,7 +16,8 @@ class LugarPublicoBaseServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new LugarPublicoBaseService();
+        // entityToDto no usa el repositorio
+        service = new LugarPublicoBaseService(null);
     }
 
     @Test

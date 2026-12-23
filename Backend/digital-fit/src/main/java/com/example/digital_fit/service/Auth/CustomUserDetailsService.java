@@ -1,8 +1,8 @@
 package com.example.digital_fit.service.Auth;
 
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,10 +14,10 @@ import com.example.digital_fit.repository.Auth.UsuarioRepository;
 import com.example.digital_fit.util.LogSanitizer;
 
 @Service
+@RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(CustomUserDetailsService.class);
 

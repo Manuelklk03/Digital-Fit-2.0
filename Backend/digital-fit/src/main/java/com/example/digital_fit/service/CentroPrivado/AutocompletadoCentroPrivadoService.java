@@ -80,6 +80,9 @@ public class AutocompletadoCentroPrivadoService {
 
             return dto;
 
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return dto;
         } catch (Exception e) {
             return dto;
         }

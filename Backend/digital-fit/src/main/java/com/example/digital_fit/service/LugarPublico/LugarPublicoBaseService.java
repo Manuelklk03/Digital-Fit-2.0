@@ -1,11 +1,11 @@
 package com.example.digital_fit.service.LugarPublico;
 
+import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,10 +24,10 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class LugarPublicoBaseService {
 
-    @Autowired
-    private LugarPublicoBaseRepository lugarPublicoBaseRepository;
+    private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(LugarPublicoBaseService.class);
 
@@ -59,7 +59,7 @@ public class LugarPublicoBaseService {
 
         log.debug("Listando lugares publicos de la app");
 
-        List<LugarPublicoBase> lugares = new ArrayList<>();
+        List<LugarPublicoBase> lugares;
 
         if (nombre != null) {
             lugares = lugarPublicoBaseRepository.findByNombreContainingIgnoreCase(nombre);
@@ -111,7 +111,7 @@ public class LugarPublicoBaseService {
 
         LugarPublicoBase lugarGuardado = lugarPublicoBaseRepository.save(lugar);
 
-        log.info("Lugar publico base {} creado", dto.getNombre());
+        log.info("Lugar publico base {} creado", LogSanitizer.sanitize(dto.getNombre()));
 
         return entityToDto(lugarGuardado);
     }
@@ -141,7 +141,7 @@ public class LugarPublicoBaseService {
 
         LugarPublicoBase lugarGuardado = lugarPublicoBaseRepository.save(lugar);
 
-        log.info("Lugar publico base {} actualizado", dto.getNombre());
+        log.info("Lugar publico base {} actualizado", LogSanitizer.sanitize(dto.getNombre()));
 
         return entityToDto(lugarGuardado);
     }

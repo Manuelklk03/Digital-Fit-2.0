@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.Valoracion;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -25,10 +25,10 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/valoraciones")
+@RequiredArgsConstructor
 public class ValoracionRestController {
 
-    @Autowired
-    private ValoracionService valoracionService;
+    private final ValoracionService valoracionService;
 
     @GetMapping("/mis-valoraciones")
     public ResponseEntity<PaginaResponse<ValoracionDTO>> verMisValoraciones(

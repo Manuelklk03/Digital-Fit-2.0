@@ -1,11 +1,11 @@
 package com.example.digital_fit.service.LugarPublico;
 
+import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,16 +27,14 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class LugarPublicoUsuarioService {
 
-    @Autowired
-    private LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
+    private final LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private LugarPublicoBaseRepository lugarPublicoBaseRepository;
+    private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(LugarPublicoUsuarioService.class);
 
@@ -79,7 +77,7 @@ public class LugarPublicoUsuarioService {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado."));
 
-        List<LugarPublicoUsuario> lugares = new ArrayList<>();
+        List<LugarPublicoUsuario> lugares;
 
         if (nombre != null) {
             lugares = lugarPublicoUsuarioRepository

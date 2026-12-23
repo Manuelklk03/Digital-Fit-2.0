@@ -1,8 +1,8 @@
 package com.example.digital_fit.service.Estadisticas;
 
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.digital_fit.dto.Estadisticas.EstadisticaUsuarioDTO;
@@ -12,13 +12,12 @@ import com.example.digital_fit.repository.Auth.UsuarioRepository;
 import com.example.digital_fit.repository.Estadisticas.EstadisticasRepository;
 
 @Service
+@RequiredArgsConstructor
 public class EstadisticasService {
 
-    @Autowired
-    private EstadisticasRepository estadisticasRepository;
+    private final EstadisticasRepository estadisticasRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(EstadisticasService.class);
 

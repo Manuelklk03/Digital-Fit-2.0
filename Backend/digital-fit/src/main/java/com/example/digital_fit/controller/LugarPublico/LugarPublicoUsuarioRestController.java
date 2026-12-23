@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.LugarPublico;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -27,13 +27,12 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/mis-lugares-publicos")
+@RequiredArgsConstructor
 public class LugarPublicoUsuarioRestController {
 
-    @Autowired
-    private LugarPublicoUsuarioService lugarPublicoUsuarioService;
+    private final LugarPublicoUsuarioService lugarPublicoUsuarioService;
 
-    @Autowired
-    private AutocompletadoLugarPublicoService autocompletadoLugarPublicoService;
+    private final AutocompletadoLugarPublicoService autocompletadoLugarPublicoService;
 
     @GetMapping
     public ResponseEntity<PaginaResponse<LugarPublicoUsuarioDTO>> listar(Authentication authentication,
