@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (guía, inicio y textos; rama `feature/inicio-tras-login`):** el registro inicia sesión, abre inicio y lanza una guía de ocho pasos; iniciar sesión lleva a «Mi espacio» sin guía; textos en español simplificados y fuera «Proyecto de portfolio».
+> - Comprobaciones: 376 tests, lint sin errores, build y recorrido completo en Docker a 1280 y 390 px. Sin verificar: móvil real, lector de pantalla y que los textos en valenciano y francés suenen naturales.
+
 > **2026-12-23 (cursores de la rueda y del clic derecho; rama `feature/cursor-rueda`):** con la rueda pulsada el desplazamiento lo hace la app (el del navegador pinta su propio icono) con cursores de dirección; con el clic derecho cambia el cursor mientras se mantiene. El menú que abre el navegador usa el cursor del sistema. Sobre enlaces, campos y el mapa la rueda pulsada sigue como antes.
 > - Comprobaciones: 375 tests, lint sin errores, build y recorrido en Chromium. Sin verificar: Firefox, Safari y ratón real.
 
