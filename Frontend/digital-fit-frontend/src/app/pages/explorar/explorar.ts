@@ -1,3 +1,4 @@
+import { FichaDetalleComponent } from './ficha-detalle/ficha-detalle';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -123,6 +124,7 @@ export interface LugarDeportivo {
 @Component({
   selector: 'app-explorar',
   imports: [
+    FichaDetalleComponent,
     FormsModule,
     NgTemplateOutlet,
     AvisosZonaComponent,
@@ -155,6 +157,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private map?: L.Map;
   private markersLayer?: L.LayerGroup;
+  private capaRuta?: L.Polyline;
   private userMarker?: L.Marker;
 
   // Ubicación inicial por defecto (Valencia centro)
@@ -270,6 +273,11 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   constructor() {
+    // La ruta es del sitio abierto: al cerrar la ficha o elegir otro se borra.
+    effect(() => {
+      this.lugarSeleccionado();
+      this.dibujarRuta(null);
+    });
     effect(() => {
       if (this.sesionIniciada()) {
         this.cargarGuardados();
@@ -390,17 +398,18 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  /** Indicaciones hasta el sitio en Google Maps: abre la app del móvil si está instalada. */
-  urlComoLlegar(lugar: LugarDeportivo): string {
-    return `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`;
-  }
-
-  /** Página del elemento en OpenStreetMap; los sitios propios, sin referencia, abren el punto en el mapa. */
-  urlMapaOsm(lugar: LugarDeportivo): string {
-    const base = 'https://www.openstreetmap.org';
-    return lugar.osmTipo && lugar.osmId
-      ? `${base}/${lugar.osmTipo.toLowerCase()}/${lugar.osmId}`
-      : `${base}/?mlat=${lugar.latitud}&mlon=${lugar.longitud}#map=18/${lugar.latitud}/${lugar.longitud}`;
+  /** Dibuja el camino hasta el sitio, o lo borra con `null`, dejando hueco a la ficha y al panel. */
+  dibujarRuta(puntos: [number, number][] | null): void {
+    this.capaRuta?.remove();
+    this.capaRuta = undefined;
+    if (!puntos || !this.map) return;
+    this.capaRuta = L.polyline(puntos, { color: '#38bdf8', weight: 6 }).addTo(this.map);
+    const movil = this.esVistaMovil();
+    const alto = this.map.getSize().y;
+    this.map.fitBounds(this.capaRuta.getBounds(), {
+      paddingTopLeft: movil ? [30, 60] : [400, 230],
+      paddingBottomRight: movil ? [30, Math.round(alto * 0.6)] : [380, 40],
+    });
   }
 
   /** Escape cierra la ficha del mapa desde cualquier punto de la página. */
@@ -493,6 +502,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
               longitud: c.longitud,
               precioMensual: c.precioMensual ?? undefined,
               horario: c.horario ?? undefined,
+              telefono: c.telefono ?? undefined,
             });
           });
         }
@@ -521,6 +531,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
               direccion: p.direccion,
               latitud: p.latitud,
               longitud: p.longitud,
+              telefono: p.telefono ?? undefined,
+              horario: p.horario ?? undefined,
             });
           });
         }

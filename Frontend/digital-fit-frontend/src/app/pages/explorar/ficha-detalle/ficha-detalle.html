@@ -1,0 +1,79 @@
+@if (i18n.t().fichaSitio; as t) {
+  <dl class="datos">
+    <dt>{{ t.direccion }}</dt>
+    <dd>{{ sitio().direccion }}</dd>
+    <dt>{{ t.telefono }}</dt>
+    <dd>
+      @if (sitio().telefono; as telefono) {
+        <a [href]="'tel:' + telefono">{{ telefono }}</a>
+      } @else {
+        {{ t.noIndicado }}
+      }
+    </dd>
+    <dt>{{ t.horario }}</dt>
+    <dd>{{ sitio().horario || t.noIndicado }}</dd>
+    <dt>{{ t.precio }}</dt>
+    <dd>
+      @if (sitio().precioMensual === undefined) {
+        {{ t.noIndicado }}
+      } @else if (sitio().precioMensual === 0) {
+        {{ i18n.t().comun.gratis }}
+      } @else {
+        {{ sitio().precioMensual }} {{ i18n.t().comun.precioMensualUnidad }}
+      }
+    </dd>
+    @if (sitio().equipamiento) {
+      <dt>{{ t.equipamiento }}</dt>
+      <dd>{{ sitio().equipamiento }}</dd>
+    }
+  </dl>
+
+  <div class="ruta" role="group" [attr.aria-label]="t.comoLlegar">
+    <span class="ruta-titulo">{{ t.comoLlegar }}</span>
+    <div class="fila">
+      @for (modo of modos; track modo) {
+        <button
+          df-button
+          size="sm"
+          type="button"
+          [variant]="resumen()?.modo === modo ? 'primary' : 'outline'"
+          [attr.aria-pressed]="resumen()?.modo === modo"
+          [disabled]="estado() === 'calculando'"
+          (click)="comoLlegar(modo)"
+        >
+          {{ t.modos[modo] }}
+        </button>
+      }
+    </div>
+    <output class="ruta-estado">
+      @switch (estado()) {
+        @case ('calculando') {
+          {{ t.calculando }}
+        }
+        @case ('sinUbicacion') {
+          {{ t.sinUbicacion }}
+        }
+        @case ('sinRuta') {
+          {{ t.sinRuta }}
+        }
+        @case ('lista') {
+          <strong>{{ resumen()?.km }} km · {{ resumen()?.minutos }} min</strong>
+          <button df-button variant="outline" size="sm" type="button" (click)="quitarRuta()">
+            {{ t.quitarRuta }}
+          </button>
+        }
+      }
+    </output>
+    <p class="aviso">
+      {{ t.avisoRuta }}
+      <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">{{
+        t.corregirMapa
+      }}</a>
+    </p>
+  </div>
+
+  <div class="fila enlaces">
+    <a [href]="urlOsm()" target="_blank" rel="noopener noreferrer">{{ t.verEnOsm }}</a>
+    <a [href]="urlGoogle()" target="_blank" rel="noopener noreferrer">{{ t.abrirGoogle }}</a>
+  </div>
+}

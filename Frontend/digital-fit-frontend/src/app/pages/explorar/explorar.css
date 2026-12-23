@@ -442,6 +442,8 @@
   border-radius: 16px 16px 0 0;
   box-shadow: var(--df-shadow-lg);
   animation: subirFicha 0.2s ease-out;
+  max-height: 60%;
+  overflow-y: auto;
 }
 
 .ficha-cerrar {
@@ -465,18 +467,6 @@
 
 .ficha-sitio .tarjeta-lugar-header {
   padding-right: 36px;
-}
-
-.ficha-dato {
-  margin: 4px 0;
-  color: var(--df-text-muted);
-}
-
-.ficha-enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
 }
 
 @media (min-width: 841px) {

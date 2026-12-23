@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- «Cómo llegar» dibuja la ruta dentro del mapa (a pie, en bici o en coche) y la ficha muestra cada dato con su etiqueta.
+
 - Seguridad: límites de consultas externas, registro e intentos; cabeceras en Netlify.
 
 - Ficha del sitio en el mapa con «Cómo llegar» y enlace a OpenStreetMap; «Mis sitios» en el menú.

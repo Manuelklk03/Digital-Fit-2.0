@@ -362,48 +362,9 @@
               }
             </div>
             <h3 class="tarjeta-lugar-titulo">{{ sitio.nombre }}</h3>
-            <p class="tarjeta-lugar-direccion">{{ sitio.direccion }}</p>
-            @if (sitio.precioMensual !== undefined) {
-              <p class="precio-texto">
-                {{
-                  sitio.precioMensual === 0
-                    ? i18n.t().comun.gratis
-                    : sitio.precioMensual + ' ' + i18n.t().comun.precioMensualUnidad
-                }}
-              </p>
-            } @else {
-              <p class="gratis-texto">{{ i18n.t().comun.precioNoIndicado }}</p>
+            @for (actual of [sitio]; track claveLugar(actual)) {
+              <app-ficha-detalle [sitio]="actual" (trazado)="dibujarRuta($event)" />
             }
-            @if (sitio.horario) {
-              <p class="ficha-dato">{{ sitio.horario }}</p>
-            }
-            @if (sitio.equipamiento) {
-              <p class="ficha-dato">{{ sitio.equipamiento }}</p>
-            }
-            <div class="ficha-enlaces">
-              <a
-                df-button
-                size="sm"
-                [href]="urlComoLlegar(sitio)"
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ i18n.t().vistaExplorar.comoLlegar }}</a
-              >
-              <a
-                df-button
-                variant="outline"
-                size="sm"
-                [href]="urlMapaOsm(sitio)"
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ i18n.t().vistaExplorar.verEnOsm }}</a
-              >
-              @if (sitio.telefono) {
-                <a df-button variant="outline" size="sm" [href]="'tel:' + sitio.telefono">{{
-                  sitio.telefono
-                }}</a>
-              }
-            </div>
             <ng-container
               [ngTemplateOutlet]="accionGuardar"
               [ngTemplateOutletContext]="{ $implicit: sitio }"

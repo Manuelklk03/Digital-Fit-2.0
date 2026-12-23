@@ -318,6 +318,24 @@ export interface DiccionarioTraduccion {
     otro: string;
     filtroAria: string;
   };
+  fichaSitio: {
+    direccion: string;
+    telefono: string;
+    horario: string;
+    precio: string;
+    equipamiento: string;
+    noIndicado: string;
+    comoLlegar: string;
+    calculando: string;
+    sinUbicacion: string;
+    sinRuta: string;
+    quitarRuta: string;
+    avisoRuta: string;
+    corregirMapa: string;
+    verEnOsm: string;
+    abrirGoogle: string;
+    modos: { foot: string; bike: string; car: string };
+  };
   vistaExplorar: {
     aria: string;
     lista: string;
@@ -327,8 +345,6 @@ export interface DiccionarioTraduccion {
     ocultarLista: string;
     verLista: string;
     cerrarFicha: string;
-    comoLlegar: string;
-    verEnOsm: string;
   };
   estadosExplorar: {
     buscando: string;

@@ -601,27 +601,22 @@ describe('ExplorarComponent', () => {
       window.matchMedia = original;
     });
 
-    it('en escritorio la ficha ofrece cómo llegar y el enlace a OpenStreetMap', () => {
-      component.lugarSeleccionado.set({
-        ...lugarFicha(),
-        osmTipo: 'WAY',
-        osmId: 123,
-        latitud: 39.5,
-        longitud: -0.4,
-        telefono: '963000000',
-      });
+    it('la ficha muestra los datos con etiqueta y la ruta se borra al cerrarla', () => {
+      component.lugarSeleccionado.set({ ...lugarFicha(), telefono: '963000000' });
       fixture.detectChanges();
+      const ficha = fixture.nativeElement.querySelector('app-ficha-detalle') as HTMLElement;
+      expect(ficha.textContent).toContain('Teléfono');
+      expect(ficha.querySelector('a[href="tel:963000000"]')).not.toBeNull();
 
-      const enlaces = Array.from(
-        fixture.nativeElement.querySelectorAll('.ficha-enlaces a') as NodeListOf<HTMLAnchorElement>,
-      ).map((a) => a.getAttribute('href'));
-
-      expect(enlaces).toEqual([
-        'https://www.google.com/maps/dir/?api=1&destination=39.5,-0.4',
-        'https://www.openstreetmap.org/way/123',
-        'tel:963000000',
+      component.dibujarRuta([
+        [39.47, -0.37],
+        [39.48, -0.38],
       ]);
-      expect(component.urlMapaOsm({ ...lugarFicha(), osmId: undefined })).toContain('mlat=');
+      expect(component['capaRuta']).toBeDefined();
+
+      component.cerrarFicha();
+      fixture.detectChanges();
+      expect(component['capaRuta']).toBeUndefined();
     });
 
     it('tocar un pin abre la ficha, sin popup duplicado', () => {
