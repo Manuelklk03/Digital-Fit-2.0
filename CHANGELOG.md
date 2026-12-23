@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Se retiran las cuentas de prueba `admin1` y `usuario1`.
+- La cámara del acceso vuelve a seguir el ratón.
+
 - «Cómo llegar» dibuja la ruta dentro del mapa (a pie, en bici o en coche) y la ficha muestra cada dato con su etiqueta.
 
 - Seguridad: límites de consultas externas, registro e intentos; cabeceras en Netlify.

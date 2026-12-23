@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { loginViaUI } from "./helpers/auth.js";
+import { registrarYEntrar } from "./helpers/auth.js";
 import { abrirNavegacionSiColapsada } from "./helpers/navigation.js";
 
 test.describe("Catálogo y Mis Entrenamientos", () => {
   test("navegar por el catálogo base, añadir rutina a mis entrenamientos y eliminarla", async ({
     page,
   }) => {
-    // 1. Iniciar sesión con el usuario de demostración
-    await loginViaUI(page, "usuario1", "Usuario123!");
+    // 1. Crear una cuenta e iniciar sesión
+    await registrarYEntrar(page);
 
     // 2. Navegar al catálogo de entrenamientos base
     await page.goto("/entrenamientos");

@@ -147,12 +147,6 @@ describe('LoginComponent', () => {
     expect(component.alerta()?.tipo).toBe('error');
   });
 
-  it('debe autocompletar credenciales demo de usuario estándar', () => {
-    component.cargarCredencialesDemo();
-    expect(component.username).toBe('usuario1');
-    expect(component.password).toBe('Usuario123!');
-  });
-
   it('debe gestionar el inicio de sesión exitoso', () => {
     vi.useFakeTimers();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
