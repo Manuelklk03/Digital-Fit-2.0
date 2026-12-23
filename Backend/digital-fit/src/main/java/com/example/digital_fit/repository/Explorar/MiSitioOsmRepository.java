@@ -30,5 +30,9 @@ public interface MiSitioOsmRepository extends JpaRepository<MiSitioOsm, Long> {
 
     boolean existsByUsuarioAndAvisoSitio(Usuario usuario, AvisoSitio avisoSitio);
 
+    boolean existsByUsuarioAndCentroBaseId(Usuario usuario, Long centroBaseId);
+
+    boolean existsByUsuarioAndLugarBaseId(Usuario usuario, Long lugarBaseId);
+
     List<MiSitioOsm> findByAvisoSitio(AvisoSitio avisoSitio);
 }

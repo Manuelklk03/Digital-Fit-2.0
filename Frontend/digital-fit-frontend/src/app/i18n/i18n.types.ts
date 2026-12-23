@@ -327,9 +327,6 @@ export interface DiccionarioTraduccion {
     sinUbicacion: string;
     sinRuta: string;
     quitarRuta: string;
-    avisoRuta: string;
-    corregirMapa: string;
-    verEnOsm: string;
     abrirGoogle: string;
     modos: { foot: string; bike: string; car: string };
   };

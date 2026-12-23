@@ -1,3 +1,4 @@
+import { horarioLegible, nombresDeportes } from '../../compartido/datos-osm';
 import { FichaDetalleComponent } from './ficha-detalle/ficha-detalle';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -40,7 +41,7 @@ import { PrivadosService } from '../../services/centros/privados-service';
 import { PublicosService } from '../../services/publicos/publicos-service';
 import { MisSitiosService } from '../../services/mis-sitios/mis-sitios-service';
 import { AuthService } from '../../services/auth-service';
-import { TipoElementoOsm } from '../../models/mis-sitio';
+import { CrearMiSitio, TipoElementoOsm } from '../../models/mis-sitio';
 
 export type CategoriaLugar =
   | 'GIMNASIO'
@@ -93,6 +94,7 @@ interface LugarExploracionDTO {
   horario: string | null;
   precioMensual: number | null;
   equipamiento: string | null;
+  deportes?: string[] | null;
   distanciaKm: number | null;
 }
 
@@ -117,6 +119,7 @@ export interface LugarDeportivo {
   longitud: number;
   precioMensual?: number;
   equipamiento?: string;
+  deportes?: string[];
   horario?: string;
   distanciaKm?: number;
 }
@@ -244,6 +247,16 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly actividadesVisibles = ACTIVIDADES_FIJAS;
 
+  queHay(lugar: LugarDeportivo): string {
+    return [nombresDeportes(lugar.deportes, this.i18n.idiomaActual()), lugar.equipamiento]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  horario(lugar: LugarDeportivo): string {
+    return horarioLegible(lugar.horario, this.i18n.idiomaActual());
+  }
+
   etiquetaActividad(cat: CategoriaLugar | 'TODOS'): string {
     const t = this.i18n.t().actividades;
     const etiquetas: Record<CategoriaLugar | 'TODOS', string> = {
@@ -288,7 +301,14 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   puedeGuardar(lugar: LugarDeportivo): boolean {
-    return lugar.tipoOrigen === 'OSM' && !!lugar.osmTipo && !!lugar.osmId;
+    return lugar.tipoOrigen === 'OSM' ? !!lugar.osmTipo && !!lugar.osmId : lugar.id !== undefined;
+  }
+
+  private referencia(lugar: LugarDeportivo): CrearMiSitio {
+    const estado = 'FAVORITO';
+    if (lugar.tipoOrigen === 'PRIVADO') return { centroId: lugar.id, estado };
+    if (lugar.tipoOrigen === 'PUBLICO') return { lugarId: lugar.id, estado };
+    return { osmTipo: lugar.osmTipo!, osmId: lugar.osmId!, estado };
   }
 
   estaGuardado(lugar: LugarDeportivo): boolean {
@@ -302,8 +322,14 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
         this.guardados.set(
           new Set(
             sitios
-              .filter((s) => s.tipoReferencia === 'OSM' && s.osmTipo && s.osmId)
-              .map((s) => `OSM:${s.osmTipo}:${s.osmId}`),
+              .filter((s) => s.tipoReferencia !== 'AVISO_SIN_VERIFICAR')
+              .map((s) =>
+                s.centroId
+                  ? `PRIVADO:${s.centroId}`
+                  : s.lugarId
+                    ? `PUBLICO:${s.lugarId}`
+                    : `OSM:${s.osmTipo}:${s.osmId}`,
+              ),
           ),
         ),
       error: () => this.guardados.set(new Set()),
@@ -311,7 +337,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   guardarLugar(lugar: LugarDeportivo): void {
-    if (!lugar.osmTipo || !lugar.osmId || this.guardando() !== null) {
+    if (!this.puedeGuardar(lugar) || this.guardando() !== null) {
       return;
     }
     const clave = this.claveLugar(lugar);
@@ -319,29 +345,27 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
     this.guardando.set(clave);
     this.avisoGuardado.set(null);
 
-    this.misSitiosService
-      .guardar({ osmTipo: lugar.osmTipo, osmId: lugar.osmId, estado: 'FAVORITO' })
-      .subscribe({
-        next: () => {
+    this.misSitiosService.guardar(this.referencia(lugar)).subscribe({
+      next: () => {
+        this.marcarGuardado(clave);
+        this.avisoGuardado.set({ texto: textos.ok, error: false });
+      },
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 409) {
           this.marcarGuardado(clave);
-          this.avisoGuardado.set({ texto: textos.ok, error: false });
-        },
-        error: (err: HttpErrorResponse) => {
-          if (err.status === 409) {
-            this.marcarGuardado(clave);
-            this.avisoGuardado.set({ texto: textos.yaGuardado, error: false });
-            return;
-          }
-          const porEstado: Record<number, string> = {
-            429: textos.errorLimite,
-            503: textos.errorOsm,
-            404: textos.errorNoExiste,
-          };
-          const texto = porEstado[err.status] ?? textos.errorGenerico;
-          this.avisoGuardado.set({ texto, error: true });
-          this.guardando.set(null);
-        },
-      });
+          this.avisoGuardado.set({ texto: textos.yaGuardado, error: false });
+          return;
+        }
+        const porEstado: Record<number, string> = {
+          429: textos.errorLimite,
+          503: textos.errorOsm,
+          404: textos.errorNoExiste,
+        };
+        const texto = porEstado[err.status] ?? textos.errorGenerico;
+        this.avisoGuardado.set({ texto, error: true });
+        this.guardando.set(null);
+      },
+    });
   }
 
   private marcarGuardado(clave: string): void {
@@ -745,7 +769,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             longitud: r.longitud,
             telefono: r.telefono ?? undefined,
             precioMensual: r.precioMensual ?? undefined,
-            equipamiento: r.equipamiento ?? undefined,
+            equipamiento: r.equipamiento || undefined,
+            deportes: r.deportes ?? undefined,
             horario: r.horario ?? undefined,
             distanciaKm: r.distanciaKm ?? undefined,
           }));

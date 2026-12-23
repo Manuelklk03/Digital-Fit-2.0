@@ -340,7 +340,7 @@ class ExploracionOsmServiceTest {
         assertTrue(pingPong.getActividades().contains("POLIDEPORTIVO"));
         assertEquals("yes", pingPong.getAcceso());
         assertEquals("Mesa de ping-pong", pingPong.getNombre());
-        assertEquals("Coordenadas OpenStreetMap", pingPong.getDireccion());
+        assertEquals("", pingPong.getDireccion());
 
         LugarExploracionDTO padel = todos.stream().filter(l -> l.getOsmId() == 202L).findFirst().orElseThrow();
         assertEquals("PADEL", padel.getCategoria());
@@ -480,7 +480,7 @@ class ExploracionOsmServiceTest {
         when(ok200.statusCode()).thenReturn(200);
         when(ok200.body()).thenReturn("""
                 {"elements":[{"type":"node","id":500,"lat":39.4700,"lon":-0.3760,
-                  "tags":{"name":"Padel Turia","sport":"padel"}}]}
+                  "tags":{"name":"Padel Turia","sport":"padel","addr:street":"Calle Ruz"}}]}
                 """);
 
         when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(fallo503, ok200);
@@ -530,11 +530,11 @@ class ExploracionOsmServiceTest {
     void obtenerSitioOsmPorReferenciaConsultaSiempreOverpassIgnorandoCache() throws Exception {
         String jsonZona = """
                 {"elements":[{"type":"way","id":901,"center":{"lat":39.4700,"lon":-0.3760},
-                  "tags":{"name":"Nombre En Cache","leisure":"pitch","sport":"padel"}}]}
+                  "tags":{"name":"Nombre En Cache","addr:street":"Calle Ruz","leisure":"pitch","sport":"padel"}}]}
                 """;
         String jsonPuntualActualizado = """
                 {"elements":[{"type":"way","id":901,"center":{"lat":39.4700,"lon":-0.3760},
-                  "tags":{"name":"Nombre Actualizado En Overpass","leisure":"pitch","sport":"padel","access":"public"}}]}
+                  "tags":{"name":"Nombre Actualizado En Overpass","addr:street":"Calle Ruz","leisure":"pitch","sport":"padel","access":"public"}}]}
                 """;
         HttpResponse<String> respZona = mock(HttpResponse.class);
         when(respZona.statusCode()).thenReturn(200);
@@ -599,5 +599,31 @@ class ExploracionOsmServiceTest {
         ReferenciaOsm ref = new ReferenciaOsm(TipoElementoOsm.NODE, 779L);
         assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
         org.mockito.Mockito.verifyNoInteractions(mockHttpClient);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void unSitioConNombreSinDireccionRecibeLaCalleCercanaYSusDeportes() throws Exception {
+        HttpResponse<String> zona = mock(HttpResponse.class);
+        when(zona.statusCode()).thenReturn(200);
+        when(zona.body()).thenReturn("""
+                {"elements":[{"type":"node","id":600,"lat":39.4700,"lon":-0.3760,
+                  "tags":{"name":"Piscina Norte","leisure":"swimming_pool","sport":"swimming;multi"}}]}
+                """);
+        HttpResponse<String> calles = mock(HttpResponse.class);
+        when(calles.statusCode()).thenReturn(200);
+        when(calles.body()).thenReturn("""
+                {"elements":[{"type":"way","id":1,"tags":{"highway":"residential","name":"Calle Ruz"},
+                  "geometry":[{"lat":39.4700,"lon":-0.3762},{"lat":39.4700,"lon":-0.3758}]}]}
+                """);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(zona, calles);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of());
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        LugarExploracionDTO piscina = exploracionOsmService.explorar(39.4700, -0.3760, 1.0, "TODOS").get(0);
+
+        assertEquals("Piscina Norte", piscina.getNombre());
+        assertEquals("Calle Ruz", piscina.getDireccion());
+        assertEquals(List.of("swimming", "multi"), piscina.getDeportes());
     }
 }

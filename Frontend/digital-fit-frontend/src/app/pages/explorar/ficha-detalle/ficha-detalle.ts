@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { horarioLegible, nombresDeportes } from '../../../compartido/datos-osm';
 import { ButtonComponent } from '../../../components/ui';
 import { I18nService } from '../../../i18n/i18n.service';
 import { ModoRuta, Ruta, RutasService } from '../../../services/rutas/rutas-service';
@@ -11,8 +12,7 @@ export interface DatosFicha {
   horario?: string;
   precioMensual?: number;
   equipamiento?: string;
-  osmTipo?: string;
-  osmId?: number;
+  deportes?: string[];
 }
 
 type EstadoRuta = 'ninguna' | 'calculando' | 'lista' | 'sinUbicacion' | 'sinRuta';
@@ -37,18 +37,20 @@ export class FichaDetalleComponent {
   readonly estado = signal<EstadoRuta>('ninguna');
   readonly resumen = signal<{ modo: ModoRuta; km: string; minutos: number } | null>(null);
 
+  queHay(): string {
+    const { deportes, equipamiento } = this.sitio();
+    return [nombresDeportes(deportes, this.i18n.idiomaActual()), equipamiento]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  horario(): string {
+    return horarioLegible(this.sitio().horario, this.i18n.idiomaActual());
+  }
+
   urlGoogle(): string {
     const { latitud, longitud } = this.sitio();
     return `https://www.google.com/maps/dir/?api=1&destination=${latitud},${longitud}`;
-  }
-
-  /** Página del elemento en OpenStreetMap; los sitios propios, sin referencia, abren el punto en el mapa. */
-  urlOsm(): string {
-    const { osmTipo, osmId, latitud, longitud } = this.sitio();
-    const base = 'https://www.openstreetmap.org';
-    return osmTipo && osmId
-      ? `${base}/${osmTipo.toLowerCase()}/${osmId}`
-      : `${base}/?mlat=${latitud}&mlon=${longitud}#map=18/${latitud}/${longitud}`;
   }
 
   comoLlegar(modo: ModoRuta): void {

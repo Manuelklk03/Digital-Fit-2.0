@@ -43,6 +43,9 @@ public class LugarExploracionDTO {
 
     private String equipamiento;
 
+    /** Valores de la etiqueta {@code sport} de OpenStreetMap; los traduce la interfaz. */
+    private List<String> deportes;
+
     private String acceso; // Valor normalizado del tag OSM access (public, private, yes...), null si desconocido
 
     private Double distanciaKm;
