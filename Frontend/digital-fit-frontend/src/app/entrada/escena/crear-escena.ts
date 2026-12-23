@@ -54,8 +54,13 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
   let destruida = false;
   let idRaf = 0;
   let apuntar: (x: number, y: number) => void = () => undefined;
-  const alPuntero = (e: PointerEvent): void =>
+  /* como fondo del login no hay bucle: mover el ratón lo despierta un momento para que la cámara lo siga */
+  let seguirPuntero: () => void = () => undefined;
+  let idParalaje = 0;
+  const alPuntero = (e: PointerEvent): void => {
     apuntar((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    seguirPuntero();
+  };
   /* en modo fondo (ya no hay bucle) un redimensionado borra el lienzo: hay que volver a dibujar el último fotograma */
   let redibujarFondo: (() => void) | null = null;
   let idAmbiente: ReturnType<typeof setInterval> | undefined;
@@ -68,6 +73,7 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
     if (destruida) return;
     destruida = true;
     cancelAnimationFrame(idRaf);
+    cancelAnimationFrame(idParalaje);
     clearInterval(idAmbiente);
     window.removeEventListener('resize', alRedimensionar);
     window.removeEventListener('pointermove', alPuntero);
@@ -122,7 +128,7 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
 
     /**
      * La entrada terminó: la escena se queda como fondo del login. Se dibuja el último fotograma, se detiene el bucle (sin gasto de
-     * GPU mientras se escribe) y solo sigue el ambiente sonoro. Así no hay imagen estática que sustituya a la escena y no cambia nada.
+     * GPU mientras se escribe, salvo al mover el ratón) y sigue el ambiente sonoro. Así no hay imagen estática que sustituya a la escena y no cambia nada.
      */
     const entrarEnFondo = (): void => {
       cancelAnimationFrame(idRaf);
@@ -130,6 +136,23 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
       redibujarFondo = dibujarFinal;
       dibujarFinal();
       idAmbiente = setInterval(() => audio.actualizar(DURACION_ENTRADA), 250);
+
+      let hasta = 0;
+      let anterior = 0;
+      const paso = (ahora: number): void => {
+        const dt = Math.min(0.1, Math.max(0, (ahora - anterior) / 1000));
+        anterior = ahora;
+        ctx.tiempo.value += dt;
+        recorrido.fotograma(DURACION_ENTRADA, dt);
+        idParalaje = ahora < hasta ? requestAnimationFrame(paso) : 0;
+      };
+      seguirPuntero = () => {
+        hasta = performance.now() + 1500;
+        if (!idParalaje) {
+          anterior = performance.now();
+          idParalaje = requestAnimationFrame(paso);
+        }
+      };
     };
 
     const bucle = (ahora: number): void => {
@@ -187,6 +210,9 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
         if (destruida) return;
         if (redibujarFondo) {
           redibujarFondo = null;
+          seguirPuntero = () => undefined;
+          cancelAnimationFrame(idParalaje);
+          idParalaje = 0;
           clearInterval(idAmbiente);
           congelado = true; // fuerza arrancar() más abajo, igual que tras fijarTiempo
         }
