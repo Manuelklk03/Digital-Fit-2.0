@@ -1,7 +1,7 @@
 @if (i18n.t().fichaSitio; as t) {
   <dl class="datos">
     <dt>{{ t.direccion }}</dt>
-    <dd>{{ sitio().direccion }}</dd>
+    <dd>{{ sitio().direccion || t.noIndicado }}</dd>
     <dt>{{ t.telefono }}</dt>
     <dd>
       @if (sitio().telefono; as telefono) {
@@ -11,7 +11,7 @@
       }
     </dd>
     <dt>{{ t.horario }}</dt>
-    <dd>{{ sitio().horario || t.noIndicado }}</dd>
+    <dd>{{ horario() || t.noIndicado }}</dd>
     <dt>{{ t.precio }}</dt>
     <dd>
       @if (sitio().precioMensual === undefined) {
@@ -22,9 +22,9 @@
         {{ sitio().precioMensual }} {{ i18n.t().comun.precioMensualUnidad }}
       }
     </dd>
-    @if (sitio().equipamiento) {
+    @if (queHay(); as contenido) {
       <dt>{{ t.equipamiento }}</dt>
-      <dd>{{ sitio().equipamiento }}</dd>
+      <dd>{{ contenido }}</dd>
     }
   </dl>
 

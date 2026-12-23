@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { horarioLegible, nombresDeportes } from '../../../compartido/datos-osm';
 import { ButtonComponent } from '../../../components/ui';
 import { I18nService } from '../../../i18n/i18n.service';
 import { ModoRuta, Ruta, RutasService } from '../../../services/rutas/rutas-service';
@@ -11,6 +12,7 @@ export interface DatosFicha {
   horario?: string;
   precioMensual?: number;
   equipamiento?: string;
+  deportes?: string[];
   osmTipo?: string;
   osmId?: number;
 }
@@ -36,6 +38,17 @@ export class FichaDetalleComponent {
   readonly modos: ModoRuta[] = ['foot', 'bike', 'car'];
   readonly estado = signal<EstadoRuta>('ninguna');
   readonly resumen = signal<{ modo: ModoRuta; km: string; minutos: number } | null>(null);
+
+  queHay(): string {
+    const { deportes, equipamiento } = this.sitio();
+    return [nombresDeportes(deportes, this.i18n.idiomaActual()), equipamiento]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  horario(): string {
+    return horarioLegible(this.sitio().horario, this.i18n.idiomaActual());
+  }
 
   urlGoogle(): string {
     const { latitud, longitud } = this.sitio();

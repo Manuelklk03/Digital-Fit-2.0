@@ -1,3 +1,4 @@
+import { horarioLegible, nombresDeportes } from '../../compartido/datos-osm';
 import { FichaDetalleComponent } from './ficha-detalle/ficha-detalle';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -93,6 +94,7 @@ interface LugarExploracionDTO {
   horario: string | null;
   precioMensual: number | null;
   equipamiento: string | null;
+  deportes?: string[] | null;
   distanciaKm: number | null;
 }
 
@@ -117,6 +119,7 @@ export interface LugarDeportivo {
   longitud: number;
   precioMensual?: number;
   equipamiento?: string;
+  deportes?: string[];
   horario?: string;
   distanciaKm?: number;
 }
@@ -243,6 +246,16 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   readonly actividadesVisibles = ACTIVIDADES_FIJAS;
+
+  queHay(lugar: LugarDeportivo): string {
+    return [nombresDeportes(lugar.deportes, this.i18n.idiomaActual()), lugar.equipamiento]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  horario(lugar: LugarDeportivo): string {
+    return horarioLegible(lugar.horario, this.i18n.idiomaActual());
+  }
 
   etiquetaActividad(cat: CategoriaLugar | 'TODOS'): string {
     const t = this.i18n.t().actividades;
@@ -745,7 +758,8 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
             longitud: r.longitud,
             telefono: r.telefono ?? undefined,
             precioMensual: r.precioMensual ?? undefined,
-            equipamiento: r.equipamiento ?? undefined,
+            equipamiento: r.equipamiento || undefined,
+            deportes: r.deportes ?? undefined,
             horario: r.horario ?? undefined,
             distanciaKm: r.distanciaKm ?? undefined,
           }));
