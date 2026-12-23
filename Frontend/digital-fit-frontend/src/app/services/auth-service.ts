@@ -1,7 +1,8 @@
+import { Reto, resolverReto } from './captcha';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, tap, throwError, from, switchMap } from 'rxjs';
 import { UsuarioSesion } from '../models/entrenamiento';
 
 /** Cuerpo de `POST /api/auth/registro`. */
@@ -39,10 +40,16 @@ export class AuthService {
   }
 
   registrar(usuario: RegistroUsuario): Observable<string> {
-    return this.http.post(`${this.apiUrl}/registro`, usuario, {
-      withCredentials: true,
-      responseType: 'text',
-    });
+    return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true }).pipe(
+      switchMap((reto) => from(resolverReto(reto))),
+      switchMap((captcha) =>
+        this.http.post(
+          `${this.apiUrl}/registro`,
+          { ...usuario, captcha },
+          { withCredentials: true, responseType: 'text' },
+        ),
+      ),
+    );
   }
 
   me(): Observable<UsuarioSesion> {

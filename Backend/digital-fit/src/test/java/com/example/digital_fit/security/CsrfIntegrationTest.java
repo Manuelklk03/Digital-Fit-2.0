@@ -38,6 +38,9 @@ import com.example.digital_fit.service.Auth.AuthService;
 @DisplayName("Pruebas de integración de protección CSRF y cabeceras de seguridad")
 class CsrfIntegrationTest {
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.example.digital_fit.config.security.CaptchaService captchaService;
+
     @Autowired
     private MockMvc mockMvc;
 

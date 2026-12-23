@@ -50,6 +50,11 @@ export class EntrenamientosComunidadService {
     });
   }
 
+  /** Solo ADMIN: borra contenido ajeno. */
+  moderar(id: number): Observable<unknown> {
+    return this.http.delete(`/api/admin/moderacion/comunidad/${id}`, { withCredentials: true });
+  }
+
   borrarEntrenamientoComunidad(id: number): Observable<unknown> {
     return this.http.delete(`${this.apiUrl}/${id}`, {
       withCredentials: true,

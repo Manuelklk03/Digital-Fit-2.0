@@ -23,4 +23,7 @@ public class UsuarioDTO {
     @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
     private String password;
 
+    /** Solución del reto de GET /api/auth/reto. */
+    private String captcha;
+
 }

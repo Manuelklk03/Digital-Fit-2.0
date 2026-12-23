@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Page, expect } from "@playwright/test";
 
 /**
@@ -30,9 +31,16 @@ export async function registrarYEntrar(page: Page): Promise<string> {
   const password = "Password123!";
   await page.request.get("/api/auth/me");
   const token = (await page.context().cookies()).find((c) => c.name === "XSRF-TOKEN")!.value;
+  const reto = await (await page.request.get("/api/auth/reto")).json();
+  let n = 0;
+  while (
+    createHash("sha256").update(`${reto.reto}:${n}`).digest().readUInt32BE(0) >>> (32 - reto.bits)
+  )
+    n++;
+  const captcha = `${reto.reto}:${reto.firma}:${n}`;
   const respuesta = await page.request.post("/api/auth/registro", {
     headers: { "X-XSRF-TOKEN": token },
-    data: { username, email: `${username}@digitalfit.local`, password },
+    data: { username, email: `${username}@digitalfit.local`, password, captcha },
   });
   expect(respuesta.status()).toBe(201);
   await loginViaUI(page, username, password);

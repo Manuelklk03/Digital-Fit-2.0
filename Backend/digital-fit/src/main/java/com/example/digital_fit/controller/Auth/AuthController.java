@@ -25,11 +25,19 @@ public class AuthController {
 
     private final com.example.digital_fit.config.security.RateLimiterAccionUsuarioService limitador;
 
+    private final com.example.digital_fit.config.security.CaptchaService captcha;
+
+    @GetMapping("/reto")
+    public com.example.digital_fit.config.security.CaptchaService.Reto reto() {
+        return captcha.nuevoReto();
+    }
+
     @PostMapping("/registro")
     public ResponseEntity<String> registrar(@Valid @RequestBody UsuarioDTO usuarioDTO) {
         // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
         limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
                 "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
+        captcha.verificar(usuarioDTO.getCaptcha());
         authService.registrar(usuarioDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Usuario registrado exitosamente");

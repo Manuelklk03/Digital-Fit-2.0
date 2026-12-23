@@ -102,6 +102,18 @@
               >
                 {{ t.anadirAMis }}
               </button>
+              @if (esAdmin()) {
+                <button
+                  df-button
+                  variant="danger"
+                  size="sm"
+                  type="button"
+                  [disabled]="ocupado() === e.id"
+                  (click)="borrar(e)"
+                >
+                  {{ t.borrar }}
+                </button>
+              }
             }
           </app-tarjeta-entrenamiento>
         }

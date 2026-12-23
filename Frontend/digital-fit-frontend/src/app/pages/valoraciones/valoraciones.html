@@ -232,6 +232,19 @@
             {{ te.borrar }}
           </button>
         </div>
+      } @else if (esAdmin()) {
+        <div class="acciones">
+          <button
+            df-button
+            variant="danger"
+            size="sm"
+            type="button"
+            [disabled]="ocupado() === r.id"
+            (click)="borrar(r)"
+          >
+            {{ te.borrar }}
+          </button>
+        </div>
       }
     </article>
   </ng-template>

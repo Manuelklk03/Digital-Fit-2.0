@@ -159,6 +159,14 @@ public class ValoracionService {
     }
 
     // Borrar mi valoracion
+    /** Moderación: quien llama ya es ADMIN (la ruta lo exige). */
+    @org.springframework.transaction.annotation.Transactional
+    public void moderar(Long id) {
+        log.info("Moderación: se borra la valoración {}", id);
+        valoracionRepository.delete(valoracionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Valoración no encontrada")));
+    }
+
     @Transactional
     public void borrarMiValoracion(TipoDeValoracion tipo, Long contenidoId, String username) {
 
