@@ -7,7 +7,7 @@ import { EntrenamientoBase, EntrenamientoForm } from '../../models/entrenamiento
   providedIn: 'root',
 })
 export class AdminEntrenamientosBaseService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private apiUrl = '/api/admin/entrenamientos-base';
 
   crearEntrenamientoBase(entrenamiento: EntrenamientoForm): Observable<EntrenamientoBase> {

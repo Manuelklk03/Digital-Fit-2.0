@@ -13,7 +13,7 @@ import {
   providedIn: 'root',
 })
 export class EntrenamientosComunidadService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private apiUrl = '/api/entrenamientos-comunidad';
 
   getEntrenamientosComunidad(): Observable<EntrenamientoComunidad[]> {

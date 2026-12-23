@@ -61,7 +61,7 @@ function crearLago(ctx: ContextoEscena): void {
       const bx = 8 + Math.random() * 48;
       const alt = 40 + Math.random() * 80;
       const g = 0.5 + Math.random() * 0.5;
-      x.strokeStyle = `rgb(${(g * 96) | 0} ${(g * 124) | 0} ${(g * 58) | 0})`;
+      x.strokeStyle = `rgb(${Math.trunc(g * 96)} ${Math.trunc(g * 124)} ${Math.trunc(g * 58)})`;
       x.lineWidth = 2 + Math.random() * 1.4;
       x.beginPath();
       x.moveTo(bx, 128);

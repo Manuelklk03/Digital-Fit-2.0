@@ -8,7 +8,7 @@ import { aParametros, EntrenamientoBase, FiltroEntrenamiento } from '../../model
   providedIn: 'root',
 })
 export class EntrenamientosService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private apiUrl = '/api/entrenamientos';
 
   getEntrenamientos(): Observable<EntrenamientoBase[]> {
