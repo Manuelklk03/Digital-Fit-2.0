@@ -339,7 +339,7 @@ class ExploracionOsmServiceTest {
         assertTrue(pingPong.getActividades().contains("PING_PONG"));
         assertTrue(pingPong.getActividades().contains("POLIDEPORTIVO"));
         assertEquals("yes", pingPong.getAcceso());
-        assertTrue(pingPong.getNombre().contains("ping-pong"));
+        assertEquals("Mesa de ping-pong", pingPong.getNombre());
         assertEquals("Coordenadas OpenStreetMap", pingPong.getDireccion());
 
         LugarExploracionDTO padel = todos.stream().filter(l -> l.getOsmId() == 202L).findFirst().orElseThrow();
@@ -382,6 +382,37 @@ class ExploracionOsmServiceTest {
         assertTrue(todos.stream().anyMatch(l -> l.getOsmId() == 4L));
         assertEquals(ExploracionOsmService.MAX_POR_ACTIVIDAD,
                 todos.stream().filter(l -> "PADEL".equals(l.getCategoria())).count());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void componeElNombreDeLosSitiosSinNombreConLaCalleCercana() throws Exception {
+        HttpResponse<String> respuesta = mock(HttpResponse.class);
+        when(respuesta.statusCode()).thenReturn(200);
+        when(respuesta.body()).thenReturn("""
+                {"elements":[
+                  {"type":"node","id":1,"lat":39.4700,"lon":-0.3760,"tags":{"leisure":"pitch","sport":"tennis"}},
+                  {"type":"node","id":2,"lat":39.4900,"lon":-0.3760,"tags":{"leisure":"fitness_station"}}
+                ]}
+                """);
+        HttpResponse<String> calles = mock(HttpResponse.class);
+        when(calles.statusCode()).thenReturn(200);
+        when(calles.body()).thenReturn("""
+                {"elements":[
+                  {"type":"way","id":9,"tags":{"highway":"residential","name":"Calle Mayor"},
+                   "geometry":[{"lat":39.4701,"lon":-0.3780},{"lat":39.4701,"lon":-0.3740}]}
+                ]}
+                """);
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(respuesta, calles);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of());
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> res = exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TODOS");
+
+        assertEquals(2, res.size());
+        assertEquals("Pista de tenis · Calle Mayor", res.get(0).getNombre());
+        assertEquals("Calle Mayor", res.get(0).getDireccion());
+        assertEquals("Zona de calistenia", res.get(1).getNombre());
     }
 
     @Test
