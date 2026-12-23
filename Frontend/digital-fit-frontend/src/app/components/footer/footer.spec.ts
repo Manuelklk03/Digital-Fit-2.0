@@ -56,7 +56,7 @@ describe('Footer', () => {
       Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('nav a')).map((a) =>
         a.getAttribute('href'),
       );
-    expect(rutas()).toEqual(['/dashboard', '/entrenar', '/explorar', '/progreso', '/perfil']);
+    expect(rutas()).toEqual(['/dashboard', '/entrenar', '/explorar', '/mis-sitios', '/progreso', '/perfil']);
 
     auth.me().subscribe();
     http

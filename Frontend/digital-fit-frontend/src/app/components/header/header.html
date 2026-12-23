@@ -51,6 +51,15 @@
           </li>
           <li>
             <a
+              routerLink="/mis-sitios"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+              (click)="cerrarMenuNavegacion()"
+              >{{ i18n.t().nav.misSitios }}</a
+            >
+          </li>
+          <li>
+            <a
               routerLink="/progreso"
               routerLinkActive="activo"
               ariaCurrentWhenActive="page"

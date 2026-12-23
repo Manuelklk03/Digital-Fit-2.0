@@ -164,7 +164,7 @@ describe('HeaderComponent', () => {
       Array.from(
         fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLAnchorElement>,
       ).map((a) => a.getAttribute('href'));
-    expect(rutas()).toEqual(['/dashboard', '/entrenar', '/explorar', '/progreso', '/perfil']);
+    expect(rutas()).toEqual(['/dashboard', '/entrenar', '/explorar', '/mis-sitios', '/progreso', '/perfil']);
 
     component.usuarioActual = { username: 'admin', email: 'admin@example.test', rol: 'ADMIN' };
     fixture.changeDetectorRef.markForCheck();
