@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital-FIT · Intro cinematográfica (prototipo)</title>
+<style>
+@font-face{font-family:'Cinzel';src:url(fonts/Cinzel.ttf) format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/CormorantGaramond.ttf) format('truetype');font-weight:300 700;font-display:swap}
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f4f1ea, #171715);
+  --bg-2: light-dark(#ebe6db, #1d1c19);
+  --surf: light-dark(#ebe6db, #201f1c);
+  --surf2: light-dark(#e2dccf, #2b2925);
+  --txt: light-dark(#1f1d19, #f1eee6);
+  --muted: light-dark(#5c5850, #b6b4ae);
+  --line: light-dark(#cfc7b6, #3a3730);
+  --cobre: light-dark(#a44a22, #e08a5b);
+  --on-cobre: light-dark(#fff, #171715);
+  --caps: 'Cinzel','Palatino Linotype',Palatino,Georgia,serif;
+  --serif: 'Cormorant Garamond','Palatino Linotype',Palatino,Georgia,serif;
+  --sans: Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:var(--sans);color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--cobre);outline-offset:3px}
+
+/* ===== Base estática (sin JS o con movimiento reducido): todo apilado y legible ===== */
+.barra{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);pointer-events:none}
+.barra>*{pointer-events:auto}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--caps);letter-spacing:.22em;font-size:.8rem;text-transform:uppercase;text-decoration:none;color:var(--txt)}
+.marca svg{width:14px;height:26px;fill:var(--cobre)}
+.saltar{font:600 .82rem var(--sans);color:var(--txt);background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;backdrop-filter:blur(6px)}
+.saltar:hover{border-color:var(--cobre)}
+
+.escenario{position:relative;background:var(--bg)}
+.fondo{position:absolute;inset:-6% 0;background:var(--bg-2);overflow:hidden}
+.fondo .marmol{position:absolute;inset:0;background:url(assets/estela-marmol.webp) center/cover;opacity:.10;mix-blend-mode:multiply}
+.fondo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 78px,color-mix(in srgb,var(--line) 50%,transparent) 78px 79px);opacity:.45;mask-image:linear-gradient(#000 35%,transparent)}
+.halo{position:absolute;left:50%;top:44%;width:min(90vw,900px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cobre) 16%,transparent),transparent);opacity:.8;pointer-events:none}
+
+.estatua{position:relative;width:min(62vw,360px);aspect-ratio:1;margin:90px auto 0;z-index:2}
+.estatua img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 26px 34px rgb(0 0 0 / .38))}
+.estatua .reflejo{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;background:linear-gradient(105deg,transparent 35%,rgb(255 245 225 / .6) 50%,transparent 65%);background-size:260% 100%;
+  mask:url(assets/estatua-estoica.webp) center/contain no-repeat;-webkit-mask:url(assets/estatua-estoica.webp) center/contain no-repeat}
+
+.escena{position:relative;display:grid;align-items:center;padding:clamp(48px,8vh,90px) clamp(20px,6vw,90px);z-index:3}
+.cuerpo{display:grid;gap:clamp(20px,4vh,40px);grid-template-columns:1fr;align-items:center;max-width:1180px;margin:0 auto;width:100%}
+@media (min-width:900px){.cuerpo{grid-template-columns:1fr 1fr}.cuerpo.inv .texto{order:2}}
+.sobre{font:600 .74rem var(--caps);letter-spacing:.28em;text-transform:uppercase;color:var(--cobre);display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.sobre::before{content:"";width:40px;height:1px;background:var(--cobre)}
+h1,h2{font-weight:600;line-height:1.02;text-wrap:balance}
+h2{font-family:var(--serif);font-size:clamp(2.3rem,5.4vw,4.4rem);letter-spacing:-.01em}
+h2 em{font-style:italic;color:var(--cobre)}
+.texto p{color:var(--muted);font-size:clamp(1rem,1.45vw,1.14rem);line-height:1.65;max-width:42ch;margin-top:18px}
+.palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.palabra>span{display:inline-block}
+
+/* hero */
+.s1{text-align:center;place-items:center;padding-top:20px}
+.s1 h1{font-family:var(--caps);font-size:clamp(2.1rem,7.2vw,5.6rem);letter-spacing:.2em;text-transform:uppercase;padding-left:.2em;font-weight:500}
+.s1 .greca{width:min(320px,62vw);height:14px;margin:clamp(10px,2vh,20px) auto;background:var(--cobre);mask:url(assets/greca.svg) center/auto 100% repeat-x;-webkit-mask:url(assets/greca.svg) center/auto 100% repeat-x}
+.s1 .promesa{font-family:var(--serif);font-size:clamp(1.25rem,2.6vw,1.9rem);max-width:30ch;margin:0 auto;text-wrap:balance;font-weight:400}
+.baja{margin-top:clamp(10px,2.4vh,26px);display:inline-flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font:600 .7rem var(--caps);letter-spacing:.26em;text-transform:uppercase}
+.baja::after{content:"";width:1px;height:38px;background:linear-gradient(var(--cobre),transparent)}
+
+/* mapa */
+.mapa{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
+.mapa svg.calles{position:absolute;inset:0;width:100%;height:100%}
+.calle{stroke:var(--line);stroke-width:7;fill:none;stroke-linecap:round}.calle.fina{stroke-width:3}
+.rio{stroke:color-mix(in srgb,var(--cobre) 22%,var(--surf2));stroke-width:20;fill:none;stroke-linecap:round}
+.pin{position:absolute;width:30px;height:38px;translate:-50% -100%}
+.pin svg{width:100%;height:100%;fill:var(--cobre);stroke:var(--bg);stroke-width:2;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .25))}
+.pin.sel svg{fill:var(--txt);stroke:var(--cobre)}
+.radio{position:absolute;left:50%;top:54%;width:74%;aspect-ratio:1;translate:-50% -50%;border:2px dashed color-mix(in srgb,var(--cobre) 60%,transparent);border-radius:50%}
+.buscador{position:absolute;left:14px;right:14px;top:14px;height:42px;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:.84rem;color:var(--muted)}
+.buscador b{color:var(--txt);font-weight:500;overflow:hidden;white-space:nowrap;display:inline-block;width:16ch;border-right:1px solid var(--cobre)}
+.nota-ej{position:absolute;right:10px;bottom:8px;font:600 .66rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:3px 7px;border-radius:4px}
+.nota-ej.in{position:static}
+
+/* guardar */
+.ficha{border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:clamp(16px,2.4vw,24px);display:grid;gap:12px}
+.ficha h3{font-family:var(--serif);font-size:1.6rem;font-weight:600}
+.ficha .meta{color:var(--muted);font-size:.9rem;display:flex;gap:10px;flex-wrap:wrap}
+.ficha .meta span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem}
+.btn-guardar{--g:1;position:relative;justify-self:start;min-height:46px;padding:0 22px;border-radius:9px;font:700 .92rem var(--sans);border:1px solid var(--cobre);display:inline-grid;place-items:center;
+  background:color-mix(in srgb,var(--cobre) calc((1 - var(--g)) * 100%),var(--surf2));color:color-mix(in srgb,var(--on-cobre) calc((1 - var(--g)) * 100%),var(--txt))}
+.btn-guardar>span{grid-area:1/1}.btn-guardar .a{opacity:0}
+.mis-sitios{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;margin-top:14px}
+.mis-sitios h4{font:600 .7rem var(--caps);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--bg)}
+.item .estado{font-size:.76rem;border:1px solid var(--cobre);color:var(--cobre);border-radius:999px;padding:2px 9px}
+.item.vacio{display:none}
+.nota-priv{font-size:.84rem;color:var(--muted)}
+
+/* registro */
+.libro{border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:clamp(14px,2.2vw,22px);display:grid;gap:14px}
+.libro .cab{display:flex;justify-content:space-between;align-items:baseline}
+.libro .cab h3{font-family:var(--serif);font-size:1.5rem;font-weight:600}
+.fila{display:grid;grid-template-columns:5.2rem 1fr 3.6rem;gap:12px;align-items:center;font-size:.88rem}
+.fila time{color:var(--muted);font-variant-numeric:tabular-nums}
+.barra-d{height:10px;border-radius:2px;background:var(--surf2);overflow:hidden}
+.barra-d i{display:block;height:100%;background:var(--cobre);transform-origin:left;transform:scaleX(var(--w))}
+.fila strong{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.totales{display:flex;gap:26px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:.84rem}
+.totales b{display:block;color:var(--txt);font:600 2rem var(--serif);font-variant-numeric:tabular-nums}
+
+/* cierre */
+.s5{text-align:center;place-items:center;position:relative;overflow:hidden;min-height:70vh}
+.s5 .templo{position:absolute;inset:-4%;background:url(assets/templo-columnas.webp) center/cover;opacity:.42;filter:saturate(.8)}
+.s5 .velo{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),var(--bg) 94%)}
+.s5 .cuerpo{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.s5 h2{max-width:14ch;font-size:clamp(2.4rem,6.6vw,5.4rem)}
+.s5 p{color:var(--muted);max-width:42ch;font-size:1.08rem;line-height:1.55}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.cta{min-height:52px;padding:0 28px;border-radius:10px;font:700 1rem var(--sans);text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--cobre);background:var(--cobre);color:var(--on-cobre);transition:transform .25s cubic-bezier(.22,.8,.2,1)}
+.cta:hover{transform:translateY(-2px)}
+.cta.sec{background:transparent;color:var(--txt);border-color:var(--line)}.cta.sec:hover{border-color:var(--cobre)}
+.nota-proto{font-size:.76rem;color:var(--muted)}
+
+.raiz,.barrido,.cortina{display:none}
+
+/* ===== Modo animado ===== */
+.anim body{overflow-x:hidden}
+.anim .escenario{height:100vh;height:100dvh;overflow:hidden}
+.anim .estatua{position:absolute;left:50%;top:40%;margin:0;width:min(66vw,46vh,380px)}
+.anim .escena{position:absolute;inset:0;padding-top:clamp(70px,11vh,110px);padding-bottom:clamp(34px,6vh,60px)}
+.anim .s1{padding-top:0;align-content:end;padding-bottom:clamp(30px,7vh,80px)}
+.anim .s5{min-height:0}
+.anim .raiz{display:flex;position:absolute;right:clamp(10px,2.2vw,30px);top:50%;translate:0 -50%;z-index:25;flex-direction:column;gap:14px;align-items:center}
+.raiz ol{list-style:none;padding:0;display:grid;gap:12px}
+.raiz li{font:600 .72rem var(--caps);letter-spacing:.1em;color:var(--muted);text-align:center;transition:color .3s,transform .3s}
+.raiz li.on{color:var(--cobre);transform:scale(1.25)}
+.raiz span{width:2px;height:clamp(60px,12vh,110px);background:var(--line);position:relative;border-radius:2px}
+.raiz span::after{content:"";position:absolute;inset:0;background:var(--cobre);transform-origin:top;transform:scaleY(var(--p,0));border-radius:2px}
+.anim .barrido{display:block;position:absolute;left:0;right:0;top:100%;height:1px;background:var(--cobre);z-index:22;opacity:0;box-shadow:0 0 18px 1px var(--cobre)}
+.anim .cortina{display:flex;position:fixed;inset:0;z-index:60}
+.cortina .mitad{flex:1;background:var(--bg);position:relative;overflow:hidden;display:grid;place-items:end center}
+.cortina .mitad::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 36px,color-mix(in srgb,var(--line) 70%,transparent) 36px 37px)}
+.cortina .izq{border-right:1px solid color-mix(in srgb,var(--cobre) 50%,transparent)}
+.cortina .centro{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;display:grid;gap:16px;justify-items:center;font:600 .74rem var(--caps);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.cortina .centro svg{width:20px;height:38px;fill:var(--cobre)}
+.cortina .carga{width:140px;height:2px;background:var(--line);overflow:hidden}
+.cortina .carga i{display:block;height:100%;background:var(--cobre);transform-origin:left;transform:scaleX(0)}
+@media (max-width:899px){.anim .raiz{display:none}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="Digital-FIT"><svg viewBox="0 0 14 26" aria-hidden="true"><path d="M1 1h12v3H1zM3 4h8l-1 3H4zM4 7h6v13H4zM2 20h10v3H2zM0 23h14v3H0z"/></svg>Digital-FIT</a>
+  <a class="saltar" href="#entrar" id="saltar">Saltar a la app</a>
+</header>
+
+<div class="cortina" id="cortina" aria-hidden="true">
+  <div class="mitad izq"></div><div class="mitad der"></div>
+  <div class="centro"><svg viewBox="0 0 14 26"><path d="M1 1h12v3H1zM3 4h8l-1 3H4zM4 7h6v13H4zM2 20h10v3H2zM0 23h14v3H0z"/></svg><span>Digital-FIT</span><div class="carga"><i id="carga"></i></div></div>
+</div>
+
+<main id="inicio">
+ <div class="escenario" id="escenario">
+  <div class="fondo" id="fondo" aria-hidden="true"><div class="marmol"></div></div>
+  <div class="halo" aria-hidden="true"></div>
+  <div class="barrido" id="barrido" aria-hidden="true"></div>
+  <nav class="raiz" aria-hidden="true"><ol id="romanos"><li>I</li><li>II</li><li>III</li><li>IV</li><li>V</li></ol><span id="rail"></span></nav>
+
+  <div class="estatua" id="estatua" aria-hidden="true"><img src="assets/estatua-estoica.webp" alt="" width="1024" height="1024"><div class="reflejo" id="reflejo"></div></div>
+
+  <section class="escena s1" id="e1" aria-label="Presentación">
+    <div>
+      <h1 id="titulo" aria-label="Digital-FIT">DIGITAL-FIT</h1>
+      <div class="greca" id="greca" aria-hidden="true"></div>
+      <p class="promesa" id="promesa">Encuentra dónde entrenar en Valencia, guarda tus sitios y lleva un registro de tus entrenos.</p>
+      <div class="baja" id="baja" aria-hidden="true">Desliza</div>
+    </div>
+  </section>
+
+  <section class="escena s2" id="e2" aria-label="Explorar">
+    <div class="cuerpo">
+      <div class="texto">
+        <p class="sobre" data-a="sobre">I · Explorar</p>
+        <h2 data-split>Encuentra dónde entrenar, <em>sin dar vueltas.</em></h2>
+        <p data-a="p">Busca por calle, barrio o instalación y elige el radio, hasta 20 km. Funciona sin activar la ubicación. Ves los resultados en lista o en mapa.</p>
+      </div>
+      <div class="visual" data-a="visual">
+        <div class="mapa" role="img" aria-label="Ilustración de un mapa con varios sitios marcados">
+          <svg class="calles" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="rio" d="M-10 230 C80 200 140 250 220 220 S360 180 420 210"/>
+            <path class="calle" d="M20 40 L380 70"/><path class="calle" d="M60 280 L120 20"/><path class="calle" d="M200 300 L230 0"/>
+            <path class="calle fina" d="M0 150 L400 130"/><path class="calle fina" d="M300 300 L360 10"/><path class="calle fina" d="M120 100 L330 190"/>
+          </svg>
+          <div class="buscador" aria-hidden="true"><span>⌕</span><b id="tecleo">Ruzafa, Valencia</b></div>
+          <div class="radio" id="radio"></div>
+          <div class="pin" style="left:30%;top:42%"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin sel" style="left:52%;top:55%"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--cobre)" stroke="none"/></svg></div>
+          <div class="pin" style="left:70%;top:38%"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin" style="left:42%;top:72%"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin" style="left:80%;top:68%"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <span class="nota-ej">Ilustración</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="escena s3" id="e3" aria-label="Mis sitios">
+    <div class="cuerpo inv">
+      <div class="texto">
+        <p class="sobre" data-a="sobre">II · Mis sitios</p>
+        <h2 data-split>Guarda los que te sirven <em>y apunta lo tuyo.</em></h2>
+        <p data-a="p">Marca un sitio como favorito, habitual o pendiente y añade una nota privada. Solo tú la ves.</p>
+      </div>
+      <div class="visual" data-a="visual">
+        <div class="ficha">
+          <h3>Polideportivo de ejemplo</h3>
+          <div class="meta"><span>Gimnasio</span><span>1,4 km</span></div>
+          <div class="btn-guardar" id="btn" aria-hidden="true"><span class="a">Guardar</span><span class="b">✓ Guardado</span></div>
+        </div>
+        <div class="mis-sitios">
+          <h4>Mis sitios</h4>
+          <div class="item vacio" id="vacio">Aún no has guardado ninguno</div>
+          <div class="item" id="item"><span>Polideportivo de ejemplo</span><span class="estado">Habitual</span></div>
+          <p class="nota-priv" id="nota">Nota privada: «martes y jueves, pesas».</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="escena s4" id="e4" aria-label="Registro">
+    <div class="cuerpo">
+      <div class="texto">
+        <p class="sobre" data-a="sobre">III · Registro</p>
+        <h2 data-split>Anota cada entreno <em>y mira cómo avanzas.</em></h2>
+        <p data-a="p">Registra rutina, duración y notas. Tu historial y tus estadísticas salen de esos mismos registros, sin cifras inventadas.</p>
+      </div>
+      <div class="visual" data-a="visual">
+        <div class="libro" role="img" aria-label="Ilustración de un historial con cuatro entrenos y sus duraciones">
+          <div class="cab"><h3>Últimos entrenos</h3><span class="nota-ej in">Ejemplo</span></div>
+          <div class="fila"><time>Lun 8</time><span class="barra-d"><i style="--w:.80" data-w=".80"></i></span><strong>55 min</strong></div>
+          <div class="fila"><time>Mié 10</time><span class="barra-d"><i style="--w:.55" data-w=".55"></i></span><strong>38 min</strong></div>
+          <div class="fila"><time>Vie 12</time><span class="barra-d"><i style="--w:.93" data-w=".93"></i></span><strong>64 min</strong></div>
+          <div class="fila"><time>Dom 14</time><span class="barra-d"><i style="--w:.70" data-w=".70"></i></span><strong>48 min</strong></div>
+          <div class="totales"><span><b data-n="4">4</b>entrenos</span><span><b data-n="205">205</b>minutos</span><span><b data-n="51">51</b>media</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="escena s5" id="e5" aria-label="Empezar">
+    <div class="templo" id="templo" aria-hidden="true"></div><div class="velo" aria-hidden="true"></div>
+    <div class="cuerpo">
+      <p class="sobre" style="margin:0" data-a="sobre">IV · Empieza</p>
+      <h2 data-split>Tu cuaderno de entrenamiento <em>empieza hoy.</em></h2>
+      <p data-a="p">Crea tu cuenta, busca un sitio cerca de ti y apunta tu primer entreno.</p>
+      <div class="acciones" id="entrar" data-a="cta">
+        <a class="cta" href="#registro">Crear cuenta</a>
+        <a class="cta sec" href="#login">Ya tengo cuenta</a>
+      </div>
+      <p class="nota-proto" data-a="cta">Prototipo: los enlaces no llevan a ningún sitio.</p>
+    </div>
+  </section>
+ </div>
+ <div id="espacio" aria-hidden="true"></div>
+</main>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('rm');
+  if(reducido || !window.gsap){ return; }          // base estática: todo legible y apilado
+  document.documentElement.classList.add('anim');
+  gsap.registerPlugin(ScrollTrigger);
+
+  // títulos: palabra a palabra con máscara
+  $$('[data-split]').forEach(h=>{
+    const label=h.textContent.trim(); h.setAttribute('aria-label',label);
+    (function trocea(nodo){
+      Array.from(nodo.childNodes).forEach(n=>{
+        if(n.nodeType===3){
+          const frag=document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(t=>{
+            if(!t.trim()){frag.appendChild(document.createTextNode(t));return;}
+            const m=document.createElement('span');m.className='palabra';m.setAttribute('aria-hidden','true');
+            const s=document.createElement('span');s.textContent=t;m.appendChild(s);frag.appendChild(m);
+          });
+          n.replaceWith(frag);
+        } else if(n.nodeType===1){ trocea(n); }
+      });
+    })(h);
+  });
+
+  const mm=gsap.matchMedia();
+  mm.add({desk:'(min-width: 900px)',mob:'(max-width: 899px)'}, ctx=>{
+    const desk=ctx.conditions.desk;
+    const E=[1,2,3,4,5].map(i=>$('#e'+i));
+    const escena=n=>E[n-1];
+    const g=(n,s)=>$$(s,escena(n));
+    const est=$('#estatua');
+    const esp=$('#espacio');
+
+    // estados iniciales
+    gsap.set(E.slice(1),{autoAlpha:0});
+    E.slice(1).forEach(e=>gsap.set(e,{clipPath:'inset(0 0 100% 0)'}));
+    gsap.set(est,{xPercent:-50,yPercent:-52});
+    gsap.set('.palabra>span',{yPercent:112});
+    gsap.set('[data-a]',{autoAlpha:0,y:26});
+    gsap.set('.pin',{autoAlpha:0,y:-26});
+    gsap.set('#radio',{scale:0,transformOrigin:'50% 50%'});
+    gsap.set('#tecleo',{width:0});
+    gsap.set('.barra-d i',{scaleX:0});
+    gsap.set('#btn',{'--g':0});
+    gsap.set('#btn .b',{autoAlpha:0}); gsap.set('#btn .a',{autoAlpha:1});
+    gsap.set('#item,#nota',{autoAlpha:0,y:14}); gsap.set('#vacio',{display:'block'});
+    gsap.set('.fila,.totales',{autoAlpha:0,y:10});
+    gsap.set('#templo',{scale:1.15,autoAlpha:0});
+
+    // posición del busto por escena
+    const X = desk ? {2:-6, 3:6, 4:-6} : {2:0,3:0,4:0};
+    const S = desk ? 1.9 : 1.35;
+    const dim = desk ? .13 : .10;
+
+    const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+      trigger:'#escenario',start:'top top',end:()=>'+='+(innerHeight*(desk?6.2:5.4)),pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:self=>{
+        const p=self.progress;
+        $('#rail').style.setProperty('--p',p.toFixed(3));
+        const marcas=[0,.19,.41,.63,.83]; let a=0; marcas.forEach((m,i)=>{if(p>=m-.001)a=i});
+        $$('#romanos li').forEach((li,i)=>li.classList.toggle('on',i===a));
+      }}});
+
+    // helper: barrido (línea cobre que acompaña el cambio de escena)
+    const barrido=(t)=>{ tl.fromTo('#barrido',{top:'100%',autoAlpha:1},{top:'0%',duration:.9,ease:'power1.inOut'},t).to('#barrido',{autoAlpha:0,duration:.1},t+.9); };
+    // helper: entra una escena
+    const entra=(n,t)=>{
+      tl.set(escena(n),{autoAlpha:1},t)
+        .to(escena(n),{clipPath:'inset(0 0 0% 0)',duration:.9,ease:'power2.inOut'},t);
+      tl.to(g(n,'[data-a="sobre"]'),{autoAlpha:1,y:0,duration:.5},t+.35)
+        .to(g(n,'.palabra>span'),{yPercent:0,duration:.7,stagger:.07,ease:'power3.out'},t+.4)
+        .to(g(n,'[data-a="p"]'),{autoAlpha:1,y:0,duration:.6},t+.75)
+        .to(g(n,'[data-a="visual"],[data-a="cta"]'),{autoAlpha:1,y:0,duration:.7,stagger:.1},t+.6);
+    };
+    const sale=(n,t)=>{
+      tl.to(escena(n),{clipPath:'inset(100% 0 0% 0)',duration:.9,ease:'power2.inOut'},t)
+        .set(escena(n),{autoAlpha:0},t+.9);
+    };
+
+    // 0 → 1: sale el hero, el busto se aparta
+    tl.to(['#titulo','#greca','#promesa','#baja'],{autoAlpha:0,y:-40,stagger:.04,duration:.7},0.1);
+    tl.to(est,{x:()=>(X[2]/100)*innerWidth,scale:S,y:()=>innerHeight*.12,autoAlpha:dim,duration:1.1,ease:'power2.inOut'},0.3);
+    barrido(.9); entra(2,1);
+
+    // escena 2: tecleo, pines y radio
+    tl.to('#tecleo',{width:'16ch',duration:.8,ease:'steps(16)'},2.0)
+      .to('#radio',{scale:1,duration:1.1,ease:'power2.out'},2.15)
+      .to('.pin',{autoAlpha:1,y:0,duration:.35,stagger:.22,ease:'back.out(1.6)'},2.45);
+
+    // 2 → 3
+    tl.to({}, {duration:.6},3.7);
+    sale(2,4.2); barrido(4.2);
+    tl.to(est,{x:()=>(X[3]/100)*innerWidth,duration:1.1,ease:'power2.inOut'},4.2);
+    entra(3,4.6);
+    tl.to('#btn',{'--g':1,duration:.4},5.7).to('#btn .a',{autoAlpha:0,duration:.2},5.7).to('#btn .b',{autoAlpha:1,duration:.2},5.8)
+      .to('#vacio',{autoAlpha:0,duration:.25},6.0).set('#vacio',{display:'none'},6.25)
+      .to('#item',{autoAlpha:1,y:0,duration:.5},6.15).to('#nota',{autoAlpha:1,y:0,duration:.5},6.5);
+
+    // 3 → 4
+    sale(3,7.4); barrido(7.4);
+    tl.to(est,{x:()=>(X[4]/100)*innerWidth,duration:1.1,ease:'power2.inOut'},7.4);
+    entra(4,7.8);
+    tl.to('.fila',{autoAlpha:1,y:0,duration:.4,stagger:.22},8.7)
+      .to('.barra-d i',{scaleX:(i,el)=>parseFloat(el.dataset.w),duration:.7,stagger:.22,ease:'power2.out'},8.8)
+      .to('.totales',{autoAlpha:1,y:0,duration:.5},9.7);
+    $$('[data-n]').forEach(el=>{
+      const fin=+el.dataset.n,o={v:0};
+      tl.to(o,{v:fin,duration:.9,ease:'power1.out',onUpdate:()=>{el.textContent=Math.round(o.v)}},9.75);
+    });
+
+    // 4 → 5: el busto vuelve al centro como telón de fondo
+    sale(4,10.8); barrido(10.8);
+    tl.to(est,{x:0,scale:desk?2.1:1.5,y:()=>innerHeight*.12,autoAlpha:.12,duration:1.2,ease:'power2.inOut'},10.8);
+    tl.to('#templo',{autoAlpha:1,scale:1,duration:1.4},11.0);
+    entra(5,11.2);
+    tl.to({}, {duration:.8},12.6);
+
+    // paralaje continuo del fondo y reflejo inicial
+    gsap.to('#fondo',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'#escenario',start:'top top',end:()=>'+='+(innerHeight*(desk?6.2:5.4)),scrub:true}});
+    return ()=>{};
+  });
+
+  // ===== Entrada en el tiempo: cortina de columnas =====
+  const cortina=$('#cortina'), raiz=document.documentElement;
+  raiz.style.overflow='hidden'; window.scrollTo(0,0);
+  const liberar=()=>{ raiz.style.overflow=''; cortina.style.display='none'; ScrollTrigger.refresh(); };
+  const letras=$('#titulo'); const txt=letras.textContent; letras.textContent='';
+  [...txt].forEach(c=>{const s=document.createElement('span');s.textContent=c;s.style.display='inline-block';s.setAttribute('aria-hidden','true');letras.appendChild(s)});
+  gsap.set(letras.children,{autoAlpha:0,y:'.5em'});
+  gsap.set(['#greca'],{clipPath:'inset(0 100% 0 0)'});
+  gsap.set(['#promesa','#baja'],{autoAlpha:0,y:16});
+  gsap.set('#estatua img',{clipPath:'inset(100% 0 0 0)',y:30});
+  const intro=gsap.timeline({defaults:{ease:'power3.out'},onComplete:liberar});
+  intro.to('#carga',{scaleX:1,duration:1,ease:'power1.inOut'})
+       .to('.cortina .centro',{autoAlpha:0,duration:.3},'+=.1')
+       .to('.cortina .izq',{xPercent:-100,duration:1.2,ease:'power4.inOut'},'>-.05')
+       .to('.cortina .der',{xPercent:100,duration:1.2,ease:'power4.inOut'},'<')
+       .to('#estatua img',{clipPath:'inset(0% 0 0 0)',y:0,duration:1.5,ease:'power3.out'},'<.25')
+       .fromTo('#reflejo',{autoAlpha:.9,backgroundPosition:'140% 0'},{autoAlpha:0,backgroundPosition:'-40% 0',duration:1.3,ease:'power1.inOut'},'>-.4')
+       .to(letras.children,{autoAlpha:1,y:0,duration:.8,stagger:.05},'<-.5')
+       .to('#greca',{clipPath:'inset(0 0% 0 0)',duration:1,ease:'power2.out'},'<.4')
+       .to('#promesa',{autoAlpha:1,y:0,duration:.9},'<.3')
+       .to('#baja',{autoAlpha:1,y:0,duration:.8},'<.4');
+  setTimeout(()=>{ if(cortina.style.display!=='none'){ intro.progress(1); } },7000);   // salida segura
+
+  addEventListener('load',()=>ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>

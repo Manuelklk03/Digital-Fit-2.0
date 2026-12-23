@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital-FIT · Umbral estoico (prototipo)</title>
+<style>
+@font-face{font-family:'Cinzel';src:url(fonts/Cinzel.ttf) format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/CormorantGaramond.ttf) format('truetype');font-weight:300 700;font-display:swap}
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f4f1ea,#171715);
+  --surf: light-dark(#f1ece2,#201f1c);
+  --surf2: light-dark(#e4ddcf,#2b2925);
+  --txt: light-dark(#1f1d19,#f1eee6);
+  --muted: light-dark(#5c5850,#b6b4ae);
+  --line: light-dark(#cfc7b6,#3a3730);
+  --cobre: light-dark(#a44a22,#e08a5b);
+  --on-cobre: light-dark(#fff,#171715);
+  --caps:'Cinzel','Palatino Linotype',Palatino,Georgia,serif;
+  --serif:'Cormorant Garamond','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:Inter,system-ui,sans-serif;
+  --oscuro: light-dark(1,.62);
+  /* punto de la fachada por donde "entramos" (centro de la puerta) y punto de fuga del fondo */
+  --puerta-x:50%; --puerta-y:66.5%;
+  --nx:0;--ny:0;--lx:50%;--ly:46%;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:var(--sans);color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--cobre);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.saltar-contenido{position:fixed;left:12px;top:-60px;z-index:100;background:var(--cobre);color:var(--on-cobre);padding:12px 16px;border-radius:8px;font:700 .9rem var(--sans);text-decoration:none}
+.saltar-contenido:focus{top:12px}
+.barra{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);pointer-events:none}
+.barra>*{pointer-events:auto}
+.atajos{margin-left:auto;margin-right:14px;position:relative}
+.atajos summary{list-style:none;cursor:pointer;font:700 .72rem var(--caps);letter-spacing:.14em;text-transform:uppercase;color:#f6f1e6;padding:10px 14px;border:1px solid rgb(246 241 230 / .45);border-radius:999px;background:rgb(13 12 10 / .35);backdrop-filter:blur(6px)}
+.atajos summary::-webkit-details-marker{display:none}
+.atajos ul{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:2px;position:absolute;right:0;top:calc(100% + 8px);min-width:190px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgb(0 0 0 / .35)}
+.atajos a{display:block;padding:12px 14px;border-radius:8px;color:var(--txt);text-decoration:none;font:600 .92rem var(--sans);min-height:44px}
+.atajos a:hover{background:color-mix(in srgb,var(--cobre) 14%,transparent)}
+.atajos a:focus-visible,.atajos summary:focus-visible{outline:2px solid var(--cobre);outline-offset:2px}
+.atajos .atajo-entrar{background:var(--cobre);color:var(--on-cobre)}
+.aviso-proto{position:fixed;left:50%;bottom:92px;translate:-50% 0;z-index:90;background:var(--bg);color:var(--txt);border:1px solid var(--cobre);border-radius:10px;padding:12px 16px;font:600 .88rem var(--sans);max-width:min(92vw,420px);box-shadow:0 10px 30px rgb(0 0 0 / .35)}
+@media (min-width:900px){
+  .atajos summary{display:none}
+  .atajos ul{position:static;flex-direction:row;align-items:center;gap:4px;padding:0;background:none;border:0;box-shadow:none;min-width:0}
+  .atajos a{color:#f6f1e6;font:700 .72rem var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:10px 12px;text-shadow:0 1px 8px rgb(0 0 0 / .7)}
+  .atajos a:hover{background:rgb(246 241 230 / .14)}
+  .atajos .atajo-entrar{background:var(--cobre);color:var(--on-cobre);text-shadow:none}
+  .anim.en-home .atajos a:not(.atajo-entrar){color:var(--txt);text-shadow:none}
+}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--caps);letter-spacing:.22em;font-size:.8rem;text-transform:uppercase;text-decoration:none;color:var(--txt)}
+.marca svg{width:14px;height:26px;fill:var(--cobre)}
+.btn-sec{font:600 .82rem var(--sans);color:var(--txt);background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;backdrop-filter:blur(6px)}
+.btn-sec:hover{border-color:var(--cobre)}
+.btn{min-height:50px;padding:0 24px;border-radius:9px;font:700 .95rem var(--sans);border:1px solid var(--cobre);background:var(--cobre);color:var(--on-cobre);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.sec{background:transparent;color:var(--txt);border-color:var(--line)}.btn.sec:hover{border-color:var(--cobre)}
+
+/* ============ BASE ESTÁTICA (sin JS o movimiento reducido): todo legible y apilado ============ */
+.templo{position:relative;background:var(--bg)}
+.cielo,.nave,.suelo,.flash,.velo,.cinta,.recorrido,.viñeta{display:none}
+.fachada{position:relative;text-align:center;padding:110px 20px 40px}
+.fachada img.f-img{width:min(900px,100%);height:auto;display:block;margin:0 auto;background:linear-gradient(#f6e4c6,#ecd2a8)}
+.friso{font-family:var(--caps);font-weight:500;font-size:clamp(1.8rem,6vw,4rem);letter-spacing:.22em;text-transform:uppercase;padding-left:.22em;margin-top:18px}
+.promesa{font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.7rem);max-width:32ch;margin:12px auto 0}
+.estacion{position:relative;display:grid;gap:26px;align-items:center;max-width:1080px;margin:0 auto;padding:clamp(40px,8vh,80px) clamp(20px,5vw,60px);border-top:1px solid var(--line)}
+@media (min-width:900px){.estacion{grid-template-columns:1fr 1fr}.estacion.der .estatua{order:2}}
+.estatua{border:0;background:none;padding:0;color:inherit;font:inherit;display:block;justify-self:center;width:min(60vw,300px)}
+.estatua img.cuerpo{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 24px rgb(0 0 0 / .3))}
+.estatua{position:relative}
+.estatua .brasero{display:none}
+.placa{position:relative;max-width:470px;padding:clamp(30px,4.6vw,46px) clamp(26px,4vw,42px);text-align:left;border-radius:4px;
+  background:url(assets/tablilla-negra.webp) center/cover no-repeat,linear-gradient(150deg,#211c17,#0f0d0b 60%,#1a1612);
+  box-shadow:inset 0 0 0 1px rgb(216 178 90 / .42),inset 0 0 0 7px #0f0d0b,inset 0 0 0 8px rgb(216 178 90 / .24),0 22px 50px rgb(0 0 0 / .55)}
+.placa .virtud{font:600 .72rem var(--caps);letter-spacing:.34em;text-transform:uppercase;color:#bd9544;margin-bottom:14px}
+.placa .virtud::after{content:"";display:block;width:54px;height:1px;margin-top:12px;background:linear-gradient(90deg,#c79a3e,transparent)}
+/* letras de oro: lámina + brillo; el color plano queda como respaldo si el navegador no recorta el fondo al texto */
+.oro{color:#d9b25a}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .oro{color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(104deg,#8d6722 0%,#d6ad54 20%,#fff1bd 36%,#c99a3d 50%,#8a6320 66%,#e5c26c 84%,#a37a2b 100%),url(assets/lamina-oro.webp);
+    background-size:240% 100%,cover;background-position:50% 0,center;background-blend-mode:soft-light,normal;
+    filter:drop-shadow(0 1px 0 rgb(255 236 170 / .22)) drop-shadow(0 -1px 0 rgb(0 0 0 / .7))}
+}
+.maxima{font-family:var(--caps);font-weight:600;font-size:clamp(1.12rem,1.9vw,1.5rem);line-height:1.38;letter-spacing:.04em;text-wrap:balance;margin:0}
+.placa.consagrada .maxima{filter:drop-shadow(0 0 12px rgb(216 178 90 / .5)) drop-shadow(0 1px 0 rgb(255 236 170 / .3)) drop-shadow(0 -1px 0 rgb(0 0 0 / .7));animation:brillo 1.7s cubic-bezier(.22,.8,.2,1) 1}
+@keyframes brillo{from{background-position:130% 0,center}to{background-position:-30% 0,center}}
+.home{position:relative;background:var(--bg);padding:clamp(70px,14vh,150px) clamp(20px,5vw,60px) 60px;text-align:center;border-top:1px solid var(--line)}
+.home h1{font-family:var(--caps);font-weight:500;font-size:clamp(2.1rem,7vw,5rem);letter-spacing:.2em;text-transform:uppercase;padding-left:.2em}
+.home .greca{width:min(320px,62vw);height:14px;margin:18px auto;background:var(--cobre);mask:url(assets/greca.svg) center/auto 100% repeat-x;-webkit-mask:url(assets/greca.svg) center/auto 100% repeat-x}
+.home .lema{font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.5rem);max-width:26ch;margin:0 auto;text-wrap:balance}
+.home .sub{font-size:1rem;color:var(--muted);max-width:44ch;margin:16px auto 0;line-height:1.55}
+.home .acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.nota-proto{font-size:.76rem;color:var(--muted);margin-top:28px}
+
+/* ============ MODO ANIMADO ============ */
+.anim .templo{height:100vh;height:100dvh;overflow:hidden;background:#0d0c0a}
+.anim .cielo,.anim .nave,.anim .suelo,.anim .flash,.anim .velo,.anim .cinta,.anim .viñeta{display:block}
+.anim .recorrido{display:flex}
+.cielo{position:absolute;inset:0;overflow:hidden}
+.cielo img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;transform-origin:50% 70%}
+.anim .fachada{position:absolute;inset:0;padding:0;text-align:left;z-index:12;pointer-events:none}
+.f-caja{position:absolute;left:50%;bottom:0;width:max(100vw,177.78dvh);aspect-ratio:16/9;translate:-50% 0;transform-origin:var(--puerta-x) var(--puerta-y);will-change:transform}
+.anim .f-interior{display:block}
+.anim .fachada img.f-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;margin:0;background:none}
+.f-interior{display:none;position:absolute;left:42%;top:44%;width:16%;height:45.4%;object-fit:cover;object-position:50% 62%;filter:brightness(.5) saturate(.9)}
+.anim .friso{position:absolute;left:0;right:0;top:var(--friso-y,29%);text-align:center;margin:0;padding-left:.22em;font-size:clamp(1.1rem,3.4vw,3.1rem);color:#6b5236;text-shadow:0 1px 0 rgb(255 247 232 / .65),0 -1px 1px rgb(0 0 0 / .3)}
+.anim .promesa-f{position:absolute;left:0;right:0;bottom:clamp(14px,5vh,50px);text-align:center;z-index:13;color:#fff7e8;text-shadow:0 2px 20px rgb(0 0 0 / .7)}
+.promesa-f .promesa{margin:0 auto}
+.promesa-f::before{content:"";position:absolute;inset:-80px 0 -40px;background:linear-gradient(transparent,rgb(13 12 10 / .62) 55%,rgb(13 12 10 / .7));z-index:-1;pointer-events:none}
+.baja{display:inline-flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;font:600 .7rem var(--caps);letter-spacing:.26em;text-transform:uppercase;color:#fff7e8}
+.baja::after{content:"";width:1px;height:34px;background:linear-gradient(#fff7e8,transparent)}
+.anim .nave{position:absolute;inset:0;z-index:2;overflow:hidden;translate:calc(var(--nx) * -12px) calc(var(--ny) * -6px)}
+.nave img{position:absolute;left:50%;top:50%;width:112%;height:112%;object-fit:cover;translate:-50% -50%;transform-origin:50% 60%;filter:brightness(var(--oscuro)) saturate(.95);will-change:transform,opacity;user-select:none;pointer-events:none}
+.nave .fondo{width:100%;height:100%}
+.nave .plano{width:100%;height:100%;transform-origin:50% 56%}
+.anim .suelo{position:absolute;left:0;right:0;bottom:0;height:40vh;z-index:3;overflow:hidden;filter:brightness(var(--oscuro));pointer-events:none;opacity:.85;-webkit-mask-image:linear-gradient(transparent 0,#000 38%);mask-image:linear-gradient(transparent 0,#000 38%)}
+.suelo img{position:absolute;left:0;top:0;width:100%;height:240%;object-fit:cover;object-position:50% 0}
+.anim .viñeta{position:absolute;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle 52vmax at var(--lx) var(--ly),transparent 0,rgb(0 0 0 / .62) 100%)}
+.anim .flash{position:absolute;inset:0;z-index:50;background:radial-gradient(circle at 50% 56%,#fff8e6,#f3dcae 60%,#e9c98e);opacity:0;pointer-events:none}
+.anim .velo{position:absolute;inset:0;z-index:51;background:var(--bg);opacity:0;pointer-events:none}
+
+.anim .estacion{position:absolute;inset:0;padding:0;border:0;max-width:none;display:block;pointer-events:none;margin:0}
+.anim .estatua .brasero{display:block}
+.anim .estatua{position:absolute;left:50%;bottom:11vh;width:auto;height:76vh;aspect-ratio:2/3;transform-origin:50% 100%;pointer-events:auto;cursor:pointer;opacity:0;visibility:hidden;z-index:30;translate:calc(var(--nx) * 10px) calc(var(--ny) * 4px)}
+.anim .estatua img.cuerpo{height:100%;width:auto;filter:drop-shadow(0 26px 30px rgb(0 0 0 / .55)) brightness(var(--oscuro))}
+.anim .estatua:hover img.cuerpo,.anim .estatua:focus-visible img.cuerpo{filter:drop-shadow(0 0 26px color-mix(in srgb,var(--cobre) 75%,transparent)) drop-shadow(0 26px 30px rgb(0 0 0 / .55)) brightness(calc(var(--oscuro) + .14))}
+.anim .estatua:focus-visible{outline:none}
+.anim .estatua::after{content:attr(data-tag);position:absolute;left:50%;top:4%;translate:-50% 0;background:var(--surf);color:var(--txt);border:1px solid var(--cobre);border-radius:999px;padding:6px 14px;font:700 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.anim .estatua:hover::after,.anim .estatua:focus-visible::after{opacity:1;transform:none}
+/* brasero: se enciende al pulsar la estatua; la llama es el estado, no un adorno */
+.brasero{position:absolute;bottom:-1%;width:46%;aspect-ratio:1;pointer-events:none}
+.estacion.izq .brasero{right:100%;margin-right:-16%}
+.estacion.der .brasero{left:100%;margin-left:-16%}
+.brasero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 16px rgb(0 0 0 / .55))}
+.llama{position:absolute;left:50%;top:7%;width:34%;height:46%;translate:-50% 0;opacity:0;transform-origin:50% 100%;transition:opacity .5s;
+  background:radial-gradient(ellipse 50% 62% at 50% 72%,#fff3c4 0,#ffc55a 34%,rgb(240 120 30 / .88) 62%,transparent 80%);border-radius:50% 50% 46% 46%/70% 70% 30% 30%;filter:blur(1.5px);mix-blend-mode:screen}
+.llama::before{content:"";position:absolute;left:50%;top:-26%;width:120%;aspect-ratio:1;translate:-50% 0;background:radial-gradient(circle,rgb(255 190 90 / .55),transparent 62%);filter:blur(10px)}
+.estatua[aria-pressed="true"] .llama{opacity:1;animation:llamear 1.15s ease-in-out infinite alternate}
+@keyframes llamear{0%{transform:scale(1,1) skewX(-2deg)}50%{transform:scale(.94,1.07) skewX(2.5deg)}100%{transform:scale(1.04,.97) skewX(-1deg)}}
+.estatua[aria-pressed="true"] img.cuerpo{filter:drop-shadow(0 0 30px rgb(255 178 80 / .38)) drop-shadow(0 26px 30px rgb(0 0 0 / .55)) brightness(calc(var(--oscuro) + .2))}
+.polvo{position:absolute;inset:0;width:100%;height:100%;z-index:26;pointer-events:none;mix-blend-mode:screen}
+.virtudes{display:none}
+.anim .virtudes{display:block;position:absolute;left:50%;bottom:calc(clamp(14px,3vh,28px) + 62px);translate:-50% 0;z-index:70;margin:0;font:600 .7rem var(--caps);letter-spacing:.22em;text-transform:uppercase;color:#e9d6a1;text-shadow:0 1px 10px rgb(0 0 0 / .85);white-space:nowrap;transition:color .4s,opacity .3s}
+.anim.umbral-abierto .virtudes{color:#ffe08a}
+.anim.umbral-abierto .recorrido{box-shadow:0 0 26px rgb(216 178 90 / .55)}
+.anim.fin .virtudes,.anim.en-fachada .virtudes{opacity:0}
+.anim .estacion .placa{z-index:40;position:absolute;top:50%;width:min(450px,37vw);translate:0 -50%;pointer-events:auto;opacity:0;visibility:hidden}
+.anim .estacion.izq .placa{right:clamp(20px,6vw,100px)}
+.anim .estacion.der .placa{left:clamp(20px,6vw,100px)}
+
+.anim .recorrido{position:absolute;left:50%;bottom:clamp(14px,3vh,28px);translate:-50% 0;z-index:70;align-items:center;gap:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px;backdrop-filter:blur(8px)}
+.recorrido button{min-width:44px;min-height:44px;border-radius:999px;border:0;background:transparent;color:var(--txt);cursor:pointer;font:700 1rem var(--sans);display:grid;place-items:center}
+.recorrido button:hover:not(:disabled){background:var(--surf2)}.recorrido button:disabled{opacity:.35;cursor:default}
+.recorrido ol{list-style:none;padding:0;display:flex;gap:2px}
+.recorrido ol button{font:600 .72rem var(--caps);letter-spacing:.06em;color:var(--muted);min-width:36px}
+.recorrido ol button[aria-current="step"]{color:var(--on-cobre);background:var(--cobre)}
+.anim .cinta{position:absolute;top:50%;right:clamp(10px,2vw,26px);translate:0 -50%;z-index:55;font:600 .68rem var(--caps);letter-spacing:.16em;color:#f6f1e6;text-shadow:0 1px 8px rgb(0 0 0 / .8);writing-mode:vertical-rl;pointer-events:none}
+.anim.en-home .barra::before{opacity:0}
+.anim.fin .recorrido,.anim.fin .cinta{opacity:0;pointer-events:none}
+.anim .recorrido,.anim .cinta{transition:opacity .3s}
+.anim.en-home .marca{color:var(--txt)}
+.anim .barra::before{content:"";position:absolute;inset:0 0 -26px 0;background:linear-gradient(rgb(13 12 10 / .5),transparent);pointer-events:none}
+.anim .marca{color:#f6f1e6;position:relative}
+@media (max-width:899px){
+  .nave .fondo{object-position:50% 70%}
+  .anim .estatua{height:36vh;bottom:58vh}
+  .anim .estacion .placa{top:auto;bottom:calc(clamp(14px,3vh,28px) + 62px);left:10px!important;right:10px!important;width:auto;translate:none;max-height:46vh;overflow:auto;padding:30px 28px}
+  .anim .cinta{display:none}
+}
+@media (prefers-reduced-motion:reduce){.btn,.btn:hover{transition:none;transform:none}.anim .estatua::after{transition:none}.estatua[aria-pressed="true"] .llama{animation:none}.placa.consagrada .maxima{animation:none}.polvo{display:none}}
+@media (max-width:899px){.anim .virtudes{bottom:auto;top:68px}.brasero{width:52%}}
+</style>
+</head>
+<body>
+<a class="saltar-contenido" href="#home">Saltar a la página principal</a>
+<header class="barra">
+  <a class="marca" href="#" aria-label="Digital-FIT"><svg viewBox="0 0 14 26" aria-hidden="true"><path d="M1 1h12v3H1zM3 4h8l-1 3H4zM4 7h6v13H4zM2 20h10v3H2zM0 23h14v3H0z"/></svg>Digital-FIT</a>
+  <nav class="atajos" aria-label="Acceso directo a la aplicación">
+    <details id="atajos"><summary>Ir directo</summary>
+      <ul>
+        <li><a href="/explorar" data-ruta="/explorar">Explorar</a></li>
+        <li><a href="/mis-sitios" data-ruta="/mis-sitios">Mis sitios</a></li>
+        <li><a href="/historial-entrenamientos" data-ruta="/historial-entrenamientos">Registro</a></li>
+        <li><a href="/progreso" data-ruta="/progreso">Progreso</a></li>
+        <li><a class="atajo-entrar" href="/login" data-ruta="/login">Entrar</a></li>
+      </ul>
+    </details>
+  </nav>
+  <a class="btn-sec" href="#home" id="saltar">Saltar la entrada</a>
+</header>
+<p class="aviso-proto" id="avisoProto" role="status" aria-live="polite" hidden></p>
+
+<main id="main">
+<div class="templo" id="templo">
+  <div class="cielo" aria-hidden="true"><img id="cielo" src="assets/cielo-amanecer.webp" alt=""></div>
+
+  <div class="nave" aria-hidden="true" id="nave">
+    <img class="fondo" id="fondo" src="assets/capa-fondo.webp" alt="" width="1920" height="1080">
+    <img class="plano media" src="assets/capa-media.webp" alt=""><img class="plano media" src="assets/capa-media.webp" alt="">
+    <img class="plano media" src="assets/capa-media.webp" alt=""><img class="plano media" src="assets/capa-media.webp" alt="">
+    <img class="plano cerca" src="assets/capa-cerca.webp" alt=""><img class="plano cerca" src="assets/capa-cerca.webp" alt="">
+    <img class="plano cerca" src="assets/capa-cerca.webp" alt="">
+  </div>
+  <div class="suelo" aria-hidden="true"><img id="suelo" src="assets/suelo-templo.webp" alt=""></div>
+  <canvas class="polvo" id="polvo" aria-hidden="true"></canvas>
+  <div class="viñeta" aria-hidden="true"></div>
+
+  <!-- 0 · Fachada -->
+  <section class="fachada" id="e0" aria-labelledby="h-friso">
+    <div class="f-caja" id="fcaja">
+      <img class="f-interior" src="assets/capa-fondo.webp" alt="" aria-hidden="true"><img class="f-img" src="assets/fachada-templo.webp" alt="Fachada de un templo griego al amanecer, con escalinata y columnas dóricas" width="1920" height="1080">
+      <h1 class="friso" id="h-friso">Digital-FIT</h1>
+    </div>
+    <div class="promesa-f" id="promesa-f">
+      <p class="promesa">Entra con la mente en calma.<br>Sal con el cuerpo cansado.</p>
+      <div class="baja" aria-hidden="true">Desliza para entrar</div>
+    </div>
+  </section>
+
+  <!-- I · Explorar -->
+  <section class="estacion izq" id="e1" aria-labelledby="h-e1">
+    <button type="button" class="estatua" id="s1" data-tag="Encender · Disciplina" aria-pressed="false" aria-label="Estatua de un pensador envuelto en un manto. Encender el brasero de la disciplina"><img class="cuerpo" src="assets/estatua-cuerpo.webp" alt="" width="1024" height="1536"><span class="brasero" aria-hidden="true"><img src="assets/brasero.webp" alt=""><i class="llama"></i></span></button>
+    <article class="placa" id="p1"><p class="virtud">I · Disciplina</p><h2 class="oro maxima" id="h-e1">Haz hoy lo que depende de ti. Lo demás, déjalo pasar.</h2></article>
+  </section>
+  <!-- II · Mis sitios -->
+  <section class="estacion der" id="e2" aria-labelledby="h-e2">
+    <button type="button" class="estatua" id="s2" data-tag="Encender · Presencia" aria-pressed="false" aria-label="Estatua de un lanzador de disco. Encender el brasero de la presencia"><img class="cuerpo" src="assets/atleta-lanzador.webp" alt="" width="1122" height="1402"><span class="brasero" aria-hidden="true"><img src="assets/brasero.webp" alt=""><i class="llama"></i></span></button>
+    <article class="placa" id="p2"><p class="virtud">II · Presencia</p><h2 class="oro maxima" id="h-e2">Estás aquí, ahora. El único entreno que cuenta es este.</h2></article>
+  </section>
+  <!-- III · Registro -->
+  <section class="estacion izq" id="e3" aria-labelledby="h-e3">
+    <button type="button" class="estatua" id="s3" data-tag="Encender · Constancia" aria-pressed="false" aria-label="Estatua de un atleta levantando una pesa. Encender el brasero de la constancia"><img class="cuerpo" src="assets/estatua-halterofilo.webp" alt="" width="1024" height="1536"><span class="brasero" aria-hidden="true"><img src="assets/brasero.webp" alt=""><i class="llama"></i></span></button>
+    <article class="placa" id="p3"><p class="virtud">III · Constancia</p><h2 class="oro maxima" id="h-e3">La fuerza no se improvisa: se levanta repetición a repetición.</h2></article>
+  </section>
+  <!-- IV · Progreso -->
+  <section class="estacion der" id="e4" aria-labelledby="h-e4">
+    <button type="button" class="estatua" id="s4" data-tag="Encender · Templanza" aria-pressed="false" aria-label="Estatua de una mujer con peplo. Encender el brasero de la templanza"><img class="cuerpo" src="assets/estatua-mujer.webp" alt="" width="1024" height="1536"><span class="brasero" aria-hidden="true"><img src="assets/brasero.webp" alt=""><i class="llama"></i></span></button>
+    <article class="placa" id="p4"><p class="virtud">IV · Templanza</p><h2 class="oro maxima" id="h-e4">Descansa sin culpa. Vuelve sin excusas.</h2></article>
+  </section>
+
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="velo" id="velo" aria-hidden="true"></div>
+  <div class="cinta" aria-hidden="true" id="cinta">Fachada</div>
+  <p class="virtudes" id="virtudes" role="status" aria-live="polite">Brasas encendidas · 0 de 4</p>
+  <nav class="recorrido" aria-label="Recorrido por el templo" id="recorrido">
+    <button type="button" id="ant" aria-label="Anterior">‹</button><ol id="puntos"></ol><button type="button" id="sig" aria-label="Siguiente">›</button>
+  </nav>
+</div>
+
+<!-- Página principal -->
+<section class="home" id="home" aria-labelledby="h-home">
+  <h1 id="h-home">Digital-FIT</h1>
+  <div class="greca" aria-hidden="true"></div>
+  <p class="lema">Lo que repites cada día te construye.</p>
+  <p class="sub">Encuentra dónde entrenar en Valencia, guarda tus sitios y lleva un registro de tus entrenos.</p>
+  <div class="acciones"><a class="btn" href="#registro">Crear cuenta</a><a class="btn sec" href="#login">Entrar</a></div>
+  
+  <p class="nota-proto">Prototipo: los enlaces no llevan a ningún sitio.</p>
+</section>
+</main>
+<p class="sr" id="anuncio" aria-live="polite"></p>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('rm');
+  if(reducido || !window.gsap){
+    $$('.estatua').forEach(b=>{ b.setAttribute('role','img'); b.removeAttribute('aria-pressed'); b.removeAttribute('aria-controls'); b.removeAttribute('aria-label'); b.tabIndex=-1; });
+    return;                                       // base estática: todo visible y apilado
+  }
+  document.documentElement.classList.add('anim');
+  gsap.registerPlugin(ScrollTrigger);
+
+  // luz del cursor + paralaje (solo puntero fino)
+  if(matchMedia('(pointer: fine)').matches){
+    addEventListener('pointermove',e=>{
+      gsap.to(document.documentElement,{'--nx':e.clientX/innerWidth*2-1,'--ny':e.clientY/innerHeight*2-1,
+        '--lx':(e.clientX/innerWidth*100)+'%','--ly':(e.clientY/innerHeight*100)+'%',duration:.9,ease:'power3.out',overwrite:true});
+    },{passive:true});
+  }
+
+  const det=$('#atajos'), mqd=matchMedia('(min-width: 900px)'); const sinc=()=>{ det.open=mqd.matches; }; sinc(); mqd.addEventListener('change',sinc);
+  let avT; $$('.atajos a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const av=$('#avisoProto'); av.textContent='Prototipo: en la app esto abre '+a.dataset.ruta+'.'; av.hidden=false; clearTimeout(avT); avT=setTimeout(()=>av.hidden=true,2800); }));
+  /* polvo: partículas lentas que brillan más cerca de la luz del cursor */
+  (()=>{ const c=$('#polvo'); if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x=c.getContext('2d'); let W=0,H=0,P=[],vis=true;
+    const med=()=>{ const d=Math.min(devicePixelRatio||1,2); W=c.clientWidth; H=c.clientHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);
+      P=Array.from({length:Math.round(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.6,v:.08+Math.random()*.22,a:Math.random()*6.28})); };
+    med(); addEventListener('resize',med);
+    document.addEventListener('visibilitychange',()=>{vis=!document.hidden; if(vis) paso();});
+    const cs=getComputedStyle(document.documentElement);
+    function paso(){ if(!vis) return; x.clearRect(0,0,W,H);
+      const lx=parseFloat(cs.getPropertyValue('--lx'))/100*W||W/2, ly=parseFloat(cs.getPropertyValue('--ly'))/100*H||H*.46;
+      for(const p of P){ p.y-=p.v; p.x+=Math.sin(p.a+=.004)*.18; if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
+        const d=Math.hypot(p.x-lx,p.y-ly), g=Math.max(0,1-d/(Math.min(W,H)*.62));
+        x.fillStyle='rgba(255,222,150,'+(.06+g*.55)+')'; x.beginPath(); x.arc(p.x,p.y,p.r,0,6.283); x.fill(); }
+      requestAnimationFrame(paso); }
+    paso(); })();
+
+  const T=$('#templo'), LEN=100;
+  const NOM=['Fachada','I · Disciplina','II · Presencia','III · Constancia','IV · Templanza','Umbral'];
+  const ROM=['◦','I','II','III','IV','V'];
+  const MARCAS=[0,34,50,66,82,100];
+  const lado=[0,-1,1,-1,1];
+
+  // cada estatua enciende su brasero; con las cuatro encendidas el umbral queda abierto
+  const encendidas=new Set();
+  const encender=(k,v)=>{ const b=$('#s'+k), p=$('#p'+k), on = v===undefined ? b.getAttribute('aria-pressed')!=='true' : v;
+    b.setAttribute('aria-pressed',on); p.classList.toggle('consagrada',on);
+    on?encendidas.add(k):encendidas.delete(k);
+    $('#virtudes').textContent = encendidas.size===4 ? 'El umbral está abierto' : 'Brasas encendidas · '+encendidas.size+' de 4';
+    document.documentElement.classList.toggle('umbral-abierto',encendidas.size===4); };
+  for(let k=1;k<=4;k++){ $('#s'+k).addEventListener('click',()=>{ if(document.documentElement.classList.contains('anim') && window.cur!==k){ window.ir(k); encender(k,true); } else encender(k); }); }
+
+  const mm=gsap.matchMedia();
+  mm.add({desk:'(min-width: 900px)',mob:'(max-width: 899px)'},ctx=>{
+    const desk=ctx.conditions.desk;
+    gsap.set('.estatua',{xPercent:-50,autoAlpha:0});
+    gsap.set('.placa',{autoAlpha:0});
+    gsap.set('#nave',{autoAlpha:0,filter:'brightness(.75)'}); gsap.set('.plano',{autoAlpha:0,scale:.32});
+
+    const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+      trigger:T,start:'top top',end:()=>'+='+innerHeight*(desk?11.5:10),pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true,onLeave:()=>document.documentElement.classList.add('en-home'),onEnterBack:()=>document.documentElement.classList.remove('en-home'),
+      onUpdate:self=>{actual(self.progress*tl.duration());document.documentElement.classList.toggle('fin',self.progress>.9)}}});
+    tl.set({}, {}, LEN);
+
+    /* FASE 1 · la fachada: subimos la escalinata y cruzamos la puerta */
+    tl.fromTo('#fcaja',{scale:1},{scale:desk?16:14,duration:26,ease:'power2.in'},0)
+      .to('#fcaja',{autoAlpha:0,duration:3},24)
+      .to('#promesa-f',{autoAlpha:0,y:30,duration:5},0)
+      .to('.friso',{autoAlpha:0,duration:6},8)
+      .fromTo('#cielo',{scale:1},{scale:1.3,duration:26},0)
+      .to('#nave',{autoAlpha:1,duration:5},15)
+      .to('#nave',{filter:'brightness(1)',duration:12},15);
+
+    /* FASE 2 · la nave: columnas que pasan y estatuas con su inscripción */
+    const instancias=(sel,inicios,dur,fin)=>$$(sel).forEach((el,i)=>{
+      const t0=inicios[i];
+      tl.fromTo(el,{scale:.32,autoAlpha:0},{scale:fin,duration:dur,ease:'power1.in'},t0)
+        .fromTo(el,{autoAlpha:0},{autoAlpha:1,duration:dur*.16,immediateRender:false},t0)
+        .to(el,{autoAlpha:0,duration:dur*.14},t0+dur*.86);
+      gsap.set(el,{zIndex:10-i});
+    });
+    instancias('.plano.media',[22,38,54,70],30,2.6);
+    instancias('.plano.cerca',[28,50,72],28,3.4);
+    tl.fromTo('#suelo',{yPercent:0},{yPercent:-30,duration:LEN},0);
+
+    const S=[null,'#s1','#s2','#s3','#s4'];
+    for(let k=1;k<=4;k++){
+      const el=S[k], d=lado[k], t=MARCAS[k];
+      const xFar=d*4, yFar=desk?-26:-14, xSt=d*(desk?25:0), xOut=d*(desk?82:60);
+      tl.fromTo(el,{x:()=>xFar/100*innerWidth,y:()=>yFar/100*innerHeight,scale:.13,autoAlpha:0},
+                   {x:()=>xSt/100*innerWidth,y:0,scale:desk?.9:.6,autoAlpha:1,duration:13,ease:'power2.out'},t-13)
+        .to(el,{x:()=>xOut/100*innerWidth,y:()=>innerHeight*.07,scale:desk?2.1:1.6,autoAlpha:0,duration:10,ease:'power2.in'},t+8);
+      const pl=$('#p'+k);
+      tl.fromTo(pl,{autoAlpha:0,y:26},{autoAlpha:1,y:0,duration:4,ease:'power2.out'},t-5)
+        .to(pl,{autoAlpha:0,y:-18,duration:3.5,ease:'power1.in'},t+9);
+    }
+
+    /* FASE 3 · la luz del fondo nos atraviesa y aterrizamos en la página principal */
+    tl.to('.plano',{autoAlpha:0,duration:4},84)
+      .to('#fondo',{scale:3.2,duration:12,ease:'power2.in'},84)
+      .to('#suelo',{autoAlpha:0,duration:4},86)
+      .to('#flash',{opacity:1,duration:4},89)
+      .to('#velo',{opacity:1,duration:5},94.5);
+
+    /* navegación */
+    const total=()=>tl.scrollTrigger.end-tl.scrollTrigger.start;
+    const posDe=k=>tl.scrollTrigger.start+MARCAS[k]/tl.duration()*total();
+    window.cur=-1; let cur=-1;
+    function actual(t){
+      let k=0; MARCAS.forEach((m,i)=>{ if(i<5 && t>=m-7) k=i; });
+      if(t>=97) k=5;
+      if(k!==cur){ cur=k; window.cur=k; document.documentElement.classList.toggle('en-fachada',k===0); $$('#puntos button').forEach((b,i)=>b.setAttribute('aria-current',i===k?'step':'false'));
+        $('#ant').disabled=k===0; $('#sig').disabled=k===5;
+        $('#cinta').textContent=k===0?'Fachada':k===5?'Entrada':'Estación '+ROM[k]+' de IV';
+        $('#anuncio').textContent=k===0?'Fachada del templo':k===5?'Umbral: página principal':'Estación '+ROM[k]+': '+NOM[k].split(' · ')[1]; }
+    }
+    const ir=k=>{ k=Math.max(0,Math.min(5,k)); const y=k===5?tl.scrollTrigger.end+2:posDe(k); scrollTo({top:y,behavior:'smooth'}); };
+    window.ir=ir;
+    const pts=$('#puntos'); pts.innerHTML='';
+    NOM.forEach((n,k)=>{ const li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+      b.textContent=ROM[k]; b.setAttribute('aria-label',n); b.addEventListener('click',()=>ir(k)); li.appendChild(b); pts.appendChild(li); });
+    $('#ant').onclick=()=>ir(cur-1); $('#sig').onclick=()=>ir(cur+1);
+    $('#saltar').onclick=e=>{ e.preventDefault(); scrollTo({top:tl.scrollTrigger.end+2,behavior:'smooth'}); };
+    const teclas=e=>{ if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea')) return;
+      if(e.key==='ArrowRight'){ e.preventDefault(); ir(cur+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); ir(cur-1); } };
+    document.addEventListener('keydown',teclas);
+    actual(0);
+    return ()=>document.removeEventListener('keydown',teclas);
+  });
+
+  /* entrada en el tiempo: el templo aparece al amanecer */
+  gsap.from('#fcaja',{autoAlpha:0,scale:1.06,duration:2.2,ease:'power2.out'});
+  gsap.from('#cielo',{autoAlpha:0,duration:2.4});
+  gsap.from(['#promesa-f'],{autoAlpha:0,y:24,duration:1.4,delay:1.2,ease:'power2.out'});
+
+  // la página principal entra con suavidad
+  gsap.from('.home > *',{y:34,autoAlpha:0,duration:.9,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:'#home',start:'top 78%',once:true}});
+  addEventListener('load',()=>ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>

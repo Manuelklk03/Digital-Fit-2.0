@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital-FIT · Intro de scroll (prototipo)</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f4f1ea, #171715);
+  --surf: light-dark(#ebe6db, #201f1c);
+  --surf2: light-dark(#e2dccf, #292723);
+  --txt: light-dark(#1f1d19, #f1eee6);
+  --muted: light-dark(#5c5850, #b6b4ae);
+  --line: light-dark(#cfc7b6, #3a3730);
+  --cobre: light-dark(#a44a22, #e08a5b);
+  --on-cobre: light-dark(#fff, #171715);
+  --ok: light-dark(#2f6b3a, #7fc28a);
+  --display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --ease: cubic-bezier(.22,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cobre);outline-offset:3px}
+
+/* barra superior */
+.barra{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);pointer-events:none}
+.barra>*{pointer-events:auto}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--display);letter-spacing:.2em;font-size:.82rem;text-transform:uppercase;text-decoration:none}
+.marca svg{width:14px;height:26px;fill:var(--cobre)}
+.saltar{font:600 .82rem Inter,sans-serif;color:var(--txt);background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;backdrop-filter:blur(6px)}
+.saltar:hover{border-color:var(--cobre)}
+
+/* raíl de progreso: una columna que se rellena */
+.raiz{position:fixed;right:clamp(10px,2.2vw,28px);top:50%;translate:0 -50%;z-index:20;display:flex;flex-direction:column;gap:14px;align-items:center}
+.raiz span{width:2px;height:clamp(120px,26vh,220px);background:var(--line);position:relative;border-radius:2px}
+.raiz span::after{content:"";position:absolute;inset:0;background:var(--cobre);transform-origin:top;transform:scaleY(var(--p,0));border-radius:2px}
+.raiz b{font:600 .72rem Inter,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;writing-mode:vertical-rl;letter-spacing:.12em}
+
+/* pista de scroll + escenario fijo */
+.pista{height:560vh;position:relative}
+.escenario{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:
+  radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb,var(--cobre) 9%, transparent), transparent 70%), var(--bg)}
+.estrias{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 78px,color-mix(in srgb,var(--line) 55%,transparent) 78px 79px);opacity:.5;mask-image:linear-gradient(#000 40%,transparent);pointer-events:none}
+
+.escena{position:absolute;inset:0;display:grid;align-items:center;padding:clamp(72px,11vh,110px) clamp(20px,6vw,90px) clamp(40px,7vh,70px);
+  opacity:calc(var(--in,1) * (1 - var(--out,0)));visibility:var(--vis,visible);pointer-events:var(--pe,auto)}
+.escena[data-vis="0"]{visibility:hidden;pointer-events:none}
+.cuerpo{display:grid;gap:clamp(18px,4vh,40px);grid-template-columns:1fr;align-items:center;max-width:1180px;margin:0 auto;width:100%}
+@media (min-width:900px){.cuerpo{grid-template-columns:1fr 1fr}.cuerpo.inv .texto{order:2}}
+.sobre{font:600 .75rem Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--cobre);display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sobre::before{content:"";width:34px;height:1px;background:var(--cobre)}
+h2,h1{font-family:var(--display);font-weight:700;letter-spacing:.015em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4.4vw,3.4rem)}
+.texto p{color:var(--muted);font-size:clamp(1rem,1.5vw,1.14rem);line-height:1.6;max-width:44ch;margin-top:16px}
+.texto{transform:translateY(calc((1 - var(--in,1)) * 34px - var(--out,0) * 26px))}
+.visual{transform:translateY(calc((1 - var(--in,1)) * 50px - var(--out,0) * 30px)) scale(calc(.96 + var(--in,1) * .04))}
+
+/* ---------- Escena 1: estatua ---------- */
+.s1{place-items:center;text-align:center}
+.s1 .cuerpo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,2vh,18px)}
+.s1 .estatua{position:relative;width:min(70vw,44vh,360px);aspect-ratio:1;
+  transform:translateY(calc(var(--out,0) * -40px)) scale(calc(1 - var(--out,0) * .12))}
+.s1 .estatua img{width:100%;height:100%;object-fit:contain;display:block;clip-path:inset(100% 0 0 0);animation:emerger 1.3s var(--ease) .25s forwards;filter:drop-shadow(0 22px 30px rgb(0 0 0 / .35))}
+.s1 .reflejo{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;animation:barrido 1.2s ease 1.2s forwards;
+  background:linear-gradient(105deg,transparent 35%,rgb(255 245 225 / .55) 50%,transparent 65%);background-size:260% 100%;
+  mask:url(assets/estatua-estoica.webp) center/contain no-repeat;-webkit-mask:url(assets/estatua-estoica.webp) center/contain no-repeat}
+@keyframes emerger{from{clip-path:inset(100% 0 0 0);transform:translateY(26px)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes barrido{0%{opacity:.9;background-position:140% 0}100%{opacity:0;background-position:-40% 0}}
+.s1 h1{font-size:clamp(2rem,6.4vw,4.6rem);letter-spacing:.2em;text-transform:uppercase;padding-left:.2em}
+.s1 h1 i{font-style:normal;display:inline-block;opacity:0;transform:translateY(.4em);animation:letra .7s var(--ease) forwards;animation-delay:calc(1s + var(--i) * 45ms)}
+@keyframes letra{to{opacity:1;transform:none}}
+.s1 .greca{width:min(300px,60vw);height:14px;background:var(--cobre);mask:url(assets/greca.svg) center/auto 100% repeat-x;-webkit-mask:url(assets/greca.svg) center/auto 100% repeat-x;clip-path:inset(0 100% 0 0);animation:trazo 1s var(--ease) 1.5s forwards}
+@keyframes trazo{to{clip-path:inset(0 0 0 0)}}
+.s1 .promesa{font-family:var(--display);font-size:clamp(1.05rem,2.2vw,1.45rem);max-width:30ch;color:var(--txt);opacity:0;animation:letra .9s ease 1.9s forwards;text-wrap:balance}
+.s1 .baja{margin-top:clamp(6px,2vh,16px);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;opacity:0;animation:letra .8s ease 2.4s forwards;opacity:calc(1 - var(--out,0) * 1)}
+.s1 .baja::after{content:"";width:1px;height:34px;background:linear-gradient(var(--cobre),transparent);animation:cae 1.8s ease-in-out infinite}
+@keyframes cae{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Mapa ilustrativo (escena 2) ---------- */
+.mapa{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
+.mapa svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa .calle{stroke:var(--line);stroke-width:7;fill:none;stroke-linecap:round}
+.mapa .calle.fina{stroke-width:3}
+.mapa .rio{stroke:color-mix(in srgb,var(--cobre) 22%,var(--surf2));stroke-width:20;fill:none;stroke-linecap:round}
+.pin{position:absolute;width:30px;height:38px;translate:-50% -100%;opacity:clamp(0, calc((var(--t,0) - var(--d)) * 7), 1);
+  transform:translateY(calc((1 - clamp(0, calc((var(--t,0) - var(--d)) * 7), 1)) * -26px))}
+.pin svg{width:100%;height:100%;fill:var(--cobre);stroke:var(--bg);stroke-width:2;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .25))}
+.pin.sel svg{fill:var(--txt);stroke:var(--cobre)}
+.radio{position:absolute;left:50%;top:52%;width:calc(var(--t,0) * 74%);aspect-ratio:1;translate:-50% -50%;border:2px dashed color-mix(in srgb,var(--cobre) 60%,transparent);border-radius:50%;opacity:calc(1 - var(--t,0) * .35)}
+.buscador{position:absolute;left:14px;right:14px;top:14px;height:42px;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:.84rem;color:var(--muted)}
+.buscador b{color:var(--txt);font-weight:500;overflow:hidden;white-space:nowrap;width:calc(clamp(0, var(--t,0) * 3, 1) * 16ch);border-right:1px solid var(--cobre)}
+.nota-ej{position:absolute;right:10px;bottom:8px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:3px 7px;border-radius:4px}
+
+/* ---------- Escena 3: guardar ---------- */
+.ficha{border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:clamp(16px,2.4vw,24px);display:grid;gap:12px}
+.ficha h3{font-family:var(--display);font-size:1.25rem;font-weight:700}
+.ficha .meta{color:var(--muted);font-size:.9rem;display:flex;gap:10px;flex-wrap:wrap}
+.ficha .meta span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem}
+.btn-guardar{position:relative;justify-self:start;min-height:46px;padding:0 20px;border-radius:9px;font:700 .92rem Inter,sans-serif;border:1px solid var(--cobre);background:var(--cobre);color:var(--on-cobre);display:inline-grid;place-items:center;overflow:hidden}
+.btn-guardar>*{grid-area:1/1;display:flex;align-items:center;gap:8px}
+.btn-guardar .a{opacity:calc(1 - clamp(0, (var(--t,0) - .35) * 8, 1))}
+.btn-guardar .b{opacity:clamp(0, (var(--t,0) - .35) * 8, 1)}
+.btn-guardar{background:color-mix(in srgb,var(--cobre) calc((1 - clamp(0, (var(--t,0) - .35) * 8, 1)) * 100%), var(--surf2));color:color-mix(in srgb,var(--on-cobre) calc((1 - clamp(0, (var(--t,0) - .35) * 8, 1)) * 100%), var(--txt))}
+.mis-sitios{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.mis-sitios h4{font:600 .72rem Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--bg);
+  opacity:clamp(0, calc((var(--t,0) - .5) * 6), 1);transform:translateY(calc((1 - clamp(0, calc((var(--t,0) - .5) * 6), 1)) * 16px))}
+.item .estado{font-size:.76rem;border:1px solid var(--cobre);color:var(--cobre);border-radius:999px;padding:2px 9px}
+.item.vacio{opacity:calc(1 - clamp(0, calc((var(--t,0) - .5) * 6), 1));transform:none;border-style:dashed;color:var(--muted);font-size:.86rem}
+.nota-priv{font-size:.84rem;color:var(--muted);opacity:clamp(0, calc((var(--t,0) - .72) * 6), 1)}
+
+/* ---------- Escena 4: registro ---------- */
+.libro{border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:clamp(14px,2.2vw,22px);display:grid;gap:14px}
+.libro .cab{display:flex;justify-content:space-between;align-items:baseline}
+.libro .cab h3{font-family:var(--display);font-size:1.1rem}
+.fila{display:grid;grid-template-columns:5.2rem 1fr 3.6rem;gap:12px;align-items:center;font-size:.88rem;
+  opacity:clamp(0, calc((var(--t,0) - var(--d)) * 8), 1)}
+.fila time{color:var(--muted);font-variant-numeric:tabular-nums}
+.fila .barra-d{height:10px;border-radius:2px;background:var(--surf2);overflow:hidden}
+.fila .barra-d::after{content:"";display:block;height:100%;background:var(--cobre);transform-origin:left;transform:scaleX(clamp(0, calc((var(--t,0) - var(--d)) * 3.2), 1) * var(--w))}
+.fila strong{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.totales{display:flex;gap:22px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:.84rem}
+.totales b{display:block;color:var(--txt);font:700 1.5rem var(--display);font-variant-numeric:tabular-nums}
+
+/* ---------- Escena 5: puertas + CTA ---------- */
+.s5{place-items:center;text-align:center}
+.s5 .fondo{position:absolute;inset:0;background:url(assets/templo-columnas.webp) center/cover;opacity:calc(var(--in,0) * .5);transform:scale(calc(1.14 - var(--in,0) * .14));filter:saturate(.8)}
+.s5 .velo{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--bg) 40%,transparent),var(--bg) 92%)}
+.s5 .cuerpo{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;transform:translateY(calc((1 - var(--in,0)) * 40px))}
+.s5 h2{font-size:clamp(2rem,5.6vw,4rem);max-width:16ch}
+.s5 p{color:var(--muted);max-width:42ch;font-size:1.05rem;line-height:1.55}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.cta{min-height:50px;padding:0 26px;border-radius:10px;font:700 1rem Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--cobre);background:var(--cobre);color:var(--on-cobre);transition:transform .2s var(--ease)}
+.cta:hover{transform:translateY(-2px)}
+.cta.sec{background:transparent;color:var(--txt);border-color:var(--line)}
+.cta.sec:hover{border-color:var(--cobre)}
+.pie-ficticio{margin-top:6px;font-size:.78rem;color:var(--muted)}
+
+/* ---------- Reducido ---------- */
+.reducido .pista{height:auto}
+.reducido .escenario{position:static;height:auto;overflow:visible}
+.reducido .escena{position:relative;inset:auto;min-height:auto;padding-block:64px;opacity:1}
+.reducido .escena[data-vis="0"]{visibility:visible;pointer-events:auto}
+.reducido .raiz,.reducido .estrias{display:none}
+.reducido .s1 img{clip-path:none;animation:none}
+.reducido .s1 h1 i,.reducido .s1 .promesa,.reducido .s1 .baja{opacity:1;animation:none}
+.reducido .s1 .greca{clip-path:none;animation:none}
+.reducido .s1 .reflejo,.reducido .s1 .baja::after{display:none}
+.reducido .pin,.reducido .item,.reducido .fila,.reducido .nota-priv{opacity:1;transform:none}
+.reducido .fila .barra-d::after{transform:scaleX(var(--w))}
+.reducido .item.vacio{display:none}
+.reducido .btn-guardar .a{display:none}.reducido .btn-guardar .b{opacity:1}
+.reducido .btn-guardar{background:var(--surf2);color:var(--txt)}
+.reducido .radio{width:74%}
+.reducido .buscador b{width:16ch}
+@media (prefers-reduced-motion:reduce){.s1 .baja::after{animation:none}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="Digital-FIT">
+    <svg viewBox="0 0 14 26" aria-hidden="true"><path d="M1 1h12v3H1zM3 4h8l-1 3H4zM4 7h6v13H4zM2 20h10v3H2zM0 23h14v3H0z"/></svg>
+    Digital-FIT
+  </a>
+  <a class="saltar" href="#entrar">Saltar a la app</a>
+</header>
+
+<div class="raiz" aria-hidden="true"><b id="num">01 / 05</b><span id="rail"></span></div>
+
+<main id="inicio">
+<div class="pista" id="pista">
+ <div class="escenario" id="escenario">
+  <div class="estrias" aria-hidden="true"></div>
+
+  <!-- 1 -->
+  <section class="escena s1" data-r="0,0.19" data-primera aria-label="Presentación">
+    <div class="cuerpo">
+      <div class="estatua" aria-hidden="true"><img src="assets/estatua-estoica.webp" alt="" width="1024" height="1024"><div class="reflejo"></div></div>
+      <h1 aria-label="Digital-FIT"><span aria-hidden="true" id="letras"></span></h1>
+      <div class="greca" aria-hidden="true"></div>
+      <p class="promesa">Encuentra dónde entrenar en Valencia, guarda tus sitios y lleva un registro de tus entrenos.</p>
+      <div class="baja" aria-hidden="true">Desliza</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="escena s2" data-r="0.19,0.41" aria-label="Encuentra dónde entrenar">
+    <div class="cuerpo">
+      <div class="texto">
+        <p class="sobre">I · Explorar</p>
+        <h2>Encuentra dónde entrenar, sin dar vueltas.</h2>
+        <p>Busca por calle, barrio o instalación y elige el radio, hasta 20 km. Funciona sin activar la ubicación. Ves los resultados en lista o en mapa.</p>
+      </div>
+      <div class="visual">
+        <div class="mapa" role="img" aria-label="Ilustración de un mapa con varios sitios marcados">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="rio" d="M-10 230 C80 200 140 250 220 220 S360 180 420 210"/>
+            <path class="calle" d="M20 40 L380 70"/><path class="calle" d="M60 280 L120 20"/><path class="calle" d="M200 300 L230 0"/>
+            <path class="calle fina" d="M0 150 L400 130"/><path class="calle fina" d="M300 300 L360 10"/><path class="calle fina" d="M120 100 L330 190"/>
+          </svg>
+          <div class="buscador" aria-hidden="true"><span>⌕</span><b>Ruzafa, Valencia</b></div>
+          <div class="radio"></div>
+          <div class="pin" style="left:30%;top:42%;--d:.10"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin sel" style="left:52%;top:55%;--d:.22"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--cobre)" stroke="none"/></svg></div>
+          <div class="pin" style="left:70%;top:38%;--d:.34"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin" style="left:42%;top:70%;--d:.46"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <div class="pin" style="left:80%;top:66%;--d:.58"><svg viewBox="0 0 30 38"><path d="M15 1C8 1 2 7 2 14c0 10 13 23 13 23s13-13 13-23C28 7 22 1 15 1z"/><circle cx="15" cy="14" r="4.5" fill="var(--bg)" stroke="none"/></svg></div>
+          <span class="nota-ej">Ilustración</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="escena s3" data-r="0.41,0.62" aria-label="Guarda tus sitios">
+    <div class="cuerpo inv">
+      <div class="texto">
+        <p class="sobre">II · Mis sitios</p>
+        <h2>Guarda los que te sirven y apunta lo tuyo.</h2>
+        <p>Marca un sitio como favorito, habitual o pendiente y añade una nota privada. Solo tú la ves.</p>
+      </div>
+      <div class="visual" style="display:grid;gap:14px">
+        <div class="ficha">
+          <h3>Polideportivo de ejemplo</h3>
+          <div class="meta"><span>Gimnasio</span><span>1,4 km</span></div>
+          <button class="btn-guardar" tabindex="-1" aria-hidden="true"><span class="a">Guardar</span><span class="b">✓ Guardado</span></button>
+        </div>
+        <div class="mis-sitios">
+          <h4>Mis sitios</h4>
+          <div class="item vacio">Aún no has guardado ninguno</div>
+          <div class="item" style="margin-top:-10px"><span>Polideportivo de ejemplo</span><span class="estado">Habitual</span></div>
+          <p class="nota-priv">Nota privada: «martes y jueves, pesas».</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="escena s4" data-r="0.62,0.82" aria-label="Lleva tu registro">
+    <div class="cuerpo">
+      <div class="texto">
+        <p class="sobre">III · Registro</p>
+        <h2>Anota cada entreno y mira cómo avanzas.</h2>
+        <p>Registra rutina, duración y notas. Tu historial y tus estadísticas salen de esos mismos registros, sin cifras inventadas.</p>
+      </div>
+      <div class="visual">
+        <div class="libro" role="img" aria-label="Ilustración de un historial con cuatro entrenos y sus duraciones">
+          <div class="cab"><h3>Últimos entrenos</h3><span class="nota-ej" style="position:static">Ejemplo</span></div>
+          <div class="fila" style="--d:.05;--w:.80"><time>Lun 8</time><span class="barra-d"></span><strong>55 min</strong></div>
+          <div class="fila" style="--d:.17;--w:.55"><time>Mié 10</time><span class="barra-d"></span><strong>38 min</strong></div>
+          <div class="fila" style="--d:.29;--w:.93"><time>Vie 12</time><span class="barra-d"></span><strong>64 min</strong></div>
+          <div class="fila" style="--d:.41;--w:.70"><time>Dom 14</time><span class="barra-d"></span><strong>48 min</strong></div>
+          <div class="totales"><span><b>4</b>entrenos</span><span><b>205</b>minutos</span><span><b>51</b>media</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="escena s5" data-r="0.82,1" data-ultima aria-label="Empezar">
+    <div class="fondo" aria-hidden="true"></div><div class="velo" aria-hidden="true"></div>
+    <div class="cuerpo">
+      <p class="sobre" style="margin:0">IV · Empieza</p>
+      <h2>Tu cuaderno de entrenamiento empieza hoy.</h2>
+      <p>Crea tu cuenta, busca un sitio cerca de ti y apunta tu primer entreno.</p>
+      <div class="acciones" id="entrar">
+        <a class="cta" href="#registro">Crear cuenta</a>
+        <a class="cta sec" href="#login">Ya tengo cuenta</a>
+      </div>
+      <p class="pie-ficticio">Prototipo: los enlaces no llevan a ningún sitio.</p>
+    </div>
+  </section>
+ </div>
+</div>
+</main>
+
+<script>
+(function(){
+  const q=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.includes('rm');
+  const pista=document.getElementById('pista'), rail=document.getElementById('rail'), num=document.getElementById('num');
+  const escenas=q('.escena');
+  document.getElementById('letras').innerHTML = [...'DIGITAL-FIT'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('');
+  if(reducido){ document.documentElement.classList.add('reducido'); return; }
+
+  const cl=(x)=>Math.min(1,Math.max(0,x));
+  function frame(){
+    const r=pista.getBoundingClientRect();
+    const total=r.height-innerHeight;
+    const p=cl(-r.top/total);
+    rail.style.setProperty('--p',p.toFixed(4));
+    let activa=0;
+    escenas.forEach((el,i)=>{
+      const [a,b]=el.dataset.r.split(',').map(Number);
+      const w=b-a, fade=Math.min(0.045,w*.28);
+      const t=cl((p-a)/w);
+      const entra = el.hasAttribute('data-primera') ? 1 : cl((p-a)/fade);
+      const sale  = el.hasAttribute('data-ultima')  ? 0 : cl((p-(b-fade))/fade);
+      el.style.setProperty('--t',t.toFixed(4));
+      el.style.setProperty('--in',entra.toFixed(4));
+      el.style.setProperty('--out',sale.toFixed(4));
+      const visible = p>=a-0.002 && p<=b+0.002 || (el.hasAttribute('data-primera')&&p<b+.01);
+      el.dataset.vis = visible ? '1':'0';
+      if(p>=a-0.002) activa=i;
+    });
+    num.textContent = String(activa+1).padStart(2,'0')+' / '+String(escenas.length).padStart(2,'0');
+  }
+  let raf=0;
+  addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)},{passive:true});
+  addEventListener('resize',frame);
+  frame();
+})();
+</script>
+</body>
+</html>
