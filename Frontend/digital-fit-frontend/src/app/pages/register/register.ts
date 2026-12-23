@@ -52,6 +52,11 @@ export class RegisterComponent {
       return;
     }
 
+    if (!/^[A-Za-z0-9._-]+$/.test(usuarioLimpio)) {
+      this.mostrarAlerta(this.i18n.t().auth.errorUsuarioInvalido, 'error');
+      return;
+    }
+
     if (!EMAIL_REGEX.test(emailLimpio)) {
       this.mostrarAlerta(this.i18n.t().auth.errorEmailInvalido, 'error');
       return;

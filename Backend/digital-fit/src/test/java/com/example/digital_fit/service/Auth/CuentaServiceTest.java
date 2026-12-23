@@ -22,12 +22,15 @@ import com.example.digital_fit.exception.UsernameYaExiste;
 import com.example.digital_fit.model.Auth.Usuario;
 import com.example.digital_fit.model.Enums.Rol;
 import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Explorar.MiSitioOsmRepository;
 
 class CuentaServiceTest {
 
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
     private final BCryptPasswordEncoder cifrado = new BCryptPasswordEncoder(4);
-    private final CuentaService servicio = new CuentaService(usuarios, cifrado, new RateLimiterAccionUsuarioService());
+    private final MiSitioOsmRepository misSitios = mock(MiSitioOsmRepository.class);
+    private final CuentaService servicio = new CuentaService(usuarios, cifrado, new RateLimiterAccionUsuarioService(),
+            misSitios);
     private final Usuario yo = Usuario.builder().id(1L).username("yo").rol(Rol.USER).build();
 
     @BeforeEach
@@ -73,6 +76,7 @@ class CuentaServiceTest {
     void borraLaCuentaConLaClaveCorrecta() {
         servicio.borrar("yo", "secreta1");
 
+        verify(misSitios).desvincularAvisosDe(yo);
         verify(usuarios).delete(yo);
     }
 

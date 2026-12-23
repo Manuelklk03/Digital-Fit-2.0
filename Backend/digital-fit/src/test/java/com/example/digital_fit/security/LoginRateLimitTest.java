@@ -85,9 +85,19 @@ class LoginRateLimitTest {
     }
 
     @Test
-    @DisplayName("Bloqueo por usuario aplica incluso desde diferentes IPs")
-    void testBloqueoPorUsuarioAfectaCualquierIp() {
+    @DisplayName("Fallar desde una IP no deja fuera al dueño de la cuenta en otra")
+    void testBloqueoDeUnaIpNoAfectaAlDuenno() {
         for (int i = 0; i < 5; i++) {
+            rateLimiterService.recordFailure("10.0.0.1", "victimaAtaque");
+        }
+        assertThat(rateLimiterService.isBlocked("10.0.0.1", "VictimaAtaque")).isTrue();
+        assertThat(rateLimiterService.isBlocked("172.16.0.1", "victimaAtaque")).isFalse();
+    }
+
+    @Test
+    @DisplayName("Repartir los intentos entre muchas IP acaba bloqueando la cuenta")
+    void testIntentosRepartidosBloqueanLaCuenta() {
+        for (int i = 0; i < 30; i++) {
             rateLimiterService.recordFailure("10.0.0." + i, "victimaAtaque");
         }
         assertThat(rateLimiterService.isBlocked("172.16.0.1", "victimaAtaque")).isTrue();

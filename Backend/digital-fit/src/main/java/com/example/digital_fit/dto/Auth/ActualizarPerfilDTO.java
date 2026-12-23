@@ -9,6 +9,7 @@ public class ActualizarPerfilDTO {
 
     /** Vacío o nulo: los demás ven el nombre de usuario. */
     @Size(max = 40)
+    @Pattern(regexp = "[\\p{L}\\p{N} ._'-]*", message = "El nombre solo admite letras, números, espacios y . _ ' -")
     private String nombreVisible;
 
     @Pattern(regexp = "estatua-cuerpo|estatua-mujer|estatua-halterofilo|atleta-lanzador")

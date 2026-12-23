@@ -12,6 +12,7 @@ import com.example.digital_fit.exception.UsernameYaExiste;
 import com.example.digital_fit.model.Auth.Usuario;
 import com.example.digital_fit.model.Enums.Rol;
 import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Explorar.MiSitioOsmRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +24,7 @@ public class CuentaService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiterAccionUsuarioService limitador;
+    private final MiSitioOsmRepository misSitios;
 
     @Transactional
     public void actualizarPerfil(String username, ActualizarPerfilDTO dto) {
@@ -52,6 +54,7 @@ public class CuentaService {
         if (usuario.getRol() == Rol.ADMIN && usuarioRepository.countByRol(Rol.ADMIN) == 1) {
             throw new OperacionNoPermitida("Eres el único administrador: crea otro antes de borrar tu cuenta.");
         }
+        misSitios.desvincularAvisosDe(usuario);
         usuarioRepository.delete(usuario);
     }
 

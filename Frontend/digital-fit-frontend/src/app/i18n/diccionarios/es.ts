@@ -144,6 +144,8 @@ export const diccionarioEs: DiccionarioTraduccion = {
     botonRegistrando: 'Registrando...',
     conCuenta: '¿Ya tienes cuenta?',
     enlaceLogin: 'Iniciar sesión',
+    errorUsuarioInvalido:
+      'El usuario solo admite letras sin acento, números, punto, guion y guion bajo.',
     errorEmailInvalido: 'Escribe un correo válido.',
     errorContrasenaCorta: 'La contraseña debe tener al menos 6 caracteres.',
     errorRegistro: 'No se pudo completar el registro. Comprueba los datos.',

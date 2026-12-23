@@ -12,6 +12,8 @@ public class UsuarioDTO {
 
     @NotBlank(message = "El nombre de usuario es obligatorio")
     @Size(max = 50, message = "El nombre de usuario no puede superar los 50 caracteres")
+    @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z0-9._-]+",
+            message = "El usuario solo admite letras sin acento, números, punto, guion y guion bajo")
     private String username;
 
     @NotBlank(message = "El email es obligatorio")

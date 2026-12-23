@@ -74,7 +74,8 @@ public class ValoracionService {
 
     public PaginaResponse<ValoracionDTO> listarPorContenidoPaginado(TipoDeValoracion tipo, Long contenidoId, Pageable pageable) {
         log.info("Listando valoraciones de un contenido con paginación");
-        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA));
+        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA),
+                java.util.Set.of(CAMPO_FECHA, "puntuacion", "id"));
         Page<Valoracion> pagina = valoracionRepository.findByTipoDeValoracionAndIdRelacionado(tipo, contenidoId, paginacion);
         return PaginaResponse.de(pagina, this::entityToDto);
     }
@@ -82,7 +83,8 @@ public class ValoracionService {
     public PaginaResponse<ValoracionDTO> listarValoracionesPublicasPaginado(String categoria, Pageable pageable) {
         log.info("Listando valoraciones públicas con paginación. Categoría: {}", LogSanitizer.sanitize(categoria));
         List<TipoDeValoracion> tiposPermitidos = obtenerTiposSegunCategoria(categoria);
-        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA));
+        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA),
+                java.util.Set.of(CAMPO_FECHA, "puntuacion", "id"));
         Page<Valoracion> pagina = valoracionRepository.findByTipoDeValoracionIn(tiposPermitidos, paginacion);
         return PaginaResponse.de(pagina, this::entityToDto);
     }
@@ -91,7 +93,8 @@ public class ValoracionService {
         log.info("Listando mis valoraciones con paginación");
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
-        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA));
+        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA),
+                java.util.Set.of(CAMPO_FECHA, "puntuacion", "id"));
         Page<Valoracion> pagina;
         if (q != null && !q.trim().isEmpty()) {
             pagina = valoracionRepository.buscarPorTexto(usuario, q.trim(), paginacion);

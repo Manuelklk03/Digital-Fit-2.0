@@ -141,6 +141,7 @@ export interface DiccionarioTraduccion {
     botonRegistrando: string;
     conCuenta: string;
     enlaceLogin: string;
+    errorUsuarioInvalido: string;
     errorEmailInvalido: string;
     errorContrasenaCorta: string;
     errorRegistro: string;

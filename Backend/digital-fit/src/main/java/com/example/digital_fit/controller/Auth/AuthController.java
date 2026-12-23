@@ -34,10 +34,10 @@ public class AuthController {
 
     @PostMapping("/registro")
     public ResponseEntity<String> registrar(@Valid @RequestBody UsuarioDTO usuarioDTO) {
+        captcha.verificar(usuarioDTO.getCaptcha());
         // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
         limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
                 "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
-        captcha.verificar(usuarioDTO.getCaptcha());
         authService.registrar(usuarioDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Usuario registrado exitosamente");
