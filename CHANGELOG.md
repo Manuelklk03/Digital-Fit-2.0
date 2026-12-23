@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Desplazamiento suave de la página y esqueletos de carga en Mi espacio, Progreso y Perfil.
+- Los errores de OpenStreetMap quedan registrados con su tipo en el servidor.
+
 ### Añadido
 
 - Guía de ocho pasos al crear la cuenta, con instrucciones y ejemplos de cada pantalla.
