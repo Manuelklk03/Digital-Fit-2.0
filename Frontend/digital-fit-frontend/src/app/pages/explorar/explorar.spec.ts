@@ -848,9 +848,9 @@ describe('ExplorarComponent', () => {
     });
 
     it.each([
-      [503, 'errorProveedor', 'OpenStreetMap no responde'],
+      [503, 'errorProveedor', 'El mapa no responde'],
       [429, 'errorLimite', 'Demasiadas búsquedas seguidas'],
-      [500, 'errorProveedor', 'OpenStreetMap no responde'],
+      [500, 'errorProveedor', 'El mapa no responde'],
     ])('un %i del servidor es un error («%s»), no «cero resultados»', (status, clave, frase) => {
       buscar();
       peticion().flush(null, { status, statusText: 'x' });

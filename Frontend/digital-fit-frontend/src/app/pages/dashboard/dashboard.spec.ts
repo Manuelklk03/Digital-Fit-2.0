@@ -110,7 +110,7 @@ describe('DashboardComponent', () => {
     );
     // Sin sesión no hay consulta de sitios: la tercera cifra queda sin dato.
     expect(cifras).toEqual(['12', '540', '—']);
-    expect(actividad().textContent).toContain('Totales de tu historial');
+    expect(actividad().textContent).toContain('La suma de todo lo que has apuntado');
     expect(actividad().textContent).not.toContain('esta semana');
   });
 
