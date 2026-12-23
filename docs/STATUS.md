@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (ficha del sitio en el mapa; rama `feature/mapa-ficha`):** al tocar un sitio se abre una ficha también en escritorio, con horario, teléfono, «Cómo llegar» (abre Google Maps) y «Ver en OpenStreetMap»; se retira el popup duplicado, el mapa oscuro pierde saturación y «Mis sitios» entra en el menú y el pie.
+> - Comprobaciones: tests y build de frontend; recorrido en Docker a 1280 y 390 px sin errores. La ruta no se dibuja dentro de la app. Sin verificar: móvil real y lector de pantalla.
+
 > **2026-12-23 (diagnóstico de OpenStreetMap, scroll suave y esqueletos; rama `feature/diagnostico-osm-y-scroll`):** el log de Overpass y Nominatim registra el tipo de error (en Render solo salía `null`); desplazamiento suave con Lenis (MIT, dependencia pedida por Manuel; el mapa conserva la rueda) y esqueletos en Mi espacio, Progreso y Perfil.
 > - Comprobaciones: 377 tests, lint sin errores, formato y build. Sin verificar: Lenis en navegador y móvil real.
 
