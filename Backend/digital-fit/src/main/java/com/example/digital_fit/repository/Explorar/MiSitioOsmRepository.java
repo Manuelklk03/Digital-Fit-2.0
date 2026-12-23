@@ -35,4 +35,15 @@ public interface MiSitioOsmRepository extends JpaRepository<MiSitioOsm, Long> {
     boolean existsByUsuarioAndLugarBaseId(Usuario usuario, Long lugarBaseId);
 
     List<MiSitioOsm> findByAvisoSitio(AvisoSitio avisoSitio);
+
+    /** Los sitios que otros guardaron a partir de sus avisos se conservan, marcados como obsoletos. */
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("""
+            update MiSitioOsm s set s.avisoSitio = null, s.referenciaObsoleta = true,
+                s.motivoObsolescencia = 'El autor del aviso borró su cuenta'
+            where s.usuario <> :autor
+                and s.avisoSitio in (select a from AvisoSitio a where a.autor = :autor)
+            """)
+    void desvincularAvisosDe(
+            @org.springframework.data.repository.query.Param("autor") com.example.digital_fit.model.Auth.Usuario autor);
 }

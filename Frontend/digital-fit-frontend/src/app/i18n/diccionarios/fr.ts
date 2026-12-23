@@ -145,6 +145,8 @@ export const diccionarioFr: DiccionarioTraduccion = {
     botonRegistrando: 'Inscription en cours...',
     conCuenta: 'Vous possédez déjà un compte ?',
     enlaceLogin: 'Se connecter',
+    errorUsuarioInvalido:
+      "L'identifiant n'accepte que les lettres sans accent, chiffres, point, tiret et tiret bas.",
     errorEmailInvalido: 'Veuillez saisir un format de courriel valide.',
     errorContrasenaCorta: 'Le mot de passe doit comporter au moins 6 caractères.',
     errorRegistro: "Échec de l'inscription. Vérifiez les informations saisies.",

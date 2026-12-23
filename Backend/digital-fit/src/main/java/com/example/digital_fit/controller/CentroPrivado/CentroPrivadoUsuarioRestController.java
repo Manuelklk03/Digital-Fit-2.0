@@ -14,11 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.digital_fit.dto.CentroPrivado.AutocompletarCentroPrivadoDTO;
 import com.example.digital_fit.dto.CentroPrivado.CentroPrivadoUsuarioDTO;
 import com.example.digital_fit.dto.CentroPrivado.CrearCentroPrivadoDTO;
 import com.example.digital_fit.dto.comun.PaginaResponse;
-import com.example.digital_fit.service.CentroPrivado.AutocompletadoCentroPrivadoService;
 import com.example.digital_fit.service.CentroPrivado.CentroPrivadoUsuarioService;
 
 import jakarta.validation.Valid;
@@ -32,7 +30,6 @@ public class CentroPrivadoUsuarioRestController {
 
     private final CentroPrivadoUsuarioService centroPrivadoUsuarioService;
 
-    private final AutocompletadoCentroPrivadoService autocompletadoCentroPrivadoService;
 
     @GetMapping
     public ResponseEntity<PaginaResponse<CentroPrivadoUsuarioDTO>> listar(Authentication authentication,
@@ -70,14 +67,6 @@ public class CentroPrivadoUsuarioRestController {
                 .body(centroPrivadoUsuarioService.AñdirCentroPrivadoMaps(dto, authentication.getName()));
     }
 
-    @GetMapping("/autocompletar")
-    public ResponseEntity<AutocompletarCentroPrivadoDTO> autocompletarDesdeUbicacion(
-            @RequestParam Double latitud,
-            @RequestParam Double longitud) {
-
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(autocompletadoCentroPrivadoService.autocompletar(latitud, longitud));
-    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> borrarDeMisCentrosGuardados(@PathVariable Long id, Authentication authentication) {

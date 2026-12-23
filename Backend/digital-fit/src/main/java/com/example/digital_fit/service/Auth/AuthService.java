@@ -39,7 +39,8 @@ public class AuthService {
             throw new UsernameYaExiste("Nombre de usuario ya existe");
         }
 
-        if (usuarioRepository.existsByNombreVisibleIgnoreCase(usuarioDTO.getUsername())) {
+        if (usuarioRepository.existsByUsernameIgnoreCase(usuarioDTO.getUsername())
+                || usuarioRepository.existsByNombreVisibleIgnoreCase(usuarioDTO.getUsername())) {
             throw new UsernameYaExiste("Nombre de usuario ya existe");
         }
 

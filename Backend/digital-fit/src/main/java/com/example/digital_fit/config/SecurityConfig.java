@@ -57,6 +57,8 @@ public class SecurityConfig {
                         .sessionRegistry(sessionRegistry())
                         .expiredSessionStrategy(evento -> evento.getResponse()
                                 .sendError(HttpStatus.UNAUTHORIZED.value(), "Sesión cerrada")))
+                // La API responde 401: guardar la petición solo crearía sesiones a cualquiera.
+                .requestCache(cache -> cache.disable())
                 .cors(cors -> {
                 })
                 .csrf(csrf -> csrf

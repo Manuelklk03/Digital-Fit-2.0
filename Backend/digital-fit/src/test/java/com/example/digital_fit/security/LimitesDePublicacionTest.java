@@ -39,8 +39,8 @@ class LimitesDePublicacionTest {
             limitador.recordFailure("10.0.0.2", "inventado" + i);
         }
 
-        assertTrue(limitador.isBlocked("10.0.0.3", "bloqueada"));
-        assertFalse(limitador.isBlocked("10.0.0.3", "inventado0"));
+        assertTrue(limitador.isBlocked("10.0.0.2", "bloqueada"));
+        assertFalse(limitador.isBlocked("10.0.0.2", "inventado0"));
     }
 
     @Test

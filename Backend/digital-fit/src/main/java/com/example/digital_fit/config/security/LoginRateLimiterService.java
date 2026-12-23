@@ -52,6 +52,10 @@ public class LoginRateLimiterService {
     private static final Pattern IPV4_PATTERN = Pattern.compile("^(\\d{1,3}\\.){3}\\d{1,3}$");
 
     private static final int MAX_CLAVES = 10_000;
+    /** Un correo no pasa de 254 caracteres: lo que sobra solo serviría para llenar la memoria. */
+    private static final int MAX_LONGITUD_CLAVE = 254;
+    /** Fallos de una cuenta desde cualquier sitio, por si el atacante reparte los intentos entre muchas IP. */
+    private static final int FACTOR_CUENTA = 6;
 
     private final int maxAttemptsUser;
     private final int maxAttemptsIp;
@@ -146,58 +150,66 @@ public class LoginRateLimiterService {
     /**
      * Comprueba si la IP o el usuario superaron sus respectivos límites de intentos.
      */
+    private static String cuenta(String username) {
+        if (!StringUtils.hasText(username)) {
+            return "";
+        }
+        String limpio = username.toLowerCase().trim();
+        return limpio.substring(0, Math.min(limpio.length(), MAX_LONGITUD_CLAVE));
+    }
+
+    /** Cuenta e IP juntas: así fallar adrede desde fuera no deja fuera al dueño de la cuenta. */
+    private static String cuentaEIp(String username, String ip) {
+        return StringUtils.hasText(username) ? cuenta(username) + "|" + ip : "";
+    }
+
     public boolean isBlocked(String ip, String username) {
         Instant now = Instant.now();
         return isKeyBlocked(attemptsByIp, ip, now)
-                || (StringUtils.hasText(username) && isKeyBlocked(attemptsByUser, username.toLowerCase().trim(), now));
+                || isKeyBlocked(attemptsByUser, cuentaEIp(username, ip), now)
+                || isKeyBlocked(attemptsByUser, cuenta(username), now);
     }
 
-    /**
-     * Retorna los segundos restantes de bloqueo para la cabecera {@code Retry-After}.
-     */
     public long getRetryAfterSeconds(String ip, String username) {
         Instant now = Instant.now();
-        long retryIp = getRemainingSeconds(attemptsByIp, ip, now);
-        long retryUser = StringUtils.hasText(username) ? getRemainingSeconds(attemptsByUser, username.toLowerCase().trim(), now) : 0;
-        long max = Math.max(retryIp, retryUser);
+        long max = Math.max(getRemainingSeconds(attemptsByIp, ip, now),
+                Math.max(getRemainingSeconds(attemptsByUser, cuentaEIp(username, ip), now),
+                        getRemainingSeconds(attemptsByUser, cuenta(username), now)));
         return max > 0 ? max : 1;
     }
 
-    /**
-     * Registra un fallo de autenticación para la IP y para el usuario aplicando sus respectivos umbrales.
-     */
     public void recordFailure(String ip, String username) {
         Instant now = Instant.now();
         purgar(attemptsByIp, now);
         purgar(attemptsByUser, now);
+
         recordFailureForKey(attemptsByIp, ip, maxAttemptsIp, now);
-        if (StringUtils.hasText(username)) {
-            recordFailureForKey(attemptsByUser, username.toLowerCase().trim(), maxAttemptsUser, now);
-        }
+        recordFailureForKey(attemptsByUser, cuentaEIp(username, ip), maxAttemptsUser, now);
+        recordFailureForKey(attemptsByUser, cuenta(username), maxAttemptsUser * FACTOR_CUENTA, now);
     }
 
-    /**
-     * Registra un éxito de autenticación y limpia los intentos del usuario. Los de la IP se conservan:
-     * si no, bastaría entrar con una cuenta propia para seguir probando contraseñas ajenas.
-     */
     public void recordSuccess(String ip, String username) {
-        if (StringUtils.hasText(username)) {
-            attemptsByUser.remove(username.toLowerCase().trim());
-        }
+        attemptsByUser.remove(cuentaEIp(username, ip));
+        attemptsByUser.remove(cuenta(username));
     }
 
-    /**
-     * Restablece todos los contadores en memoria (útil para pruebas unitarias y de integración).
-     */
     public void resetAll() {
         attemptsByIp.clear();
         attemptsByUser.clear();
     }
 
-    /** Nombres e IPs inventados no deben llenar la memoria: al pasar el tope se olvida todo lo no bloqueado. */
     private void purgar(Map<String, AttemptTracker> map, Instant now) {
+        if (map.size() >= MAX_CLAVES / 10) {
+            Instant antiguo = now.minus(lockoutDuration);
+            map.values().removeIf(t -> t.lockedUntil == null ? t.firstAttemptAt.isBefore(antiguo)
+                    : now.isAfter(t.lockedUntil));
+        }
         if (map.size() >= MAX_CLAVES) {
-            map.values().removeIf(t -> t.lockedUntil == null || now.isAfter(t.lockedUntil));
+            map.values().removeIf(t -> t.lockedUntil == null);
+        }
+        // Solo si todo son bloqueos vigentes se vacía, para no crecer sin fin.
+        if (map.size() >= MAX_CLAVES) {
+            map.clear();
         }
     }
 

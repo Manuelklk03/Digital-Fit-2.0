@@ -47,7 +47,8 @@ public class EntrenamientoComunidadService {
 
         log.debug("Listando entrenamientos comunidad con paginación");
 
-        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, "fechaPublicacion"));
+        Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, "fechaPublicacion"),
+                java.util.Set.of("fechaPublicacion", "nombre", "duracionEnMinutos", "id"));
         Page<EntrenamientoComunidad> pagina;
 
         if (categoria != null) {

@@ -43,14 +43,12 @@ import com.example.digital_fit.dto.LugarPublico.LugarPublicoUsuarioDTO;
 import com.example.digital_fit.dto.Valoracion.ValoracionDTO;
 import com.example.digital_fit.handler.GlobalExceptionHandler;
 import com.example.digital_fit.model.Enums.TipoDeValoracion;
-import com.example.digital_fit.service.CentroPrivado.AutocompletadoCentroPrivadoService;
 import com.example.digital_fit.service.CentroPrivado.CentroPrivadoBaseService;
 import com.example.digital_fit.service.CentroPrivado.CentroPrivadoUsuarioService;
 import com.example.digital_fit.service.Entrenamientos.EntrenamientoBaseService;
 import com.example.digital_fit.service.Entrenamientos.EntrenamientoComunidadService;
 import com.example.digital_fit.service.Entrenamientos.EntrenamientoUsuarioService;
 import com.example.digital_fit.service.Entrenamientos.HistorialEntrenamientosService;
-import com.example.digital_fit.service.LugarPublico.AutocompletadoLugarPublicoService;
 import com.example.digital_fit.service.LugarPublico.LugarPublicoBaseService;
 import com.example.digital_fit.service.LugarPublico.LugarPublicoUsuarioService;
 import com.example.digital_fit.service.Valoracion.ValoracionService;
@@ -95,16 +93,10 @@ class PaginacionIntegrationTest {
     private CentroPrivadoUsuarioService centroPrivadoUsuarioService;
 
     @MockitoBean
-    private AutocompletadoCentroPrivadoService autocompletadoCentroPrivadoService;
-
-    @MockitoBean
     private LugarPublicoBaseService lugarPublicoBaseService;
 
     @MockitoBean
     private LugarPublicoUsuarioService lugarPublicoUsuarioService;
-
-    @MockitoBean
-    private AutocompletadoLugarPublicoService autocompletadoLugarPublicoService;
 
     @MockitoBean
     private ValoracionService valoracionService;
