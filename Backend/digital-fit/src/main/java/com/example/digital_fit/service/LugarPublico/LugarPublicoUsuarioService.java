@@ -1,11 +1,11 @@
 package com.example.digital_fit.service.LugarPublico;
 
+import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,16 +27,17 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class LugarPublicoUsuarioService {
 
-    @Autowired
-    private LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
+    private static final String SUFIJO_NO_ENCONTRADO = " No encontrado.";
+    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
 
-    @Autowired
-    private LugarPublicoBaseRepository lugarPublicoBaseRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
 
     private static final Logger log = LoggerFactory.getLogger(LugarPublicoUsuarioService.class);
 
@@ -79,7 +80,7 @@ public class LugarPublicoUsuarioService {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado."));
 
-        List<LugarPublicoUsuario> lugares = new ArrayList<>();
+        List<LugarPublicoUsuario> lugares;
 
         if (nombre != null) {
             lugares = lugarPublicoUsuarioRepository
@@ -111,10 +112,10 @@ public class LugarPublicoUsuarioService {
         log.debug("Buscando lugar con id: {}", id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         LugarPublicoUsuario lugar = lugarPublicoUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + SUFIJO_NO_ENCONTRADO));
 
         if (!lugar.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para ver este lugar.");
@@ -128,10 +129,10 @@ public class LugarPublicoUsuarioService {
         log.info("Borrando lugar con id: {}", id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         LugarPublicoUsuario lugar = lugarPublicoUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + " No encontrado."));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Lugar con id: " + id + SUFIJO_NO_ENCONTRADO));
 
         if (!lugar.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para borrar este lugar.");
@@ -149,11 +150,11 @@ public class LugarPublicoUsuarioService {
         log.debug("Guardando lugar desde base con id: {}", lugarId);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         LugarPublicoBase lugarBase = lugarPublicoBaseRepository.findById(lugarId)
                 .orElseThrow(
-                        () -> new RecursoNoEncontradoException("Lugar base con id: " + lugarId + " No encontrado."));
+                        () -> new RecursoNoEncontradoException("Lugar base con id: " + lugarId + SUFIJO_NO_ENCONTRADO));
 
         if (lugarPublicoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, lugarBase.getNombre())
                 .isPresent()) {
@@ -186,7 +187,7 @@ public class LugarPublicoUsuarioService {
         log.debug("Guardando lugar desde maps");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         if (lugarPublicoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, dto.getNombre()).isPresent()) {
             throw new OperacionNoPermitida("Ya tienes un lugar con ese nombre en mis lugares.");

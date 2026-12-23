@@ -1,11 +1,12 @@
 package com.example.digital_fit.service.CentroPrivado;
 
+import lombok.RequiredArgsConstructor;
+import com.example.digital_fit.util.LogSanitizer;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,16 +27,16 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CentroPrivadoUsuarioService {
 
-    @Autowired
-    private CentroPrivadoUsuarioRepository centroPrivadoUsuarioRepository;
+    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
 
-    @Autowired
-    private CentroPrivadoBaseRepository centroPrivadoBaseRepository;
+    private final CentroPrivadoUsuarioRepository centroPrivadoUsuarioRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final CentroPrivadoBaseRepository centroPrivadoBaseRepository;
+
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(CentroPrivadoUsuarioService.class);
 
@@ -49,7 +50,7 @@ public class CentroPrivadoUsuarioService {
         log.debug("Listando centros privados al usuario {} con paginación", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         Pageable paginacion = PaginacionUtil.normalizar(pageable);
         Page<CentroPrivadoUsuario> pagina;
@@ -75,9 +76,9 @@ public class CentroPrivadoUsuarioService {
         log.debug("Listando centros privados al usuario {}", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
-        List<CentroPrivadoUsuario> centros = new ArrayList<>();
+        List<CentroPrivadoUsuario> centros;
 
         if (nombre != null) {
             centros = centroPrivadoUsuarioRepository.findVisiblesByUsuarioAndNombreContainingIgnoreCase(usuario, nombre);
@@ -105,10 +106,10 @@ public class CentroPrivadoUsuarioService {
     @Transactional
     public CentroPrivadoUsuarioDTO AñdirCentroPrivadoMaps(CrearCentroPrivadoDTO dto, String username) {
 
-        log.info("Usuario {} añade centro privado desde maps {}", username, dto.getNombre());
+        log.info("Usuario {} añade centro privado desde maps {}", LogSanitizer.sanitize(username), LogSanitizer.sanitize(dto.getNombre()));
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         if (centroPrivadoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, dto.getNombre()).isPresent()) {
             throw new OperacionNoPermitida("Ya tienes un centro privado con ese nombre en mis centros.");
@@ -128,7 +129,7 @@ public class CentroPrivadoUsuarioService {
 
         CentroPrivadoUsuario centroGuardado = centroPrivadoUsuarioRepository.save(centro);
 
-        log.info("Centro privado {} guardado para usuario {}", dto.getNombre(), username);
+        log.info("Centro privado {} guardado para usuario {}", LogSanitizer.sanitize(dto.getNombre()), LogSanitizer.sanitize(username));
 
         return entityToDto(centroGuardado);
     }
@@ -139,7 +140,7 @@ public class CentroPrivadoUsuarioService {
         log.info("Usuario {}añade centro privado de la base {}", username, idBase);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         CentroPrivadoBase centroBase = centroPrivadoBaseRepository.findById(idBase)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Centro base no encontrado en la lista."));
@@ -172,7 +173,7 @@ public class CentroPrivadoUsuarioService {
         log.debug("Usuario {} consulta centro privado {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         CentroPrivadoUsuario centro = centroPrivadoUsuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Centro con id: " + id + " No encontrado."));
@@ -191,7 +192,7 @@ public class CentroPrivadoUsuarioService {
         log.info("Usuario {} borra centro privado {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         CentroPrivadoUsuario centro = centroPrivadoUsuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Centro con id: " + id + " No encontrado."));

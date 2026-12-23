@@ -1,12 +1,12 @@
 package com.example.digital_fit.service.Valoracion;
 
+import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -45,39 +45,33 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class ValoracionService {
+
+    private static final String CONTENIDO_NO_ENCONTRADO = "Contenido no encontrado";
+    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
 
     private static final String CAMPO_FECHA = "fecha";
 
-    @Autowired
-    private ValoracionRepository valoracionRepository;
+    private final ValoracionRepository valoracionRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private EntrenamientoBaseRepository entrenamientoBaseRepository;
+    private final EntrenamientoBaseRepository entrenamientoBaseRepository;
 
-    @Autowired
-    private EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
+    private final EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
 
-    @Autowired
-    private HistorialEntrenamientosRepository historialEntrenamientosRepository;
+    private final HistorialEntrenamientosRepository historialEntrenamientosRepository;
 
-    @Autowired
-    private EntrenamientoComunidadRepository entrenamientoComunidadRepository;
+    private final EntrenamientoComunidadRepository entrenamientoComunidadRepository;
 
-    @Autowired
-    private CentroPrivadoBaseRepository centroPrivadoBaseRepository;
+    private final CentroPrivadoBaseRepository centroPrivadoBaseRepository;
 
-    @Autowired
-    private CentroPrivadoUsuarioRepository centroPrivadoUsuarioRepository;
+    private final CentroPrivadoUsuarioRepository centroPrivadoUsuarioRepository;
 
-    @Autowired
-    private LugarPublicoBaseRepository lugarPublicoBaseRepository;
+    private final LugarPublicoBaseRepository lugarPublicoBaseRepository;
 
-    @Autowired
-    private LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
+    private final LugarPublicoUsuarioRepository lugarPublicoUsuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(ValoracionService.class);
 
@@ -99,7 +93,7 @@ public class ValoracionService {
     public PaginaResponse<ValoracionDTO> listarMisValoracionesPaginado(String username, String q, Pageable pageable) {
         log.info("Listando mis valoraciones con paginación");
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
         Pageable paginacion = PaginacionUtil.normalizar(pageable, Sort.by(Sort.Direction.DESC, CAMPO_FECHA));
         Page<Valoracion> pagina;
         if (q != null && !q.trim().isEmpty()) {
@@ -154,7 +148,7 @@ public class ValoracionService {
         log.info("Listando mis valoraciones");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         List<Valoracion> valoraciones = valoracionRepository.findByUsuario(usuario);
 
@@ -174,7 +168,7 @@ public class ValoracionService {
         log.info("Borrando mi valoracion");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         Valoracion valoracion = valoracionRepository
                 .findByUsuarioAndTipoDeValoracionAndIdRelacionado(usuario, tipo, contenidoId)
@@ -192,7 +186,7 @@ public class ValoracionService {
         log.info("Creando o actualizando valoracion");
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         if (dto.getPuntuacion() == null || dto.getPuntuacion() < 1 || dto.getPuntuacion() > 5) {
             throw new ErrorArgumentoException("La puntuación debe estar entre 1 y 5");
@@ -311,11 +305,11 @@ public class ValoracionService {
         return switch (tipo) {
             case ENTRENAMIENTO_BASE -> entrenamientoBaseRepository.findById(contenidoId)
                     .map(EntrenamientoBase::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case ENTRENAMIENTO_USUARIO -> entrenamientoUsuarioRepository.findById(contenidoId)
                     .map(EntrenamientoUsuario::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case HISTORIAL_ENTRENAMIENTO -> historialEntrenamientosRepository.findById(contenidoId)
                     .map(h -> {
@@ -326,27 +320,27 @@ public class ValoracionService {
                         }
                         return "Historial sin entrenamiento";
                     })
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case ENTRENAMIENTO_COMUNIDAD -> entrenamientoComunidadRepository.findById(contenidoId)
                     .map(EntrenamientoComunidad::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case CENTRO_PRIVADO_BASE -> centroPrivadoBaseRepository.findById(contenidoId)
                     .map(CentroPrivadoBase::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case CENTRO_PRIVADO_USUARIO -> centroPrivadoUsuarioRepository.findById(contenidoId)
                     .map(CentroPrivadoUsuario::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case LUGAR_PUBLICO_BASE -> lugarPublicoBaseRepository.findById(contenidoId)
                     .map(LugarPublicoBase::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
 
             case LUGAR_PUBLICO_USUARIO -> lugarPublicoUsuarioRepository.findById(contenidoId)
                     .map(LugarPublicoUsuario::getNombre)
-                    .orElse("Contenido no encontrado");
+                    .orElse(CONTENIDO_NO_ENCONTRADO);
         };
     }
 
@@ -378,7 +372,7 @@ public class ValoracionService {
         valoracion.setIdRelacionado(dto.getContenidoId());
 
         Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
         valoracion.setUsuario(usuario);
 
         valoracion.setFecha(dto.getFecha());

@@ -1,11 +1,12 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import lombok.RequiredArgsConstructor;
+import com.example.digital_fit.util.LogSanitizer;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,19 +31,18 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class EntrenamientoUsuarioService {
 
-    @Autowired
-    private EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
+    private static final String USUARIO_NO_ENCONTRADO = "Usuario no encontrado";
 
-    @Autowired
-    private EntrenamientoBaseRepository entrenamientoBaseRepository;
+    private final EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
 
-    @Autowired
-    private EntrenamientoComunidadRepository entrenamientoComunidadRepository;
+    private final EntrenamientoBaseRepository entrenamientoBaseRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final EntrenamientoComunidadRepository entrenamientoComunidadRepository;
+
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(EntrenamientoUsuarioService.class);
 
@@ -57,7 +57,7 @@ public class EntrenamientoUsuarioService {
         log.debug("Listando entrenamientos de usuario {} con paginación", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         Pageable paginacion = PaginacionUtil.normalizar(pageable);
         Page<EntrenamientoUsuario> pagina;
@@ -89,9 +89,9 @@ public class EntrenamientoUsuarioService {
         log.debug("Listando entrenamientos de usuario {}", username);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
-        List<EntrenamientoUsuario> entrenamientos = new ArrayList<>();
+        List<EntrenamientoUsuario> entrenamientos;
 
         if (categoria != null) {
             entrenamientos = entrenamientoUsuarioRepository.findVisiblesByUsuarioAndCategoria(usuario, categoria);
@@ -119,10 +119,10 @@ public class EntrenamientoUsuarioService {
     @Transactional
     public EntrenamientoUsuarioDTO crearEntrenamientoPersonalizado(CrearEntrenamientoUsuario dto, String username) {
 
-        log.info("Usuario {} crea entrenamiento {}", username, dto.getNombre());
+        log.info("Usuario {} crea entrenamiento {}", LogSanitizer.sanitize(username), LogSanitizer.sanitize(dto.getNombre()));
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         if (entrenamientoUsuarioRepository.findVisibleByUsuarioAndNombreIgnoreCase(usuario, dto.getNombre()).isPresent()) {
             throw new OperacionNoPermitida("Ya tienes un entrenamiento con ese nombre.");
@@ -139,7 +139,7 @@ public class EntrenamientoUsuarioService {
 
         EntrenamientoUsuario entrenamientoUsuarioGuardado = entrenamientoUsuarioRepository.save(entrenamientoUsuario);
 
-        log.info("Entrenamiento {} creado para usuario {}", dto.getNombre(), username);
+        log.info("Entrenamiento {} creado para usuario {}", LogSanitizer.sanitize(dto.getNombre()), LogSanitizer.sanitize(username));
 
         return entityToDto(entrenamientoUsuarioGuardado);
     }
@@ -150,7 +150,7 @@ public class EntrenamientoUsuarioService {
         log.info("Usuario {} añade entrenamiento de la base {}", username, idBase);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(idBase)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento base no encontrado"));
@@ -189,7 +189,7 @@ public class EntrenamientoUsuarioService {
         log.info("Usuario {} añade entrenamiento de la comunidad {}", username, idComunidad);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         EntrenamientoComunidad entrenamientoComunidad = entrenamientoComunidadRepository.findById(idComunidad)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento comunidad no encontrado"));
@@ -228,7 +228,7 @@ public class EntrenamientoUsuarioService {
         log.info("Usuario {} borra entrenamiento {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         EntrenamientoUsuario entrenamientoUsuario = entrenamientoUsuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento usuario no encontrado"));
@@ -248,7 +248,7 @@ public class EntrenamientoUsuarioService {
         log.debug("Usuario {} consulta entrenamiento {}", username, id);
 
         Usuario usuario = usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException(USUARIO_NO_ENCONTRADO));
 
         EntrenamientoUsuario entrenamientoUsuario = entrenamientoUsuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento usuario no encontrado"));
