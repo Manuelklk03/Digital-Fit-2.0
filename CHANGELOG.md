@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Cursores para el desplazamiento con la rueda pulsada y para el clic derecho.
 - Explorar encuentra sitios en todos los filtros y busca al entrar, sin pulsar nada.
 - Cursores propios para cada acción en ordenador y favicon con la columna de la marca.
 - La entrada al templo descarga unos 800 kB menos.
