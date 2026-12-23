@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (cuentas de prueba fuera y cámara del acceso; rama `feature/camara-login`):** `V12` borra `admin1` y `usuario1` con su contenido; el administrador se creó en Render con `ADMIN_INICIAL_*`. La cámara del templo vuelve a seguir el ratón en el acceso. #158 fusionada (guardar sitios del catálogo, `V11`).
+> - Comprobaciones: tests de frontend y backend (sin `contextLoads`) y build. Sin verificar: inicio de sesión del administrador en producción, E2E en local y la cámara en navegador.
+
 > **2026-12-23 (ruta dentro del mapa; rama `feature/ruta-en-mapa`):** la ficha muestra cada dato con su etiqueta y «Cómo llegar» dibuja la ruta a pie, en bici o en coche en el mapa de la app, con el servidor gratuito de FOSSGIS (`routing.openstreetmap.de`: 1 petición/s, sin uso intensivo; la ubicación se le envía solo al pedir la ruta).
 > - Comprobaciones: tests y build; en Docker con ubicación simulada, ruta correcta a 1280 y 390 px. **Sin verificar:** condiciones completas de FOSSGIS (su página bloquea la lectura automática), móvil real y lector de pantalla. El aviso de privacidad pendiente debe mencionar este envío.
 
