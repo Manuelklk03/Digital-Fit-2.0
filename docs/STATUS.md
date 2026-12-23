@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (cursores y favicon; rama `feature/cursores-favicon`):** en ordenador hay cursor propio para flecha, acción, texto, arrastrar el mapa, bloqueado y cargando; el favicon es la columna de la marca.
+> - Comprobaciones: 369 tests, formato, build y estilo calculado en Chromium por tipo de elemento. Sin verificar: aspecto del puntero en Firefox y Safari.
+
 > **2026-12-23 (rendimiento de la intro; rama `feature/intro-rendimiento`):** el cielo HDR pasa de 1,55 MB a 0,74 MB (las filas bajo el horizonte, tapadas por el suelo y las montañas, quedan en su color medio) y desaparece el aviso de consola «Value out of range». Las sombras y las texturas ya estaban optimizadas y no se tocan.
 > - Medido con GL por software a 1280x720: recursos de la intro cargados al primer fotograma de 1760 kB a 858 kB (la cifra depende del momento de la medida); 347-352 llamadas y 819.000 triángulos por fotograma, sin cambios. Capturas antes y después sin diferencias visibles en cielo ni acceso. 369 tests y formato correctos.
 > - Sin verificar: fotogramas por segundo en una GPU o un móvil reales.

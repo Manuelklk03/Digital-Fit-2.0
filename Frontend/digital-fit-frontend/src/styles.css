@@ -206,7 +206,7 @@ img {
 }
 
 a {
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   color: inherit;
 }
 
@@ -359,7 +359,7 @@ strong {
 }
 
 button:disabled {
-  cursor: not-allowed;
+  cursor: var(--df-cursor-bloqueado, not-allowed);
   opacity: 0.7;
   transform: none !important;
 }
@@ -515,7 +515,7 @@ select {
   padding: 10px 18px;
   border-radius: 10px;
   font-weight: bold;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
 }
 
@@ -566,7 +566,7 @@ select {
   background: linear-gradient(135deg, var(--color-azul-oscuro), var(--color-azul));
   color: white;
   font-weight: bold;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   box-shadow: 0 12px 22px rgba(26, 79, 135, 0.16);
 }
 
@@ -603,7 +603,7 @@ select {
   padding: 8px 12px;
   border-radius: 8px;
   font-weight: bold;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 /* ========================================= */
@@ -697,16 +697,66 @@ select {
   }
 }
 
-/* Cursor de lanza de bronce, solo con ratón. En los campos de texto se mantiene el del sistema. */
+/* Cursores de bronce, solo con ratón. Los componentes usan las variables; sin ratón queda el del sistema. */
 @media (hover: hover) and (pointer: fine) {
-  html {
-    cursor:
-      url('/assets/cursor/lanza.svg') 2 2,
-      auto;
+  :root {
+    --df-cursor: url('/assets/cursor/lanza.svg') 2 2, auto;
+    --df-cursor-accion: url('/assets/cursor/lanza-activa.svg') 2 2, pointer;
+    --df-cursor-texto: url('/assets/cursor/texto.svg') 16 16, text;
+    --df-cursor-mano: url('/assets/cursor/mano.svg') 16 16, grab;
+    --df-cursor-puno: url('/assets/cursor/puno.svg') 16 16, grabbing;
+    --df-cursor-bloqueado: url('/assets/cursor/prohibido.svg') 16 16, not-allowed;
+    --df-cursor-progreso: url('/assets/cursor/progreso.svg') 2 2, progress;
   }
-  :is(a[href], button:not(:disabled), summary, select, label[for], [role='button']) {
-    cursor:
-      url('/assets/cursor/lanza-activa.svg') 2 2,
-      pointer !important;
+  html {
+    cursor: var(--df-cursor);
+  }
+  :is(
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    [role='button'],
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='submit'],
+    input[type='button'],
+    input[type='range'],
+    .leaflet-interactive,
+    .leaflet-marker-icon
+  ) {
+    cursor: var(--df-cursor-accion) !important;
+  }
+  :is(
+    textarea,
+    [contenteditable='true'],
+    input:not([type]),
+    input[type='text'],
+    input[type='search'],
+    input[type='email'],
+    input[type='password'],
+    input[type='number'],
+    input[type='url'],
+    input[type='tel'],
+    input[type='date'],
+    input[type='datetime-local']
+  ) {
+    cursor: var(--df-cursor-texto) !important;
+  }
+  .leaflet-grab {
+    cursor: var(--df-cursor-mano) !important;
+  }
+  .leaflet-dragging .leaflet-grab,
+  .leaflet-dragging .leaflet-interactive,
+  .leaflet-grab:active {
+    cursor: var(--df-cursor-puno) !important;
+  }
+  [aria-busy='true'],
+  [aria-busy='true'] * {
+    cursor: var(--df-cursor-progreso) !important;
+  }
+  html :is(:disabled, [aria-disabled='true']) {
+    cursor: var(--df-cursor-bloqueado) !important;
   }
 }

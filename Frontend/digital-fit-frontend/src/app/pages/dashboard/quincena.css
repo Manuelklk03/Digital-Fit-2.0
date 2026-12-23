@@ -55,7 +55,7 @@
   color: var(--df-text-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   transition: background-color var(--df-transition-fast);
 }
 
@@ -187,7 +187,7 @@
   border-radius: var(--df-radius-lg);
   background: transparent;
   color: var(--df-text-muted);
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .periodos button[aria-pressed='true'] {

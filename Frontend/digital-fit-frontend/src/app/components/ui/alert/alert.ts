@@ -121,7 +121,7 @@ export type AlertType = 'exito' | 'error' | 'info';
         background: transparent;
         border: none;
         color: inherit;
-        cursor: pointer;
+        cursor: var(--df-cursor-accion, pointer);
         padding: 4px;
         display: flex;
         align-items: center;

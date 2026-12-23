@@ -111,7 +111,7 @@ legend {
   font-size: 34px;
   padding: 4px;
   border-radius: 6px;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   color: var(--df-surface-active);
   transform: rotate(35deg);
   transition:
@@ -169,7 +169,7 @@ input:focus-visible + .estrella {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   color: var(--df-text-muted);
   background: transparent;
   border: 1px solid var(--df-border);

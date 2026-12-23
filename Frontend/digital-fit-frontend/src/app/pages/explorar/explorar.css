@@ -76,7 +76,7 @@
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   white-space: nowrap;
   transition: all 0.15s ease;
 }
@@ -147,7 +147,7 @@
 
 /* Tarjeta individual de lugar */
 .tarjeta-lugar-item {
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   outline: none;
   transition: all 0.2s ease;
 }
@@ -427,7 +427,7 @@
   color: var(--df-text);
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .boton-vista:first-child {
@@ -519,7 +519,7 @@
     color: var(--df-text-muted);
     font-size: 28px;
     line-height: 1;
-    cursor: pointer;
+    cursor: var(--df-cursor-accion, pointer);
   }
 
   .ficha-cerrar:focus-visible {
@@ -616,7 +616,7 @@
   color: var(--df-text);
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .resultados-direccion button:hover,

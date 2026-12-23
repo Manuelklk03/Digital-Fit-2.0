@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       }
 
       :host(.df-card-interactive) {
-        cursor: pointer;
+        cursor: var(--df-cursor-accion, pointer);
       }
 
       :host(.df-card-interactive:hover) {

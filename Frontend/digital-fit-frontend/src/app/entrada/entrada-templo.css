@@ -156,7 +156,7 @@
   font: 700 0.72rem var(--entrada-caps);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .saltar:hover {

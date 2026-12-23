@@ -38,7 +38,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .menu-navegacion ul {
@@ -118,7 +118,7 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
   transition: background-color var(--df-transition-fast);
 }
 
@@ -168,7 +168,7 @@
   font-family: inherit;
   font-size: 13px;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 
 .opcion-idioma:hover,

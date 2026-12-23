@@ -162,7 +162,7 @@
   background: var(--df-surface);
   color: var(--df-text);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--df-cursor-accion, pointer);
 }
 .vista button:hover,
 .vista button[aria-pressed='true'] {
