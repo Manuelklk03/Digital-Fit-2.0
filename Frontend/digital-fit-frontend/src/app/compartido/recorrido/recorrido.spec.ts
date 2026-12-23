@@ -43,16 +43,16 @@ describe('Recorrido guiado', () => {
 
   it('avanza, retrocede y al terminar no vuelve a salir para esa cuenta', () => {
     recorrido.iniciarSiEsNuevo('ana');
-    expect(raiz().textContent).toContain('1 de 4');
+    expect(raiz().textContent).toContain('1 de 8');
 
     boton('Siguiente').click();
-    expect(recorrido.paso()?.clave).toBe('sitio');
-    boton('Atrás').click();
     expect(recorrido.paso()?.clave).toBe('hoy');
+    boton('Atrás').click();
+    expect(recorrido.paso()?.clave).toBe('bienvenida');
 
-    for (let i = 0; i < 3; i++) boton('Siguiente').click();
+    for (let i = 0; i < 7; i++) boton('Siguiente').click();
     boton('Terminar').click();
-    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(['/dashboard']);
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(['/inicio']);
     expect(raiz().querySelector('[role="dialog"]')).toBeNull();
 
     recorrido.iniciarSiEsNuevo('ana');
@@ -84,13 +84,15 @@ describe('Recorrido guiado', () => {
   const sesion = (usuario: unknown) =>
     vi.spyOn(TestBed.inject(AuthService), 'me').mockReturnValue(usuario as never);
 
-  it('sale solo al llegar a Hoy con cuenta y en la portada sin sesión', async () => {
+  it('sale solo en la portada sin sesión, no al iniciar sesión', async () => {
     const me = sesion(of({ username: 'ana', rol: 'USER' }));
+    await ir('/inicio');
+    expect(recorrido.paso()).toBeNull();
     await ir('/dashboard');
-    expect(recorrido.tipo()).toBe('usuario');
+    expect(recorrido.paso()).toBeNull();
 
-    recorrido.abandonar();
     me.mockReturnValue(throwError(() => new Error('401')));
+    await ir('/');
     await ir('/inicio');
     expect(recorrido.tipo()).toBe('invitado');
   });
@@ -107,7 +109,7 @@ describe('Recorrido guiado', () => {
     recorrido.iniciarSiEsNuevo('ana');
     expect(recorrido.paso()).not.toBeNull();
 
-    await ir('/perfil');
+    await ir('/mis-sitios');
     expect(recorrido.paso()).toBeNull();
     recorrido.iniciarSiEsNuevo('ana');
     expect(recorrido.paso()).toBeNull();
@@ -115,7 +117,7 @@ describe('Recorrido guiado', () => {
 
   it('ilumina el objetivo, sube el bocadillo si está abajo y devuelve el foco al cerrar', () => {
     const objetivo = document.createElement('div');
-    objetivo.className = 'hoy-acciones';
+    objetivo.className = 'anim-hero-cta';
     const principal = document.createElement('main');
     document.body.append(objetivo, principal);
     const abajo = { top: window.innerHeight * 0.8, left: 10, width: 100, height: 40 };

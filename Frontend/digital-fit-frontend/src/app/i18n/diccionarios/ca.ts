@@ -35,7 +35,6 @@ export const diccionarioCa: DiccionarioTraduccion = {
     proyecto: 'Projecte',
     codigoFuente: 'Codi a GitHub',
     datosMapa: 'Dades de mapa: OpenStreetMap',
-    creditoProyecto: 'Projecte de portfolio',
   },
   seo: {
     inicio: {
@@ -75,7 +74,11 @@ export const diccionarioCa: DiccionarioTraduccion = {
     noEncontrado: 'Pàgina no trobada',
   },
   inicio: {
-    badge: 'Projecte de portfolio · codi obert',
+    buscarSitio: 'Buscar on entrenar',
+    enlaceEntrenos: 'Veure rutines',
+    enlaceMapa: 'Obrir el mapa',
+    enlaceProgreso: 'Veure el progrés',
+    pregunta: 'Què vols fer hui?',
     titulo: 'Entrena amb ordre',
     subtitulo: 'Guarda les teues rutines i sessions, i troba on entrenar al mapa.',
     crear: 'Crear compte',
@@ -145,7 +148,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
     errorEmailInvalido: 'Introdueix un format de correu electrònic vàlid.',
     errorContrasenaCorta: 'La contrasenya ha de contindre almenys 6 caràcters.',
     errorRegistro: 'No es va poder completar el registre. Comprova les dades.',
-    exitoRegistro: 'Compte creat correctament. Redirigint a inici de sessió...',
+    exitoRegistro: 'Compte creat correctament. Entrant…',
   },
   admin: {
     badge: 'Administració',
@@ -213,38 +216,82 @@ export const diccionarioCa: DiccionarioTraduccion = {
     perfilTitulo: 'Recorregut per l’app',
     perfilDescripcion: 'Torna a veure on és cada cosa.',
     perfilBoton: 'Repetir el recorregut',
+    ejemplo: 'Exemple',
     pasos: {
+      bienvenida: {
+        titulo: 'Benvingut a Digital-FIT',
+        texto: 'Ja tens el teu compte. T’ensenye l’aplicació en un moment.',
+        como: ['Passarem per cada pantalla.', 'Pots saltar-ho i repetir-ho des de Perfil.'],
+      },
       hoy: {
-        titulo: 'Ací comences cada dia',
-        texto: 'Des d’estos botons apuntes un entrenament o busques on entrenar.',
+        titulo: 'El teu espai',
+        texto: 'És la teua pantalla principal.',
+        como: [
+          '«Registrar» apunta el que has fet.',
+          'Més avall veus els últims 14 dies i els teus llocs.',
+        ],
       },
       sitio: {
-        titulo: 'Troba un lloc',
-        texto: 'Busca gimnasos, parcs i pistes. Guarda els teus per tindre’ls a mà.',
+        titulo: 'Buscar al mapa',
+        texto: 'Ací trobes on entrenar.',
+        como: [
+          'Escriu un carrer o mou el mapa i busca en eixa zona.',
+          'Tria què busques: cal·listènia, piscines, tennis…',
+          'Amb el radi busques més prop o més lluny.',
+        ],
+      },
+      guardar: {
+        titulo: 'Guardar un lloc',
+        texto: 'Cada targeta és un lloc del mapa.',
+        como: ['Toca una targeta o un punt per veure’l.', 'Guarda’l i el tindràs als teus llocs.'],
+      },
+      rutinas: {
+        titulo: 'Triar una rutina',
+        texto: 'Hi ha tres tipus de rutines.',
+        como: [
+          'Rutines base: ja estan preparades.',
+          'Els meus entrenaments: els crees tu.',
+          'Comunitat: els comparteixen altres persones.',
+        ],
       },
       registro: {
-        titulo: 'Apunta el que entrenes',
-        texto: 'Tria una rutina o escriu la durada. Cada entrenament alça una columna.',
+        titulo: 'Apuntar un entrenament',
+        texto: 'Fes-ho quan acabes d’entrenar.',
+        como: [
+          'Tria la rutina, el dia i els minuts.',
+          'El lloc i les notes són opcionals.',
+          'Guarda el registre.',
+        ],
       },
       progreso: {
-        titulo: 'Mira com avances',
-        texto: 'Canvia el període i toca una columna per veure la sessió.',
+        titulo: 'Veure el progrés',
+        texto: 'Cada barra són els minuts entrenats.',
+        como: ['Canvia entre 7, 30 i 90 dies.', 'Toca una barra per veure eixe entrenament.'],
+      },
+      perfil: {
+        titulo: 'El teu perfil',
+        texto: 'Ací ajustes l’aplicació.',
+        como: ['Canvia l’idioma i el tema clar o fosc.', 'Des d’ací pots repetir esta guia.'],
       },
       portada: {
         titulo: 'Benvingut a Digital-FIT',
-        texto: 'El teu quadern d’entrenament. T’ensenye el principal en quatre passos.',
+        texto: 'Servix per a apuntar entrenaments i buscar on entrenar.',
+        como: ['T’ho ensenye en quatre passos.'],
       },
       asistente: {
-        titulo: 'Entrena amb ordre',
-        texto: 'Rutines i sessions anotades, amb la data i la durada.',
+        titulo: 'Entrenaments',
+        texto: 'Usa rutines o crea les teues.',
+        como: ['En acabar, apunta quant has entrenat.'],
       },
       mapa: {
-        titulo: 'On entrenar',
-        texto: 'Llocs pròxims al mapa, amb dades d’OpenStreetMap.',
+        titulo: 'Mapa',
+        texto: 'Gimnasos, parcs, piscines i pistes prop de tu.',
+        como: ['Filtra pel que vulgues fer.', 'Guarda els llocs que t’agraden.'],
       },
       cuenta: {
-        titulo: 'Guarda el teu progrés',
-        texto: 'Amb un compte es conserven els teus entrenaments i llocs.',
+        titulo: 'Crea el teu compte',
+        texto: 'Així no perds el que apuntes ni els llocs que guardes.',
+        como: ['Crea el compte per a començar.'],
       },
     },
   },

@@ -35,7 +35,6 @@ export const diccionarioEn: DiccionarioTraduccion = {
     proyecto: 'Project',
     codigoFuente: 'Source code on GitHub',
     datosMapa: 'Map data: OpenStreetMap',
-    creditoProyecto: 'Portfolio project',
   },
   seo: {
     inicio: {
@@ -75,7 +74,11 @@ export const diccionarioEn: DiccionarioTraduccion = {
     noEncontrado: 'Page not found',
   },
   inicio: {
-    badge: 'Portfolio project · open source',
+    buscarSitio: 'Find where to train',
+    enlaceEntrenos: 'See routines',
+    enlaceMapa: 'Open the map',
+    enlaceProgreso: 'See my progress',
+    pregunta: 'What do you want to do today?',
     titulo: 'Train with order',
     subtitulo: 'Keep your routines and sessions, and find where to train on the map.',
     crear: 'Create account',
@@ -144,7 +147,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     errorEmailInvalido: 'Please enter a valid email format.',
     errorContrasenaCorta: 'Password must be at least 6 characters long.',
     errorRegistro: 'Could not complete registration. Check your details.',
-    exitoRegistro: 'Account created successfully. Redirecting to sign in...',
+    exitoRegistro: 'Account created. Signing you in…',
   },
   admin: {
     badge: 'Administration',
@@ -212,38 +215,85 @@ export const diccionarioEn: DiccionarioTraduccion = {
     perfilTitulo: 'App tour',
     perfilDescripcion: 'See again where everything is.',
     perfilBoton: 'Replay the tour',
+    ejemplo: 'Example',
     pasos: {
+      bienvenida: {
+        titulo: 'Welcome to Digital-FIT',
+        texto: 'Your account is ready. Here is a quick tour.',
+        como: ['We will visit each screen.', 'You can skip it and replay it from your profile.'],
+      },
       hoy: {
-        titulo: 'Your day starts here',
-        texto: 'Log a workout or find a place to train from these buttons.',
+        titulo: 'Your space',
+        texto: 'This is your main screen.',
+        como: [
+          'Log a workout to note what you did.',
+          'Below you see your last 14 days and your places.',
+        ],
       },
       sitio: {
-        titulo: 'Find a place',
-        texto: 'Search gyms, parks and courts. Save yours to keep them handy.',
+        titulo: 'Search the map',
+        texto: 'Find where to train.',
+        como: [
+          'Type a street, or move the map and search that area.',
+          'Pick what you want: calisthenics, pools, tennis…',
+          'Use the radius to search closer or further.',
+        ],
+      },
+      guardar: {
+        titulo: 'Save a place',
+        texto: 'Each card is a place on the map.',
+        como: ['Tap a card or a dot to see it.', 'Save it to keep it in your places.'],
+      },
+      rutinas: {
+        titulo: 'Pick a routine',
+        texto: 'There are three kinds of routine.',
+        como: [
+          'Base routines: ready to use.',
+          'My workouts: you create them.',
+          'Community: shared by other people.',
+        ],
       },
       registro: {
-        titulo: 'Log what you train',
-        texto: 'Pick a routine or enter the duration. Each workout raises a column.',
+        titulo: 'Log a workout',
+        texto: 'Do it when you finish training.',
+        como: [
+          'Choose the routine, the day and the minutes.',
+          'Place and notes are optional.',
+          'Save the entry.',
+        ],
       },
       progreso: {
-        titulo: 'See how you progress',
-        texto: 'Change the period and tap a column to open that session.',
+        titulo: 'Check your progress',
+        texto: 'Each bar is the minutes you trained.',
+        como: ['Switch between 7, 30 and 90 days.', 'Tap a bar to see that workout.'],
+      },
+      perfil: {
+        titulo: 'Your profile',
+        texto: 'Adjust the app here.',
+        como: [
+          'Change the language and light or dark theme.',
+          'You can replay this tour from here.',
+        ],
       },
       portada: {
         titulo: 'Welcome to Digital-FIT',
-        texto: 'Your training notebook. Here are the basics in four steps.',
+        texto: 'Use it to log workouts and find where to train.',
+        como: ['Four short steps.'],
       },
       asistente: {
-        titulo: 'Train with structure',
-        texto: 'Routines and logged sessions, with date and duration.',
+        titulo: 'Workouts',
+        texto: 'Use routines or create your own.',
+        como: ['When you finish, note how long you trained.'],
       },
       mapa: {
-        titulo: 'Where to train',
-        texto: 'Nearby places on the map, with OpenStreetMap data.',
+        titulo: 'Map',
+        texto: 'Gyms, parks, pools and courts near you.',
+        como: ['Filter by what you want to do.', 'Save the places you like.'],
       },
       cuenta: {
-        titulo: 'Keep your progress',
-        texto: 'An account keeps your workouts and places.',
+        titulo: 'Create your account',
+        texto: 'So you keep your workouts and saved places.',
+        como: ['Create an account to start.'],
       },
     },
   },

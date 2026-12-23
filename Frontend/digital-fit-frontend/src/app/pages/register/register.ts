@@ -7,10 +7,12 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { switchMap } from 'rxjs';
 import { AlertComponent, InputDirective } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { MarcaComponent } from '../../components/marca/marca';
+import { RecorridoService } from '../../services/recorrido.service';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,6 +30,7 @@ export class RegisterComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly recorrido = inject(RecorridoService);
   readonly retornoSolicitado = this.route.snapshot.queryParamMap.get('returnUrl');
 
   username = '';
@@ -71,18 +74,12 @@ export class RegisterComponent {
     this.authService.registrar(nuevoUsuario).subscribe({
       next: () => {
         this.mostrarAlerta(this.i18n.t().auth.exitoRegistro, 'exito');
-        this.cargando = false;
+        this.entrar(usuarioLimpio, passwordLimpia);
 
         this.username = '';
         this.email = '';
         this.password = '';
         this.cdr.markForCheck();
-
-        setTimeout(() => {
-          void this.router.navigate(['/login'], {
-            queryParams: this.retornoSolicitado ? { returnUrl: this.retornoSolicitado } : {},
-          });
-        }, 800);
       },
       error: () => {
         this.cargando = false;
@@ -90,6 +87,23 @@ export class RegisterComponent {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  /** La cuenta recién creada entra sola: inicio y recorrido. Si falla, se entra a mano. */
+  private entrar(username: string, password: string): void {
+    this.authService
+      .login(username, password)
+      .pipe(switchMap(() => this.authService.me()))
+      .subscribe({
+        next: (usuario) =>
+          void this.router
+            .navigate(['/inicio'])
+            .then(() => this.recorrido.empezar(usuario.username)),
+        error: () =>
+          void this.router.navigate(['/login'], {
+            queryParams: this.retornoSolicitado ? { returnUrl: this.retornoSolicitado } : {},
+          }),
+      });
   }
 
   mostrarAlerta(texto: string, tipo: 'exito' | 'error'): void {

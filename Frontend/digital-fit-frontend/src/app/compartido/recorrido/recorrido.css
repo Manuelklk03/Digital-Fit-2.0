@@ -10,11 +10,14 @@
 
 .recorrido-bocadillo {
   position: fixed;
-  z-index: 1501;
+  /* Por encima de la cabecera (3000) y su menú (3100): arriba no puede quedar tapado. */
+  z-index: 3200;
   right: var(--df-space-md);
   bottom: var(--df-space-md);
   width: min(24rem, calc(100vw - 2 * var(--df-space-md)));
   box-sizing: border-box;
+  max-height: calc(100dvh - 2 * var(--df-space-md));
+  overflow-y: auto;
   padding: var(--df-space-lg);
   border: 1px solid var(--df-primary);
   border-radius: var(--df-radius-lg);
@@ -52,6 +55,95 @@
   margin: 0 0 var(--df-space-md);
   color: var(--df-text-muted);
   line-height: 1.5;
+}
+
+.recorrido-como {
+  margin: 0 0 var(--df-space-md);
+  padding-left: 1.2rem;
+  line-height: 1.45;
+}
+
+.recorrido-como li::marker {
+  color: var(--df-primary);
+}
+
+.recorrido-ejemplo {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-bottom: var(--df-space-md);
+  padding: var(--df-space-md);
+  border: 1px dashed var(--df-border);
+  border-radius: var(--df-radius-lg);
+  font-size: 0.8rem;
+}
+
+.ejemplo-rotulo {
+  color: var(--df-text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ejemplo-campo,
+.ejemplo-boton {
+  padding: 4px 10px;
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+}
+
+.ejemplo-boton {
+  border-color: var(--df-primary);
+  background-color: var(--df-primary);
+  color: var(--df-bg);
+  font-weight: 700;
+}
+
+.ejemplo-fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ejemplo-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  height: 48px;
+}
+
+.ejemplo-barras i {
+  flex: 1;
+  background-color: var(--df-primary);
+}
+
+.ejemplo-mapa {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border-radius: var(--df-radius-lg);
+  background-color: var(--df-surface-hover);
+}
+
+.ejemplo-mapa i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--df-primary);
+  top: 18px;
+  left: 20%;
+}
+
+.ejemplo-mapa i:nth-child(2) {
+  top: 32px;
+  left: 52%;
+}
+
+.ejemplo-mapa i:nth-child(3) {
+  top: 10px;
+  left: 78%;
 }
 
 .recorrido-acciones {

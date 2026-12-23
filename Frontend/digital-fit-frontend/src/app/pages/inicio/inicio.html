@@ -5,15 +5,21 @@
   <section class="hero-section">
     <img class="fachada" src="assets/griego/img/templo-columnas.webp" alt="" />
     <div class="hero-texto">
-      <p class="rotulo">{{ t.badge }}</p>
-      <h1>{{ t.titulo }}</h1>
-      <p class="hero-subtitulo">{{ t.subtitulo }}</p>
       @if (usuarioActual(); as usuario) {
-        <p class="saludo">{{ t.saludo }}, {{ usuario.username }}.</p>
+        <h1>{{ t.saludo }}, {{ usuario.username }}</h1>
+        <p class="hero-subtitulo">{{ t.pregunta }}</p>
+      } @else {
+        <h1>{{ t.titulo }}</h1>
+        <p class="hero-subtitulo">{{ t.subtitulo }}</p>
       }
       <div class="anim-hero-cta">
         @if (usuarioActual()) {
           <a df-button routerLink="/dashboard" variant="primary" size="lg">{{ t.miEspacio }}</a>
+          @if (!esAdmin()) {
+            <a df-button routerLink="/explorar" variant="secondary" size="lg">{{
+              t.buscarSitio
+            }}</a>
+          }
           @if (esAdmin()) {
             <a df-button routerLink="/admin/crear-admin" variant="secondary" size="lg">{{
               i18n.t().nav.crearAdmin
@@ -32,6 +38,9 @@
     <div>
       <h2>{{ t.entrenosTitulo }}</h2>
       <p>{{ t.entrenosTexto }}</p>
+      @if (usuarioActual() && !esAdmin()) {
+        <a df-button routerLink="/entrenar" variant="outline">{{ t.enlaceEntrenos }}</a>
+      }
     </div>
   </section>
 
@@ -40,6 +49,9 @@
     <div>
       <h2>{{ t.mapaTitulo }}</h2>
       <p>{{ t.mapaTexto }}</p>
+      @if (usuarioActual() && !esAdmin()) {
+        <a df-button routerLink="/explorar" variant="outline">{{ t.enlaceMapa }}</a>
+      }
     </div>
   </section>
 
@@ -48,6 +60,9 @@
     <div>
       <h2>{{ t.progresoTitulo }}</h2>
       <p>{{ t.progresoTexto }}</p>
+      @if (usuarioActual() && !esAdmin()) {
+        <a df-button routerLink="/progreso" variant="outline">{{ t.enlaceProgreso }}</a>
+      }
     </div>
   </section>
 

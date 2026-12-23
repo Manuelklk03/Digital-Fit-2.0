@@ -35,7 +35,6 @@ export const diccionarioFr: DiccionarioTraduccion = {
     proyecto: 'Projet',
     codigoFuente: 'Code source sur GitHub',
     datosMapa: 'Données cartographiques : OpenStreetMap',
-    creditoProyecto: 'Projet de portfolio',
   },
   seo: {
     inicio: {
@@ -75,7 +74,11 @@ export const diccionarioFr: DiccionarioTraduccion = {
     noEncontrado: 'Page introuvable',
   },
   inicio: {
-    badge: 'Projet de portfolio · code ouvert',
+    buscarSitio: 'Trouver où s’entraîner',
+    enlaceEntrenos: 'Voir les programmes',
+    enlaceMapa: 'Ouvrir la carte',
+    enlaceProgreso: 'Voir mes progrès',
+    pregunta: 'Que voulez-vous faire aujourd’hui ?',
     titulo: 'Entraîne-toi avec méthode',
     subtitulo: "Garde tes routines et tes séances, et trouve où t'entraîner sur la carte.",
     crear: 'Créer un compte',
@@ -144,7 +147,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
     errorEmailInvalido: 'Veuillez saisir un format de courriel valide.',
     errorContrasenaCorta: 'Le mot de passe doit comporter au moins 6 caractères.',
     errorRegistro: "Échec de l'inscription. Vérifiez les informations saisies.",
-    exitoRegistro: 'Compte créé avec succès. Redirection vers la page de connexion...',
+    exitoRegistro: 'Compte créé. Connexion…',
   },
   admin: {
     badge: 'Administration',
@@ -212,38 +215,91 @@ export const diccionarioFr: DiccionarioTraduccion = {
     perfilTitulo: 'Visite de l’application',
     perfilDescripcion: 'Revoyez où se trouve chaque chose.',
     perfilBoton: 'Refaire la visite',
+    ejemplo: 'Exemple',
     pasos: {
+      bienvenida: {
+        titulo: 'Bienvenue sur Digital-FIT',
+        texto: 'Votre compte est prêt. Voici une visite rapide.',
+        como: [
+          'Nous passerons par chaque écran.',
+          'Vous pouvez passer et la revoir depuis le profil.',
+        ],
+      },
       hoy: {
-        titulo: 'Votre journée commence ici',
-        texto: 'Notez une séance ou trouvez où vous entraîner avec ces boutons.',
+        titulo: 'Votre espace',
+        texto: 'C’est votre écran principal.',
+        como: [
+          'Enregistrez une séance pour noter ce que vous avez fait.',
+          'Plus bas : vos 14 derniers jours et vos lieux.',
+        ],
       },
       sitio: {
-        titulo: 'Trouvez un lieu',
-        texto: 'Cherchez salles, parcs et terrains. Gardez les vôtres à portée.',
+        titulo: 'Chercher sur la carte',
+        texto: 'Trouvez où vous entraîner.',
+        como: [
+          'Écrivez une rue, ou déplacez la carte et cherchez dans la zone.',
+          'Choisissez : street workout, piscines, tennis…',
+          'Le rayon cherche plus près ou plus loin.',
+        ],
+      },
+      guardar: {
+        titulo: 'Garder un lieu',
+        texto: 'Chaque carte est un lieu.',
+        como: [
+          'Touchez une carte ou un point pour le voir.',
+          'Enregistrez-le pour le retrouver dans vos lieux.',
+        ],
+      },
+      rutinas: {
+        titulo: 'Choisir un programme',
+        texto: 'Il y a trois types de programmes.',
+        como: [
+          'De base : déjà prêts.',
+          'Les miens : vous les créez.',
+          'Communauté : partagés par d’autres.',
+        ],
       },
       registro: {
-        titulo: 'Notez vos séances',
-        texto: 'Choisissez une routine ou saisissez la durée. Chaque séance dresse une colonne.',
+        titulo: 'Noter une séance',
+        texto: 'Faites-le après l’entraînement.',
+        como: [
+          'Choisissez le programme, le jour et les minutes.',
+          'Le lieu et les notes sont facultatifs.',
+          'Enregistrez.',
+        ],
       },
       progreso: {
-        titulo: 'Suivez vos progrès',
-        texto: 'Changez la période et touchez une colonne pour voir la séance.',
+        titulo: 'Voir vos progrès',
+        texto: 'Chaque barre, ce sont vos minutes.',
+        como: ['Passez de 7 à 30 ou 90 jours.', 'Touchez une barre pour voir la séance.'],
+      },
+      perfil: {
+        titulo: 'Votre profil',
+        texto: 'Réglez l’application ici.',
+        como: [
+          'Changez la langue et le thème clair ou sombre.',
+          'Vous pouvez revoir ce guide ici.',
+        ],
       },
       portada: {
         titulo: 'Bienvenue sur Digital-FIT',
-        texto: 'Votre carnet d’entraînement. L’essentiel en quatre étapes.',
+        texto: 'Notez vos séances et trouvez où vous entraîner.',
+        como: ['Quatre étapes.'],
       },
       asistente: {
-        titulo: 'Entraînez-vous avec méthode',
-        texto: 'Routines et séances notées, avec date et durée.',
+        titulo: 'Entraînements',
+        texto: 'Utilisez des programmes ou créez les vôtres.',
+        como: ['Ensuite, notez la durée.'],
       },
       mapa: {
-        titulo: 'Où s’entraîner',
-        texto: 'Lieux proches sur la carte, avec les données OpenStreetMap.',
+        titulo: 'Carte',
+        texto: 'Salles, parcs, piscines et terrains près de vous.',
+        como: ['Filtrez selon votre activité.', 'Gardez les lieux qui vous plaisent.'],
       },
       cuenta: {
-        titulo: 'Gardez vos progrès',
-        texto: 'Un compte conserve vos séances et vos lieux.',
+        titulo: 'Créez votre compte',
+        texto: 'Pour garder vos séances et vos lieux.',
+        como: ['Créez un compte pour commencer.'],
       },
     },
   },
