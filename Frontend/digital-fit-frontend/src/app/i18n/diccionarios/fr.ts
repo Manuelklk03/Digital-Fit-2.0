@@ -402,6 +402,8 @@ export const diccionarioFr: DiccionarioTraduccion = {
     ocultarLista: 'Masquer la liste',
     verLista: 'Voir la liste',
     cerrarFicha: 'Fermer la fiche',
+    comoLlegar: 'Itinéraire',
+    verEnOsm: 'Voir sur OpenStreetMap',
   },
   estadosExplorar: {
     buscando: 'Recherche de lieux…',

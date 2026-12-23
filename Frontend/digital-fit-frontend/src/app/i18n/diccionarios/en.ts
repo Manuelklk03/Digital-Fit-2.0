@@ -395,6 +395,8 @@ export const diccionarioEn: DiccionarioTraduccion = {
     ocultarLista: 'Hide list',
     verLista: 'Show list',
     cerrarFicha: 'Close details',
+    comoLlegar: 'Directions',
+    verEnOsm: 'View on OpenStreetMap',
   },
   estadosExplorar: {
     buscando: 'Searching for places…',

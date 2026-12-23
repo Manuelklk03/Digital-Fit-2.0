@@ -341,10 +341,10 @@
         {{ listaPlegada() ? i18n.t().vistaExplorar.verLista : i18n.t().vistaExplorar.ocultarLista }}
       </button>
 
-      <!-- Ficha del sitio tocado en el mapa: sube desde abajo, solo en móvil y en la vista Mapa -->
+      <!-- Ficha del sitio elegido: abajo en móvil (vista Mapa), tarjeta a la derecha en escritorio -->
       @if (lugarSeleccionado(); as sitio) {
-        @if (vista() === 'mapa') {
-          <aside class="ficha-sitio" [attr.aria-label]="sitio.nombre">
+        @if (vista() === 'mapa' || !esVistaMovil()) {
+          <aside class="ficha-sitio" data-lenis-prevent [attr.aria-label]="sitio.nombre">
             <button
               type="button"
               class="ficha-cerrar"
@@ -374,6 +374,36 @@
             } @else {
               <p class="gratis-texto">{{ i18n.t().comun.precioNoIndicado }}</p>
             }
+            @if (sitio.horario) {
+              <p class="ficha-dato">{{ sitio.horario }}</p>
+            }
+            @if (sitio.equipamiento) {
+              <p class="ficha-dato">{{ sitio.equipamiento }}</p>
+            }
+            <div class="ficha-enlaces">
+              <a
+                df-button
+                size="sm"
+                [href]="urlComoLlegar(sitio)"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ i18n.t().vistaExplorar.comoLlegar }}</a
+              >
+              <a
+                df-button
+                variant="outline"
+                size="sm"
+                [href]="urlMapaOsm(sitio)"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ i18n.t().vistaExplorar.verEnOsm }}</a
+              >
+              @if (sitio.telefono) {
+                <a df-button variant="outline" size="sm" [href]="'tel:' + sitio.telefono">{{
+                  sitio.telefono
+                }}</a>
+              }
+            </div>
             <ng-container
               [ngTemplateOutlet]="accionGuardar"
               [ngTemplateOutletContext]="{ $implicit: sitio }"

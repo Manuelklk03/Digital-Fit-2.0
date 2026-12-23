@@ -327,6 +327,8 @@ export interface DiccionarioTraduccion {
     ocultarLista: string;
     verLista: string;
     cerrarFicha: string;
+    comoLlegar: string;
+    verEnOsm: string;
   };
   estadosExplorar: {
     buscando: string;
