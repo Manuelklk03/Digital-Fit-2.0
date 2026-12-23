@@ -17,7 +17,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { map, Subscription } from 'rxjs';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import * as L from 'leaflet';
@@ -53,7 +53,6 @@ export type CategoriaLugar =
   | 'ESCALADA'
   | 'OTRO';
 
-/** Códigos que ya se ofrecen siempre como filtro; skate y escalada solo si la zona los tiene. */
 const ACTIVIDADES_FIJAS: CategoriaLugar[] = [
   'GIMNASIO',
   'CALISTENIA',
@@ -62,8 +61,9 @@ const ACTIVIDADES_FIJAS: CategoriaLugar[] = [
   'PING_PONG',
   'PADEL',
   'TENIS',
+  'SKATE',
+  'ESCALADA',
 ];
-const ACTIVIDADES_CONDICIONADAS: CategoriaLugar[] = ['SKATE', 'ESCALADA'];
 
 /** Claves de `estadosExplorar` que explican por qué falló la búsqueda de sitios. */
 export type ErrorBusqueda = 'errorProveedor' | 'errorLimite' | 'errorRed';
@@ -162,6 +162,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   // Estado reactivo
   /** Última zona pedida al backend (no la del valor inicial): es la que se recuerda. */
   private zonaBuscada: { lat: number; lon: number } | null = null;
+  private peticionBusqueda?: Subscription;
   /** Zona que se está viendo: de ahí salen los avisos «Sin verificar». */
   readonly zonaBusqueda = signal({ lat: this.centroValencia[0], lon: this.centroValencia[1] });
   readonly lugares = signal<LugarDeportivo[]>([]);
@@ -237,17 +238,7 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   });
 
-  /** Filtros que se muestran: los fijos y, solo si algún resultado los tiene, skate y escalada. */
-  readonly actividadesVisibles = computed<CategoriaLugar[]>(() => {
-    const presentes = new Set(
-      this.lugares().flatMap((l) => [l.categoria, ...(l.actividades ?? [])]),
-    );
-    const seleccionada = this.categoriaFiltro();
-    return [
-      ...ACTIVIDADES_FIJAS,
-      ...ACTIVIDADES_CONDICIONADAS.filter((a) => presentes.has(a) || a === seleccionada),
-    ];
-  });
+  readonly actividadesVisibles = ACTIVIDADES_FIJAS;
 
   etiquetaActividad(cat: CategoriaLugar | 'TODOS'): string {
     const t = this.i18n.t().actividades;
@@ -359,11 +350,11 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Vuelve a pedir los sitios de la última zona buscada, si la había. */
   private restaurarZona(): void {
-    const zona = this.recuerdo.estado.zona;
-    if (!zona) {
-      this.programarRestauracionScroll();
-      return;
-    }
+    // Sin zona anterior se busca en el centro de València: sin esto el mapa solo tendría los sitios propios.
+    const zona = this.recuerdo.estado.zona ?? {
+      lat: this.centroValencia[0],
+      lon: this.centroValencia[1],
+    };
     this.buscarLugaresEnBackend(zona.lat, zona.lon, this.radioFiltroKm(), this.categoriaFiltro());
   }
 
@@ -743,39 +734,43 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
       params = params.set('actividad', categoria);
     }
 
-    this.http.get<LugarExploracionDTO[]>('/api/explorar/lugares', { params }).subscribe({
-      next: (res) => {
-        // Una zona sin resultados vacía la lista: no se deja la de la zona anterior como si fuera esta.
-        const nuevos: LugarDeportivo[] = (Array.isArray(res) ? res : []).map((r) => ({
-          id: r.id ?? undefined,
-          osmId: r.osmId ?? undefined,
-          osmTipo: r.osmTipo ?? undefined,
-          nombre: r.nombre,
-          categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
-          actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
-          tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
-          direccion: r.direccion,
-          latitud: r.latitud,
-          longitud: r.longitud,
-          precioMensual: r.precioMensual ?? undefined,
-          equipamiento: r.equipamiento ?? undefined,
-          horario: r.horario ?? undefined,
-          distanciaKm: r.distanciaKm ?? undefined,
-        }));
-        this.lugares.set(nuevos);
-        this.buscando.set(false);
-        this.actualizarMarcadoresEnMapa();
-        this.programarRestauracionScroll();
-      },
-      error: (err: HttpErrorResponse) => {
-        // Un fallo no es «cero resultados»: se vacía la lista antigua (ya no es de esta zona) y se explica.
-        this.lugares.set([]);
-        this.scrollPendiente = 0;
-        this.buscando.set(false);
-        this.errorBusqueda.set(errorDeEstado(err.status));
-        this.actualizarMarcadoresEnMapa();
-      },
-    });
+    // Si se cambia de filtro antes de que responda la anterior, esa respuesta ya no vale.
+    this.peticionBusqueda?.unsubscribe();
+    this.peticionBusqueda = this.http
+      .get<LugarExploracionDTO[]>('/api/explorar/lugares', { params })
+      .subscribe({
+        next: (res) => {
+          // Una zona sin resultados vacía la lista: no se deja la de la zona anterior como si fuera esta.
+          const nuevos: LugarDeportivo[] = (Array.isArray(res) ? res : []).map((r) => ({
+            id: r.id ?? undefined,
+            osmId: r.osmId ?? undefined,
+            osmTipo: r.osmTipo ?? undefined,
+            nombre: r.nombre,
+            categoria: (r.categoria as CategoriaLugar | null) ?? 'OTRO',
+            actividades: (r.actividades as CategoriaLugar[] | null | undefined) ?? undefined,
+            tipoOrigen: ORIGEN[r.tipoOrigen] ?? 'OSM',
+            direccion: r.direccion,
+            latitud: r.latitud,
+            longitud: r.longitud,
+            precioMensual: r.precioMensual ?? undefined,
+            equipamiento: r.equipamiento ?? undefined,
+            horario: r.horario ?? undefined,
+            distanciaKm: r.distanciaKm ?? undefined,
+          }));
+          this.lugares.set(nuevos);
+          this.buscando.set(false);
+          this.actualizarMarcadoresEnMapa();
+          this.programarRestauracionScroll();
+        },
+        error: (err: HttpErrorResponse) => {
+          // Un fallo no es «cero resultados»: se vacía la lista antigua (ya no es de esta zona) y se explica.
+          this.lugares.set([]);
+          this.scrollPendiente = 0;
+          this.buscando.set(false);
+          this.errorBusqueda.set(errorDeEstado(err.status));
+          this.actualizarMarcadoresEnMapa();
+        },
+      });
   }
 
   /** Repite la última búsqueda; si aún no hubo ninguna, vuelve a la carga inicial. */
@@ -790,12 +785,22 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   cambiarCategoria(cat: CategoriaLugar | 'TODOS'): void {
     this.categoriaFiltro.set(cat);
-    this.actualizarMarcadoresEnMapa();
+    this.repetirBusqueda();
   }
 
   cambiarRadio(radioKm: number): void {
     this.radioFiltroKm.set(radioKm);
-    this.actualizarMarcadoresEnMapa();
+    this.repetirBusqueda();
+  }
+
+  /** El servidor recorta los resultados según filtro y radio: cambiarlos exige volver a preguntar. */
+  private repetirBusqueda(): void {
+    const zona = this.zonaBuscada;
+    if (!zona) {
+      this.actualizarMarcadoresEnMapa();
+      return;
+    }
+    this.buscarLugaresEnBackend(zona.lat, zona.lon, this.radioFiltroKm(), this.categoriaFiltro());
   }
 
   recalcularDistancias(origenLat: number, origenLng: number): void {
