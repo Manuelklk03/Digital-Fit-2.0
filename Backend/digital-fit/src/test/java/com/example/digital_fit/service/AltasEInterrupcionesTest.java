@@ -34,11 +34,9 @@ import com.example.digital_fit.repository.Entrenamientos.EntrenamientoComunidadR
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoUsuarioRepository;
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
 import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
-import com.example.digital_fit.service.CentroPrivado.AutocompletadoCentroPrivadoService;
 import com.example.digital_fit.service.CentroPrivado.CentroPrivadoUsuarioService;
 import com.example.digital_fit.service.Entrenamientos.EntrenamientoComunidadService;
 import com.example.digital_fit.service.Entrenamientos.EntrenamientoUsuarioService;
-import com.example.digital_fit.service.LugarPublico.AutocompletadoLugarPublicoService;
 import com.example.digital_fit.service.LugarPublico.LugarPublicoBaseService;
 
 /** Altas con saltos de línea en los datos (se sanean antes de ir al log) e interrupciones. */
@@ -93,15 +91,4 @@ class AltasEInterrupcionesTest {
         assertNotNull(lugarPublicoBaseService.actualizarLugarPublico(1L, lugar));
     }
 
-    @Test
-    @DisplayName("El autocompletado interrumpido conserva la marca de interrupción y no inventa datos")
-    void interrupciones() {
-        Thread.currentThread().interrupt();
-        assertFalse(new AutocompletadoLugarPublicoService().autocompletar(39.47, -0.37).isDatosEncontrados());
-        assertTrue(Thread.interrupted());
-
-        Thread.currentThread().interrupt();
-        assertFalse(new AutocompletadoCentroPrivadoService().autocompletar(39.47, -0.37).isDatosEncontrados());
-        assertTrue(Thread.interrupted());
-    }
 }

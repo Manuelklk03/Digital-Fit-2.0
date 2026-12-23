@@ -16,11 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.digital_fit.dto.comun.PaginaResponse;
-import com.example.digital_fit.dto.LugarPublico.AutocompletarLugarPublicoDTO;
 import com.example.digital_fit.dto.LugarPublico.CrearLugarPublicoDTO;
 import com.example.digital_fit.dto.LugarPublico.LugarPublicoUsuarioDTO;
 import com.example.digital_fit.model.Enums.TipoLugarPublico;
-import com.example.digital_fit.service.LugarPublico.AutocompletadoLugarPublicoService;
 import com.example.digital_fit.service.LugarPublico.LugarPublicoUsuarioService;
 
 import jakarta.validation.Valid;
@@ -32,7 +30,6 @@ public class LugarPublicoUsuarioRestController {
 
     private final LugarPublicoUsuarioService lugarPublicoUsuarioService;
 
-    private final AutocompletadoLugarPublicoService autocompletadoLugarPublicoService;
 
     @GetMapping
     public ResponseEntity<PaginaResponse<LugarPublicoUsuarioDTO>> listar(Authentication authentication,
@@ -77,12 +74,4 @@ public class LugarPublicoUsuarioRestController {
                 .body(lugarPublicoUsuarioService.guardarDesdeBase(idBase, authentication.getName()));
     }
 
-    @GetMapping("/autocompletar")
-    public ResponseEntity<AutocompletarLugarPublicoDTO> autocompletarDesdeUbicacion(
-            @RequestParam Double latitud,
-            @RequestParam Double longitud) {
-
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(autocompletadoLugarPublicoService.autocompletar(latitud, longitud));
-    }
 }
