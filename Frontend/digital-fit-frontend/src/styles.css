@@ -6,6 +6,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 /* Los @import van antes de cualquier otra regla (si no, el CSS es inválido). */
 @import 'leaflet/dist/leaflet.css';
+@import 'lenis/dist/lenis.css';
 
 @theme {
   --color-df-bg: var(--df-bg);

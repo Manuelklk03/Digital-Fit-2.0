@@ -17,6 +17,7 @@ import {
 } from '@angular/router';
 import { filter, take } from 'rxjs';
 import { RecorridoComponent } from './compartido/recorrido/recorrido';
+import { activarScrollSuave } from './compartido/scroll-suave';
 import { activarCursorRaton } from './compartido/cursor-raton';
 import { SkeletonComponent } from './components/ui';
 import { I18nService } from './i18n/i18n.service';
@@ -46,7 +47,11 @@ export class App {
     inject(TemaService); // aplica el tema guardado (claro, oscuro o el del dispositivo)
     const doc = inject(DOCUMENT);
     const alDestruir = inject(DestroyRef);
-    afterNextRender(() => alDestruir.onDestroy(activarCursorRaton(doc))); // solo en el navegador
+    // Solo en el navegador.
+    afterNextRender(() => {
+      alDestruir.onDestroy(activarCursorRaton(doc));
+      alDestruir.onDestroy(activarScrollSuave());
+    });
     inject(Router)
       .events.pipe(
         filter(
