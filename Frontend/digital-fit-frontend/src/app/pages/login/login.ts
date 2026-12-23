@@ -161,14 +161,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Rellena la cuenta de demostración de deportista. No hay cuenta demo de administrador. */
-  cargarCredencialesDemo(): void {
-    this.username = 'usuario1';
-    this.password = atob('VXN1YXJpbzEyMyE=');
-    this.cerrarAlerta();
-    this.cdr.markForCheck();
-  }
-
   mostrarAlerta(texto: string, tipo: 'exito' | 'error'): void {
     this.alerta.set({ texto, tipo });
     this.cdr.markForCheck();

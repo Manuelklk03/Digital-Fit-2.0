@@ -23,6 +23,23 @@ export async function loginViaUI(
 }
 
 /**
+ * Crea una cuenta nueva por la API e inicia sesión con ella: no hay cuentas de prueba sembradas.
+ */
+export async function registrarYEntrar(page: Page): Promise<string> {
+  const username = `e2e_${Date.now()}`;
+  const password = "Password123!";
+  await page.request.get("/api/auth/me");
+  const token = (await page.context().cookies()).find((c) => c.name === "XSRF-TOKEN")!.value;
+  const respuesta = await page.request.post("/api/auth/registro", {
+    headers: { "X-XSRF-TOKEN": token },
+    data: { username, email: `${username}@digitalfit.local`, password },
+  });
+  expect(respuesta.status()).toBe(201);
+  await loginViaUI(page, username, password);
+  return username;
+}
+
+/**
  * Cierra la sesión activa a través de la interfaz de usuario.
  */
 export async function logoutViaUI(page: Page): Promise<void> {

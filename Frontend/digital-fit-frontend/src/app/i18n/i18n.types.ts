@@ -122,9 +122,6 @@ export interface DiccionarioTraduccion {
     botonEntrando: string;
     sinCuenta: string;
     enlaceRegistro: string;
-    demoTitulo: string;
-    demoUsuario: string;
-    demoClickLlenar: string;
     mostrarContrasena: string;
     ocultarContrasena: string;
     bloqMayus: string;

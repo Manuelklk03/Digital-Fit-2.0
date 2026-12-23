@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { loginViaUI } from "./helpers/auth.js";
+import { registrarYEntrar } from "./helpers/auth.js";
 import { abrirNavegacionSiColapsada } from "./helpers/navigation.js";
 
 test("las cinco vistas se recorren en móvil sin desbordamiento horizontal", async ({
   page,
 }) => {
-  await loginViaUI(page, "usuario1", "Usuario123!");
+  const usuario = await registrarYEntrar(page);
   await page.setViewportSize({ width: 390, height: 844 });
 
   await abrirNavegacionSiColapsada(page);
@@ -37,7 +37,7 @@ test("las cinco vistas se recorren en móvil sin desbordamiento horizontal", asy
   await expect(
     page.getByRole("main").getByRole("heading", { name: "Perfil" }),
   ).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("usuario1");
+  await expect(page.getByRole("main")).toContainText(usuario);
   await page.getByRole("main").getByRole("button", { name: "English" }).click();
   await expect(
     page.getByRole("main").getByRole("heading", { name: "Profile" }),

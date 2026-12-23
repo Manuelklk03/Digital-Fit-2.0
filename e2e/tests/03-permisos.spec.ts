@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { loginViaUI, logoutViaUI } from "./helpers/auth.js";
+import { registrarYEntrar, logoutViaUI } from "./helpers/auth.js";
 import { abrirNavegacionSiColapsada } from "./helpers/navigation.js";
 
 test.describe("Control de Acceso y Permisos por Rol", () => {
@@ -30,7 +30,7 @@ test.describe("Control de Acceso y Permisos por Rol", () => {
     page,
   }) => {
     // 1. Iniciar sesión con rol USER
-    await loginViaUI(page, "usuario1", "Usuario123!");
+    await registrarYEntrar(page);
 
     // 2. La navegación principal no muestra la opción de 'Crear admin'
     await abrirNavegacionSiColapsada(page);

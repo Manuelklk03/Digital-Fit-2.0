@@ -78,7 +78,6 @@
 .idiomas button:focus-visible,
 .campo-ojo:focus-visible,
 .boton-entrar:focus-visible,
-.boton-demo:focus-visible,
 .enlace-registro:focus-visible,
 .repetir-entrada:focus-visible {
   outline: 2px solid #e5c26c;
@@ -438,57 +437,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Separador «o» y cuenta de demostración */
-.placa-separador {
-  display: flex;
-  align-items: center;
-  margin: 18px 0 14px;
-}
-
-.placa-separador span {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(216 178 90 / 0.4), transparent);
-}
-
-.boton-demo {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 16px;
-  background: none;
-  border: 1px solid rgb(216 178 90 / 0.55);
-  border-radius: 4px;
-  color: #e5c26c;
-  font: inherit;
-  cursor: var(--df-cursor-accion, pointer);
-  transition: background-color 0.15s ease;
-}
-
-.boton-demo:hover:not(:disabled) {
-  background: rgb(216 178 90 / 0.1);
-}
-
-.boton-demo:disabled {
-  opacity: 0.6;
-  cursor: var(--df-cursor-bloqueado, not-allowed);
-}
-
-.demo-rol {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.demo-credencial {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.85rem;
-  color: #f3ead9;
 }
 
 /* Pie */
