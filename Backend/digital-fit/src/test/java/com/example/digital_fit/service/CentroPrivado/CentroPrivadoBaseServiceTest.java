@@ -15,7 +15,8 @@ class CentroPrivadoBaseServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CentroPrivadoBaseService();
+        // entityToDto no usa el repositorio
+        service = new CentroPrivadoBaseService(null);
     }
 
     @Test
