@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (mapa: nombres y más sitios; rama `feature/sitios-con-nombre`, backend en automático a petición de Manuel; PR sin fusionar):** los sitios sin nombre se llaman por su tipo y calle o parque, y `V10` añade 69 instalaciones municipales de València.
+> - Comprobaciones: 70 tests de backend (Flyway, Exploración y Mis sitios); en Docker `V10` se aplica y a 5 y 20 km responde en menos de 2 s. Sin verificar: otras ciudades, carga con varios usuarios, que cada instalación sea de acceso libre.
+> - Fusionar despliega en Render y aplica `V10` en la base de producción (solo inserta).
+
 > **2026-12-23 (cursores de la rueda y del clic derecho; rama `feature/cursor-rueda`):** con la rueda pulsada el desplazamiento lo hace la app (el del navegador pinta su propio icono) con cursores de dirección; con el clic derecho cambia el cursor mientras se mantiene. El menú que abre el navegador usa el cursor del sistema. Sobre enlaces, campos y el mapa la rueda pulsada sigue como antes.
 > - Comprobaciones: 375 tests, lint sin errores, build y recorrido en Chromium. Sin verificar: Firefox, Safari y ratón real.
 
