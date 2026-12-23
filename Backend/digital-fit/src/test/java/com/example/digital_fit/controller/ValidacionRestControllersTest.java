@@ -32,6 +32,9 @@ import com.example.digital_fit.service.Valoracion.ValoracionService;
 @DisplayName("Pruebas WebMvc de validaciones Bean Validation en endpoints REST")
 class ValidacionRestControllersTest {
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.example.digital_fit.config.security.CaptchaService captchaService;
+
     @Autowired
     private MockMvc mockMvc;
 
