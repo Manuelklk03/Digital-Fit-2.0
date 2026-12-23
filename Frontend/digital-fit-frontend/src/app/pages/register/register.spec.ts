@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RecorridoService } from '../../services/recorrido.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
@@ -57,6 +58,23 @@ describe('RegisterComponent', () => {
       password: 'Atleta2026!',
     });
     expect(component.alerta()?.tipo).toBe('exito');
+  });
+
+  it('entra con la cuenta nueva, va a inicio y arranca el recorrido', async () => {
+    vi.spyOn(authService, 'registrar').mockReturnValue(of('ok'));
+    vi.spyOn(authService, 'login').mockReturnValue(of('ok') as never);
+    vi.spyOn(authService, 'me').mockReturnValue(of({ username: 'ana', rol: 'USER' }) as never);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const empezar = vi.spyOn(TestBed.inject(RecorridoService), 'empezar');
+
+    component.username = 'ana';
+    component.email = 'ana@digitalfit.com';
+    component.password = 'Atleta2026!';
+    component.registrar();
+    await fixture.whenStable();
+
+    expect(navegar).toHaveBeenCalledWith(['/inicio']);
+    expect(empezar).toHaveBeenCalledWith('ana');
   });
 
   it('debe mostrar alerta de error cuando el servicio de autenticación falla', () => {

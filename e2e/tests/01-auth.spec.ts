@@ -27,15 +27,14 @@ test.describe("Flujo de Autenticación", () => {
     // 3. Enviar registro
     await page.getByRole("button", { name: "Registrarse" }).click();
 
-    // 4. Verificar alerta de éxito y retorno a login con el destino conservado
-    await expect(page.getByText("Cuenta creada correctamente")).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmis-entrenamientos/, {
-      timeout: 10000,
-    });
+    // 4. La cuenta nueva entra sola: inicio y recorrido guiado
+    await expect(page).toHaveURL(/\/inicio$/, { timeout: 10000 });
+    await page.getByRole("button", { name: "Saltar" }).click();
+    await logoutViaUI(page);
 
-    // 5. Iniciar sesión con el usuario recién creado
+    // 5. Una ruta privada conserva el destino al volver a iniciar sesión
+    await page.goto("/mis-entrenamientos");
+    await expect(page).toHaveURL(/\/login\?returnUrl=%2Fmis-entrenamientos/);
     await page.getByLabel("Nombre de usuario").fill(testUser);
     await page.getByLabel("Contraseña").fill(testPassword);
     await page.getByRole("button", { name: "Iniciar sesión" }).click();

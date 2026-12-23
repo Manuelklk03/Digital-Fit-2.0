@@ -46,9 +46,11 @@ test("las cinco vistas se recorren en móvil sin desbordamiento horizontal", asy
     .getByRole("main")
     .getByRole("button", { name: "Replay the tour" })
     .click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/inicio$/);
   const recorrido = page.getByRole("dialog");
-  await expect(recorrido).toContainText("1 of 4");
+  await expect(recorrido).toContainText("1 of 8");
+  await recorrido.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await recorrido.getByRole("button", { name: "Next" }).click();
   await expect(page).toHaveURL(/\/explorar$/);
   await recorrido.getByRole("button", { name: "Skip" }).click();
