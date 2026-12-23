@@ -11,6 +11,7 @@ const entradaYaVista = {
         { name: 'df_entrada_vista', value: '1' },
         // El recorrido guiado no sale solo; se prueba a propósito en 05-cinco-vistas.
         { name: 'digitalfit_recorrido_v1', value: 'hecho' },
+        { name: 'digitalfit_cookies', value: '1' },
       ] },
   ],
 };

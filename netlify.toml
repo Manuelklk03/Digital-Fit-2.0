@@ -40,6 +40,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/privacidad"
+  to = "/privacidad/index.html"
+  status = 200
+  force = true
+
 # Soporte para Angular Single Page Application (HTML5 pushState routing).
 # El resto de rutas recibe index.csr.html, la página vacía que Angular pinta en el navegador.
 [[redirects]]
