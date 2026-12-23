@@ -356,6 +356,36 @@ class ExploracionOsmServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void ocultaPiscinasParticularesYReparteLosResultadosPorActividad() throws Exception {
+        StringBuilder elementos = new StringBuilder("""
+                {"type":"node","id":1,"lat":39.4699,"lon":-0.3763,"tags":{"leisure":"swimming_pool"}},
+                {"type":"node","id":2,"lat":39.4699,"lon":-0.3763,"tags":{"leisure":"pitch","sport":"padel","access":"private"}},
+                {"type":"node","id":3,"lat":39.4699,"lon":-0.3763,"tags":{"leisure":"swimming_pool","name":"Piscina Municipal"}},
+                {"type":"node","id":4,"lat":39.4750,"lon":-0.3763,"tags":{"sport":"climbing","name":"Roco"}}
+                """);
+        for (int i = 0; i < ExploracionOsmService.MAX_POR_ACTIVIDAD + 20; i++) {
+            elementos.append(",{\"type\":\"node\",\"id\":").append(100 + i)
+                    .append(",\"lat\":39.4699,\"lon\":-0.3763,\"tags\":{\"leisure\":\"pitch\",\"sport\":\"paddle_tennis\"}}");
+        }
+        HttpResponse<String> respuesta = mock(HttpResponse.class);
+        when(respuesta.statusCode()).thenReturn(200);
+        when(respuesta.body()).thenReturn("{\"elements\":[" + elementos + "]}");
+        when(mockHttpClient.send(any(), any(HttpResponse.BodyHandler.class))).thenReturn(respuesta);
+        when(centroPrivadoBaseRepository.findAll()).thenReturn(List.of());
+        when(lugarPublicoBaseRepository.findAll()).thenReturn(List.of());
+
+        List<LugarExploracionDTO> todos = exploracionOsmService.explorar(39.4699, -0.3763, 5.0, "TODOS");
+
+        assertFalse(todos.stream().anyMatch(l -> l.getOsmId() <= 2L));
+        assertTrue(todos.stream().anyMatch(l -> l.getOsmId() == 3L));
+        // el rocódromo, más lejano, no lo expulsan las pistas de pádel
+        assertTrue(todos.stream().anyMatch(l -> l.getOsmId() == 4L));
+        assertEquals(ExploracionOsmService.MAX_POR_ACTIVIDAD,
+                todos.stream().filter(l -> "PADEL".equals(l.getCategoria())).count());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void consultaOverpassIncluyeEtiquetasAprobadasUserAgentYNoJuegosDeMesa() throws Exception {
         HttpResponse<String> mockResponse = mock(HttpResponse.class);
         when(mockResponse.statusCode()).thenReturn(200);
@@ -374,11 +404,7 @@ class ExploracionOsmServiceTest {
 
         String body = leerCuerpo(enviada);
         String queryDecodificada = URLDecoder.decode(body.replaceFirst("^data=", ""), StandardCharsets.UTF_8);
-        assertTrue(queryDecodificada.contains("[sport=table_tennis]"));
-        assertTrue(queryDecodificada.contains("[sport=padel]"));
-        assertTrue(queryDecodificada.contains("[sport=tennis]"));
-        assertTrue(queryDecodificada.contains("[sport=skateboard]"));
-        assertTrue(queryDecodificada.contains("[sport=climbing]"));
+        assertTrue(queryDecodificada.contains("calisthenics|table_tennis|padel|paddle_tennis|tennis|skateboard|climbing"));
         assertFalse(queryDecodificada.contains("shop=games"));
         assertFalse(queryDecodificada.contains("club=games"));
         assertFalse(queryDecodificada.contains("amusement_arcade"));

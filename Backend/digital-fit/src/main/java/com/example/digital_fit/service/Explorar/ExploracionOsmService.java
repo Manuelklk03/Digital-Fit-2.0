@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,7 +49,9 @@ public class ExploracionOsmService {
     private static final long RATE_LIMIT_MS = 1000L;
     public static final double RADIO_DEFECTO_KM = 5.0;
     public static final double RADIO_MAX_KM = 20.0;
-    public static final int MAX_RESULTADOS = 80;
+    public static final int MAX_RESULTADOS = 150;
+    /** Sin filtro, tope por actividad: así las pistas, muy numerosas, no expulsan al resto. */
+    public static final int MAX_POR_ACTIVIDAD = 40;
 
     public static final String CAT_GIMNASIO = "GIMNASIO";
     public static final String CAT_CALISTENIA = "CALISTENIA";
@@ -125,6 +128,12 @@ public class ExploracionOsmService {
                 Comparator.nullsLast(Double::compareTo)));
 
         // Limitar a máximo 80 resultados para mantener la respuesta ligera
+        if (categoria == null) {
+            Map<String, Integer> porActividad = new HashMap<>();
+            return resultados.stream()
+                    .filter(l -> porActividad.merge(l.getCategoria(), 1, Integer::sum) <= MAX_POR_ACTIVIDAD)
+                    .toList();
+        }
         if (resultados.size() > MAX_RESULTADOS) {
             return resultados.subList(0, MAX_RESULTADOS);
         }
@@ -242,7 +251,7 @@ public class ExploracionOsmService {
         }
 
         for (LugarExploracionDTO osm : lugaresOsm) {
-            if (!coincideActividad(osm, categoria)) {
+            if (!coincideActividad(osm, categoria) || esInstalacionParticular(osm)) {
                 continue;
             }
 
@@ -271,6 +280,21 @@ public class ExploracionOsmService {
                 resultados.add(copia);
             }
         }
+    }
+
+    /**
+     * Piscinas y pistas de casas y urbanizaciones: sin nombre y cerradas al público. En las piscinas,
+     * que casi nunca declaran el acceso, sin nombre solo valen las marcadas como abiertas.
+     */
+    private boolean esInstalacionParticular(LugarExploracionDTO lugar) {
+        if (!lugar.getNombre().startsWith("Zona de ")) {
+            return false;
+        }
+        String acceso = lugar.getAcceso();
+        if ("private".equals(acceso) || "no".equals(acceso)) {
+            return true;
+        }
+        return CAT_PISCINA.equals(lugar.getCategoria()) && !"yes".equals(acceso) && !"public".equals(acceso);
     }
 
     private boolean coincideActividad(LugarExploracionDTO lugar, String actividad) {
@@ -318,36 +342,17 @@ public class ExploracionOsmService {
     private ResultadoOverpass consultarOverpass(Double latitud, Double longitud, double radioKm) {
         int radioMetros = (int) Math.round(radioKm * 1000);
 
-        String query = String.format(Locale.US, """
-                [out:json][timeout:15];
+        // Una cláusula por clave, con expresión regular: mucho más ligera que una por etiqueta.
+        String zona = String.format(Locale.US, "(around:%d,%.6f,%.6f)", radioMetros, latitud, longitud);
+        String query = """
+                [out:json][timeout:20];
                 (
-                  nwr(around:%d,%.6f,%.6f)[leisure=fitness_centre];
-                  nwr(around:%d,%.6f,%.6f)[amenity=gym];
-                  nwr(around:%d,%.6f,%.6f)[leisure=fitness_station];
-                  nwr(around:%d,%.6f,%.6f)[leisure=sports_centre];
-                  nwr(around:%d,%.6f,%.6f)[leisure=swimming_pool];
-                  nwr(around:%d,%.6f,%.6f)[leisure=pitch];
-                  nwr(around:%d,%.6f,%.6f)[leisure=track];
-                  nwr(around:%d,%.6f,%.6f)[sport=table_tennis];
-                  nwr(around:%d,%.6f,%.6f)[sport=padel];
-                  nwr(around:%d,%.6f,%.6f)[sport=tennis];
-                  nwr(around:%d,%.6f,%.6f)[sport=skateboard];
-                  nwr(around:%d,%.6f,%.6f)[sport=climbing];
+                  nwr%1$s[leisure~"^(fitness_centre|fitness_station|sports_centre|swimming_pool|pitch|track)$"];
+                  nwr%1$s[amenity=gym];
+                  nwr%1$s[sport~"calisthenics|table_tennis|padel|paddle_tennis|tennis|skateboard|climbing"];
                 );
                 out center tags;
-                """,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud,
-                radioMetros, latitud, longitud);
+                """.formatted(zona);
 
         return ejecutarConsultaOverpass(query, "(" + latitud + ", " + longitud + ")");
     }
@@ -359,7 +364,7 @@ public class ExploracionOsmService {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(overpassUrl))
-                    .timeout(Duration.ofSeconds(15))
+                    .timeout(Duration.ofSeconds(22))
                     .header("Content-Type", "application/x-www-form-urlencoded")
                     .header("User-Agent", USER_AGENT)
                     .POST(HttpRequest.BodyPublishers.ofString("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
@@ -484,7 +489,7 @@ public class ExploracionOsmService {
                     detectadas.add(CAT_CALISTENIA);
                 } else if ("table_tennis".equals(sport)) {
                     detectadas.add(CAT_PING_PONG);
-                } else if ("padel".equals(sport)) {
+                } else if ("padel".equals(sport) || "paddle_tennis".equals(sport)) {
                     detectadas.add(CAT_PADEL);
                 } else if ("tennis".equals(sport)) {
                     detectadas.add(CAT_TENIS);

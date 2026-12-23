@@ -63,6 +63,11 @@ describe('ExplorarComponent', () => {
     fixture = TestBed.createComponent(ExplorarComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
+    // La búsqueda automática al entrar se descarta: cada test parte solo de los sitios propios.
+    component['peticionBusqueda']?.unsubscribe();
+    component['zonaBuscada'] = null;
+    component.buscando.set(false);
+    TestBed.inject(HttpTestingController).match(() => true);
   });
 
   afterEach(() => window.localStorage.removeItem('digitalfit_lang'));
@@ -99,16 +104,32 @@ describe('ExplorarComponent', () => {
     expect(component.lugaresFiltrados().map((l) => l.id)).toEqual([10]);
   });
 
-  it('solo ofrece skate y escalada si hay resultados con esa actividad', () => {
-    expect(component.actividadesVisibles()).not.toContain('SKATE');
-    expect(component.actividadesVisibles()).not.toContain('ESCALADA');
-    expect(component.actividadesVisibles()).toContain('PING_PONG');
+  it('en la primera visita busca en el centro de València', () => {
+    const nuevo = TestBed.createComponent(ExplorarComponent);
+    const buscar = vi.spyOn(nuevo.componentInstance, 'buscarLugaresEnBackend');
 
-    const base = component.lugares()[0];
-    component.lugares.set([{ ...base, categoria: 'OTRO', actividades: ['SKATE'] }]);
+    nuevo.detectChanges();
 
-    expect(component.actividadesVisibles()).toContain('SKATE');
-    expect(component.actividadesVisibles()).not.toContain('ESCALADA');
+    expect(buscar).toHaveBeenCalledWith(39.4699, -0.3763, 5, 'TODOS');
+  });
+
+  it('ofrece siempre skate y escalada', () => {
+    expect(component.actividadesVisibles).toContain('SKATE');
+    expect(component.actividadesVisibles).toContain('ESCALADA');
+  });
+
+  it('al cambiar de filtro o de radio vuelve a preguntar al servidor por la zona buscada', () => {
+    const http = TestBed.inject(HttpTestingController);
+    component.buscarLugaresEnBackend(39.5, -0.4, 5, 'TODOS');
+    component.cambiarCategoria('ESCALADA');
+    component.cambiarRadio(20);
+
+    const peticiones = http.match((r) => r.url === '/api/explorar/lugares');
+    const ultima = peticiones.at(-1)!;
+    expect(ultima.request.params.get('actividad')).toBe('ESCALADA');
+    expect(ultima.request.params.get('radioKm')).toBe('20');
+    // las anteriores se cancelan para que no pisen a la nueva
+    expect(peticiones.slice(0, -1).every((p) => p.cancelled)).toBe(true);
   });
 
   it('debe filtrar por texto de búsqueda', () => {
@@ -903,6 +924,12 @@ describe('ExplorarComponent sin datos propios', () => {
     async (status, esperado) => {
       const caida = throwError(() => new HttpErrorResponse({ status }));
       const component = await crear(caida, caida);
+      // La búsqueda en OpenStreetMap falla igual: el servidor es el mismo.
+      const req = TestBed.inject(HttpTestingController).expectOne((r) =>
+        r.url.includes('/api/explorar/lugares'),
+      );
+      if (status) req.flush({}, { status, statusText: 'Error' });
+      else req.error(new ProgressEvent('error'));
 
       expect(component.lugares()).toEqual([]);
       expect(component.errorBusqueda()).toBe(esperado);

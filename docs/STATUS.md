@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (Explorar: filtros que encuentran sitios; rama `fix/explorar-filtros`, en automático a petición de Manuel aunque es lógica del mapa):** los filtros y el radio vuelven a consultar el servidor (antes filtraban los 80 más cercanos de cualquier tipo), la primera visita busca sola en el centro de València, el tope es por actividad y se omiten piscinas y pistas particulares sin nombre. No hace falta registrar sitios a mano: OpenStreetMap tiene datos para todos los filtros.
+> - Comprobaciones: 371 tests de frontend, 59 de backend (Exploración y Mis sitios), lint sin errores. Contra Overpass real desde Docker, a 5 y 20 km del centro de València, todos los filtros devuelven resultados (el mínimo, escalada: 9 y 17) en menos de 1 s. Sin verificar: otras ciudades, carga con varios usuarios y móvil real.
+
 > **2026-12-23 (cursores y favicon; rama `feature/cursores-favicon`):** en ordenador hay cursor propio para flecha, acción, texto, arrastrar el mapa, bloqueado y cargando; el favicon es la columna de la marca.
 > - Comprobaciones: 369 tests, formato, build y estilo calculado en Chromium por tipo de elemento. Sin verificar: aspecto del puntero en Firefox y Safari.
 
