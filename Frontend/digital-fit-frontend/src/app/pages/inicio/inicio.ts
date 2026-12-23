@@ -1,20 +1,8 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  inject,
-  ChangeDetectionStrategy,
-  OnInit,
-  AfterViewInit,
-  OnDestroy,
-  PLATFORM_ID,
-  signal,
-} from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
-import { ButtonComponent, BadgeComponent, CardComponent } from '../../components/ui';
+import { ButtonComponent } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 
@@ -25,163 +13,23 @@ export interface UsuarioSesion {
 
 @Component({
   selector: 'app-inicio',
-  imports: [HeaderComponent, Footer, RouterLink, ButtonComponent, BadgeComponent, CardComponent],
+  imports: [HeaderComponent, Footer, RouterLink, ButtonComponent],
   templateUrl: './inicio.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './inicio.css',
 })
-export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
+export class InicioComponent implements OnInit {
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly platformId = inject(PLATFORM_ID);
   readonly i18n = inject(I18nService);
 
+  /** `null` para visitantes: la portada se pinta igual y cambia solo las acciones. */
   readonly usuarioActual = signal<UsuarioSesion | null>(null);
-  readonly cargando = signal<boolean>(true);
-
-  private scrollTriggers: { kill: () => void }[] = [];
 
   ngOnInit(): void {
-    this.authService.usuario$.subscribe((usuario) => {
-      if (usuario) {
-        this.usuarioActual.set(usuario as UsuarioSesion);
-        this.cargando.set(false);
-        this.cdr.markForCheck();
-      }
+    this.authService.me().subscribe({
+      next: (usuario) => this.usuarioActual.set(usuario as UsuarioSesion),
+      error: () => this.usuarioActual.set(null),
     });
-
-    this.authService
-      .me()
-      .pipe(
-        finalize(() => {
-          this.cargando.set(false);
-          this.cdr.markForCheck();
-        }),
-      )
-      .subscribe({
-        next: (usuario) => {
-          this.usuarioActual.set(usuario as UsuarioSesion);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          // Si no hay sesión iniciada, se muestra la portada pública para visitantes
-          this.usuarioActual.set(null);
-          this.cdr.markForCheck();
-        },
-      });
-  }
-
-  async ngAfterViewInit(): Promise<void> {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
-
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return;
-    }
-
-    // Condición D15: Respeto estricto a prefers-reduced-motion
-    const prefiereMovimientoReducido = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    if (prefiereMovimientoReducido) {
-      return;
-    }
-
-    try {
-      // Carga dinámica de GSAP y ScrollTrigger solo en /inicio para no penalizar el bundle principal (D15)
-      const { gsap } = await import('gsap');
-      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
-      gsap.registerPlugin(ScrollTrigger);
-
-      // 1. Animación del Hero al entrar
-      if (document.querySelector('.anim-hero-badge')) {
-        gsap.from('.anim-hero-badge', {
-          opacity: 0,
-          y: -15,
-          duration: 0.6,
-          ease: 'power2.out',
-        });
-      }
-
-      if (document.querySelector('.anim-hero-title')) {
-        gsap.from('.anim-hero-title', {
-          opacity: 0,
-          y: 25,
-          duration: 0.8,
-          delay: 0.15,
-          ease: 'power3.out',
-        });
-      }
-
-      if (document.querySelector('.anim-hero-text')) {
-        gsap.from('.anim-hero-text', {
-          opacity: 0,
-          y: 20,
-          duration: 0.8,
-          delay: 0.3,
-          ease: 'power3.out',
-        });
-      }
-
-      if (document.querySelector('.anim-hero-cta')) {
-        gsap.from('.anim-hero-cta', {
-          opacity: 0,
-          y: 20,
-          duration: 0.7,
-          delay: 0.45,
-          stagger: 0.1,
-          ease: 'power3.out',
-        });
-      }
-
-      // 2. Animaciones guiadas por scroll en cada sección de storytelling
-      const secciones = document.querySelectorAll('.anim-scroll-seccion');
-      secciones.forEach((seccion) => {
-        const trigger = ScrollTrigger.create({
-          trigger: seccion,
-          start: 'top 82%',
-          onEnter: () => {
-            gsap.fromTo(
-              seccion,
-              { opacity: 0, y: 35 },
-              { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' },
-            );
-          },
-          once: true,
-        });
-        this.scrollTriggers.push(trigger);
-      });
-
-      // 3. Tarjetas interactivas con revelación escalonada
-      const tarjetas = document.querySelectorAll('.anim-scroll-card');
-      if (tarjetas.length > 0) {
-        const triggerCards = ScrollTrigger.create({
-          trigger: '.contenedor-tarjetas-story',
-          start: 'top 80%',
-          onEnter: () => {
-            gsap.fromTo(
-              tarjetas,
-              { opacity: 0, y: 30 },
-              { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power2.out' },
-            );
-          },
-          once: true,
-        });
-        this.scrollTriggers.push(triggerCards);
-      }
-    } catch (err) {
-      // Si la carga diferida falla en algún entorno, la interfaz se mantiene 100% visible
-      console.warn('Animaciones GSAP no disponibles en este entorno:', err);
-    }
-  }
-
-  ngOnDestroy(): void {
-    if (this.scrollTriggers.length > 0) {
-      this.scrollTriggers.forEach((st) => st.kill());
-      this.scrollTriggers = [];
-    }
   }
 
   esAdmin(): boolean {

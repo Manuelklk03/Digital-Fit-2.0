@@ -41,7 +41,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
     inicio: {
       titulo: 'Digital-FIT · Entrenamientos, lugares y seguimiento deportivo',
       descripcion:
-        'Registra series, pesos y descansos, encuentra gimnasios, parques de calistenia y piscinas en el mapa y sigue tu progreso.',
+        'Guarda tus rutinas y sesiones, encuentra gimnasios, parques de calistenia y piscinas en el mapa y sigue tu progreso.',
     },
     login: {
       titulo: 'Iniciar sesión · Digital-FIT',
@@ -75,49 +75,24 @@ export const diccionarioEs: DiccionarioTraduccion = {
     noEncontrado: 'Página no encontrada',
   },
   inicio: {
-    badge: 'PROYECTO OPEN SOURCE • VALENCIA & COMUNIDAD',
-    heroTitulo: 'Organiza tus entrenamientos y encuentra dónde entrenar',
-    heroSubtitulo:
-      'Asistente de descanso en directo, catálogo de rutinas estructuradas y buscador de gimnasios, calistenia y polideportivos en Valencia con OpenStreetMap.',
-    ctaEmpezar: 'Comenzar entrenamiento',
-    ctaExplorar: 'Explorar instalaciones',
-    metricasRutinas: 'rutinas base en catálogo',
-    metricasInstalaciones: 'datos abiertos OpenStreetMap',
-    metricasEnVivo: 'cronómetro de descanso interactivo',
-    metricasCodigoLibre: 'sin publicidad ni cuotas',
-    seccionAsistenteTitulo: 'Asistente de sesión',
-    seccionAsistenteDesc: 'Control en vivo de series, descansos y cargas',
-    ejercicioActual: 'Press de banca plano',
-    serie: 'Serie',
-    peso: 'Peso (kg)',
-    reps: 'Repeticiones',
-    completarSerie: 'Completar serie',
-    descansoEnCurso: 'Descanso en curso',
-    segundos: 'segundos',
-    seccionRadarTitulo: 'Explorador deportivo',
-    seccionRadarDesc: 'Localiza instalaciones públicas y privadas en el mapa',
-    distanciaHaversine: 'distancia geodésica real',
-    ctaVerMapa: 'Abrir mapa interactivo',
-    seccionComunidadTitulo: 'Ecosistema de entrenamiento',
-    seccionComunidadDesc:
-      'Tres herramientas diseñadas para el entrenamiento individual y colectivo',
-    ctaUnirse: 'Crear cuenta gratuita',
-    instalacionGimnasio: 'Gimnasio',
-    instalacionCalistenia: 'Calistenia',
-    instalacionPiscina: 'Piscina',
-    instalacionPolideportivo: 'Polideportivo',
-    tarjeta1Titulo: 'Asistente en vivo',
-    tarjeta1Desc:
-      'Control táctil de descansos regresivos y registro de repeticiones sin salir de la pantalla.',
-    tarjeta2Titulo: 'Mapa deportivo',
-    tarjeta2Desc:
-      'Integración con OpenStreetMap vía Overpass API y cálculo de proximidad por fórmula Haversine.',
-    tarjeta3Titulo: 'Catálogo y Comunidad',
-    tarjeta3Desc:
-      'Entrenamientos base categorizados, creación de rutinas propias y reseñas de la comunidad.',
-    ctaFinalTitulo: 'Todo lo que necesitas para tu sesión, sin fricción',
-    ctaFinalDesc:
-      'Prueba el asistente de inmediato o busca instalaciones deportivas cercanas sin necesidad de registro.',
+    badge: 'Proyecto de portfolio · código abierto',
+    titulo: 'Entrena con orden',
+    subtitulo: 'Guarda tus rutinas y tus sesiones, y encuentra dónde entrenar en el mapa.',
+    crear: 'Crear cuenta',
+    entrar: 'Entrar',
+    saludo: 'Hola',
+    miEspacio: 'Ir a mi espacio',
+    entrenosTitulo: 'Tus entrenos',
+    entrenosTexto:
+      'Rutinas base, propias y de la comunidad. Anota cada sesión con su fecha, duración, lugar y notas.',
+    mapaTitulo: 'Dónde entrenar',
+    mapaTexto:
+      'Gimnasios, zonas de calistenia, polideportivos, piscinas y pistas sobre datos de OpenStreetMap. Guarda los que te interesen.',
+    progresoTitulo: 'Tu progreso',
+    progresoTexto:
+      'Minutos por sesión en los últimos 7, 30 o 90 días, los días en que entrenas y las rutinas que más repites.',
+    finalTitulo: 'Empieza tu cuaderno',
+    finalTexto: 'Con una cuenta se conservan tus entrenos y tus sitios.',
   },
   comun: {
     cargando: 'Cargando...',
@@ -261,7 +236,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
       },
       asistente: {
         titulo: 'Entrena con orden',
-        texto: 'Series, repeticiones y descansos a la vista.',
+        texto: 'Rutinas y sesiones anotadas, con su fecha y su duración.',
       },
       mapa: {
         titulo: 'Dónde entrenar',
