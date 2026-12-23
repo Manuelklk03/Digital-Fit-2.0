@@ -28,7 +28,7 @@ import com.example.digital_fit.service.Valoracion.ValoracionService;
         AdminRestController.class,
         AuthController.class
 })
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, com.example.digital_fit.config.security.RateLimiterAccionUsuarioService.class})
 @DisplayName("Pruebas WebMvc de validaciones Bean Validation en endpoints REST")
 class ValidacionRestControllersTest {
 

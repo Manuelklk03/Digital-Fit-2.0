@@ -104,3 +104,26 @@
   for = "/mis-*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# Cabeceras de seguridad del HTML y los estáticos (las de /api las pone Spring).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/dashboard"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/progreso"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/perfil"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -433,8 +433,23 @@ public class ExploracionOsmService {
         return new ResultadoOverpass(true, encontrados);
     }
 
-    /** Elementos de la respuesta, o {@code null} si Overpass no contesta. */
+    /** Consultas externas a la vez: sin tope, peticiones anónimas agotan los hilos del servidor. */
+    private final java.util.concurrent.Semaphore cupoExterno = new java.util.concurrent.Semaphore(5);
+
+    /** Elementos de la respuesta, o {@code null} si Overpass no contesta o no queda cupo. */
     private JsonNode pedirOverpass(String query, String contextoLog) {
+        if (!cupoExterno.tryAcquire()) {
+            log.warn("Demasiadas consultas a Overpass a la vez; se omite {}", contextoLog);
+            return null;
+        }
+        try {
+            return consultarOverpass(query, contextoLog);
+        } finally {
+            cupoExterno.release();
+        }
+    }
+
+    private JsonNode consultarOverpass(String query, String contextoLog) {
         aplicarRateLimit();
 
         try {

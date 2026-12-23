@@ -590,4 +590,14 @@ class ExploracionOsmServiceTest {
         ReferenciaOsm ref = new ReferenciaOsm(TipoElementoOsm.NODE, 778L);
         assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
     }
+
+    @Test
+    void sinCupoNoSeLlamaAOverpass() {
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                exploracionOsmService, "cupoExterno", new java.util.concurrent.Semaphore(0));
+
+        ReferenciaOsm ref = new ReferenciaOsm(TipoElementoOsm.NODE, 779L);
+        assertThrows(ServicioExternoNoDisponibleException.class, () -> exploracionOsmService.obtenerSitioOsmPorReferencia(ref));
+        org.mockito.Mockito.verifyNoInteractions(mockHttpClient);
+    }
 }

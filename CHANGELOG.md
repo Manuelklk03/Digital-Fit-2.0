@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Seguridad: límites de consultas externas, registro e intentos; cabeceras en Netlify.
+
 - Ficha del sitio en el mapa con «Cómo llegar» y enlace a OpenStreetMap; «Mis sitios» en el menú.
 
 - Desplazamiento suave de la página y esqueletos de carga en Mi espacio, Progreso y Perfil.

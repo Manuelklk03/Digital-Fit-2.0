@@ -34,7 +34,7 @@ import com.example.digital_fit.handler.GlobalExceptionHandler;
 import com.example.digital_fit.service.Auth.AuthService;
 
 @WebMvcTest(controllers = AuthController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, com.example.digital_fit.config.security.RateLimiterAccionUsuarioService.class})
 @DisplayName("Pruebas de integración de protección CSRF y cabeceras de seguridad")
 class CsrfIntegrationTest {
 

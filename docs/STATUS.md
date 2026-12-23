@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (endurecimiento antes de publicar; rama `fix/endurecimiento-publicacion`):** tras una auditoría en solo lectura: como mucho 5 consultas externas a la vez, 20 altas por minuto en toda la aplicación, el login correcto ya no borra los fallos de la IP, máximos en el registro, cabeceras de seguridad en Netlify y `noindex` en Mi espacio, Progreso y Perfil.
+> - Comprobaciones: tests de backend (sin `DigitalFitApplicationTests`, que necesita base de datos). Sin verificar: carga real y cabeceras en Netlify.
+> - **Pendiente antes de abrir al público:** la IP sigue siendo falsificable detrás de los proxies; el administrador no puede borrar contenido de la comunidad ni valoraciones; no hay borrado de cuenta ni aviso de privacidad; `usuario1` es pública; `npm audit` marca avisos.
+
 > **2026-12-23 (ficha del sitio en el mapa; rama `feature/mapa-ficha`):** al tocar un sitio se abre una ficha también en escritorio, con horario, teléfono, «Cómo llegar» (abre Google Maps) y «Ver en OpenStreetMap»; se retira el popup duplicado, el mapa oscuro pierde saturación y «Mis sitios» entra en el menú y el pie.
 > - Comprobaciones: tests y build de frontend; recorrido en Docker a 1280 y 390 px sin errores. La ruta no se dibuja dentro de la app. Sin verificar: móvil real y lector de pantalla.
 
