@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- El registro lleva una comprobación anti-robots propia.
+- El administrador puede borrar publicaciones y valoraciones de la comunidad.
+
 - Página de privacidad y cookies, y aviso de cookies necesarias.
 
 - Perfil: nombre visible, estatua como avatar, cambio de contraseña y borrado de cuenta.
