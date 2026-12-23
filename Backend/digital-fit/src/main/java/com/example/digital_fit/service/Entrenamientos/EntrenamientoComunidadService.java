@@ -1,12 +1,13 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import lombok.RequiredArgsConstructor;
+import com.example.digital_fit.util.LogSanitizer;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,13 +29,12 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class EntrenamientoComunidadService {
 
-    @Autowired
-    private EntrenamientoComunidadRepository entrenamientoComunidadRepository;
+    private final EntrenamientoComunidadRepository entrenamientoComunidadRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(EntrenamientoComunidadService.class);
 
@@ -70,7 +70,7 @@ public class EntrenamientoComunidadService {
 
         log.debug("Listando entrenamientos comunidad");
 
-        List<EntrenamientoComunidad> entrenamientosComunidad = new ArrayList<>();
+        List<EntrenamientoComunidad> entrenamientosComunidad;
 
         if (categoria != null) {
             entrenamientosComunidad = entrenamientoComunidadRepository.findByCategoria(categoria);
@@ -127,7 +127,7 @@ public class EntrenamientoComunidadService {
 
         EntrenamientoComunidad entrenamientoGuardado = entrenamientoComunidadRepository.save(entrenamiento);
 
-        log.info("Entrenamiento {} creado para usuario {}", dto.getNombre(), username);
+        log.info("Entrenamiento {} creado para usuario {}", LogSanitizer.sanitize(dto.getNombre()), LogSanitizer.sanitize(username));
 
         return entityToDto(entrenamientoGuardado);
     }

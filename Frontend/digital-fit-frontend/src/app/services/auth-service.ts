@@ -15,8 +15,8 @@ export interface RegistroUsuario {
   providedIn: 'root',
 })
 export class AuthService {
-  private http = inject(HttpClient);
-  private platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
   private apiUrl = '/api/auth';
 
   private usuarioSubject = new BehaviorSubject<UsuarioSesion | null>(null);

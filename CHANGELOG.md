@@ -8,6 +8,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Guía de ocho pasos al crear la cuenta, con instrucciones y ejemplos de cada pantalla.
+- Al registrarte entras directamente; al iniciar sesión vas a «Mi espacio».
+- Textos más claros e inicio con accesos directos.
 - Explorar incluye 69 instalaciones deportivas de València (datos abiertos del Ajuntament, CC BY 4.0).
 - Los sitios sin nombre del mapa se llaman por lo que son y la calle o el parque donde están.
 - Cursores para el desplazamiento con la rueda pulsada y para el clic derecho.

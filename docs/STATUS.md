@@ -2,6 +2,13 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (SonarQube, rendimiento y publicación; rama `fix/sonar-frontend`):** corregidos los errores y vulnerabilidades del backend (#152) y avisos de estilo, contraste y animación del frontend.
+> - Netlify sigue sin publicar. **Desde Render fallan Overpass y Nominatim** (ver `docs/deployment.md` 4.2): bloquea el mapa en producción.
+> - Quedan sin corregir avisos cosméticos: nombres de paquetes en mayúscula, `role="group"`, complejidad y logs.
+
+> **2026-12-23 (guía, inicio y textos; rama `feature/inicio-tras-login`):** el registro inicia sesión, abre inicio y lanza una guía de ocho pasos; iniciar sesión lleva a «Mi espacio» sin guía; textos en español simplificados y fuera «Proyecto de portfolio».
+> - Comprobaciones: 376 tests, lint sin errores, build y recorrido completo en Docker a 1280 y 390 px. Sin verificar: móvil real, lector de pantalla y que los textos en valenciano y francés suenen naturales.
+
 > **2026-12-23 (mapa: nombres y más sitios; rama `feature/sitios-con-nombre`, backend en automático a petición de Manuel; PR sin fusionar):** los sitios sin nombre se llaman por su tipo y calle o parque, y `V10` añade 69 instalaciones municipales de València.
 > - Comprobaciones: 70 tests de backend (Flyway, Exploración y Mis sitios); en Docker `V10` se aplica y a 5 y 20 km responde en menos de 2 s. Sin verificar: otras ciudades, carga con varios usuarios, que cada instalación sea de acceso libre.
 > - Fusionar despliega en Render y aplica `V10` en la base de producción (solo inserta).

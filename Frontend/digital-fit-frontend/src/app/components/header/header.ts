@@ -25,8 +25,8 @@ import { PREFERENCIAS_TEMA, PreferenciaTema, TemaService } from '../../services/
   styleUrl: './header.css',
 })
 export class HeaderComponent implements OnInit {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18nService);

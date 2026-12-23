@@ -50,7 +50,6 @@ export interface DiccionarioTraduccion {
     proyecto: string;
     codigoFuente: string;
     datosMapa: string;
-    creditoProyecto: string;
   };
   seo: {
     inicio: { titulo: string; descripcion: string };
@@ -78,7 +77,11 @@ export interface DiccionarioTraduccion {
     noEncontrado: string;
   };
   inicio: {
-    badge: string;
+    buscarSitio: string;
+    enlaceEntrenos: string;
+    enlaceMapa: string;
+    enlaceProgreso: string;
+    pregunta: string;
     titulo: string;
     subtitulo: string;
     crear: string;
@@ -210,40 +213,22 @@ export interface DiccionarioTraduccion {
     perfilTitulo: string;
     perfilDescripcion: string;
     perfilBoton: string;
-    pasos: {
-      hoy: {
-        titulo: string;
-        texto: string;
-      };
-      sitio: {
-        titulo: string;
-        texto: string;
-      };
-      registro: {
-        titulo: string;
-        texto: string;
-      };
-      progreso: {
-        titulo: string;
-        texto: string;
-      };
-      portada: {
-        titulo: string;
-        texto: string;
-      };
-      asistente: {
-        titulo: string;
-        texto: string;
-      };
-      mapa: {
-        titulo: string;
-        texto: string;
-      };
-      cuenta: {
-        titulo: string;
-        texto: string;
-      };
-    };
+    ejemplo: string;
+    pasos: Record<
+      | 'bienvenida'
+      | 'hoy'
+      | 'sitio'
+      | 'guardar'
+      | 'rutinas'
+      | 'registro'
+      | 'progreso'
+      | 'perfil'
+      | 'portada'
+      | 'asistente'
+      | 'mapa'
+      | 'cuenta',
+      { titulo: string; texto: string; como: string[] }
+    >;
   };
   noEncontrado: {
     titulo: string;

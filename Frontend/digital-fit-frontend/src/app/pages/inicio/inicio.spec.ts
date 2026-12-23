@@ -46,7 +46,7 @@ describe('InicioComponent', () => {
   it('con sesión lleva al espacio propio y no repite el registro', () => {
     me = () => of({ username: 'atleta', rol: 'USER' });
     crear();
-    expect(enlaces()).toEqual(['/dashboard']);
+    expect(enlaces()).toEqual(['/dashboard', '/explorar']);
     expect(fixture.nativeElement.textContent).toContain('atleta');
     expect(fixture.nativeElement.querySelector('.cierre')).toBeNull();
   });

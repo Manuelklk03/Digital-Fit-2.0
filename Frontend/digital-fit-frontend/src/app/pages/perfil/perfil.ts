@@ -64,7 +64,7 @@ export class PerfilComponent implements OnInit {
     const usuario = this.cuenta.item();
     if (usuario?.rol !== 'USER') return;
     this.recorrido.empezar(usuario.username);
-    void this.router.navigate(['/dashboard']);
+    void this.router.navigate(['/inicio']);
   }
 }
 

@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.Estadisticas;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -13,10 +13,10 @@ import com.example.digital_fit.service.Estadisticas.EstadisticasService;
 
 @RestController
 @RequestMapping("/api/estadisticas")
+@RequiredArgsConstructor
 public class EstadisticasRestController {
 
-    @Autowired
-    private EstadisticasService estadisticasService;
+    private final EstadisticasService estadisticasService;
 
     @GetMapping
     public ResponseEntity<EstadisticaUsuarioDTO> obtenerEstadisticas(Authentication authentication) {

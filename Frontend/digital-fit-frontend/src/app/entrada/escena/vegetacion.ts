@@ -109,7 +109,7 @@ export function crearVegetacion(ctx: ContextoEscena): void {
       x.translate(bx, y);
       x.rotate(a + Math.PI / 2);
       const g = 0.48 + Math.random() * 0.4;
-      x.fillStyle = `rgb(${(g * 92) | 0} ${(g * 128) | 0} ${(g * 84) | 0})`;
+      x.fillStyle = `rgb(${Math.trunc(g * 92)} ${Math.trunc(g * 128)} ${Math.trunc(g * 84)})`;
       x.beginPath();
       x.ellipse(0, -L / 2, 5.2, L / 2, 0, 0, 6.283);
       x.fill();
@@ -130,7 +130,7 @@ export function crearVegetacion(ctx: ContextoEscena): void {
       const len = 26 + Math.random() * (78 * (1 - y / 330) + 26);
       const ang = -Math.PI / 2 + lado * (0.45 + Math.random() * 0.75);
       const g = 0.42 + Math.random() * 0.5;
-      x.strokeStyle = `rgb(${(g * 74) | 0} ${(g * 158) | 0} ${(g * 58) | 0})`;
+      x.strokeStyle = `rgb(${Math.trunc(g * 74)} ${Math.trunc(g * 158)} ${Math.trunc(g * 58)})`;
       x.lineWidth = 1.5 + Math.random() * 1.7;
       x.beginPath();
       x.moveTo(128, y);
@@ -153,7 +153,7 @@ export function crearVegetacion(ctx: ContextoEscena): void {
       x.save();
       x.translate(px, py);
       x.rotate(a);
-      x.fillStyle = `rgb(${(g * 98) | 0} ${(g * 142) | 0} ${(g * 58) | 0})`;
+      x.fillStyle = `rgb(${Math.trunc(g * 98)} ${Math.trunc(g * 142)} ${Math.trunc(g * 58)})`;
       x.beginPath();
       x.ellipse(0, 0, L * 0.45, L * 0.8, 0, 0, 6.283);
       x.fill();
@@ -537,7 +537,7 @@ export function crearVegetacion(ctx: ContextoEscena): void {
       const alt = 36 + Math.random() * 84;
       const ang = (Math.random() - 0.5) * 0.8;
       const g = 0.5 + Math.random() * 0.5;
-      x.strokeStyle = `rgb(${(g * 112) | 0} ${(g * 128) | 0} ${(g * 62) | 0})`;
+      x.strokeStyle = `rgb(${Math.trunc(g * 112)} ${Math.trunc(g * 128)} ${Math.trunc(g * 62)})`;
       x.lineWidth = 1.5 + Math.random() * 1.8;
       x.beginPath();
       x.moveTo(bx, 128);

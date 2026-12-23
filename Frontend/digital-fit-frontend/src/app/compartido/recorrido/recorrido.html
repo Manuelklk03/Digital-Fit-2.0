@@ -21,6 +21,44 @@
     <p class="recorrido-paso">{{ textoPaso() }}</p>
     <h2 #titulo id="recorrido-titulo" tabindex="-1">{{ texto.titulo }}</h2>
     <p id="recorrido-texto">{{ texto.texto }}</p>
+    <ul class="recorrido-como">
+      @for (linea of texto.como; track $index) {
+        <li>{{ linea }}</li>
+      }
+    </ul>
+    @if (['sitio', 'mapa', 'guardar', 'registro', 'progreso'].includes(paso.clave)) {
+      <!-- Dibujo de la pantalla: los textos de arriba ya lo explican a un lector. -->
+      <div class="recorrido-ejemplo" aria-hidden="true">
+        <span class="ejemplo-rotulo">{{ t.ejemplo }}</span>
+        @switch (paso.clave) {
+          @case ('guardar') {
+            <strong>Zona de calistenia · Jardí del Túria</strong>
+            <span>0,4 km</span>
+            <span class="ejemplo-boton">{{ i18n.t().misSitios.guardar }}</span>
+          }
+          @case ('registro') {
+            <span class="ejemplo-campo">{{ i18n.t().actividades.calistenia }}</span>
+            <span class="ejemplo-campo">45 min</span>
+            <span class="ejemplo-boton">{{ i18n.t().comun.guardar }}</span>
+          }
+          @case ('progreso') {
+            <span class="ejemplo-barras">
+              @for (alto of [35, 60, 20, 80, 45, 100, 70]; track $index) {
+                <i [style.height.%]="alto"></i>
+              }
+            </span>
+          }
+          @default {
+            <span class="ejemplo-fichas">
+              <span class="ejemplo-boton">{{ i18n.t().actividades.calistenia }}</span>
+              <span class="ejemplo-campo">{{ i18n.t().actividades.piscina }}</span>
+              <span class="ejemplo-campo">{{ i18n.t().actividades.tenis }}</span>
+            </span>
+            <span class="ejemplo-mapa"><i></i><i></i><i></i></span>
+          }
+        }
+      </div>
+    }
     <div class="recorrido-acciones">
       <button type="button" class="recorrido-saltar" (click)="recorrido.terminar()">
         {{ t.saltar }}

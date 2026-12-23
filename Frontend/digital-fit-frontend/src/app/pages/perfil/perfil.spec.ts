@@ -45,7 +45,7 @@ describe('PerfilComponent', () => {
     http.verify();
   });
 
-  it('repite el recorrido desde Perfil y abre el Dashboard', () => {
+  it('repite el recorrido desde Perfil y vuelve a inicio', () => {
     const fixture = TestBed.createComponent(PerfilComponent);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
@@ -61,8 +61,8 @@ describe('PerfilComponent', () => {
     ).find((item) => item.textContent?.includes('Repetir el recorrido'));
     expect(boton).toBeDefined();
     boton?.click();
-    expect(recorrido.paso()?.clave).toBe('hoy');
-    expect(navegar).toHaveBeenCalledWith(['/dashboard']);
+    expect(recorrido.paso()?.clave).toBe('bienvenida');
+    expect(navegar).toHaveBeenCalledWith(['/inicio']);
     http.match('/api/estadisticas');
     http.verify();
   });

@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.Entrenamientos;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -19,10 +19,10 @@ import com.example.digital_fit.service.Entrenamientos.EntrenamientoBaseService;
 
 @RestController
 @RequestMapping("/api/entrenamientos")
+@RequiredArgsConstructor
 public class EntrenamientoBaseRestController {
 
-    @Autowired
-    private EntrenamientoBaseService entrenamientoBaseService;
+    private final EntrenamientoBaseService entrenamientoBaseService;
 
     @GetMapping
     public ResponseEntity<PaginaResponse<EntrenamientoBaseDTO>> listarOFiltrar(

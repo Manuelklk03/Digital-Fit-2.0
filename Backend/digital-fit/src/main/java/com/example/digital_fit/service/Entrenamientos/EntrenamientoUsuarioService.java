@@ -1,11 +1,12 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import lombok.RequiredArgsConstructor;
+import com.example.digital_fit.util.LogSanitizer;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,19 +31,16 @@ import com.example.digital_fit.util.PaginacionUtil;
 import jakarta.transaction.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class EntrenamientoUsuarioService {
 
-    @Autowired
-    private EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
+    private final EntrenamientoUsuarioRepository entrenamientoUsuarioRepository;
 
-    @Autowired
-    private EntrenamientoBaseRepository entrenamientoBaseRepository;
+    private final EntrenamientoBaseRepository entrenamientoBaseRepository;
 
-    @Autowired
-    private EntrenamientoComunidadRepository entrenamientoComunidadRepository;
+    private final EntrenamientoComunidadRepository entrenamientoComunidadRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     private static final Logger log = LoggerFactory.getLogger(EntrenamientoUsuarioService.class);
 
@@ -91,7 +89,7 @@ public class EntrenamientoUsuarioService {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        List<EntrenamientoUsuario> entrenamientos = new ArrayList<>();
+        List<EntrenamientoUsuario> entrenamientos;
 
         if (categoria != null) {
             entrenamientos = entrenamientoUsuarioRepository.findVisiblesByUsuarioAndCategoria(usuario, categoria);
@@ -119,7 +117,7 @@ public class EntrenamientoUsuarioService {
     @Transactional
     public EntrenamientoUsuarioDTO crearEntrenamientoPersonalizado(CrearEntrenamientoUsuario dto, String username) {
 
-        log.info("Usuario {} crea entrenamiento {}", username, dto.getNombre());
+        log.info("Usuario {} crea entrenamiento {}", LogSanitizer.sanitize(username), LogSanitizer.sanitize(dto.getNombre()));
 
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
@@ -139,7 +137,7 @@ public class EntrenamientoUsuarioService {
 
         EntrenamientoUsuario entrenamientoUsuarioGuardado = entrenamientoUsuarioRepository.save(entrenamientoUsuario);
 
-        log.info("Entrenamiento {} creado para usuario {}", dto.getNombre(), username);
+        log.info("Entrenamiento {} creado para usuario {}", LogSanitizer.sanitize(dto.getNombre()), LogSanitizer.sanitize(username));
 
         return entityToDto(entrenamientoUsuarioGuardado);
     }

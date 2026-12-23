@@ -47,6 +47,12 @@
   to = "/index.csr.html"
   status = 200
 
+# Imágenes, texturas y fuentes: el navegador las guarda una semana (no llevan huella en el nombre).
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
 # Páginas privadas: no se indexan aunque el rastreador no ejecute JavaScript (la etiqueta robots solo la pone Angular).
 # Las públicas (/inicio, /login, /register) no llevan esta cabecera. Comprobar tras un cambio con: curl -sI <url>/mis-centros | grep -i x-robots
 [[headers]]
