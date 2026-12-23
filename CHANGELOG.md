@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Añadido
 
+- Registro con el mismo diseño que el acceso; la portada deja de mostrar un asistente y lugares de ejemplo que no existían.
 - Valoraciones: puntuación con hojas de laurel, reseñas como inscripciones y formulario en panel lateral.
 - Entrenamientos: tarjetas como tablillas, fichas de nivel, detalle con las acciones a mano e historial por meses.
 - Explorar: el mapa ocupa toda la pantalla en escritorio, con la búsqueda y la lista flotando encima, y los marcadores usan iconos propios.

@@ -7,35 +7,19 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HeaderComponent } from '../../components/header/header';
-import { Footer } from '../../components/footer/footer';
-import {
-  AlertComponent,
-  BadgeComponent,
-  ButtonComponent,
-  CardComponent,
-  InputDirective,
-} from '../../components/ui';
+import { AlertComponent, InputDirective } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
+import { MarcaComponent } from '../../components/marca/marca';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-register',
-  imports: [
-    FormsModule,
-    RouterLink,
-    HeaderComponent,
-    Footer,
-    CardComponent,
-    BadgeComponent,
-    ButtonComponent,
-    InputDirective,
-    AlertComponent,
-  ],
+  imports: [FormsModule, MarcaComponent, RouterLink, InputDirective, AlertComponent],
   templateUrl: './register.html',
-  styleUrl: './register.css',
+  // La misma placa que el acceso: comparten hoja de estilos.
+  styleUrl: '../login/login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
