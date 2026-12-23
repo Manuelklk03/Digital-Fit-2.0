@@ -38,6 +38,8 @@ public class CrearEntrenamientoHistorialDTO {
 
     private Long centroPrivadoUsuarioId;
 
+    private Long misSitioId;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @NotNull(message = "La fecha es obligatoria")
     private LocalDateTime fecha;

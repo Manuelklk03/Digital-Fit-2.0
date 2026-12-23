@@ -17,29 +17,29 @@ import com.example.digital_fit.model.Entrenamientos.HistorialEntrenamientos;
 @Repository
 public interface HistorialEntrenamientosRepository extends JpaRepository<HistorialEntrenamientos, Long> {
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     List<HistorialEntrenamientos> findByUsuarioOrderByFechaHoraDesc(Usuario usuario);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     Page<HistorialEntrenamientos> findByUsuario(Usuario usuario, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     List<HistorialEntrenamientos> findByUsuarioAndDuracionMinutosLessThanEqualOrderByFechaHoraDesc(Usuario usuario,
             int minutos);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     Page<HistorialEntrenamientos> findByUsuarioAndDuracionMinutosLessThanEqual(Usuario usuario,
             int minutos, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     List<HistorialEntrenamientos> findByUsuarioAndFechaHoraAfterOrderByFechaHoraDesc(Usuario usuario,
             LocalDateTime fecha);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     Page<HistorialEntrenamientos> findByUsuarioAndFechaHoraAfter(Usuario usuario,
             LocalDateTime fecha, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario"})
+    @EntityGraph(attributePaths = {"entrenamientoBase", "entrenamientoUsuario", "lugarPublicoBase", "lugarPublicoUsuario", "centroPrivadoBase", "centroPrivadoUsuario", "miSitio"})
     @Query("""
         SELECT h FROM HistorialEntrenamientos h
         LEFT JOIN h.entrenamientoBase eb
@@ -48,6 +48,7 @@ public interface HistorialEntrenamientosRepository extends JpaRepository<Histori
         LEFT JOIN h.lugarPublicoUsuario lpu
         LEFT JOIN h.centroPrivadoBase cpb
         LEFT JOIN h.centroPrivadoUsuario cpu
+        LEFT JOIN h.miSitio ms
         WHERE h.usuario = :usuario
         AND (
             LOWER(h.notas) LIKE LOWER(CONCAT('%', :q, '%'))
@@ -61,6 +62,7 @@ public interface HistorialEntrenamientosRepository extends JpaRepository<Histori
             OR LOWER(cpb.direccion) LIKE LOWER(CONCAT('%', :q, '%'))
             OR LOWER(cpu.nombre) LIKE LOWER(CONCAT('%', :q, '%'))
             OR LOWER(cpu.direccion) LIKE LOWER(CONCAT('%', :q, '%'))
+            OR LOWER(ms.nombreSnapshot) LIKE LOWER(CONCAT('%', :q, '%'))
         )
     """)
     Page<HistorialEntrenamientos> buscarPorTexto(

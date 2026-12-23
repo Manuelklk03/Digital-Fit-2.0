@@ -57,6 +57,8 @@ public class HistorialEntrenamientosService {
 
     private final CentroPrivadoUsuarioRepository centroPrivadoUsuarioRepository;
 
+    private final com.example.digital_fit.repository.Explorar.MiSitioOsmRepository miSitioRepository;
+
     private static final Logger log = LoggerFactory.getLogger(HistorialEntrenamientosService.class);
 
     public PaginaResponse<HistorialEntrenamientosDTO> listarOFiltrarHistorialPaginado(
@@ -167,6 +169,8 @@ public class HistorialEntrenamientosService {
         if (dto.getCentroPrivadoBaseId() != null) ubicacionesSeleccionadas++;
         if (dto.getCentroPrivadoUsuarioId() != null) ubicacionesSeleccionadas++;
 
+        if (dto.getMisSitioId() != null) ubicacionesSeleccionadas++;
+
         if (ubicacionesSeleccionadas > 1) {
             throw new OperacionNoPermitida("Solo puedes seleccionar una ubicación para el historial.");
         }
@@ -244,6 +248,16 @@ public class HistorialEntrenamientosService {
             historial.setCentroPrivadoUsuario(centroPrivadoUsuario);
         }
 
+        if (dto.getMisSitioId() != null) {
+            var miSitio = miSitioRepository.findById(dto.getMisSitioId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
+                            "Sitio guardado con id: " + dto.getMisSitioId() + " No encontrado."));
+            if (!miSitio.getUsuario().getId().equals(usuario.getId())) {
+                throw new OperacionNoPermitida("No puedes usar un sitio que no es tuyo.");
+            }
+            historial.setMiSitio(miSitio);
+        }
+
         HistorialEntrenamientos historialGuardado = historialEntrenamientosRepository.save(historial);
 
         log.info("Historial guardado con id: {}", historialGuardado.getId());
@@ -298,6 +312,11 @@ public class HistorialEntrenamientosService {
         } else if (historial.getCentroPrivadoUsuario() != null) {
             dto.setUbicacion(historial.getCentroPrivadoUsuario().getNombre());
             dto.setTipoUbicacion("MI_CENTRO_PRIVADO");
+        }
+
+        if (historial.getMiSitio() != null) {
+            dto.setUbicacion(historial.getMiSitio().getNombreSnapshot());
+            dto.setTipoUbicacion("MI_SITIO");
         }
 
         dto.setFecha(historial.getFechaHora());

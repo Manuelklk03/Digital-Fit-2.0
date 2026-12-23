@@ -68,6 +68,11 @@ public class HistorialEntrenamientos {
     @JoinColumn(name = "centro_privado_usuario_id")
     private CentroPrivadoUsuario centroPrivadoUsuario;
 
+    // Sitio guardado en «Mis sitios»
+    @ManyToOne
+    @JoinColumn(name = "mi_sitio_id")
+    private com.example.digital_fit.model.Explorar.MiSitioOsm miSitio;
+
     // Fecha y hora
     private LocalDateTime fechaHora;
 
