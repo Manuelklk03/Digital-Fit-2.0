@@ -118,4 +118,14 @@ class FlywayMigrationScriptsTest {
         assertTrue(sql.contains("WHERE username = 'admin1'"), "Debe afectar solo a admin1");
         assertFalse(sql.toUpperCase().matches("(?s).*DELETE\\s+FROM.*"), "No debe borrar filas: las claves foráneas son en cascada");
     }
+
+    @Test
+    @DisplayName("V10__instalaciones_deportivas_valencia.sql solo añade lugares y cita la fuente")
+    void testV10InstalacionesDeportivas() throws Exception {
+        String sql = readMigrationScript("V10__instalaciones_deportivas_valencia.sql");
+        assertTrue(sql.contains("INSERT INTO lugares_publicos_base"), "Debe añadir lugares públicos base");
+        assertTrue(sql.contains("ON CONFLICT (nombre) DO NOTHING"), "No debe fallar si el nombre ya existe");
+        assertTrue(sql.contains("CC BY 4.0"), "Debe citar la licencia de los datos");
+        assertFalse(sql.toUpperCase().matches("(?s).*(DELETE\\s+FROM|DROP\\s|UPDATE\\s).*"), "Solo debe insertar");
+    }
 }

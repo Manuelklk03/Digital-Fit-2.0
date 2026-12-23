@@ -37,6 +37,7 @@ import com.example.digital_fit.model.Explorar.ReferenciaOsm;
 import com.example.digital_fit.model.LugarPublico.LugarPublicoBase;
 import com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository;
 import com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository;
+import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -47,6 +48,7 @@ public class ExploracionOsmService {
     private static final String DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
     private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
+    private static final String SIN_DIRECCION = "Coordenadas OpenStreetMap";
     public static final double RADIO_DEFECTO_KM = 5.0;
     public static final double RADIO_MAX_KM = 20.0;
     public static final int MAX_RESULTADOS = 150;
@@ -76,6 +78,8 @@ public class ExploracionOsmService {
 
     // Caché geográfica en memoria para evitar saturar Overpass
     private final Map<String, List<LugarExploracionDTO>> cacheOverpass = new ConcurrentHashMap<>();
+    /** Calle o parque de cada sitio sin nombre ya consultado; "" si no tiene ninguno cerca. */
+    private final Map<ReferenciaOsm, String> cacheCercanias = new ConcurrentHashMap<>();
     private final AtomicLong ultimaPeticionOverpassMs = new AtomicLong(0);
     private final ReentrantLock rateLimitLock = new ReentrantLock();
 
@@ -127,18 +131,72 @@ public class ExploracionOsmService {
                 LugarExploracionDTO::getDistanciaKm,
                 Comparator.nullsLast(Double::compareTo)));
 
-        // Limitar a máximo 80 resultados para mantener la respuesta ligera
+        List<LugarExploracionDTO> visibles = limitar(resultados, categoria);
+        // Solo se buscan las calles de lo que se va a mostrar: para toda la zona Overpass no llega a tiempo.
+        completarNombres(visibles);
+        return visibles;
+    }
+
+    private List<LugarExploracionDTO> limitar(List<LugarExploracionDTO> resultados, String categoria) {
         if (categoria == null) {
             Map<String, Integer> porActividad = new HashMap<>();
             return resultados.stream()
                     .filter(l -> porActividad.merge(l.getCategoria(), 1, Integer::sum) <= MAX_POR_ACTIVIDAD)
                     .toList();
         }
-        if (resultados.size() > MAX_RESULTADOS) {
-            return resultados.subList(0, MAX_RESULTADOS);
+        return resultados.subList(0, Math.min(resultados.size(), MAX_RESULTADOS));
+    }
+
+    /** Añade a los sitios sin nombre el parque o la calle donde están. Si Overpass falla, quedan como están. */
+    private void completarNombres(List<LugarExploracionDTO> lugares) {
+        List<LugarExploracionDTO> anonimos = lugares.stream().filter(LugarExploracionDTO::isSinNombre).toList();
+        List<LugarExploracionDTO> nuevos = anonimos.stream()
+                .filter(l -> !cacheCercanias.containsKey(new ReferenciaOsm(l.getOsmTipo(), l.getOsmId())))
+                .toList();
+
+        if (!nuevos.isEmpty()) {
+            StringBuilder ids = new StringBuilder();
+            for (TipoElementoOsm tipo : TipoElementoOsm.values()) {
+                String lista = nuevos.stream()
+                        .filter(l -> l.getOsmTipo() == tipo)
+                        .map(l -> String.valueOf(l.getOsmId()))
+                        .collect(Collectors.joining(","));
+                if (!lista.isEmpty()) {
+                    ids.append(tipo.name().toLowerCase(Locale.ROOT)).append("(id:").append(lista).append(");");
+                }
+            }
+            String query = """
+                    [out:json][timeout:15];
+                    (%s)->.sitios;
+                    (
+                      way(around.sitios:60)[highway][name];
+                      way(around.sitios:150)[leisure~"^(park|garden)$"][name];
+                    );
+                    out tags geom;
+                    """.formatted(ids);
+            JsonNode elementos = pedirOverpass(query, "calles de " + nuevos.size() + " sitios");
+            if (elementos != null) {
+                List<JsonNode> referencias = new ArrayList<>();
+                elementos.forEach(referencias::add);
+                if (cacheCercanias.size() > 5000) {
+                    cacheCercanias.clear();
+                }
+                for (LugarExploracionDTO l : nuevos) {
+                    String cerca = NombresOsm.lugarCercano(l.getLatitud(), l.getLongitud(), referencias);
+                    cacheCercanias.put(new ReferenciaOsm(l.getOsmTipo(), l.getOsmId()), cerca == null ? "" : cerca);
+                }
+            }
         }
 
-        return resultados;
+        for (LugarExploracionDTO l : anonimos) {
+            String cerca = cacheCercanias.getOrDefault(new ReferenciaOsm(l.getOsmTipo(), l.getOsmId()), "");
+            if (!cerca.isEmpty()) {
+                l.setNombre(l.getNombre() + " · " + cerca);
+                if (SIN_DIRECCION.equals(l.getDireccion())) {
+                    l.setDireccion(cerca);
+                }
+            }
+        }
     }
 
     private void validarCoordenadas(double latitud, double longitud) {
@@ -275,6 +333,7 @@ public class ExploracionOsmService {
                         .horario(osm.getHorario())
                         .equipamiento(osm.getEquipamiento())
                         .acceso(osm.getAcceso())
+                        .sinNombre(osm.isSinNombre())
                         .distanciaKm(dist)
                         .build();
                 resultados.add(copia);
@@ -287,7 +346,7 @@ public class ExploracionOsmService {
      * que casi nunca declaran el acceso, sin nombre solo valen las marcadas como abiertas.
      */
     private boolean esInstalacionParticular(LugarExploracionDTO lugar) {
-        if (!lugar.getNombre().startsWith("Zona de ")) {
+        if (!lugar.isSinNombre()) {
             return false;
         }
         String acceso = lugar.getAcceso();
@@ -329,7 +388,7 @@ public class ExploracionOsmService {
                     "OpenStreetMap no respondió al verificar el sitio solicitado. Inténtalo de nuevo más tarde.");
         }
 
-        return respuesta.lugares().stream()
+        LugarExploracionDTO sitio = respuesta.lugares().stream()
                 .filter(dto -> referencia.tipo() == dto.getOsmTipo()
                         && dto.getOsmId() != null
                         && dto.getOsmId().longValue() == referencia.id())
@@ -337,6 +396,8 @@ public class ExploracionOsmService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No se encontró en OpenStreetMap un sitio deportivo válido para "
                                 + referencia.tipo() + "/" + referencia.id()));
+        completarNombres(List.of(sitio));
+        return sitio;
     }
 
     private ResultadoOverpass consultarOverpass(Double latitud, Double longitud, double radioKm) {
@@ -358,8 +419,23 @@ public class ExploracionOsmService {
     }
 
     private ResultadoOverpass ejecutarConsultaOverpass(String query, String contextoLog) {
-        aplicarRateLimit();
         List<LugarExploracionDTO> encontrados = new ArrayList<>();
+        JsonNode elements = pedirOverpass(query, contextoLog);
+        if (elements == null) {
+            return new ResultadoOverpass(false, encontrados);
+        }
+        for (JsonNode el : elements) {
+            LugarExploracionDTO dto = mapearElementoOsm(el);
+            if (dto != null) {
+                encontrados.add(dto);
+            }
+        }
+        return new ResultadoOverpass(true, encontrados);
+    }
+
+    /** Elementos de la respuesta, o {@code null} si Overpass no contesta. */
+    private JsonNode pedirOverpass(String query, String contextoLog) {
+        aplicarRateLimit();
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -372,17 +448,7 @@ public class ExploracionOsmService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response != null && response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
-                JsonNode root = objectMapper.readTree(response.body());
-                JsonNode elements = root.path("elements");
-                if (elements.isArray()) {
-                    for (JsonNode el : elements) {
-                        LugarExploracionDTO dto = mapearElementoOsm(el);
-                        if (dto != null) {
-                            encontrados.add(dto);
-                        }
-                    }
-                }
-                return new ResultadoOverpass(true, encontrados);
+                return objectMapper.readTree(response.body()).path("elements");
             }
             if (response != null) {
                 log.warn("Overpass respondió con HTTP {} para {}", response.statusCode(), contextoLog);
@@ -393,8 +459,7 @@ public class ExploracionOsmService {
         } catch (Exception e) {
             log.warn("Fallo consultando Overpass API para {}: {}", contextoLog, e.getMessage());
         }
-
-        return new ResultadoOverpass(false, encontrados);
+        return null;
     }
 
     private LugarExploracionDTO mapearElementoOsm(JsonNode el) {
@@ -424,13 +489,12 @@ public class ExploracionOsmService {
         List<String> actividades = determinarActividades(tags);
         String categoria = actividades.get(0);
         String nombre = tags.path("name").asText("").trim();
-
-        if (nombre.isBlank()) {
-            nombre = "Zona de " + nombreActividadGenerico(categoria) + " (OSM "
-                    + referencia.tipo().name().toLowerCase(Locale.ROOT) + "/" + referencia.id() + ")";
+        String direccion = construirDireccionDesdeTags(tags);
+        boolean sinNombre = nombre.isBlank();
+        if (sinNombre) {
+            nombre = NombresOsm.tipoDeSitio(categoria, tags.path("sport").asText(""));
         }
 
-        String direccion = construirDireccionDesdeTags(tags);
         String telefono = primerValorNoVacio(
                 tags.path("phone").asText(""),
                 tags.path("contact:phone").asText(""));
@@ -454,6 +518,7 @@ public class ExploracionOsmService {
                 .horario(horario)
                 .equipamiento(equipamiento)
                 .acceso(acceso.isBlank() ? null : acceso)
+                .sinNombre(sinNombre)
                 .build();
     }
 
@@ -465,14 +530,6 @@ public class ExploracionOsmService {
         String leisure = tags.path("leisure").asText("").trim();
         String amenity = tags.path("amenity").asText("").trim();
         return leisure.isBlank() && !"gym".equalsIgnoreCase(amenity);
-    }
-
-    private String nombreActividadGenerico(String categoria) {
-        return switch (categoria) {
-            case CAT_PING_PONG -> "ping-pong";
-            case CAT_PADEL -> "pádel";
-            default -> categoria.toLowerCase(Locale.ROOT);
-        };
     }
 
     private List<String> determinarActividades(JsonNode tags) {
@@ -541,7 +598,7 @@ public class ExploracionOsmService {
             String base = numero.isBlank() ? calle : calle + " " + numero;
             return ciudad.isBlank() ? base : base + ", " + ciudad;
         }
-        return "Coordenadas OpenStreetMap";
+        return SIN_DIRECCION;
     }
 
     private String primerValorNoVacio(String... valores) {

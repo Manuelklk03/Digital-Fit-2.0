@@ -46,4 +46,8 @@ public class LugarExploracionDTO {
     private String acceso; // Valor normalizado del tag OSM access (public, private, yes...), null si desconocido
 
     private Double distanciaKm;
+
+    /** OpenStreetMap no le da nombre: el que se muestra es descriptivo. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private boolean sinNombre;
 }
