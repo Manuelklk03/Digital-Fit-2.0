@@ -57,6 +57,20 @@ export class AuthService {
       .pipe(tap((usuario) => this.usuarioSubject.next(usuario)));
   }
 
+  actualizarPerfil(perfil: { nombreVisible: string; avatar: string }): Observable<unknown> {
+    return this.http.put('/api/cuenta/perfil', perfil, { withCredentials: true });
+  }
+
+  cambiarPassword(actual: string, nueva: string): Observable<unknown> {
+    return this.http.put('/api/cuenta/password', { actual, nueva }, { withCredentials: true });
+  }
+
+  borrarCuenta(password: string): Observable<unknown> {
+    return this.http
+      .delete('/api/cuenta', { body: { password }, withCredentials: true })
+      .pipe(tap(() => this.usuarioSubject.next(null)));
+  }
+
   logout(): Observable<string> {
     return this.http
       .post(

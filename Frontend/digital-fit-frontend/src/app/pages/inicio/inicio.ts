@@ -9,6 +9,7 @@ import { I18nService } from '../../i18n/i18n.service';
 export interface UsuarioSesion {
   username: string;
   rol: string;
+  nombreVisible?: string | null;
 }
 
 @Component({

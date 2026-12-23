@@ -291,7 +291,8 @@ export class ValoracionesComponent implements OnInit {
   }
 
   esMia(v: Valoracion): boolean {
-    return v.username === this.usuario()?.username;
+    const u = this.usuario();
+    return !!u && v.username === (u.nombreVisible || u.username);
   }
 
   textoCategoria(v: Valoracion): string {

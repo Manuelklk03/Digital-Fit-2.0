@@ -6,7 +6,7 @@
     <img class="fachada" src="assets/griego/img/templo-columnas.webp" alt="" />
     <div class="hero-texto">
       @if (usuarioActual(); as usuario) {
-        <h1>{{ t.saludo }}, {{ usuario.username }}</h1>
+        <h1>{{ t.saludo }}, {{ usuario.nombreVisible || usuario.username }}</h1>
         <p class="hero-subtitulo">{{ t.pregunta }}</p>
       } @else {
         <h1>{{ t.titulo }}</h1>

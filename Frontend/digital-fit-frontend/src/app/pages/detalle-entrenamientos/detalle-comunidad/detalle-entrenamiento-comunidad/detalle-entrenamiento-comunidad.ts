@@ -12,6 +12,7 @@ import { Footer } from '../../../../components/footer/footer';
 import { AlertComponent, BadgeComponent, ButtonComponent } from '../../../../components/ui';
 import { I18nService } from '../../../../i18n/i18n.service';
 import {
+  nombrePublico,
   EntrenamientoComunidad,
   fechaLegible,
   UsuarioSesion,
@@ -52,7 +53,7 @@ export class DetalleEntrenamientoComunidadComponent implements OnInit {
   readonly usuario = signal<UsuarioSesion | null>(null);
   readonly esMio = computed(() => {
     const u = this.usuario();
-    return u !== null && u.username === this.detalle.item()?.usuario;
+    return u !== null && nombrePublico(u) === this.detalle.item()?.usuario;
   });
   readonly datosExtra = computed(() => {
     const e = this.detalle.item();

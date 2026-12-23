@@ -6,6 +6,9 @@
     <p class="vista-intro">{{ t.descripcion }}</p>
   </header>
   <div class="df-greca perfil-greca" aria-hidden="true"></div>
+  @if (aviso.actual(); as a) {
+    <app-alert [tipo]="a.tipo" (cerrar)="aviso.cerrar()">{{ a.texto }}</app-alert>
+  }
 
   <div class="perfil-columnas">
     <section class="pedestal" aria-labelledby="datos-cuenta">
@@ -34,12 +37,7 @@
         }
         @case ('listo') {
           @if (cuenta.item(); as usuario) {
-            <dl class="perfil-datos">
-              <dt class="sr-only">{{ t.usuario }}</dt>
-              <dd class="perfil-nombre">{{ usuario.username }}</dd>
-              <dt class="sr-only">{{ t.correo }}</dt>
-              <dd class="perfil-correo">{{ usuario.email }}</dd>
-            </dl>
+            <p class="perfil-nombre">{{ usuario.nombreVisible || usuario.username }}</p>
           }
         }
       }
@@ -52,26 +50,38 @@
           }}
         </p>
       }
-      <div class="vista-idiomas" role="group" [attr.aria-label]="t.estatua">
-        @for (
-          opcion of [
-            { valor: 'estatua-cuerpo', nombre: t.estatuaEl },
-            { valor: 'estatua-mujer', nombre: t.estatuaElla },
-          ];
-          track opcion.valor
-        ) {
-          <button
-            type="button"
-            [attr.aria-pressed]="estatua() === opcion.valor"
-            (click)="elegirEstatua(opcion.valor)"
-          >
-            {{ opcion.nombre }}
-          </button>
-        }
-      </div>
     </section>
 
     <div class="perfil-ajustes">
+      @if (cuenta.item()) {
+        <section aria-labelledby="identidad-perfil">
+          <h2 id="identidad-perfil">{{ t.comoTeVen }}</h2>
+          <form class="perfil-form" (ngSubmit)="guardarPerfil()">
+            <label for="perfil-nombre-visible">{{ t.nombreVisible }}</label>
+            <input
+              df-input
+              id="perfil-nombre-visible"
+              name="nombreVisible"
+              maxlength="40"
+              autocomplete="nickname"
+              [(ngModel)]="nombreVisible"
+            />
+            <p class="vista-intro">{{ t.nombreVisibleAyuda }}</p>
+            <div class="vista-idiomas" role="group" [attr.aria-label]="t.estatua">
+              @for (opcion of estatuas; track opcion) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="estatua() === opcion"
+                  (click)="elegirEstatua(opcion)"
+                >
+                  {{ nombreEstatua(opcion) }}
+                </button>
+              }
+            </div>
+            <button type="submit" [disabled]="ocupado()">{{ t.guardar }}</button>
+          </form>
+        </section>
+      }
       <section aria-labelledby="apariencia-perfil">
         <h2 id="apariencia-perfil">{{ t.apariencia }}</h2>
         <p class="vista-intro">{{ t.aparienciaDescripcion }}</p>
@@ -109,6 +119,55 @@
           <button type="button" (click)="repetirRecorrido()">
             {{ i18n.t().recorrido.perfilBoton }}
           </button>
+        </section>
+      }
+      @if (cuenta.item(); as usuario) {
+        <section aria-labelledby="cuenta-perfil">
+          <h2 id="cuenta-perfil">{{ t.cuenta }}</h2>
+          <dl class="perfil-datos">
+            <dt>{{ t.usuario }}</dt>
+            <dd>{{ usuario.username }}</dd>
+            <dt>{{ t.correo }}</dt>
+            <dd class="perfil-correo">{{ usuario.email }}</dd>
+          </dl>
+          <form class="perfil-form" (ngSubmit)="cambiarClave()">
+            <h3>{{ t.cambiarClave }}</h3>
+            <label for="perfil-clave-actual">{{ t.claveActual }}</label>
+            <input
+              df-input
+              id="perfil-clave-actual"
+              name="claveActual"
+              type="password"
+              autocomplete="current-password"
+              [(ngModel)]="claveActual"
+            />
+            <label for="perfil-clave-nueva">{{ t.claveNueva }}</label>
+            <input
+              df-input
+              id="perfil-clave-nueva"
+              name="claveNueva"
+              type="password"
+              autocomplete="new-password"
+              [(ngModel)]="claveNueva"
+            />
+            <button type="submit" [disabled]="ocupado()">{{ t.cambiarClave }}</button>
+          </form>
+          <form class="perfil-form perfil-borrado" (ngSubmit)="borrarCuenta()">
+            <h3>{{ t.borrarCuenta }}</h3>
+            <p class="vista-intro">{{ t.borrarAviso }}</p>
+            <label for="perfil-clave-borrado">{{ t.claveActual }}</label>
+            <input
+              df-input
+              id="perfil-clave-borrado"
+              name="claveBorrado"
+              type="password"
+              autocomplete="current-password"
+              [(ngModel)]="claveBorrado"
+            />
+            <button type="submit" [disabled]="ocupado() || !claveBorrado">
+              {{ t.borrarCuenta }}
+            </button>
+          </form>
         </section>
       }
     </div>
