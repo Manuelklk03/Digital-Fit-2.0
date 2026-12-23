@@ -143,11 +143,11 @@ export class ExplorarComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('listaTarjetas') listaTarjetas?: ElementRef<HTMLElement>;
 
   protected readonly i18n = inject(I18nService);
-  private privadosService = inject(PrivadosService);
-  private publicosService = inject(PublicosService);
-  private http = inject(HttpClient);
-  private misSitiosService = inject(MisSitiosService);
-  private authService = inject(AuthService);
+  private readonly privadosService = inject(PrivadosService);
+  private readonly publicosService = inject(PublicosService);
+  private readonly http = inject(HttpClient);
+  private readonly misSitiosService = inject(MisSitiosService);
+  private readonly authService = inject(AuthService);
   private readonly recuerdo = inject(ExplorarEstadoService);
   private readonly injector = inject(Injector);
   private readonly geocodificacion = inject(GeocodificacionService);

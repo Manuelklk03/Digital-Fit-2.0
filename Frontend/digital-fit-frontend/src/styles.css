@@ -317,13 +317,8 @@ strong {
 /* BOTONES */
 /* ========================================= */
 
-.boton-guardar,
 .boton-detalle,
 .boton-anadir,
-.boton-editar,
-.boton-borrar,
-.boton-cancelar,
-.boton-limpiar,
 .boton-volver,
 .boton-header {
   transition:
@@ -333,26 +328,16 @@ strong {
     background-color 0.22s ease;
 }
 
-.boton-guardar:hover,
 .boton-detalle:hover,
 .boton-anadir:hover,
-.boton-editar:hover,
-.boton-borrar:hover,
-.boton-cancelar:hover,
-.boton-limpiar:hover,
 .boton-volver:hover,
 .boton-header:hover {
   transform: translateY(-2px);
   filter: brightness(1.03);
 }
 
-.boton-guardar:active,
 .boton-detalle:active,
 .boton-anadir:active,
-.boton-editar:active,
-.boton-borrar:active,
-.boton-cancelar:active,
-.boton-limpiar:active,
 .boton-volver:active,
 .boton-header:active {
   transform: translateY(0) scale(0.98);
@@ -364,7 +349,6 @@ button:disabled {
   transform: none !important;
 }
 
-.boton-guardar,
 .boton-detalle,
 .boton-anadir,
 .boton-volver,
@@ -372,20 +356,6 @@ button:disabled {
   background: linear-gradient(135deg, var(--color-azul-oscuro), var(--color-azul));
   color: white;
   box-shadow: 0 12px 22px rgba(26, 79, 135, 0.18);
-}
-
-.boton-editar,
-.boton-cancelar,
-.boton-limpiar {
-  background: linear-gradient(135deg, #f0a500, #ffbb33);
-  color: white;
-  box-shadow: 0 12px 22px rgba(240, 165, 0, 0.18);
-}
-
-.boton-borrar {
-  background: linear-gradient(135deg, #c62828, #e24a4a);
-  color: white;
-  box-shadow: 0 12px 22px rgba(198, 40, 40, 0.18);
 }
 
 /* ========================================= */
@@ -581,31 +551,6 @@ select {
   box-shadow: var(--sombra-media);
 }
 
-.mensaje-busqueda {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  background: linear-gradient(135deg, #fff4d6, #fff9eb);
-  border-left: 4px solid #f0a500;
-  border-radius: 12px;
-  color: #6b4b00;
-  font-size: 14px;
-  box-shadow: 0 10px 20px rgba(240, 165, 0, 0.1);
-}
-
-.mensaje-busqueda button {
-  border: none;
-  background: linear-gradient(135deg, #f0a500, #ffbb33);
-  color: white;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: var(--df-cursor-accion, pointer);
-}
-
 /* ========================================= */
 /* ANIMACIONES */
 /* ========================================= */
@@ -666,15 +611,6 @@ select {
 
   .barra-superior-mapa input,
   .barra-superior-mapa button {
-    width: 100%;
-  }
-
-  .mensaje-busqueda {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .mensaje-busqueda button {
     width: 100%;
   }
 

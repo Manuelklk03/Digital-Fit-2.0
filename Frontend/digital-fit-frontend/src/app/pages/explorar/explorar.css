@@ -78,7 +78,10 @@
   font-weight: 600;
   cursor: var(--df-cursor-accion, pointer);
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip-filtro:hover {
@@ -149,7 +152,11 @@
 .tarjeta-lugar-item {
   cursor: var(--df-cursor-accion, pointer);
   outline: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .tarjeta-lugar-item:focus-visible {
@@ -276,7 +283,12 @@
   transform: translateX(-50%);
   z-index: 1000;
   box-shadow: var(--df-shadow-md);
-  animation: aparecerPill 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flotante-buscar-zona {
+    animation: aparecerPill 0.25s ease;
+  }
 }
 
 @keyframes aparecerPill {

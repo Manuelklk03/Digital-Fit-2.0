@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (SonarQube, rendimiento y publicación; rama `fix/sonar-frontend`):** corregidos los errores y vulnerabilidades del backend (#152) y avisos de estilo, contraste y animación del frontend.
+> - Netlify sigue sin publicar. **Desde Render fallan Overpass y Nominatim** (ver `docs/deployment.md` 4.2): bloquea el mapa en producción.
+> - Quedan sin corregir avisos cosméticos: nombres de paquetes en mayúscula, `role="group"`, complejidad y logs.
+
 > **2026-12-23 (guía, inicio y textos; rama `feature/inicio-tras-login`):** el registro inicia sesión, abre inicio y lanza una guía de ocho pasos; iniciar sesión lleva a «Mi espacio» sin guía; textos en español simplificados y fuera «Proyecto de portfolio».
 > - Comprobaciones: 376 tests, lint sin errores, build y recorrido completo en Docker a 1280 y 390 px. Sin verificar: móvil real, lector de pantalla y que los textos en valenciano y francés suenen naturales.
 

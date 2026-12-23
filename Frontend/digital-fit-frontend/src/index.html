@@ -33,7 +33,9 @@
         if (tema === 'claro' || tema === 'oscuro') {
           document.documentElement.setAttribute('data-tema', tema);
         }
-      } catch (e) {}
+      } catch (e) {
+        /* Sin almacenamiento se usa el tema del dispositivo. */
+      }
     </script>
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
