@@ -104,10 +104,32 @@ describe('HistorialEntrenamientosComponent', () => {
       lugarPublicoUsuarioId: null,
       centroPrivadoBaseId: 3,
       centroPrivadoUsuarioId: null,
+      misSitioId: null,
       fecha: '2026-11-09 18:30:00',
       duracionEnMinutos: 50,
       notas: 'Buen ritmo',
     });
+  });
+
+  it('ofrece los sitios guardados y filtra por nombre sin perder el elegido', () => {
+    component.abrirFormulario();
+    for (const peticion of http.match((r) => !r.url.endsWith('mi-historial'))) {
+      const url = peticion.request.url;
+      const content = url.includes('mis-sitios')
+        ? [{ id: 9, nombre: 'Barras del río' }]
+        : url.includes('centros')
+          ? [{ id: 3, nombre: 'Gimnasio Centro' }]
+          : [];
+      peticion.flush({ content, page: 0, size: 100, totalElements: content.length, totalPages: 1 });
+    }
+    const o = component.opciones()!;
+    expect(o.sitios).toEqual([{ clave: 'SITIO-9', nombre: 'Barras del río' }]);
+    component.ubicacionSeleccionada = 'SITIO-9';
+    component.filtroLugar = 'gimnasio';
+    expect(component.filtrarLugares(o.catalogo).length).toBe(1);
+    expect(component.filtrarLugares(o.sitios).length).toBe(1);
+    component.ubicacionSeleccionada = '';
+    expect(component.filtrarLugares(o.sitios).length).toBe(0);
   });
 
   it('borra un registro tras confirmar y recarga la página', () => {
@@ -142,9 +164,8 @@ describe('HistorialEntrenamientosComponent', () => {
       '/api/entrenamientos',
       '/api/mis-entrenamientos',
       '/api/lugares-publicos',
-      '/api/mis-lugares-publicos',
       '/api/centros-privados',
-      '/api/mis-centros-privados',
+      '/api/mis-sitios',
     ];
     for (const url of urls) {
       const req = http.expectOne((r) => r.url === url);
