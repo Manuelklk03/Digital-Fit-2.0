@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.CentroPrivado;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -27,13 +27,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/mis-centros-privados")
+@RequiredArgsConstructor
 public class CentroPrivadoUsuarioRestController {
 
-    @Autowired
-    private CentroPrivadoUsuarioService centroPrivadoUsuarioService;
+    private final CentroPrivadoUsuarioService centroPrivadoUsuarioService;
 
-    @Autowired
-    private AutocompletadoCentroPrivadoService autocompletadoCentroPrivadoService;
+    private final AutocompletadoCentroPrivadoService autocompletadoCentroPrivadoService;
 
     @GetMapping
     public ResponseEntity<PaginaResponse<CentroPrivadoUsuarioDTO>> listar(Authentication authentication,

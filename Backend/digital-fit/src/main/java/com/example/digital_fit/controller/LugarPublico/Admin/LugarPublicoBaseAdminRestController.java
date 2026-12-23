@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.LugarPublico.Admin;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,10 +18,10 @@ import com.example.digital_fit.service.LugarPublico.LugarPublicoBaseService;
 
 @RestController
 @RequestMapping("/api/admin/lugares-publicos-base")
+@RequiredArgsConstructor
 public class LugarPublicoBaseAdminRestController {
 
-    @Autowired
-    private LugarPublicoBaseService lugarPublicoBaseService;
+    private final LugarPublicoBaseService lugarPublicoBaseService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")

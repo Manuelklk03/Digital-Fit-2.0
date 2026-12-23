@@ -1,8 +1,8 @@
 package com.example.digital_fit.controller.Entrenamientos;
 
+import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -26,10 +26,10 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/entrenamientos/mi-historial")
+@RequiredArgsConstructor
 public class HistorialEntrenamientosRestController {
 
-    @Autowired
-    private HistorialEntrenamientosService historialEntrenamientosService;
+    private final HistorialEntrenamientosService historialEntrenamientosService;
 
     // Listar historial:
     @GetMapping

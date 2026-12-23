@@ -1,6 +1,6 @@
 package com.example.digital_fit.controller.Auth;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,10 +15,10 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class AdminRestController {
 
-    @Autowired
-    private AuthService authService;
+    private final AuthService authService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/crear-admin")
