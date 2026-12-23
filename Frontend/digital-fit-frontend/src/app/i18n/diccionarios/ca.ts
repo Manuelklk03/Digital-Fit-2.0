@@ -37,6 +37,10 @@ export const diccionarioCa: DiccionarioTraduccion = {
     datosMapa: 'Dades de mapa: OpenStreetMap',
   },
   seo: {
+    privacidad: {
+      titulo: 'Privacitat i galetes · Digital-FIT',
+      descripcion: 'Quines dades desa Digital-FIT, quines galetes usa i com esborrar el compte.',
+    },
     inicio: {
       titulo: 'Digital-FIT · Entrenaments, llocs i seguiment esportiu',
       descripcion:

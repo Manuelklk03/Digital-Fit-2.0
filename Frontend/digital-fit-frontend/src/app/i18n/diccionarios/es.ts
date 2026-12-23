@@ -37,6 +37,10 @@ export const diccionarioEs: DiccionarioTraduccion = {
     datosMapa: 'Datos de mapa: OpenStreetMap',
   },
   seo: {
+    privacidad: {
+      titulo: 'Privacidad y cookies · Digital-FIT',
+      descripcion: 'Qué datos guarda Digital-FIT, qué cookies usa y cómo borrar tu cuenta.',
+    },
     inicio: {
       titulo: 'Digital-FIT · Entrenamientos, lugares y seguimiento deportivo',
       descripcion:

@@ -37,6 +37,10 @@ export const diccionarioFr: DiccionarioTraduccion = {
     datosMapa: 'Données cartographiques : OpenStreetMap',
   },
   seo: {
+    privacidad: {
+      titulo: 'Confidentialité et cookies · Digital-FIT',
+      descripcion: 'Données conservées par Digital-FIT, cookies utilisés et suppression du compte.',
+    },
     inicio: {
       titulo: 'Digital-FIT · Entraînements, lieux et suivi sportif',
       descripcion:

@@ -53,6 +53,9 @@
       <h2 class="pie-titulo">{{ t.proyecto }}</h2>
       <ul>
         <li>
+          <a routerLink="/privacidad">{{ enlacePrivacidad() }}</a>
+        </li>
+        <li>
           <a [href]="urlCodigo" rel="noopener noreferrer">{{ t.codigoFuente }}</a>
         </li>
         <li>

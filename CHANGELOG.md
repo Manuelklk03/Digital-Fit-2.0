@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Página de privacidad y cookies, y aviso de cookies necesarias.
+
 - Perfil: nombre visible, estatua como avatar, cambio de contraseña y borrado de cuenta.
 
 - El historial deja elegir un sitio de «Mis sitios» o buscar en el catálogo por nombre.
