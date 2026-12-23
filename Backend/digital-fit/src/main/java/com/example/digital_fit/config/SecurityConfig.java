@@ -52,6 +52,11 @@ public class SecurityConfig {
         }
 
         http
+                .sessionManagement(sesion -> sesion
+                        .maximumSessions(-1)
+                        .sessionRegistry(sessionRegistry())
+                        .expiredSessionStrategy(evento -> evento.getResponse()
+                                .sendError(HttpStatus.UNAUTHORIZED.value(), "Sesión cerrada")))
                 .cors(cors -> {
                 })
                 .csrf(csrf -> csrf
@@ -117,6 +122,16 @@ public class SecurityConfig {
                         .permitAll());
 
         return http.build();
+    }
+
+    @Bean
+    public org.springframework.security.core.session.SessionRegistry sessionRegistry() {
+        return new org.springframework.security.core.session.SessionRegistryImpl();
+    }
+
+    @Bean
+    public org.springframework.security.web.session.HttpSessionEventPublisher publicadorDeSesiones() {
+        return new org.springframework.security.web.session.HttpSessionEventPublisher();
     }
 
     @Bean

@@ -1,0 +1,72 @@
+package com.example.digital_fit.service.Auth;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
+import com.example.digital_fit.dto.Auth.ActualizarPerfilDTO;
+import com.example.digital_fit.exception.OperacionNoPermitida;
+import com.example.digital_fit.exception.RecursoNoEncontradoException;
+import com.example.digital_fit.exception.UsernameYaExiste;
+import com.example.digital_fit.model.Auth.Usuario;
+import com.example.digital_fit.model.Enums.Rol;
+import com.example.digital_fit.repository.Auth.UsuarioRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Cambios que cada usuario hace sobre su propia cuenta. */
+@Service
+@RequiredArgsConstructor
+public class CuentaService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RateLimiterAccionUsuarioService limitador;
+
+    @Transactional
+    public void actualizarPerfil(String username, ActualizarPerfilDTO dto) {
+        Usuario usuario = buscar(username);
+        String nombre = dto.getNombreVisible() == null ? "" : dto.getNombreVisible().trim();
+        if (!nombre.isEmpty()
+                && (usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(nombre, usuario.getId())
+                        || usuarioRepository.existsByNombreVisibleIgnoreCaseAndIdNot(nombre, usuario.getId()))) {
+            throw new UsernameYaExiste("Ese nombre ya lo usa otra persona");
+        }
+        usuario.setNombreVisible(nombre.isEmpty() ? null : nombre);
+        usuario.setAvatar(dto.getAvatar());
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void cambiarPassword(String username, String actual, String nueva) {
+        Usuario usuario = comprobarPassword(username, actual);
+        usuario.setPassword(passwordEncoder.encode(nueva));
+        usuarioRepository.save(usuario);
+    }
+
+    /** El contenido del usuario se borra en cascada en la base de datos. */
+    @Transactional
+    public void borrar(String username, String password) {
+        Usuario usuario = comprobarPassword(username, password);
+        if (usuario.getRol() == Rol.ADMIN && usuarioRepository.countByRol(Rol.ADMIN) == 1) {
+            throw new OperacionNoPermitida("Eres el único administrador: crea otro antes de borrar tu cuenta.");
+        }
+        usuarioRepository.delete(usuario);
+    }
+
+    private Usuario comprobarPassword(String username, String password) {
+        limitador.verificarYRegistrar("CUENTA", username, 5, 60,
+                "Demasiados intentos. Prueba de nuevo en un minuto.");
+        Usuario usuario = buscar(username);
+        if (!passwordEncoder.matches(password, usuario.getPassword())) {
+            throw new OperacionNoPermitida("La contraseña actual no es correcta.");
+        }
+        return usuario;
+    }
+
+    private Usuario buscar(String username) {
+        return usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+    }
+}

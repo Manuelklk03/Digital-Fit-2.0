@@ -16,4 +16,6 @@ public class UsuarioSesionDTO {
     private String email;
     
     private Rol rol;
+    private String nombreVisible;
+    private String avatar;
 }
