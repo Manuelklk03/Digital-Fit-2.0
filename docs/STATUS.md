@@ -2,6 +2,11 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-23 (revisión antes de publicar; rama `fix/publicacion`):** revisión de seguridad en solo lectura (un agente, no la auditoría completa de la skill) con 8 hallazgos; corregidos 7. Imagen Open Graph y `npm audit fix` (producción sin vulnerabilidades; quedan avisos moderados en herramientas de desarrollo).
+> - **Límite conocido:** Explorar comparte 5 consultas externas entre todos y no limita por persona, porque la IP se puede falsificar tras los proxies.
+> - **Pendiente:** el mapa en producción no recibe sitios de OpenStreetMap (Render no conecta con Overpass); el aviso de privacidad no identifica al responsable; publicar en Netlify y dar de alta en Search Console.
+> - Comprobaciones: tests de backend (sin `contextLoads`) y frontend y build. Sin verificar: inicio de sesión en producción y cabeceras en Netlify.
+
 > **2026-12-23 (cuentas de prueba fuera y cámara del acceso; rama `feature/camara-login`):** `V12` borra `admin1` y `usuario1` con su contenido; el administrador se creó en Render con `ADMIN_INICIAL_*`. La cámara del templo vuelve a seguir el ratón en el acceso. #158 fusionada (guardar sitios del catálogo, `V11`).
 > - Comprobaciones: tests de frontend y backend (sin `contextLoads`) y build. Sin verificar: inicio de sesión del administrador en producción, E2E en local y la cámara en navegador.
 

@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Seguridad antes de publicar: orden de listas restringido, límite de acceso por cuenta e IP, sin sesiones anónimas, borrado de cuenta con avisos guardados por otros, nombres de usuario sin suplantaciones (`V15`) y retirada del autocompletado sin uso.
+- Imagen y datos para compartir la web en redes (Open Graph).
+
 - El registro lleva una comprobación anti-robots propia.
 - El administrador puede borrar publicaciones y valoraciones de la comunidad.
 
