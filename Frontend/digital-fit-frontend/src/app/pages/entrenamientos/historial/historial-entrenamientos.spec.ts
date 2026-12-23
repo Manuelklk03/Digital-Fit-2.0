@@ -126,10 +126,10 @@ describe('HistorialEntrenamientosComponent', () => {
     expect(o.sitios).toEqual([{ clave: 'SITIO-9', nombre: 'Barras del río' }]);
     component.ubicacionSeleccionada = 'SITIO-9';
     component.filtroLugar = 'gimnasio';
-    expect(component.filtrarLugares(o.catalogo).length).toBe(1);
-    expect(component.filtrarLugares(o.sitios).length).toBe(1);
+    expect(component.filtrarLugares(o.catalogo)).toHaveLength(1);
+    expect(component.filtrarLugares(o.sitios)).toHaveLength(1);
     component.ubicacionSeleccionada = '';
-    expect(component.filtrarLugares(o.sitios).length).toBe(0);
+    expect(component.filtrarLugares(o.sitios)).toHaveLength(0);
   });
 
   it('borra un registro tras confirmar y recarga la página', () => {
