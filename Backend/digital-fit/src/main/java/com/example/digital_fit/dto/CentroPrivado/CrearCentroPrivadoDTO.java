@@ -12,13 +12,17 @@ import lombok.NoArgsConstructor;
 public class CrearCentroPrivadoDTO {
 
     @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 255, message = "El nombre no puede tener más de 255 caracteres")
     private String nombre;
 
     @NotBlank(message = "La dirección es obligatoria")
+    @Size(max = 255, message = "La dirección no puede tener más de 255 caracteres")
     private String direccion;
 
+    @Size(max = 255, message = "El teléfono no puede tener más de 255 caracteres")
     private String telefono;
 
+    @Size(max = 255, message = "El horario no puede tener más de 255 caracteres")
     private String horario;
 
     @DecimalMin(value = "0.0", message = "El precio mensual debe ser mayor o igual que 0")

@@ -66,7 +66,7 @@ export function crearVida(ctx: ContextoEscena): Vida {
         ala1: a,
         ala2: b,
         cx: rnd(-12, 12),
-        cz: rnd(-10, 40),
+        cz: rnd(-30, 0),
         r: rnd(18, 55),
         y: rnd(16, 36),
         v: rnd(0.12, 0.26) * (Math.random() < 0.5 ? -1 : 1),
@@ -89,7 +89,8 @@ export function crearVida(ctx: ContextoEscena): Vida {
     x.fillRect(31, 10, 3, 40);
   });
   const mariposas: Mariposa[] = [];
-  for (let i = 0; i < 9; i++) {
+  const nMariposas = ctx.calidadBaja ? 0 : 9; // en una pantalla estrecha una mariposa cercana tapa media escena
+  for (let i = 0; i < nMariposas; i++) {
     const s = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: alaTex,

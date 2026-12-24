@@ -76,7 +76,7 @@ class AdminRutasPermisosSecurityTest {
         mockMvc.perform(post("/api/admin/entrenamientos-base")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombre\":\"Fuerza\"}"))
+                .content("{\"nombre\":\"Fuerza\",\"descripcion\":\"Rutina de fuerza\"}"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -116,7 +116,7 @@ class AdminRutasPermisosSecurityTest {
                 .with(user("usuario1").roles("USER"))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombre\":\"Fuerza\"}"))
+                .content("{\"nombre\":\"Fuerza\",\"descripcion\":\"Rutina de fuerza\"}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -161,7 +161,7 @@ class AdminRutasPermisosSecurityTest {
                 .with(user("admin1").roles("ADMIN"))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombre\":\"Fuerza\"}"))
+                .content("{\"nombre\":\"Fuerza\",\"descripcion\":\"Rutina de fuerza\"}"))
                 .andExpect(status().isCreated());
     }
 

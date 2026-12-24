@@ -89,11 +89,13 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
     const templo = crearTemplo(ctx);
     const estatuas = crearEstatuas(ctx, templo.mPiedra);
     crearSuelo(ctx, matSuelo);
+    const antesDelExterior = scene.children.length;
     crearVegetacion(ctx);
     crearHorizonte(ctx);
+    const exterior = [ctx.montes, ...scene.children.slice(antesDelExterior)];
     const vida = crearVida(ctx);
     const luces = crearLuces(ctx);
-    const recorrido = crearRecorrido(ctx, { templo, cielo, luces, vida });
+    const recorrido = crearRecorrido(ctx, { templo, cielo, luces, vida, exterior });
     apuntar = recorrido.apuntar;
 
     medir(ctx, lienzo);
@@ -112,10 +114,12 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
     let congelado = false;
     let avisado = false;
     let ultimo = performance.now();
-    /* resolución adaptativa: si el promedio de 60 fotogramas supera 28 ms (menos de ~36 fps) se baja la resolución interna de 0,25 en 0,25 hasta un mínimo de 1 */
+    /* resolución adaptativa: si el promedio de 60 fotogramas (30 en calidad baja) supera 28 ms (menos de ~36 fps) se baja la resolución interna de 0,25 en 0,25 hasta un mínimo de 1 (0,75) */
     let prAct = renderer.getPixelRatio();
     let acF = 0;
     let nF = 0;
+    const prMin = ctx.calidadBaja ? 0.75 : 1;
+    const muestra = ctx.calidadBaja ? 30 : 60;
 
     /** Avisa al componente del instante actual y, una sola vez por reproducción, del final. */
     const estado = (): void => {
@@ -164,9 +168,9 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
       ctx.tiempo.value += dt;
       if (!document.hidden && ++nF > 5) {
         acF += dt;
-        if (nF >= 65) {
-          if (acF / 60 > 0.028 && prAct > 1) {
-            prAct = Math.max(1, prAct - 0.25);
+        if (nF >= muestra + 5) {
+          if (acF / muestra > 0.028 && prAct > prMin) {
+            prAct = Math.max(prMin, prAct - 0.25);
             renderer.setPixelRatio(prAct);
           }
           acF = 0;

@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (intro en móvil, endurecimiento y dependencias; rama `fix/movil-y-seguridad`):** modo ligero de la entrada en móvil, barra del acceso, validación del catálogo de administración, tope de escrituras, acciones de CI fijadas y Spring Boot 4.1.4.
+> - Comprobado: tests de backend (sin `contextLoads`) y 404 de frontend, lint, imágenes Docker, acceso en local y capturas a 390 px con GPU de escritorio. OSV: 0 vulnerabilidades en las 101 librerías de Java; `npm audit --omit=dev`: 0.
+> - Sin verificar: fluidez en un móvil real. Quedan 10 avisos moderados en herramientas de desarrollo que exigen `npm audit fix --force`.
+
 > **2026-12-24 (auditoría de seguridad, perfil quick; rama `fix/cubrir-pendientes`):** corregidas la lectura de valoraciones privadas ajenas, la deducción de correos ordenando listas, la IP falsificable del límite de acceso y otros cinco fallos; Explorar exige sesión y limita por usuario; los correos salen en cuatro idiomas. Migración `V16`.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, build, `V16` en local y sin correos repetidos en Neon. Sin verificar: envío real de correo y Turnstile.
 > - **Abierto:** sin Turnstile los cupos globales se pueden agotar; detrás de Netlify se comparte IP; el aviso de privacidad no lo ha revisado un abogado.

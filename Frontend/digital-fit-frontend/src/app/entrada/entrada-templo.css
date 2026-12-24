@@ -188,6 +188,24 @@
   pointer-events: none;
 }
 
+/* En táctiles, mezclar y desenfocar capas sobre el lienzo animado cuesta fotogramas. */
+@media (pointer: coarse) {
+  .grano {
+    display: none;
+  }
+
+  .saltar,
+  .aviso-sonido {
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .titulo small {
+    letter-spacing: 0.22em;
+  }
+}
+
 @media (max-width: 640px) {
   .aviso-sonido {
     top: 72px;

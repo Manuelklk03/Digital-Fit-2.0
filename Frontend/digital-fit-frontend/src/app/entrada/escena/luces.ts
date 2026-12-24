@@ -49,6 +49,11 @@ export function crearLuces(ctx: ContextoEscena): Luces {
   const lucesSombra: (THREE.DirectionalLight | THREE.PointLight)[] = [];
   scene.traverse((o) => {
     if ((o instanceof THREE.DirectionalLight || o instanceof THREE.PointLight) && o.castShadow) {
+      // en calidad baja las luces puntuales no dan sombra: cada una redibuja la escena seis veces
+      if (ctx.calidadBaja && o instanceof THREE.PointLight) {
+        o.castShadow = false;
+        return;
+      }
       o.shadow.autoUpdate = false;
       lucesSombra.push(o);
     }
@@ -62,7 +67,7 @@ export function crearLuces(ctx: ContextoEscena): Luces {
     amb,
     luzFrente,
     actualizarSombras(tt) {
-      if (fSombra > 0 || (++nFot % 3 === 0 && tt < 5.2)) {
+      if (fSombra > 0 || (!ctx.calidadBaja && ++nFot % 3 === 0 && tt < 5.2)) {
         for (const l of lucesSombra) l.shadow.needsUpdate = true;
         fSombra = Math.max(0, fSombra - 1);
       }

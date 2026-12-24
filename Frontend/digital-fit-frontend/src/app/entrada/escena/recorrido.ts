@@ -56,10 +56,10 @@ export function crearCurvasCamara(): {
 /** Línea de tiempo de la escena: todo lo que cambia con `t` y el dibujado del fotograma. */
 export function crearRecorrido(
   ctx: ContextoEscena,
-  partes: { templo: Templo; cielo: Cielo; luces: Luces; vida: Vida },
+  partes: { templo: Templo; cielo: Cielo; luces: Luces; vida: Vida; exterior: THREE.Object3D[] },
 ): Recorrido {
   const { camera, renderer, scene } = ctx;
-  const { templo, cielo, luces, vida } = partes;
+  const { templo, cielo, luces, vida, exterior } = partes;
   const { posicion: camP, mira: camL } = crearCurvasCamara();
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   const _look = new THREE.Vector3();
@@ -119,6 +119,9 @@ export function crearRecorrido(
       for (const l of templo.lucesBrasero) l.intensity = 5 + 1.4 * Math.sin(T * 8 + l.id);
 
       vida.actualizar(T, dt);
+      // pasada la puerta los muros tapan el bosque y las montañas: no se dibujan
+      const fuera = camera.position.z > -4.5;
+      for (const o of exterior) o.visible = fuera;
       renderer.render(scene, camera);
     },
   };

@@ -20,9 +20,9 @@ export interface ContextoEscena {
   tiempo: THREE.IUniform<number>;
   anisotropia: number;
   cargador: THREE.TextureLoader;
-  /** Equipos modestos: menos vegetación, sombras más pequeñas y menos resolución. */
+  /** Móviles y equipos modestos: menos vegetación y luces, sombras fijas y menos resolución. */
   calidadBaja: boolean;
-  /** Factor de cantidad de vegetación (1 normal, 0,55 en calidad baja). */
+  /** Factor de cantidad de vegetación (1 normal, 0,35 en calidad baja). */
   calidad: number;
   rutaAssets: string;
   /** Dirección hacia el sol. El HDRI la reajusta al cargar, por eso se comparte la misma instancia. */
@@ -54,7 +54,7 @@ export function crearContexto(lienzo: HTMLCanvasElement, rutaAssets: string): Co
     Math.min(window.innerWidth, window.innerHeight) < 600;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, calidadBaja ? 1.25 : 1.75));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = calidadBaja ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
 
@@ -68,12 +68,13 @@ export function crearContexto(lienzo: HTMLCanvasElement, rutaAssets: string): Co
   return {
     renderer,
     scene,
-    camera: new THREE.PerspectiveCamera(52, 1, 0.1, 1400),
+    // cercano a 0,5: con 0,1 la profundidad de 24 bits de los móviles no basta y las superficies lejanas parpadean
+    camera: new THREE.PerspectiveCamera(52, 1, 0.5, 1400),
     tiempo: { value: 0 },
-    anisotropia: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+    anisotropia: Math.min(calidadBaja ? 2 : 8, renderer.capabilities.getMaxAnisotropy()),
     cargador: new THREE.TextureLoader(),
     calidadBaja,
-    calidad: calidadBaja ? 0.55 : 1,
+    calidad: calidadBaja ? 0.35 : 1,
     rutaAssets,
     sol: new THREE.Vector3(-0.34, 0.2, -1).normalize(),
     niebla,
