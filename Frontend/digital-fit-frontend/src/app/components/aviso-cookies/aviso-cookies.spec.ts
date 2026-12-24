@@ -23,4 +23,15 @@ describe('AvisoCookiesComponent', () => {
     otra.detectChanges();
     expect(otra.nativeElement.querySelector('.aviso-cookies')).toBeNull();
   });
+
+  it('espera a que termine la entrada', () => {
+    const fixture = TestBed.createComponent(AvisoCookiesComponent);
+    fixture.componentInstance.entrada.activa.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.aviso-cookies')).toBeNull();
+
+    fixture.componentInstance.entrada.terminar();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.aviso-cookies')).not.toBeNull();
+  });
 });
