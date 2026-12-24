@@ -115,6 +115,23 @@ public class LoginRateLimiterService {
         return false;
     }
 
+    /** En la cadena Netlify -> Render, la penúltima es la que vio el proxy de entrada. */
+    private static String ipReenviada(String cabecera) {
+        if (!StringUtils.hasText(cabecera)) {
+            return null;
+        }
+        List<String> validas = new ArrayList<>();
+        for (String parte : cabecera.split(",")) {
+            if (isValidIp(parte.trim())) {
+                validas.add(parte.trim());
+            }
+        }
+        if (validas.isEmpty()) {
+            return null;
+        }
+        return validas.get(Math.max(0, validas.size() - 2));
+    }
+
     /**
      * Resuelve la IP del cliente validando y seleccionando la IP de confianza
      * de la cabecera {@code X-Forwarded-For} en la cadena Netlify &rarr; Render,
@@ -132,26 +149,9 @@ public class LoginRateLimiterService {
         if (StringUtils.hasText(cloudflare) && isValidIp(cloudflare.trim())) {
             return cloudflare.trim();
         }
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (StringUtils.hasText(xForwardedFor)) {
-            String[] tokens = xForwardedFor.split(",");
-            List<String> validIps = new ArrayList<>();
-            for (String token : tokens) {
-                String candidate = token.trim();
-                if (isValidIp(candidate)) {
-                    validIps.add(candidate);
-                }
-            }
-            if (!validIps.isEmpty()) {
-                // En la cadena Netlify -> Render:
-                // Si hay >= 2 IPs, la penúltima es la observada por el proxy de entrada (Netlify).
-                // Si hay 1 IP, se toma esa única IP válida.
-                if (validIps.size() >= 2) {
-                    return validIps.get(validIps.size() - 2);
-                } else {
-                    return validIps.get(0);
-                }
-            }
+        String reenviada = ipReenviada(request.getHeader("X-Forwarded-For"));
+        if (reenviada != null) {
+            return reenviada;
         }
         String remoteAddr = request.getRemoteAddr();
         if (isValidIp(remoteAddr)) {
