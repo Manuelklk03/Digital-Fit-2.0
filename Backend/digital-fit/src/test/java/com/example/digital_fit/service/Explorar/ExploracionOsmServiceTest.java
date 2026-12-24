@@ -626,4 +626,21 @@ class ExploracionOsmServiceTest {
         assertEquals("Calle Ruz", piscina.getDireccion());
         assertEquals(List.of("swimming", "multi"), piscina.getDeportes());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void siElServidorPrincipalNoConectaSePruebaElDeReserva() throws Exception {
+        java.net.http.HttpResponse<String> vacia = org.mockito.Mockito.mock(java.net.http.HttpResponse.class);
+        org.mockito.Mockito.when(vacia.statusCode()).thenReturn(200);
+        org.mockito.Mockito.when(vacia.body()).thenReturn("{\"elements\":[]}");
+        org.mockito.Mockito.doThrow(new java.net.ConnectException()).doReturn(vacia)
+                .when(mockHttpClient).send(any(), any());
+
+        new ExploracionOsmService(org.mockito.Mockito.mock(com.example.digital_fit.repository.CentroPrivado.CentroPrivadoBaseRepository.class),
+                org.mockito.Mockito.mock(com.example.digital_fit.repository.LugarPublico.LugarPublicoBaseRepository.class),
+                mockHttpClient, "https://uno.invalid/api,https://dos.invalid/api")
+                .explorar(39.47, -0.37, 3.0, null);
+
+        verify(mockHttpClient, times(2)).send(any(), any());
+    }
 }
