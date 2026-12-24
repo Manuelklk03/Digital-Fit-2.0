@@ -28,4 +28,7 @@ public class UsuarioDTO {
     /** Solución del reto de GET /api/auth/reto. */
     private String captcha;
 
+    /** Token del widget de Cloudflare, si está activo. */
+    private String turnstile;
+
 }

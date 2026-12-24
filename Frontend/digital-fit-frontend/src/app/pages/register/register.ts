@@ -1,18 +1,24 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
+  ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
+import { DOCUMENT } from '@angular/common';
 import { AlertComponent, InputDirective } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { MarcaComponent } from '../../components/marca/marca';
 import { RecorridoService } from '../../services/recorrido.service';
+import { cargarTurnstile, Turnstile } from '../../services/turnstile';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +38,46 @@ export class RegisterComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly recorrido = inject(RecorridoService);
   readonly retornoSolicitado = this.route.snapshot.queryParamMap.get('returnUrl');
+
+  private readonly documento = inject(DOCUMENT);
+  private readonly cajaCaptcha = viewChild<ElementRef<HTMLElement>>('cajaCaptcha');
+  /** Con valor, el registro pide el captcha visible. */
+  readonly claveCaptcha = signal<string | null>(null);
+  private turnstile: Turnstile | null = null;
+  private idCaptcha: string | null = null;
+  private token = '';
+
+  constructor() {
+    afterNextRender(() =>
+      this.authService.claveTurnstile().subscribe({
+        next: (clave) => void this.montarCaptcha(clave),
+        error: () => undefined,
+      }),
+    );
+    inject(DestroyRef).onDestroy(() => {
+      if (this.idCaptcha) this.turnstile?.remove(this.idCaptcha);
+    });
+  }
+
+  async montarCaptcha(clave: string | null): Promise<void> {
+    if (!clave) return;
+    this.claveCaptcha.set(clave);
+    try {
+      this.turnstile = await cargarTurnstile(this.documento);
+    } catch {
+      this.mostrarAlerta(this.i18n.t().auth.errorCaptcha, 'error');
+      return;
+    }
+    this.cdr.detectChanges();
+    const caja = this.cajaCaptcha()?.nativeElement;
+    if (!caja) return;
+    this.idCaptcha = this.turnstile.render(caja, {
+      sitekey: clave,
+      language: this.i18n.idiomaActual(),
+      callback: (token: string) => (this.token = token),
+      'expired-callback': () => (this.token = ''),
+    });
+  }
 
   username = '';
   email = '';
@@ -67,10 +113,16 @@ export class RegisterComponent {
       return;
     }
 
+    if (this.claveCaptcha() && !this.token) {
+      this.mostrarAlerta(this.i18n.t().auth.errorCaptcha, 'error');
+      return;
+    }
+
     const nuevoUsuario = {
       username: usuarioLimpio,
       email: emailLimpio,
       password: passwordLimpia,
+      ...(this.token ? { turnstile: this.token } : {}),
     };
 
     this.cargando = true;
@@ -88,6 +140,9 @@ export class RegisterComponent {
       },
       error: () => {
         this.cargando = false;
+        // El token de Cloudflare solo vale una vez.
+        this.token = '';
+        if (this.idCaptcha) this.turnstile?.reset(this.idCaptcha);
         this.mostrarAlerta(this.i18n.t().auth.errorRegistro, 'error');
         this.cdr.markForCheck();
       },

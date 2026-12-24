@@ -2,6 +2,8 @@ export interface Reto {
   reto: string;
   firma: string;
   bits: number;
+  /** Clave pública de Cloudflare Turnstile, si el servidor la tiene configurada. */
+  turnstile?: string | null;
 }
 
 /** Busca el número que pide el reto anti-robots. Tarda menos de unos segundos en un móvil. */

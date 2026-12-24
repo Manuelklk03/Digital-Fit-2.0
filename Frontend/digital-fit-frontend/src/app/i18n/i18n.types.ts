@@ -142,6 +142,7 @@ export interface DiccionarioTraduccion {
     conCuenta: string;
     enlaceLogin: string;
     errorUsuarioInvalido: string;
+    errorCaptcha: string;
     errorEmailInvalido: string;
     errorContrasenaCorta: string;
     errorRegistro: string;

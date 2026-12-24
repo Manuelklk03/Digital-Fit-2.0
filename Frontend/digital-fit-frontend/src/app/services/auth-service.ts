@@ -2,7 +2,7 @@ import { Reto, resolverReto } from './captcha';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap, throwError, from, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, from, map, switchMap, tap, throwError } from 'rxjs';
 import { UsuarioSesion } from '../models/entrenamiento';
 
 /** Cuerpo de `POST /api/auth/registro`. */
@@ -10,6 +10,7 @@ export interface RegistroUsuario {
   username: string;
   email: string;
   password: string;
+  turnstile?: string;
 }
 
 @Injectable({
@@ -37,6 +38,13 @@ export class AuthService {
       withCredentials: true,
       responseType: 'text',
     });
+  }
+
+  /** Clave del captcha visible; `null` si no está activado. */
+  claveTurnstile(): Observable<string | null> {
+    return this.http
+      .get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true })
+      .pipe(map((reto) => reto.turnstile ?? null));
   }
 
   registrar(usuario: RegistroUsuario): Observable<string> {
