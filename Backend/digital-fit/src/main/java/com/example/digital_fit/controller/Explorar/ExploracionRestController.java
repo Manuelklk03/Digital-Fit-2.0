@@ -1,5 +1,9 @@
 package com.example.digital_fit.controller.Explorar;
 
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -25,8 +29,12 @@ public class ExploracionRestController {
     private final ExploracionOsmService exploracionOsmService;
     private final GeocodificacionService geocodificacionService;
 
+    private final RateLimiterAccionUsuarioService limitador;
+
     public ExploracionRestController(ExploracionOsmService exploracionOsmService,
-                                     GeocodificacionService geocodificacionService) {
+                                     GeocodificacionService geocodificacionService,
+                                     RateLimiterAccionUsuarioService limitador) {
+        this.limitador = limitador;
         this.exploracionOsmService = exploracionOsmService;
         this.geocodificacionService = geocodificacionService;
     }
@@ -40,6 +48,7 @@ public class ExploracionRestController {
             @RequestParam(required = false) String categoria) {
 
         String filtroEfectivo = (actividad != null && !actividad.isBlank()) ? actividad : categoria;
+        limitar("EXPLORAR", 30);
         List<LugarExploracionDTO> lugares = exploracionOsmService.explorar(lat, lon, radioKm, filtroEfectivo);
         return ResponseEntity.status(HttpStatus.OK).body(lugares);
     }
@@ -63,6 +72,7 @@ public class ExploracionRestController {
                             + " y " + MAX_LONGITUD_CONSULTA_GEO + " caracteres");
         }
 
+        limitar("GEOCODIFICAR", 20);
         List<GeocodificacionResultadoDTO> resultados = geocodificacionService.buscar(consulta);
         return ResponseEntity.status(HttpStatus.OK).body(resultados);
     }
@@ -79,10 +89,18 @@ public class ExploracionRestController {
             throw new ErrorArgumentoException("La longitud debe estar entre -180 y 180 grados");
         }
 
+        limitar("GEOCODIFICAR", 20);
         GeocodificacionResultadoDTO res = geocodificacionService.reversa(lat, lon);
         if (res == null) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
         return ResponseEntity.status(HttpStatus.OK).body(res);
+    }
+
+    /** Por cuenta y no por IP: detrás de los proxies la IP se puede falsificar. */
+    private void limitar(String accion, int porMinuto) {
+        var sesion = SecurityContextHolder.getContext().getAuthentication();
+        limitador.verificarYRegistrar(accion, sesion == null ? "sin-sesion" : sesion.getName(), porMinuto, 60,
+                "Demasiadas búsquedas seguidas. Espera un minuto.");
     }
 }

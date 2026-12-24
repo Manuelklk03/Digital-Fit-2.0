@@ -77,8 +77,6 @@ public class SecurityConfig {
                         // Todo lo relacionado con login, registro y usuario actual queda permitido
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // Rutas públicas de exploración geográfica y geocodificación (D10 / P11)
-                        .requestMatchers("/api/explorar/**").permitAll()
 
                         // Avisos de sitios sin verificar: lectura pública visible para todos; /mios y mutaciones requieren sesión
                         .requestMatchers("/api/avisos-sitios/mios").authenticated()
