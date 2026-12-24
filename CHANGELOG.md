@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Seguridad: las valoraciones de contenido privado solo las ve su dueño, el orden de las listas no admite datos ajenos, la IP del límite de acceso no se puede elegir, correo único sin mayúsculas y compose de producción sin base publicada.
+- Explorar exige sesión y limita las búsquedas por usuario; correos con el código en cuatro idiomas.
 - Códigos por correo al registrarse y para recuperar la contraseña (apagados hasta configurar Brevo).
 - La puerta del templo pierde el óvalo de luz del centro; conserva el arco.
 - Cabeceras de seguridad: CSP, permisos y aislamiento de origen; nginx no anuncia su versión.

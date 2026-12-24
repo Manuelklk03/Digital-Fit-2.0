@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (auditoría de seguridad, perfil quick; rama `fix/cubrir-pendientes`):** corregidas la lectura de valoraciones privadas ajenas, la deducción de correos ordenando listas, la IP falsificable del límite de acceso y otros cinco fallos; Explorar exige sesión y limita por usuario; los correos salen en cuatro idiomas. Migración `V16`.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, build, `V16` en local y sin correos repetidos en Neon. Sin verificar: envío real de correo y Turnstile.
+> - **Abierto:** sin Turnstile los cupos globales se pueden agotar; detrás de Netlify se comparte IP; el aviso de privacidad no lo ha revisado un abogado.
+
 > **2026-12-24 (códigos por correo; rama `feature/codigos-correo`):** código de 6 cifras al registrarse y para recuperar la contraseña, con Brevo. Apagado hasta poner `BREVO_API_KEY` y `CORREO_REMITENTE` en Render.
 > - Comprobado: tests de frontend y backend (sin `contextLoads`), lint, build y pantallas en local con clave ficticia. Sin verificar: envío real con Brevo. Faltan en Render las claves de Turnstile y Brevo.
 
