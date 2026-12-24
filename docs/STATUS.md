@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (mapa en producción; rama `fix/overpass-reserva`):** Render no conecta con `overpass-api.de`; se añade `maps.mail.ru` como reserva (`app.osm.overpass-url` admite varias URL separadas por coma) y el aviso de privacidad lo dice.
+> - Comprobado: tests de backend y que la reserva responde desde local. Sin verificar hasta desplegar: que Render conecte con ella.
+
 > **2026-12-23 (revisión antes de publicar; rama `fix/publicacion`):** revisión de seguridad en solo lectura (un agente, no la auditoría completa de la skill) con 8 hallazgos; corregidos 7. Imagen Open Graph y `npm audit fix` (producción sin vulnerabilidades; quedan avisos moderados en herramientas de desarrollo).
 > - **Límite conocido:** Explorar comparte 5 consultas externas entre todos y no limita por persona, porque la IP se puede falsificar tras los proxies.
 > - **Pendiente:** el mapa en producción no recibe sitios de OpenStreetMap (Render no conecta con Overpass); el aviso de privacidad no identifica al responsable; publicar en Netlify y dar de alta en Search Console.
