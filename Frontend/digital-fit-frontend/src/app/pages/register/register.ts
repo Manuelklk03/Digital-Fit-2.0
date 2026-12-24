@@ -46,11 +46,18 @@ export class RegisterComponent {
   private turnstile: Turnstile | null = null;
   private idCaptcha: string | null = null;
   private token = '';
+  /** Con valor `true`, el alta pide el código enviado al correo. */
+  readonly conCodigo = signal(false);
+  readonly pidiendoCodigo = signal(false);
+  codigo = '';
 
   constructor() {
     afterNextRender(() =>
-      this.authService.claveTurnstile().subscribe({
-        next: (clave) => void this.montarCaptcha(clave),
+      this.authService.opciones().subscribe({
+        next: (opciones) => {
+          this.conCodigo.set(!!opciones.correo);
+          void this.montarCaptcha(opciones.turnstile ?? null);
+        },
         error: () => undefined,
       }),
     );
@@ -88,6 +95,29 @@ export class RegisterComponent {
   readonly alerta = signal<{ texto: string; tipo: 'exito' | 'error' } | null>(null);
   private alertaTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  pedirCodigo(): void {
+    const email = this.email.trim();
+    if (!EMAIL_REGEX.test(email)) {
+      this.mostrarAlerta(this.i18n.t().auth.errorEmailInvalido, 'error');
+      return;
+    }
+    this.pidiendoCodigo.set(true);
+    this.authService.pedirCodigo(email, 'REGISTRO').subscribe({
+      next: () => {
+        this.pidiendoCodigo.set(false);
+        this.mostrarAlerta(this.i18n.t().auth.codigoEnviado, 'exito');
+      },
+      error: (e: { status?: number }) => {
+        this.pidiendoCodigo.set(false);
+        const a = this.i18n.t().auth;
+        this.mostrarAlerta(
+          e.status === 429 ? a.errorDemasiadosCodigos : a.errorInesperado,
+          'error',
+        );
+      },
+    });
+  }
+
   registrar(): void {
     const usuarioLimpio = this.username.trim();
     const emailLimpio = this.email.trim();
@@ -113,6 +143,11 @@ export class RegisterComponent {
       return;
     }
 
+    if (this.conCodigo() && !this.codigo.trim()) {
+      this.mostrarAlerta(this.i18n.t().auth.errorCamposObligatorios, 'error');
+      return;
+    }
+
     if (this.claveCaptcha() && !this.token) {
       this.mostrarAlerta(this.i18n.t().auth.errorCaptcha, 'error');
       return;
@@ -123,6 +158,7 @@ export class RegisterComponent {
       email: emailLimpio,
       password: passwordLimpia,
       ...(this.token ? { turnstile: this.token } : {}),
+      ...(this.conCodigo() ? { codigo: this.codigo.trim() } : {}),
     };
 
     this.cargando = true;
@@ -143,7 +179,8 @@ export class RegisterComponent {
         // El token de Cloudflare solo vale una vez.
         this.token = '';
         if (this.idCaptcha) this.turnstile?.reset(this.idCaptcha);
-        this.mostrarAlerta(this.i18n.t().auth.errorRegistro, 'error');
+        const a = this.i18n.t().auth;
+        this.mostrarAlerta(this.conCodigo() ? a.errorRegistroCodigo : a.errorRegistro, 'error');
         this.cdr.markForCheck();
       },
     });

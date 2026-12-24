@@ -147,6 +147,22 @@ export const diccionarioFr: DiccionarioTraduccion = {
     enlaceLogin: 'Se connecter',
     errorUsuarioInvalido:
       "L'identifiant n'accepte que les lettres sans accent, chiffres, point, tiret et tiret bas.",
+    codigoLabel: 'Code reçu par e-mail',
+    botonEnviarCodigo: 'M’envoyer le code',
+    codigoEnviado:
+      'Si l’adresse est valide, un code arrivera dans un instant. Vérifiez aussi les indésirables.',
+    errorDemasiadosCodigos: 'Trop de codes demandés. Patientez un moment.',
+    errorRegistroCodigo:
+      'Impossible de créer le compte. Vérifiez le code, l’identifiant et l’e-mail.',
+    olvidada: 'Mot de passe oublié ?',
+    recuperarTitulo: 'Récupérer le mot de passe',
+    recuperarSubtitulo:
+      'Nous vous envoyons un code par e-mail pour choisir un nouveau mot de passe.',
+    nuevaContrasena: 'Nouveau mot de passe',
+    botonRestablecer: 'Changer le mot de passe',
+    exitoRestablecer: 'Mot de passe modifié. Vous pouvez vous connecter.',
+    errorCodigo: 'Le code est incorrect ou a expiré.',
+    volverAcceso: 'Retour à la connexion',
     errorCaptcha: 'Validez la vérification anti-robot.',
     errorEmailInvalido: 'Veuillez saisir un format de courriel valide.',
     errorContrasenaCorta: 'Le mot de passe doit comporter au moins 6 caractères.',

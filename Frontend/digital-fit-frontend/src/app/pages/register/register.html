@@ -94,6 +94,32 @@
               />
             </div>
           </div>
+          @if (conCodigo()) {
+            <div class="grupo-campo">
+              <label class="etiqueta-campo" for="codigo">{{ i18n.t().auth.codigoLabel }}</label>
+              <div class="campo-caja">
+                <input
+                  df-input
+                  id="codigo"
+                  name="codigo"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  [(ngModel)]="codigo"
+                  [disabled]="cargando"
+                />
+              </div>
+              <button
+                type="button"
+                class="repetir-entrada"
+                [disabled]="cargando || pidiendoCodigo()"
+                (click)="pedirCodigo()"
+              >
+                {{ i18n.t().auth.botonEnviarCodigo }}
+              </button>
+            </div>
+          }
+
           <div class="grupo-campo">
             <label class="etiqueta-campo" for="password">{{ i18n.t().auth.contrasenaLabel }}</label>
             <div class="campo-caja">

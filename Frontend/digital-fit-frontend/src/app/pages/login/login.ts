@@ -4,6 +4,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -66,6 +67,18 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   readonly alerta = signal<{ texto: string; tipo: 'exito' | 'error' } | null>(null);
   private alertaTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  /** La recuperación de contraseña solo existe si el servidor puede enviar correos. */
+  readonly conCodigo = signal(false);
+
+  constructor() {
+    afterNextRender(() =>
+      this.authService.opciones().subscribe({
+        next: (opciones) => this.conCodigo.set(!!opciones.correo),
+        error: () => undefined,
+      }),
+    );
+  }
 
   ngOnInit(): void {
     // Solo llegan aquí los usuarios sin sesión (publicGuard). En la primera visita arranca la entrada; en las demás, no.

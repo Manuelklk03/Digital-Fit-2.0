@@ -197,6 +197,11 @@
         </form>
 
         <footer class="pie-login">
+          @if (conCodigo()) {
+            <p class="texto-pie">
+              <a routerLink="/recuperar" class="enlace-registro">{{ i18n.t().auth.olvidada }}</a>
+            </p>
+          }
           <p class="texto-pie">
             {{ i18n.t().auth.sinCuenta }}
             <a
