@@ -6,6 +6,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Móvil, seguridad y dependencias (2026-12-24)
+
+- La entrada 3D pesa menos en móviles y equipos modestos: sin sombras de luces puntuales, con menos vegetación y sin pájaros ni mariposas pegados a la cámara; dentro del templo ya no se dibuja el exterior.
+- La barra de idioma del acceso ya no se sale en pantallas estrechas.
+- El catálogo de administración valida los datos y cada usuario tiene un tope de 60 cambios por minuto.
+- Spring Boot 4.1.4 (corrige vulnerabilidades de Tomcat, Spring Security y Spring Boot), herramientas de desarrollo actualizadas y acciones de CI fijadas a un commit.
+
 - Seguridad: las valoraciones de contenido privado solo las ve su dueño, el orden de las listas no admite datos ajenos, la IP del límite de acceso no se puede elegir, correo único sin mayúsculas y compose de producción sin base publicada.
 - Explorar exige sesión y limita las búsquedas por usuario; correos con el código en cuatro idiomas.
 - Códigos por correo al registrarse y para recuperar la contraseña (apagados hasta configurar Brevo).
