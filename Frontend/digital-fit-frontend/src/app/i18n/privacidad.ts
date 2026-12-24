@@ -46,7 +46,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'El mapa descarga las imágenes de OpenStreetMap, que recibe tu dirección IP.',
           'Al pulsar «Cómo llegar», tu ubicación y el destino se envían a routing.openstreetmap.de (FOSSGIS). Solo entonces.',
-          'Las búsquedas de sitios y direcciones las hace nuestro servidor en OpenStreetMap, sin tu identidad.',
+          'Las búsquedas de sitios y direcciones las hace nuestro servidor en OpenStreetMap, sin tu identidad. Si su servidor no responde, la zona buscada se consulta en la copia pública maps.mail.ru.',
           'La tipografía se descarga de Google Fonts, que recibe tu dirección IP.',
           'La web se aloja en Netlify, el servidor en Render y la base de datos en Neon.',
         ],
@@ -91,7 +91,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           "El mapa descarrega les imatges d'OpenStreetMap, que rep la teua adreça IP.",
           'En polsar «Com arribar», la teua ubicació i la destinació s’envien a routing.openstreetmap.de (FOSSGIS). Només llavors.',
-          'Les cerques de llocs i adreces les fa el nostre servidor a OpenStreetMap, sense la teua identitat.',
+          'Les cerques de llocs i adreces les fa el nostre servidor a OpenStreetMap, sense la teua identitat. Si el seu servidor no respon, la zona buscada es consulta a la còpia pública maps.mail.ru.',
           'La tipografia es descarrega de Google Fonts, que rep la teua adreça IP.',
           "El web s'allotja a Netlify, el servidor a Render i la base de dades a Neon.",
         ],
@@ -135,7 +135,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'The map downloads images from OpenStreetMap, which receives your IP address.',
           'When you press “Directions”, your location and destination are sent to routing.openstreetmap.de (FOSSGIS). Only then.',
-          'Our server searches places and addresses on OpenStreetMap without your identity.',
+          'Our server searches places and addresses on OpenStreetMap without your identity. If its server does not answer, the searched area is queried on the public mirror maps.mail.ru.',
           'The typeface is downloaded from Google Fonts, which receives your IP address.',
           'The website is hosted on Netlify, the server on Render and the database on Neon.',
         ],
@@ -180,7 +180,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'La carte charge les images d’OpenStreetMap, qui reçoit votre adresse IP.',
           'Avec « Itinéraire », votre position et la destination sont envoyées à routing.openstreetmap.de (FOSSGIS). Uniquement alors.',
-          'Notre serveur cherche lieux et adresses sur OpenStreetMap sans votre identité.',
+          'Notre serveur cherche lieux et adresses sur OpenStreetMap sans votre identité. Si son serveur ne répond pas, la zone recherchée est demandée au miroir public maps.mail.ru.',
           'La police est chargée depuis Google Fonts, qui reçoit votre adresse IP.',
           'Le site est hébergé chez Netlify, le serveur chez Render et la base de données chez Neon.',
         ],
