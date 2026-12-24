@@ -24,3 +24,27 @@ export function cargarTurnstile(documento: Document): Promise<Turnstile> {
     documento.head.appendChild(guion);
   });
 }
+
+/** Pinta el widget y avisa del token; `reiniciar` pide uno nuevo, porque cada token vale una vez. */
+export async function pintarCaptcha(
+  documento: Document,
+  caja: HTMLElement,
+  clave: string,
+  idioma: string,
+  alToken: (token: string) => void,
+): Promise<{ reiniciar: () => void; quitar: () => void }> {
+  const turnstile = await cargarTurnstile(documento);
+  const id = turnstile.render(caja, {
+    sitekey: clave,
+    language: idioma,
+    callback: alToken,
+    'expired-callback': () => alToken(''),
+  });
+  return {
+    reiniciar: () => {
+      alToken('');
+      turnstile.reset(id);
+    },
+    quitar: () => turnstile.remove(id),
+  };
+}

@@ -102,9 +102,17 @@ export class RegisterComponent {
       return;
     }
     this.pidiendoCodigo.set(true);
-    this.authService.pedirCodigo(email, 'REGISTRO').subscribe({
+    if (this.claveCaptcha() && !this.token) {
+      this.pidiendoCodigo.set(false);
+      this.mostrarAlerta(this.i18n.t().auth.errorCaptcha, 'error');
+      return;
+    }
+    this.authService.pedirCodigo(email, 'REGISTRO', this.token).subscribe({
       next: () => {
         this.pidiendoCodigo.set(false);
+        // El token ya está gastado: el alta necesita otro.
+        this.token = '';
+        if (this.idCaptcha) this.turnstile?.reset(this.idCaptcha);
         this.mostrarAlerta(this.i18n.t().auth.codigoEnviado, 'exito');
       },
       error: (e: { status?: number }) => {

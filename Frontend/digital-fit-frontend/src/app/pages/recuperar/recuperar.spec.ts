@@ -2,8 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
 import { RecuperarComponent } from './recuperar';
+import { AuthService } from '../../services/auth-service';
 
 describe('RecuperarComponent', () => {
   function crear() {
@@ -31,26 +34,46 @@ describe('RecuperarComponent', () => {
   });
 
   it('envía el código y la contraseña nueva, y avisa si el código no vale', () => {
-    const { pagina, http } = crear();
+    const { pagina } = crear();
+    const restablecer = vi
+      .spyOn(TestBed.inject(AuthService), 'restablecer')
+      .mockReturnValueOnce(throwError(() => ({ status: 403 })))
+      .mockReturnValue(of(null));
     pagina.email = ' ana@ejemplo.invalid ';
     pagina.codigo = '123456';
     pagina.password = 'nueva-clave';
 
     pagina.restablecer();
-    const peticion = http.expectOne('/api/auth/restablecer');
-    expect(peticion.request.body).toEqual({
-      email: 'ana@ejemplo.invalid',
-      codigo: '123456',
-      password: 'nueva-clave',
-    });
-    peticion.flush(null, { status: 403, statusText: 'Forbidden' });
-
+    expect(restablecer).toHaveBeenCalledWith('ana@ejemplo.invalid', '123456', 'nueva-clave', '');
     expect(pagina.alerta()?.texto).toBe(pagina.i18n.t().auth.errorCodigo);
     expect(pagina.cargando()).toBe(false);
 
     pagina.restablecer();
-    http.expectOne('/api/auth/restablecer').flush(null);
     expect(pagina.alerta()?.tipo).toBe('exito');
     expect(pagina.password).toBe('');
+  });
+
+  it('con el captcha visible no envía nada hasta marcarlo', async () => {
+    let marcar: (token: string) => void = () => undefined;
+    vi.stubGlobal('turnstile', {
+      render: (_: HTMLElement, o: Record<string, unknown>) => {
+        marcar = o['callback'] as typeof marcar;
+        return 'id';
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    });
+    const { pagina } = crear();
+    const pedir = vi.spyOn(TestBed.inject(AuthService), 'pedirCodigo').mockReturnValue(of(null));
+    await pagina.montarCaptcha('clave-publica');
+    pagina.email = 'ana@ejemplo.invalid';
+
+    pagina.pedirCodigo();
+    expect(pedir).not.toHaveBeenCalled();
+    marcar('token-1');
+    pagina.pedirCodigo();
+
+    expect(pedir).toHaveBeenCalledWith('ana@ejemplo.invalid', 'RECUPERAR', 'token-1');
+    vi.unstubAllGlobals();
   });
 });

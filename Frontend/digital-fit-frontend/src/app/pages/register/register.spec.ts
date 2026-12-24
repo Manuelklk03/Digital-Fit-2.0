@@ -137,7 +137,7 @@ describe('RegisterComponent', () => {
     component.pedirCodigo();
     expect(component.alerta()?.texto).toBe(component.i18n.t().auth.errorDemasiadosCodigos);
     component.pedirCodigo();
-    expect(pedir).toHaveBeenLastCalledWith('ana@digitalfit.com', 'REGISTRO');
+    expect(pedir).toHaveBeenLastCalledWith('ana@digitalfit.com', 'REGISTRO', '');
     expect(component.alerta()?.tipo).toBe('exito');
 
     component.username = 'ana';

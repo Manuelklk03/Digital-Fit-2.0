@@ -50,24 +50,34 @@ export class AuthService {
     return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true });
   }
 
-  pedirCodigo(email: string, motivo: MotivoCodigo): Observable<unknown> {
+  pedirCodigo(email: string, motivo: MotivoCodigo, turnstile = ''): Observable<unknown> {
     return this.opciones().pipe(
       switchMap((reto) => from(resolverReto(reto))),
       switchMap((captcha) =>
         this.http.post(
           `${this.apiUrl}/codigo`,
-          { email, motivo, captcha, idioma: this.i18n.idiomaActual() },
+          { email, motivo, captcha, idioma: this.i18n.idiomaActual(), turnstile },
           { withCredentials: true },
         ),
       ),
     );
   }
 
-  restablecer(email: string, codigo: string, password: string): Observable<unknown> {
-    return this.http.post(
-      `${this.apiUrl}/restablecer`,
-      { email, codigo, password },
-      { withCredentials: true },
+  restablecer(
+    email: string,
+    codigo: string,
+    password: string,
+    turnstile = '',
+  ): Observable<unknown> {
+    return this.opciones().pipe(
+      switchMap((reto) => from(resolverReto(reto))),
+      switchMap((captcha) =>
+        this.http.post(
+          `${this.apiUrl}/restablecer`,
+          { email, codigo, password, captcha, turnstile },
+          { withCredentials: true },
+        ),
+      ),
     );
   }
 
