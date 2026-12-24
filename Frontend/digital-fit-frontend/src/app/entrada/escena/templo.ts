@@ -316,10 +316,10 @@ export function crearTemplo(ctx: ContextoEscena): Templo {
     x.arc(128, 130, 120, Math.PI, 0);
     x.lineTo(248, h);
     x.closePath();
-    const g = x.createRadialGradient(128, 300, 10, 128, 260, 300);
-    g.addColorStop(0, '#ffeec0');
-    g.addColorStop(0.45, '#ffd58a');
-    g.addColorStop(1, '#d9893f');
+    const g = x.createLinearGradient(0, h, 0, 0);
+    g.addColorStop(0, '#ffe8b4');
+    g.addColorStop(0.5, '#ffd58a');
+    g.addColorStop(1, '#e6a255');
     x.fillStyle = g;
     x.fill();
   });
@@ -377,26 +377,6 @@ export function crearTemplo(ctx: ContextoEscena): Templo {
     b.position.set(lado * 3.685, YB + 0.8, -9.3);
     templo.add(b);
   }
-  const glowT = crearTextura(ctx, 128, 128, (x) => {
-    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgb(255 226 160 / .85)');
-    g.addColorStop(1, 'rgb(255 200 110 / 0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 128);
-  });
-  const glow = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: glowT,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      transparent: true,
-      opacity: 0.2,
-      fog: false,
-    }),
-  );
-  glow.scale.set(6.5, 8, 1);
-  glow.position.set(0, YB + 2.7, -14.2);
-  templo.add(glow);
   const greca = crearTextura(ctx, 512, 64, (x) => {
     x.fillStyle = '#d8cdb6';
     x.fillRect(0, 0, 512, 64);
