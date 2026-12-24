@@ -45,7 +45,8 @@ import tools.jackson.databind.ObjectMapper;
 public class ExploracionOsmService {
 
     private static final Logger log = LoggerFactory.getLogger(ExploracionOsmService.class);
-    private static final String DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+    private static final String DEFAULT_OVERPASS_URL = "https://overpass-api.de/api/interpreter,"
+            + "https://maps.mail.ru/osm/tools/overpass/api/interpreter";
     private static final String USER_AGENT = "Digital-FIT/2.0 (+https://github.com/Manuelklk03/Digital-Fit-Proyecto)";
     private static final long RATE_LIMIT_MS = 1000L;
     private static final String SIN_DIRECCION = "";
@@ -95,7 +96,7 @@ public class ExploracionOsmService {
     public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
                                  LugarPublicoBaseRepository lugarPublicoBaseRepository,
                                  HttpClient httpClient) {
-        this(centroPrivadoBaseRepository, lugarPublicoBaseRepository, httpClient, DEFAULT_OVERPASS_URL);
+        this(centroPrivadoBaseRepository, lugarPublicoBaseRepository, httpClient, DEFAULT_OVERPASS_URL.split(",")[0]);
     }
 
     public ExploracionOsmService(CentroPrivadoBaseRepository centroPrivadoBaseRepository,
@@ -455,30 +456,34 @@ public class ExploracionOsmService {
         }
     }
 
+    /** Prueba los servidores en orden: desde algunos alojamientos el principal no admite la conexión. */
     private JsonNode consultarOverpass(String query, String contextoLog) {
         aplicarRateLimit();
 
-        try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(overpassUrl))
-                    .timeout(Duration.ofSeconds(22))
-                    .header("Content-Type", "application/x-www-form-urlencoded")
-                    .header("User-Agent", USER_AGENT)
-                    .POST(HttpRequest.BodyPublishers.ofString("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
-                    .build();
+        for (String url : overpassUrl.split(",")) {
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(url.trim()))
+                        .timeout(Duration.ofSeconds(15))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("User-Agent", USER_AGENT)
+                        .POST(HttpRequest.BodyPublishers.ofString("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
+                        .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response != null && response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
-                return objectMapper.readTree(response.body()).path("elements");
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response != null && response.statusCode() >= 200 && response.statusCode() < 300 && response.body() != null) {
+                    return objectMapper.readTree(response.body()).path("elements");
+                }
+                if (response != null) {
+                    log.warn("Overpass {} respondió con HTTP {} para {}", url, response.statusCode(), contextoLog);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.warn("Petición Overpass interrumpida para {}: {}", contextoLog, e.getMessage());
+                return null;
+            } catch (Exception e) {
+                log.warn("Fallo consultando Overpass {} para {}: {}", url, contextoLog, e.toString());
             }
-            if (response != null) {
-                log.warn("Overpass respondió con HTTP {} para {}", response.statusCode(), contextoLog);
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            log.warn("Petición Overpass interrumpida para {}: {}", contextoLog, e.getMessage());
-        } catch (Exception e) {
-            log.warn("Fallo consultando Overpass API para {}: {} (causa: {})", contextoLog, e, e.getCause());
         }
         return null;
     }
