@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { EntradaService } from '../../entrada/entrada.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { TEXTOS_PRIVACIDAD } from '../../i18n/privacidad';
 
@@ -19,7 +20,7 @@ const CLAVE = 'digitalfit_cookies';
   selector: 'app-aviso-cookies',
   imports: [RouterLink],
   template: `
-    @if (visible()) {
+    @if (visible() && !entrada.activa()) {
       @let t = textos();
       <aside class="aviso-cookies" [attr.aria-label]="t.enlace">
         <p>
@@ -73,6 +74,8 @@ const CLAVE = 'digitalfit_cookies';
 })
 export class AvisoCookiesComponent {
   private readonly i18n = inject(I18nService);
+  /** El aviso espera a que termine la entrada 3D. */
+  readonly entrada = inject(EntradaService);
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
   readonly textos = computed(() => TEXTOS_PRIVACIDAD[this.i18n.idiomaActual()]);
   readonly visible = signal(this.navegador && !aceptado());
