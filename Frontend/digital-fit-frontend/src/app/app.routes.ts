@@ -15,16 +15,17 @@ import { CrearAdminComponent } from './pages/admin/crear-admin/crear-admin';
 import { EntrenarComponent } from './pages/entrenar/entrenar';
 import { authGuard } from './guards/auth-guard';
 import { publicGuard } from './guards/public-guard';
+import { inicioGuard } from './guards/inicio-guard';
 import { adminGuard } from './guards/admin-guard';
 import { userGuard } from './guards/user-guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
 
   {
     path: 'inicio',
     loadComponent: () => import('./pages/inicio/inicio').then((m) => m.InicioComponent),
-    data: { seo: 'inicio' },
+    canActivate: [inicioGuard],
   },
 
   {

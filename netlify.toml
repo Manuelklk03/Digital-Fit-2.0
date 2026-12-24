@@ -20,14 +20,8 @@
   force = true
   headers = {X-Forwarded-Host = "digital-fit.netlify.app"}
 
-# Páginas prerenderizadas: sin estas reglas Netlify responde 301 de /inicio a /inicio/ (es una carpeta),
-# y la URL ya no coincidiría con la canónica ni con sitemap.xml. Comprobar con: curl -sI <url>/inicio
-[[redirects]]
-  from = "/inicio"
-  to = "/inicio/index.html"
-  status = 200
-  force = true
-
+# Páginas prerenderizadas: sin estas reglas Netlify responde 301 de /login a /login/ (es una carpeta),
+# y la URL ya no coincidiría con la canónica ni con sitemap.xml. Comprobar con: curl -sI <url>/login
 [[redirects]]
   from = "/login"
   to = "/login/index.html"
@@ -60,7 +54,7 @@
     Cache-Control = "public, max-age=604800"
 
 # Páginas privadas: no se indexan aunque el rastreador no ejecute JavaScript (la etiqueta robots solo la pone Angular).
-# Las públicas (/inicio, /login, /register) no llevan esta cabecera. Comprobar tras un cambio con: curl -sI <url>/mis-centros | grep -i x-robots
+# Las públicas (/login, /register) no llevan esta cabecera. Comprobar tras un cambio con: curl -sI <url>/mis-centros | grep -i x-robots
 [[headers]]
   for = "/entrenar"
   [headers.values]
@@ -118,6 +112,11 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/inicio"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/dashboard"
