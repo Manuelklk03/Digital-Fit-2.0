@@ -1,5 +1,6 @@
 package com.example.digital_fit.controller.Entrenamientos.Admin;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class EntrenamientoBaseAdminRestController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<EntrenamientoBaseDTO> crearEntrenamientoBase(@RequestBody CrearEntrenamientoBaseDTO dto) {
+    public ResponseEntity<EntrenamientoBaseDTO> crearEntrenamientoBase(@Valid @RequestBody CrearEntrenamientoBaseDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(entrenamientoBaseService.crearEntrenamientoBase(dto));
     }
 
@@ -32,7 +33,7 @@ public class EntrenamientoBaseAdminRestController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EntrenamientoBaseDTO> actualizarEntrenamientoBase(
             @PathVariable Long id,
-            @RequestBody CrearEntrenamientoBaseDTO dto) {
+            @Valid @RequestBody CrearEntrenamientoBaseDTO dto) {
 
         return ResponseEntity.status(HttpStatus.OK)
                 .body(entrenamientoBaseService.actualizarEntrenamientoBase(id, dto));

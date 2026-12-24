@@ -1,5 +1,6 @@
 package com.example.digital_fit.controller.CentroPrivado.Admin;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class CentroPrivadoBaseAdminRestController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CentroPrivadoBaseDTO> crearCentroPrivadoBase(@RequestBody CrearCentroPrivadoDTO dto) {
+    public ResponseEntity<CentroPrivadoBaseDTO> crearCentroPrivadoBase(@Valid @RequestBody CrearCentroPrivadoDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(centroPrivadoBaseAdminService.crearCentroPrivado(dto));
     }
@@ -33,7 +34,7 @@ public class CentroPrivadoBaseAdminRestController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CentroPrivadoBaseDTO> actualizarCentroPrivadoBase(
             @PathVariable Long id,
-            @RequestBody CrearCentroPrivadoDTO dto) {
+            @Valid @RequestBody CrearCentroPrivadoDTO dto) {
 
         return ResponseEntity.status(HttpStatus.OK)
                 .body(centroPrivadoBaseAdminService.actualizarCentroPrivado(id, dto));
