@@ -284,26 +284,6 @@ export const diccionarioFr: DiccionarioTraduccion = {
           'Vous pouvez revoir ce guide ici.',
         ],
       },
-      portada: {
-        titulo: 'Bienvenue sur Digital-FIT',
-        texto: 'Notez vos séances et trouvez où vous entraîner.',
-        como: ['Quatre étapes.'],
-      },
-      asistente: {
-        titulo: 'Entraînements',
-        texto: 'Utilisez des programmes ou créez les vôtres.',
-        como: ['Ensuite, notez la durée.'],
-      },
-      mapa: {
-        titulo: 'Carte',
-        texto: 'Salles, parcs, piscines et terrains près de vous.',
-        como: ['Filtrez selon votre activité.', 'Gardez les lieux qui vous plaisent.'],
-      },
-      cuenta: {
-        titulo: 'Créez votre compte',
-        texto: 'Pour garder vos séances et vos lieux.',
-        como: ['Créez un compte pour commencer.'],
-      },
     },
   },
   noEncontrado: {

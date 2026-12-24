@@ -214,18 +214,7 @@ export interface DiccionarioTraduccion {
     perfilBoton: string;
     ejemplo: string;
     pasos: Record<
-      | 'bienvenida'
-      | 'hoy'
-      | 'sitio'
-      | 'guardar'
-      | 'rutinas'
-      | 'registro'
-      | 'progreso'
-      | 'perfil'
-      | 'portada'
-      | 'asistente'
-      | 'mapa'
-      | 'cuenta',
+      'bienvenida' | 'hoy' | 'sitio' | 'guardar' | 'rutinas' | 'registro' | 'progreso' | 'perfil',
       { titulo: string; texto: string; como: string[] }
     >;
   };

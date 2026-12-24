@@ -3,8 +3,6 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
-import { AuthService } from '../../services/auth-service';
 import { I18nService } from '../../i18n/i18n.service';
 import { RecorridoService } from '../../services/recorrido.service';
 import { RecorridoComponent } from './recorrido';
@@ -59,17 +57,6 @@ describe('Recorrido guiado', () => {
     expect(recorrido.paso()).toBeNull();
   });
 
-  it('saltarlo como visitante no lo oculta a una cuenta nueva', () => {
-    recorrido.iniciarSiEsNuevo(null);
-    expect(recorrido.tipo()).toBe('invitado');
-    boton('Saltar').click();
-
-    recorrido.iniciarSiEsNuevo(null);
-    expect(recorrido.paso()).toBeNull();
-    recorrido.iniciarSiEsNuevo('ana');
-    expect(recorrido.tipo()).toBe('usuario');
-  });
-
   it('se puede repetir a propósito y cerrar con Escape', () => {
     recorrido.iniciarSiEsNuevo('ana');
     recorrido.terminar();
@@ -81,24 +68,7 @@ describe('Recorrido guiado', () => {
   });
 
   const ir = (url: string) => TestBed.inject(Router).navigateByUrl(url);
-  const sesion = (usuario: unknown) =>
-    vi.spyOn(TestBed.inject(AuthService), 'me').mockReturnValue(usuario as never);
-
-  it('sale solo en la portada sin sesión, no al iniciar sesión', async () => {
-    const me = sesion(of({ username: 'ana', rol: 'USER' }));
-    await ir('/inicio');
-    expect(recorrido.paso()).toBeNull();
-    await ir('/dashboard');
-    expect(recorrido.paso()).toBeNull();
-
-    me.mockReturnValue(throwError(() => new Error('401')));
-    await ir('/');
-    await ir('/inicio');
-    expect(recorrido.tipo()).toBe('invitado');
-  });
-
   it('sigue a la persona si va a otro paso y se cierra si se marcha', async () => {
-    sesion(of(null));
     recorrido.empezar('ana');
 
     await ir('/progreso');

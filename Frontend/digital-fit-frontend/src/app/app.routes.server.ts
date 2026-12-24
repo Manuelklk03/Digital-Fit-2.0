@@ -5,7 +5,6 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
  * El resto necesita sesión y datos de la API, así que se pinta en el navegador como hasta ahora.
  */
 export const serverRoutes: ServerRoute[] = [
-  { path: 'inicio', renderMode: RenderMode.Prerender },
   { path: 'login', renderMode: RenderMode.Prerender },
   { path: 'register', renderMode: RenderMode.Prerender },
   { path: 'privacidad', renderMode: RenderMode.Prerender },

@@ -276,26 +276,6 @@ export const diccionarioCa: DiccionarioTraduccion = {
         texto: 'Ací ajustes l’aplicació.',
         como: ['Canvia l’idioma i el tema clar o fosc.', 'Des d’ací pots repetir esta guia.'],
       },
-      portada: {
-        titulo: 'Benvingut a Digital-FIT',
-        texto: 'Servix per a apuntar entrenaments i buscar on entrenar.',
-        como: ['T’ho ensenye en quatre passos.'],
-      },
-      asistente: {
-        titulo: 'Entrenaments',
-        texto: 'Usa rutines o crea les teues.',
-        como: ['En acabar, apunta quant has entrenat.'],
-      },
-      mapa: {
-        titulo: 'Mapa',
-        texto: 'Gimnasos, parcs, piscines i pistes prop de tu.',
-        como: ['Filtra pel que vulgues fer.', 'Guarda els llocs que t’agraden.'],
-      },
-      cuenta: {
-        titulo: 'Crea el teu compte',
-        texto: 'Així no perds el que apuntes ni els llocs que guardes.',
-        como: ['Crea el compte per a començar.'],
-      },
     },
   },
   noEncontrado: {

@@ -13,9 +13,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { catchError, EMPTY, filter, map, of, switchMap } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
-import { AuthService } from '../../services/auth-service';
 import { PASOS, RecorridoService } from '../../services/recorrido.service';
 
 interface Foco {
@@ -41,7 +40,6 @@ export class RecorridoComponent {
   readonly i18n = inject(I18nService);
   readonly recorrido = inject(RecorridoService);
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
   private readonly documento = inject(DOCUMENT);
   private readonly esNavegador = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
@@ -59,18 +57,9 @@ export class RecorridoComponent {
       .pipe(
         filter((e) => e instanceof NavigationEnd),
         map((e) => (e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0]),
-        // Cada navegación cancela la consulta de sesión anterior: no puede reabrirlo tarde.
-        switchMap((ruta) => {
-          this.seguir(ruta);
-          if (ruta !== '/inicio' && ruta !== '/') return EMPTY;
-          return this.auth.me().pipe(catchError(() => of(null)));
-        }),
         takeUntilDestroyed(),
       )
-      // Con cuenta, el recorrido lo lanza el registro: quien inicia sesión ya lo conoce.
-      .subscribe((usuario) => {
-        if (!usuario) this.recorrido.iniciarSiEsNuevo(null);
-      });
+      .subscribe((ruta) => this.seguir(ruta));
 
     // Al cambiar de paso se va a su pantalla y se enfoca el bocadillo.
     effect(() => {
@@ -100,7 +89,7 @@ export class RecorridoComponent {
     const paso = this.recorrido.paso();
     if (!paso || paso.ruta === ruta) return;
     if (ruta === '/login' || ruta === '/register') return this.recorrido.abandonar();
-    const otro = PASOS[this.recorrido.tipo()!].findIndex((p) => p.ruta === ruta);
+    const otro = PASOS.findIndex((p) => p.ruta === ruta);
     if (otro >= 0) this.recorrido.ir(otro);
     else this.recorrido.terminar();
   }

@@ -279,26 +279,6 @@ export const diccionarioEn: DiccionarioTraduccion = {
           'You can replay this tour from here.',
         ],
       },
-      portada: {
-        titulo: 'Welcome to Digital-FIT',
-        texto: 'Use it to log workouts and find where to train.',
-        como: ['Four short steps.'],
-      },
-      asistente: {
-        titulo: 'Workouts',
-        texto: 'Use routines or create your own.',
-        como: ['When you finish, note how long you trained.'],
-      },
-      mapa: {
-        titulo: 'Map',
-        texto: 'Gyms, parks, pools and courts near you.',
-        como: ['Filter by what you want to do.', 'Save the places you like.'],
-      },
-      cuenta: {
-        titulo: 'Create your account',
-        texto: 'So you keep your workouts and saved places.',
-        como: ['Create an account to start.'],
-      },
     },
   },
   noEncontrado: {
