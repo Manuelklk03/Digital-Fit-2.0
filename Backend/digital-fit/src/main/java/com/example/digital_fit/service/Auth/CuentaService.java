@@ -47,6 +47,20 @@ public class CuentaService {
         usuarioRepository.save(usuario);
     }
 
+    public java.util.Optional<Usuario> buscarPorEmail(String email) {
+        return usuarioRepository.findFirstByEmailIgnoreCase(email.trim());
+    }
+
+    /** Solo tras comprobar el código enviado a ese correo. Devuelve el nombre de usuario. */
+    @Transactional
+    public String restablecerPassword(String email, String nueva) {
+        Usuario usuario = buscarPorEmail(email)
+                .orElseThrow(() -> new OperacionNoPermitida("El código no es correcto o ha caducado."));
+        usuario.setPassword(passwordEncoder.encode(nueva));
+        usuarioRepository.save(usuario);
+        return usuario.getUsername();
+    }
+
     /** El contenido del usuario se borra en cascada en la base de datos. */
     @Transactional
     public void borrar(String username, String password) {

@@ -40,7 +40,7 @@ public class CaptchaService {
         byte[] nonce = new byte[12];
         azar.nextBytes(nonce);
         String reto = (System.currentTimeMillis() + VALIDEZ_MS) + "." + HexFormat.of().formatHex(nonce);
-        return new Reto(reto, firmar(reto), bits, null);
+        return new Reto(reto, firmar(reto), bits, null, false);
     }
 
     /** @param respuesta {@code reto:firma:numero} */
@@ -92,9 +92,9 @@ public class CaptchaService {
         return new OperacionNoPermitida("La comprobación anti-robots ha fallado. Vuelve a intentarlo.");
     }
 
-    public record Reto(String reto, String firma, int bits, String turnstile) {
-        public Reto conTurnstile(String claveSitio) {
-            return new Reto(reto, firma, bits, claveSitio);
+    public record Reto(String reto, String firma, int bits, String turnstile, boolean correo) {
+        public Reto conOpciones(String claveSitio, boolean conCorreo) {
+            return new Reto(reto, firma, bits, claveSitio, conCorreo);
         }
     }
 }
