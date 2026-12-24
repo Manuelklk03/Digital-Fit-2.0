@@ -70,10 +70,10 @@ public class AuthController {
         // Tope de toda la aplicación: protege el cupo de envío del proveedor.
         limitador.verificarYRegistrar("CODIGO", "global", 50, 3600, aviso);
         if (dto.getMotivo() == Motivo.REGISTRO) {
-            correo.enviar(Motivo.REGISTRO, dto.getEmail(), null);
+            correo.enviar(Motivo.REGISTRO, dto.getEmail(), null, dto.getIdioma());
         } else {
             cuentas.buscarPorEmail(dto.getEmail())
-                    .ifPresent(u -> correo.enviar(Motivo.RECUPERAR, u.getEmail(), u.getUsername()));
+                    .ifPresent(u -> correo.enviar(Motivo.RECUPERAR, u.getEmail(), u.getUsername(), dto.getIdioma()));
         }
         return ResponseEntity.noContent().build();
     }

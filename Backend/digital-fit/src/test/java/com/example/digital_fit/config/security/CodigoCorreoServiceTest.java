@@ -49,7 +49,7 @@ class CodigoCorreoServiceTest {
     @Test
     void elCodigoEnviadoValeUnaVezYSinImportarMayusculasDelCorreo() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.REGISTRO, EMAIL, null);
+        servicio.enviar(Motivo.REGISTRO, EMAIL, null, "fr");
         String codigo = servicio.codigoPendiente(Motivo.REGISTRO, EMAIL);
 
         verify(cliente).sendAsync(any(), any());
@@ -62,7 +62,7 @@ class CodigoCorreoServiceTest {
     @Test
     void noSirveParaOtroMotivoNiTrasCincoFallos() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.REGISTRO, EMAIL, null);
+        servicio.enviar(Motivo.REGISTRO, EMAIL, null, "fr");
         String codigo = servicio.codigoPendiente(Motivo.REGISTRO, EMAIL);
 
         assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, codigo));
@@ -75,7 +75,7 @@ class CodigoCorreoServiceTest {
     @Test
     void caducaALosDiezMinutos() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana");
+        servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana", "xx");
         String codigo = servicio.codigoPendiente(Motivo.RECUPERAR, EMAIL);
         Instant despues = reloj.instant().plus(Duration.ofMinutes(11));
         when(reloj.instant()).thenReturn(despues);

@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, from, switchMap, tap, throwError } from 'rxjs';
 import { UsuarioSesion } from '../models/entrenamiento';
+import { I18nService } from '../i18n/i18n.service';
 
 /** Cuerpo de `POST /api/auth/registro`. */
 export interface RegistroUsuario {
@@ -22,6 +23,7 @@ export type MotivoCodigo = 'REGISTRO' | 'RECUPERAR';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(I18nService);
   private apiUrl = '/api/auth';
 
   private usuarioSubject = new BehaviorSubject<UsuarioSesion | null>(null);
@@ -54,7 +56,7 @@ export class AuthService {
       switchMap((captcha) =>
         this.http.post(
           `${this.apiUrl}/codigo`,
-          { email, motivo, captcha },
+          { email, motivo, captcha, idioma: this.i18n.idiomaActual() },
           { withCredentials: true },
         ),
       ),

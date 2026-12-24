@@ -63,9 +63,9 @@ class AuthControllerCodigoTest {
         assertEquals(204, controlador.codigo(pedir("nadie@b.invalid", Motivo.RECUPERAR)).getStatusCode().value());
         assertEquals(204, controlador.codigo(pedir("nuevo@b.invalid", Motivo.REGISTRO)).getStatusCode().value());
 
-        verify(correo).enviar(Motivo.RECUPERAR, "ana@b.invalid", "ana");
-        verify(correo, never()).enviar(Motivo.RECUPERAR, "nadie@b.invalid", null);
-        verify(correo).enviar(Motivo.REGISTRO, "nuevo@b.invalid", null);
+        verify(correo).enviar(Motivo.RECUPERAR, "ana@b.invalid", "ana", null);
+        verify(correo, never()).enviar(Motivo.RECUPERAR, "nadie@b.invalid", null, null);
+        verify(correo).enviar(Motivo.REGISTRO, "nuevo@b.invalid", null, null);
     }
 
     @Test

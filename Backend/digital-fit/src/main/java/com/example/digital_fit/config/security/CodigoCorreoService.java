@@ -39,6 +39,21 @@ public class CodigoCorreoService {
     private static final Duration VALIDEZ = Duration.ofMinutes(10);
     private static final int INTENTOS = 5;
 
+    /** Asunto del alta, asunto de la recuperación, código, usuario y aviso final. */
+    private static final Map<String, String[]> TEXTOS = Map.of(
+            "es", new String[] { "Tu código para crear la cuenta", "Tu código para cambiar la contraseña",
+                    "Tu código de Digital-FIT es %s. Caduca en 10 minutos.", "Tu nombre de usuario es %s.",
+                    "Si no lo has pedido, ignora este correo." },
+            "ca", new String[] { "El teu codi per a crear el compte", "El teu codi per a canviar la contrasenya",
+                    "El teu codi de Digital-FIT és %s. Caduca en 10 minuts.", "El teu nom d'usuari és %s.",
+                    "Si no l'has demanat, ignora este correu." },
+            "en", new String[] { "Your code to create the account", "Your code to change the password",
+                    "Your Digital-FIT code is %s. It expires in 10 minutes.", "Your username is %s.",
+                    "If you did not ask for it, ignore this email." },
+            "fr", new String[] { "Votre code pour créer le compte", "Votre code pour changer le mot de passe",
+                    "Votre code Digital-FIT est %s. Il expire dans 10 minutes.", "Votre identifiant est %s.",
+                    "Si vous ne l'avez pas demandé, ignorez cet e-mail." });
+
     private record Pendiente(String codigo, Instant caduca, int fallos) {
     }
 
@@ -68,16 +83,17 @@ public class CodigoCorreoService {
     }
 
     /** Genera un código nuevo (anula el anterior) y lo envía sin esperar la respuesta. */
-    public void enviar(Motivo motivo, String email, String usuario) {
+    public void enviar(Motivo motivo, String email, String usuario, String idioma) {
         Instant ahora = reloj.instant();
         pendientes.values().removeIf(p -> p.caduca().isBefore(ahora));
         String codigo = String.format("%06d", azar.nextInt(1_000_000));
         pendientes.put(indice(motivo, email), new Pendiente(codigo, ahora.plus(VALIDEZ), 0));
 
-        String asunto = motivo == Motivo.REGISTRO ? "Tu código para crear la cuenta" : "Tu código para cambiar la contraseña";
-        String texto = "Tu código de Digital-FIT es " + codigo + ". Caduca en 10 minutos."
-                + (usuario == null ? "" : "\nTu nombre de usuario es " + usuario + ".")
-                + "\nSi no lo has pedido, ignora este correo.";
+        String[] t = TEXTOS.getOrDefault(idioma == null ? "es" : idioma, TEXTOS.get("es"));
+        String asunto = t[motivo == Motivo.REGISTRO ? 0 : 1];
+        String texto = String.format(t[2], codigo)
+                + (usuario == null ? "" : "\n" + String.format(t[3], usuario))
+                + "\n" + t[4];
         String cuerpo = new ObjectMapper().writeValueAsString(Map.of(
                 "sender", Map.of("name", "Digital-FIT", "email", remitente),
                 "to", List.of(Map.of("email", email)),
