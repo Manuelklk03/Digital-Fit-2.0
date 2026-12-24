@@ -12,7 +12,11 @@ export interface TextosPrivacidad {
   secciones: { titulo: string; puntos: string[] }[];
 }
 
-export const URL_CONTACTO = 'https://github.com/Manuelklk03/Digital-Fit-2.0/issues';
+/** Responsable del tratamiento: datos publicados a petición suya. */
+const RESPONSABLE = 'Manuel Casinos Pérez';
+const CORREO = 'manuelcp420@gmail.com';
+
+export const URL_CONTACTO = `mailto:${CORREO}`;
 
 export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
   es: {
@@ -27,11 +31,23 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
     contacto: 'Dudas y peticiones sobre tus datos',
     secciones: [
       {
+        titulo: 'Quién es el responsable',
+        puntos: [`${RESPONSABLE} (${CORREO}), autor de este proyecto sin ánimo de lucro.`],
+      },
+      {
         titulo: 'Qué guardamos',
         puntos: [
           'Tu nombre de usuario, correo y contraseña (cifrada, no se puede leer).',
           'Lo que tú apuntas: rutinas, entrenos, sitios guardados, valoraciones, avisos, nombre visible y estatua.',
           'El servidor registra las peticiones para detectar fallos y abusos.',
+        ],
+      },
+      {
+        titulo: 'Para qué, con qué base y cuánto tiempo',
+        puntos: [
+          'Darte el servicio que pides al crear la cuenta (ejecución del servicio) y proteger la web de abusos (interés legítimo).',
+          'Tus datos se conservan mientras exista la cuenta; al borrarla se eliminan. Los registros técnicos los conserva el proveedor durante un tiempo limitado.',
+          'No se venden ni se ceden para publicidad. Debes tener 14 años o más.',
         ],
       },
       {
@@ -45,10 +61,9 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Servicios de terceros',
         puntos: [
           'El mapa descarga las imágenes de OpenStreetMap, que recibe tu dirección IP.',
-          'Al pulsar «Cómo llegar», tu ubicación y el destino se envían a routing.openstreetmap.de (FOSSGIS). Solo entonces.',
+          'Al pulsar «Cómo llegar», tu ubicación y el destino se envían a routing.openstreetmap.de (FOSSGIS). Solo entonces. Google Maps solo se abre si pulsas su enlace.',
           'Las búsquedas de sitios y direcciones las hace nuestro servidor en OpenStreetMap, sin tu identidad. Si su servidor no responde, la zona buscada se consulta en la copia pública maps.mail.ru.',
-          'La tipografía se descarga de Google Fonts, que recibe tu dirección IP.',
-          'La web se aloja en Netlify, el servidor en Render y la base de datos en Neon.',
+          'La web se aloja en Netlify, el servidor en Render y la base de datos en Neon, que actúan por encargo del responsable y pueden tratar datos fuera del Espacio Económico Europeo con las garantías de sus contratos.',
         ],
       },
       {
@@ -56,6 +71,8 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Puedes cambiar tus datos o borrar tu cuenta y todo su contenido desde Perfil.',
           'Los avisos y valoraciones que borres dejan de verse.',
+          'Puedes pedir acceso, rectificación, supresión, limitación, oposición y portabilidad escribiendo al correo del responsable.',
+          'Si crees que no se atienden, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
         ],
       },
     ],
@@ -72,11 +89,23 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
     contacto: 'Dubtes i peticions sobre les teues dades',
     secciones: [
       {
+        titulo: 'Qui és el responsable',
+        puntos: [`${RESPONSABLE} (${CORREO}), autor d’aquest projecte sense ànim de lucre.`],
+      },
+      {
         titulo: 'Què desem',
         puntos: [
           "El teu nom d'usuari, correu i contrasenya (xifrada, no es pot llegir).",
           'El que tu apuntes: rutines, entrenaments, llocs desats, valoracions, avisos, nom visible i estàtua.',
           'El servidor registra les peticions per a detectar errors i abusos.',
+        ],
+      },
+      {
+        titulo: 'Per a què, amb quina base i quant de temps',
+        puntos: [
+          'Donar-te el servei que demanes en crear el compte (execució del servei) i protegir el web d’abusos (interés legítim).',
+          'Les dades es conserven mentre existisca el compte; en esborrar-lo s’eliminen. Els registres tècnics els conserva el proveïdor durant un temps limitat.',
+          'No es venen ni se cedeixen per a publicitat. Has de tindre 14 anys o més.',
         ],
       },
       {
@@ -90,10 +119,9 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Serveis de tercers',
         puntos: [
           "El mapa descarrega les imatges d'OpenStreetMap, que rep la teua adreça IP.",
-          'En polsar «Com arribar», la teua ubicació i la destinació s’envien a routing.openstreetmap.de (FOSSGIS). Només llavors.',
+          'En polsar «Com arribar», la teua ubicació i la destinació s’envien a routing.openstreetmap.de (FOSSGIS). Només llavors. Google Maps només s’obri si polses el seu enllaç.',
           'Les cerques de llocs i adreces les fa el nostre servidor a OpenStreetMap, sense la teua identitat. Si el seu servidor no respon, la zona buscada es consulta a la còpia pública maps.mail.ru.',
-          'La tipografia es descarrega de Google Fonts, que rep la teua adreça IP.',
-          "El web s'allotja a Netlify, el servidor a Render i la base de dades a Neon.",
+          'El web s’allotja a Netlify, el servidor a Render i la base de dades a Neon, que actuen per encàrrec del responsable i poden tractar dades fora de l’Espai Econòmic Europeu amb les garanties dels seus contractes.',
         ],
       },
       {
@@ -101,6 +129,8 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Pots canviar les dades o esborrar el compte i tot el contingut des del Perfil.',
           'Els avisos i valoracions que esborres deixen de veure’s.',
+          'Pots demanar accés, rectificació, supressió, limitació, oposició i portabilitat escrivint al correu del responsable.',
+          'Si creus que no s’atenen, pots reclamar davant l’Agència Espanyola de Protecció de Dades (aepd.es).',
         ],
       },
     ],
@@ -116,11 +146,23 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
     contacto: 'Questions and requests about your data',
     secciones: [
       {
+        titulo: 'Who is responsible',
+        puntos: [`${RESPONSABLE} (${CORREO}), author of this non-profit project.`],
+      },
+      {
         titulo: 'What we store',
         puntos: [
           'Your username, email and password (hashed, it cannot be read).',
           'What you enter: routines, workouts, saved places, ratings, reports, display name and statue.',
           'The server logs requests to detect errors and abuse.',
+        ],
+      },
+      {
+        titulo: 'Why, on what basis and for how long',
+        puntos: [
+          'To provide the service you ask for when you create an account (performance of the service) and to protect the site from abuse (legitimate interest).',
+          'Your data is kept while the account exists and deleted with it. Technical logs are kept by the provider for a limited time.',
+          'It is never sold or shared for advertising. You must be 14 or older.',
         ],
       },
       {
@@ -134,10 +176,9 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Third-party services',
         puntos: [
           'The map downloads images from OpenStreetMap, which receives your IP address.',
-          'When you press “Directions”, your location and destination are sent to routing.openstreetmap.de (FOSSGIS). Only then.',
+          'When you press “Directions”, your location and destination are sent to routing.openstreetmap.de (FOSSGIS). Only then. Google Maps opens only if you press its link.',
           'Our server searches places and addresses on OpenStreetMap without your identity. If its server does not answer, the searched area is queried on the public mirror maps.mail.ru.',
-          'The typeface is downloaded from Google Fonts, which receives your IP address.',
-          'The website is hosted on Netlify, the server on Render and the database on Neon.',
+          'The website is hosted on Netlify, the server on Render and the database on Neon, which act on behalf of the controller and may process data outside the European Economic Area with the safeguards in their contracts.',
         ],
       },
       {
@@ -145,6 +186,8 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'You can change your data, or delete your account and all its content, from Profile.',
           'Reports and ratings you delete are no longer shown.',
+          'You can request access, rectification, erasure, restriction, objection and portability by writing to the controller’s email.',
+          'If you think your request is not met, you can complain to the Spanish Data Protection Agency (aepd.es).',
         ],
       },
     ],
@@ -161,11 +204,23 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
     contacto: 'Questions et demandes sur vos données',
     secciones: [
       {
+        titulo: 'Qui est responsable',
+        puntos: [`${RESPONSABLE} (${CORREO}), auteur de ce projet à but non lucratif.`],
+      },
+      {
         titulo: 'Ce que nous conservons',
         puntos: [
           'Votre identifiant, e-mail et mot de passe (haché, illisible).',
           'Ce que vous saisissez : programmes, séances, lieux enregistrés, avis, signalements, nom visible et statue.',
           'Le serveur journalise les requêtes pour détecter les erreurs et les abus.',
+        ],
+      },
+      {
+        titulo: 'Pourquoi, sur quelle base et combien de temps',
+        puntos: [
+          'Fournir le service demandé à la création du compte (exécution du service) et protéger le site des abus (intérêt légitime).',
+          'Les données sont conservées tant que le compte existe et supprimées avec lui. Le prestataire conserve les journaux techniques pendant une durée limitée.',
+          'Elles ne sont ni vendues ni cédées à des fins publicitaires. Vous devez avoir 14 ans ou plus.',
         ],
       },
       {
@@ -179,10 +234,9 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Services tiers',
         puntos: [
           'La carte charge les images d’OpenStreetMap, qui reçoit votre adresse IP.',
-          'Avec « Itinéraire », votre position et la destination sont envoyées à routing.openstreetmap.de (FOSSGIS). Uniquement alors.',
+          'Avec « Itinéraire », votre position et la destination sont envoyées à routing.openstreetmap.de (FOSSGIS). Uniquement alors. Google Maps ne s’ouvre que si vous touchez son lien.',
           'Notre serveur cherche lieux et adresses sur OpenStreetMap sans votre identité. Si son serveur ne répond pas, la zone recherchée est demandée au miroir public maps.mail.ru.',
-          'La police est chargée depuis Google Fonts, qui reçoit votre adresse IP.',
-          'Le site est hébergé chez Netlify, le serveur chez Render et la base de données chez Neon.',
+          'Le site est hébergé chez Netlify, le serveur chez Render et la base de données chez Neon, qui agissent pour le compte du responsable et peuvent traiter des données hors de l’Espace économique européen avec les garanties prévues par leurs contrats.',
         ],
       },
       {
@@ -190,6 +244,8 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Vous pouvez modifier vos données ou supprimer votre compte et son contenu depuis le Profil.',
           'Les avis et signalements supprimés ne sont plus affichés.',
+          'Vous pouvez demander l’accès, la rectification, l’effacement, la limitation, l’opposition et la portabilité en écrivant au responsable.',
+          'Si vous estimez ne pas être entendu, vous pouvez saisir l’Agence espagnole de protection des données (aepd.es).',
         ],
       },
     ],

@@ -9,6 +9,8 @@
   base = "Frontend/digital-fit-frontend"
   publish = "dist/digital-fit-frontend/browser"
   command = "npm run build"
+  # Solo se compila producción: las vistas previas gastan créditos y usan el backend real.
+  ignore = '[ "$CONTEXT" != "production" ]'
 
 # Proxy reverso hacia la API en Render (D2, D9)
 # En staging o prod la URL de destino se puede sobrescribir con variables

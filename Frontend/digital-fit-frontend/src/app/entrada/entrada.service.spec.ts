@@ -16,7 +16,7 @@ function webgl(disponible: boolean): void {
 
 describe('EntradaService', () => {
   beforeEach(() => {
-    localStorage.clear();
+    sessionStorage.clear();
     movimientoReducido(false);
     webgl(true);
   });
@@ -24,7 +24,7 @@ describe('EntradaService', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    localStorage.clear();
+    sessionStorage.clear();
   });
 
   function crear(): EntradaService {
@@ -38,7 +38,7 @@ describe('EntradaService', () => {
   });
 
   it('no vuelve a arrancar si el dispositivo ya la vio', () => {
-    localStorage.setItem('df_entrada_vista', '1');
+    sessionStorage.setItem('df_entrada_vista', '1');
     const servicio = crear();
     servicio.iniciarSiCorresponde();
     expect(servicio.activa()).toBe(false);
@@ -68,7 +68,7 @@ describe('EntradaService', () => {
   });
 
   it('«volver a ver» la reproduce aunque ya estuviera vista', () => {
-    localStorage.setItem('df_entrada_vista', '1');
+    sessionStorage.setItem('df_entrada_vista', '1');
     const servicio = crear();
     servicio.reproducirDeNuevo();
     expect(servicio.activa()).toBe(true);
@@ -78,7 +78,7 @@ describe('EntradaService', () => {
 
   it('marcarVista guarda la marca del dispositivo', () => {
     crear().marcarVista();
-    expect(localStorage.getItem('df_entrada_vista')).toBe('1');
+    expect(sessionStorage.getItem('df_entrada_vista')).toBe('1');
   });
 
   it('con el almacenamiento bloqueado no falla y la entrada se puede ver', () => {

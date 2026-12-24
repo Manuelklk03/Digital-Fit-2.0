@@ -7,7 +7,7 @@ const CLAVE_VISTA = 'df_entrada_vista';
  * Decide cuándo se muestra la entrada 3D al templo.
  *
  * Solo se ofrece en la pantalla de login, que ya está protegida por `publicGuard`: quien tiene sesión nunca llega aquí.
- * Se reproduce una sola vez por dispositivo (marca en localStorage) y nunca con movimiento reducido o sin WebGL.
+ * Se reproduce una vez por visita (marca en sessionStorage) y nunca con movimiento reducido o sin WebGL.
  */
 @Injectable({ providedIn: 'root' })
 export class EntradaService {
@@ -17,7 +17,7 @@ export class EntradaService {
   /** Verdadero mientras la entrada está en pantalla. */
   readonly activa = signal(false);
 
-  /** Primera visita: la entrada arranca sola. En las siguientes, el login se ve directamente. */
+  /** Cada visita nueva arranca la entrada; dentro de la misma, el login se ve directamente. */
   iniciarSiCorresponde(): void {
     if (this.puedeMostrar() && !this.yaVista()) {
       this.activa.set(true);
@@ -38,7 +38,7 @@ export class EntradaService {
   /** Se llama en cuanto la entrada empieza a mostrarse: aunque la cierren a medias, no se vuelve a imponer. */
   marcarVista(): void {
     try {
-      localStorage.setItem(CLAVE_VISTA, '1');
+      sessionStorage.setItem(CLAVE_VISTA, '1');
     } catch {
       // Almacenamiento bloqueado: la entrada se podrá ver otra vez, sin más consecuencias.
     }
@@ -60,7 +60,7 @@ export class EntradaService {
 
   private yaVista(): boolean {
     try {
-      return localStorage.getItem(CLAVE_VISTA) === '1';
+      return sessionStorage.getItem(CLAVE_VISTA) === '1';
     } catch {
       return false;
     }
