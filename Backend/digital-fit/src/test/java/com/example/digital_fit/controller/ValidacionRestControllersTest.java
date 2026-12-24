@@ -35,6 +35,9 @@ class ValidacionRestControllersTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private com.example.digital_fit.config.security.CaptchaService captchaService;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.example.digital_fit.config.security.TurnstileService turnstileService;
+
     @Autowired
     private MockMvc mockMvc;
 
