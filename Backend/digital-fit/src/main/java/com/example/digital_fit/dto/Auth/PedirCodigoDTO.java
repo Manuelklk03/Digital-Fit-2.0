@@ -25,4 +25,6 @@ public class PedirCodigoDTO {
 
     /** Solución del reto de GET /api/auth/reto. */
     private String captcha;
+
+    private String turnstile;
 }

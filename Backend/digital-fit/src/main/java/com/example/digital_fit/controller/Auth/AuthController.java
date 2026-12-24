@@ -45,12 +45,12 @@ public class AuthController {
     public ResponseEntity<String> registrar(@Valid @RequestBody UsuarioDTO usuarioDTO) {
         captcha.verificar(usuarioDTO.getCaptcha());
         turnstile.verificar(usuarioDTO.getTurnstile());
-        // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
-        limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
-                "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
         if (correo.activo()) {
             correo.comprobar(Motivo.REGISTRO, usuarioDTO.getEmail(), usuarioDTO.getCodigo());
         }
+        // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
+        limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
+                "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
         authService.registrar(usuarioDTO);
         correo.consumir(Motivo.REGISTRO, usuarioDTO.getEmail());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -64,6 +64,7 @@ public class AuthController {
             return ResponseEntity.notFound().build();
         }
         captcha.verificar(dto.getCaptcha());
+        turnstile.verificar(dto.getTurnstile());
         String aviso = "Demasiados códigos pedidos. Prueba de nuevo más tarde.";
         limitador.verificarYRegistrar("CODIGO_MINUTO", dto.getEmail(), 1, 60, aviso);
         limitador.verificarYRegistrar("CODIGO_HORA", dto.getEmail(), 5, 3600, aviso);
@@ -80,6 +81,8 @@ public class AuthController {
 
     @PostMapping("/restablecer")
     public ResponseEntity<Void> restablecer(@Valid @RequestBody RestablecerDTO dto) {
+        captcha.verificar(dto.getCaptcha());
+        turnstile.verificar(dto.getTurnstile());
         correo.comprobar(Motivo.RECUPERAR, dto.getEmail(), dto.getCodigo());
         String username = cuentas.restablecerPassword(dto.getEmail(), dto.getPassword());
         correo.consumir(Motivo.RECUPERAR, dto.getEmail());

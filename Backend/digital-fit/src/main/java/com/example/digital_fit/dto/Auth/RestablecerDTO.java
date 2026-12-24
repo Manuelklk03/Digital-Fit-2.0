@@ -18,4 +18,10 @@ public class RestablecerDTO {
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
     private String password;
+
+    /** Solución del reto de GET /api/auth/reto. */
+    private String captcha;
+
+    /** Token del widget de Cloudflare, si está activo. */
+    private String turnstile;
 }

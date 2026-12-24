@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 
 /**
  * Servicio de limitación de tasa de intentos de inicio de sesión (Rate Limiting).
@@ -118,7 +119,18 @@ public class LoginRateLimiterService {
      * de la cabecera {@code X-Forwarded-For} en la cadena Netlify &rarr; Render,
      * o recurriendo a {@code request.getRemoteAddr()} si la cabecera está ausente o es inválida.
      */
-    public String resolveClientIp(HttpServletRequest request) {
+    public String resolveClientIp(HttpServletRequest peticion) {
+        // El filtro de cabeceras reenviadas oculta X-Forwarded-For y toma su primer valor, que escribe el cliente.
+        HttpServletRequest request = peticion;
+        while (request instanceof HttpServletRequestWrapper envoltorio
+                && envoltorio.getRequest() instanceof HttpServletRequest interior) {
+            request = interior;
+        }
+        // Detrás de Render manda Cloudflare: sobrescribe esta cabecera con quien se conecta de verdad.
+        String cloudflare = request.getHeader("CF-Connecting-IP");
+        if (StringUtils.hasText(cloudflare) && isValidIp(cloudflare.trim())) {
+            return cloudflare.trim();
+        }
         String xForwardedFor = request.getHeader("X-Forwarded-For");
         if (StringUtils.hasText(xForwardedFor)) {
             String[] tokens = xForwardedFor.split(",");

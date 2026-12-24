@@ -46,7 +46,7 @@ class AuthServiceTest {
         dto.setPassword("Secret123!");
 
         when(usuarioRepository.findByUsername("atletanuevo")).thenReturn(Optional.empty());
-        when(usuarioRepository.findByEmail("atleta@digitalfit.com")).thenReturn(Optional.empty());
+        when(usuarioRepository.existsByEmailIgnoreCase("atleta@digitalfit.com")).thenReturn(false);
         when(passwordEncoder.encode("Secret123!")).thenReturn("encodedHash");
 
         authService.registrar(dto);
@@ -74,7 +74,7 @@ class AuthServiceTest {
         dto.setPassword("Secret123!");
 
         when(usuarioRepository.findByUsername("nuevouser")).thenReturn(Optional.empty());
-        when(usuarioRepository.findByEmail("duplicado@digitalfit.com")).thenReturn(Optional.of(new Usuario()));
+        when(usuarioRepository.existsByEmailIgnoreCase("duplicado@digitalfit.com")).thenReturn(true);
 
         assertThrows(EmailYaExisteException.class, () -> authService.registrar(dto));
     }
@@ -87,7 +87,7 @@ class AuthServiceTest {
         adminDto.setPassword("AdminPass99!");
 
         when(usuarioRepository.findByUsername("nuevoAdmin")).thenReturn(Optional.empty());
-        when(usuarioRepository.findByEmail("admin@digitalfit.com")).thenReturn(Optional.empty());
+        when(usuarioRepository.existsByEmailIgnoreCase("admin@digitalfit.com")).thenReturn(false);
         when(passwordEncoder.encode("AdminPass99!")).thenReturn("encodedHashAdmin");
 
         authService.registrarAdmin(adminDto);
@@ -115,7 +115,7 @@ class AuthServiceTest {
         adminDto.setPassword("AdminPass99!");
 
         when(usuarioRepository.findByUsername("adminNuevo")).thenReturn(Optional.empty());
-        when(usuarioRepository.findByEmail("adminRepetido@digitalfit.com")).thenReturn(Optional.of(new Usuario()));
+        when(usuarioRepository.existsByEmailIgnoreCase("adminRepetido@digitalfit.com")).thenReturn(true);
 
         assertThrows(EmailYaExisteException.class, () -> authService.registrarAdmin(adminDto));
     }
