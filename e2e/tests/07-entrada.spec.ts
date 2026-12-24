@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Navegador sin la marca «entrada vista»: es la primera visita de un dispositivo nuevo.
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: { cookies: [], origins: [] }, contextOptions: { reducedMotion: 'no-preference' } });
 
 test('primera visita: la entrada deja el acceso inerte, se salta con Escape y no vuelve a salir', async ({
   page,
