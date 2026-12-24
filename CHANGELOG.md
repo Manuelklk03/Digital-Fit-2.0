@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Cabeceras de seguridad: CSP, permisos y aislamiento de origen; nginx no anuncia su versión.
 - Captcha visible de Cloudflare Turnstile en el registro; se activa con `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET`.
 - La entrada 3D sale en cada visita nueva.
 - Privacidad completa (responsable, base, plazos y derechos) y tipografía servida por la propia web, sin Google Fonts.

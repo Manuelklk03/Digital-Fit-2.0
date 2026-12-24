@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (ataque con OWASP ZAP y cabeceras; rama `fix/cabeceras-seguridad`):** ZAP contra la copia local (API con sesión de administrador, sin Explorar ni Mis sitios, y web sin sesión): 0 fallos, avisos solo de cabeceras y versión de nginx. Se añaden CSP y demás cabeceras; probadas en local sin bloqueos.
+> - **Pendiente:** límite por persona en Explorar, IP falsificable tras los proxies, códigos por correo y las claves de Turnstile en Render.
+
 > **2026-12-24 (acceso sin cuenta; rama `fix/acceso-sin-cuenta`):** `/` lleva al acceso, `/inicio` exige sesión (sale del prerender y del sitemap) y la guía es solo para cuentas nuevas. Tests y build en local.
 
 > **2026-12-24 (mapa en producción; rama `fix/overpass-reserva`):** Render no conecta con `overpass-api.de`; se añade `maps.mail.ru` como reserva (`app.osm.overpass-url` admite varias URL separadas por coma) y el aviso de privacidad lo dice.
