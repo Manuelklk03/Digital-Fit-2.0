@@ -160,6 +160,8 @@ La configuración de la aplicación está parametrizada para operar en tres ento
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | `https://staging--digital-fit.netlify.app` | `https://digital-fit.netlify.app` |
 | **Proxy inverso `/api/*`** | `proxy.conf.json` / nginx Docker Compose | `netlify.toml` (`/api/*` → Render staging) | `netlify.toml` (`/api/*` → Render prod) |
 
+**Códigos por correo (opcional):** con `BREVO_API_KEY` y `CORREO_REMITENTE` en el backend, el registro pide un código enviado al correo y el acceso ofrece recuperar la contraseña. El remitente debe estar verificado en Brevo. Sin las dos variables, ambas funciones están apagadas. Los códigos viven en memoria, caducan a los 10 minutos y un reinicio los borra.
+
 **Administrador inicial por entorno:** el backend puede crear un administrador al arrancar si defines `ADMIN_INICIAL_USERNAME`, `ADMIN_INICIAL_EMAIL` y `ADMIN_INICIAL_PASSWORD` (las tres o ninguna; contraseña de 12 caracteres como mínimo). Se pone como secreto del servicio (en Render, en sus variables de entorno), nunca en el repositorio. Si la cuenta ya existe no se modifica; si la configuración está incompleta, la contraseña es corta o el correo ya es de otra cuenta, el arranque falla en lugar de continuar sin administrador. Los nombres están en `.env.example` con valores ficticios.
 
 **Arquitectura de sesión y cookies (D2, D9):**

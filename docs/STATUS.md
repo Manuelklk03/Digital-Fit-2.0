@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (códigos por correo; rama `feature/codigos-correo`):** código de 6 cifras al registrarse y para recuperar la contraseña, con Brevo. Apagado hasta poner `BREVO_API_KEY` y `CORREO_REMITENTE` en Render.
+> - Comprobado: tests de frontend y backend (sin `contextLoads`), lint, build y pantallas en local con clave ficticia. Sin verificar: envío real con Brevo. Faltan en Render las claves de Turnstile y Brevo.
+
 > **2026-12-24 (ataque con OWASP ZAP y cabeceras; rama `fix/cabeceras-seguridad`):** ZAP contra la copia local (API con sesión de administrador, sin Explorar ni Mis sitios, y web sin sesión): 0 fallos, avisos solo de cabeceras y versión de nginx. Se añaden CSP y demás cabeceras; probadas en local sin bloqueos.
 > - **Pendiente:** límite por persona en Explorar, IP falsificable tras los proxies, códigos por correo y las claves de Turnstile en Render.
 
