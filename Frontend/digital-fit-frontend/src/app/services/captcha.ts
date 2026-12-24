@@ -4,6 +4,7 @@ export interface Reto {
   bits: number;
   /** Clave pública de Cloudflare Turnstile, si el servidor la tiene configurada. */
   turnstile?: string | null;
+  correo?: boolean;
 }
 
 /** Busca el número que pide el reto anti-robots. Tarda menos de unos segundos en un móvil. */

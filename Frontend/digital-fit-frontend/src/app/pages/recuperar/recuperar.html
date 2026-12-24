@@ -1,0 +1,93 @@
+<div class="fondo-templo" aria-hidden="true"></div>
+
+<div class="pagina-login">
+  <header class="barra-login">
+    <a routerLink="/login" class="marca-enlace" aria-label="Digital-FIT">
+      <app-marca />
+    </a>
+  </header>
+
+  <main class="zona-login" id="contenido-principal">
+    <div class="login-wrapper">
+      @if (alerta(); as a) {
+        <app-alert [tipo]="a.tipo" (cerrar)="alerta.set(null)">
+          {{ a.texto }}
+        </app-alert>
+      }
+
+      <section class="placa" aria-labelledby="titulo-recuperar">
+        <header class="placa-cabecera">
+          <h1 id="titulo-recuperar" class="titulo-login">{{ i18n.t().auth.recuperarTitulo }}</h1>
+          <span class="placa-filete" aria-hidden="true"></span>
+          <p class="subtitulo-login">{{ i18n.t().auth.recuperarSubtitulo }}</p>
+        </header>
+
+        <form class="formulario-login" (ngSubmit)="restablecer()" novalidate>
+          <div class="grupo-campo">
+            <label class="etiqueta-campo" for="email">{{ i18n.t().auth.emailLabel }}</label>
+            <div class="campo-caja">
+              <input
+                df-input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                [(ngModel)]="email"
+                [disabled]="cargando()"
+              />
+            </div>
+            <button
+              type="button"
+              class="repetir-entrada"
+              [disabled]="cargando()"
+              (click)="pedirCodigo()"
+            >
+              {{ i18n.t().auth.botonEnviarCodigo }}
+            </button>
+          </div>
+
+          <div class="grupo-campo">
+            <label class="etiqueta-campo" for="codigo">{{ i18n.t().auth.codigoLabel }}</label>
+            <div class="campo-caja">
+              <input
+                df-input
+                id="codigo"
+                name="codigo"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                [(ngModel)]="codigo"
+                [disabled]="cargando()"
+              />
+            </div>
+          </div>
+
+          <div class="grupo-campo">
+            <label class="etiqueta-campo" for="password">{{ i18n.t().auth.nuevaContrasena }}</label>
+            <div class="campo-caja">
+              <input
+                df-input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                [(ngModel)]="password"
+                [disabled]="cargando()"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="boton-entrar" [disabled]="cargando()">
+            {{ i18n.t().auth.botonRestablecer }}
+          </button>
+        </form>
+
+        <footer class="pie-login">
+          <p class="texto-pie">
+            <a routerLink="/login" class="enlace-registro">{{ i18n.t().auth.volverAcceso }}</a>
+          </p>
+        </footer>
+      </section>
+    </div>
+  </main>
+</div>

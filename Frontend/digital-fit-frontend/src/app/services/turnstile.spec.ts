@@ -29,19 +29,18 @@ describe('Turnstile', () => {
     expect(guion()).toBeNull();
   });
 
-  it('pide al servidor la clave pública, o null si no está activado', () => {
+  it('pide al servidor lo que tiene activado', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
-    const claves: (string | null)[] = [];
-    const servicio = TestBed.inject(AuthService);
+    let clave: string | null | undefined;
 
-    servicio.claveTurnstile().subscribe((c) => claves.push(c));
+    TestBed.inject(AuthService)
+      .opciones()
+      .subscribe((reto) => (clave = reto.turnstile));
     http.expectOne((r) => r.url.endsWith('/reto')).flush({ turnstile: 'publica' });
-    servicio.claveTurnstile().subscribe((c) => claves.push(c));
-    http.expectOne((r) => r.url.endsWith('/reto')).flush({});
 
-    expect(claves).toEqual(['publica', null]);
+    expect(clave).toBe('publica');
   });
 });

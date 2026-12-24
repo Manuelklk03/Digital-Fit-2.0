@@ -2,7 +2,7 @@ import { Reto, resolverReto } from './captcha';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, from, map, switchMap, tap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, from, switchMap, tap, throwError } from 'rxjs';
 import { UsuarioSesion } from '../models/entrenamiento';
 
 /** Cuerpo de `POST /api/auth/registro`. */
@@ -11,7 +11,10 @@ export interface RegistroUsuario {
   email: string;
   password: string;
   turnstile?: string;
+  codigo?: string;
 }
+
+export type MotivoCodigo = 'REGISTRO' | 'RECUPERAR';
 
 @Injectable({
   providedIn: 'root',
@@ -40,15 +43,34 @@ export class AuthService {
     });
   }
 
-  /** Clave del captcha visible; `null` si no está activado. */
-  claveTurnstile(): Observable<string | null> {
-    return this.http
-      .get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true })
-      .pipe(map((reto) => reto.turnstile ?? null));
+  /** Reto anti-robots y lo que el servidor tiene activado (captcha visible, códigos por correo). */
+  opciones(): Observable<Reto> {
+    return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true });
+  }
+
+  pedirCodigo(email: string, motivo: MotivoCodigo): Observable<unknown> {
+    return this.opciones().pipe(
+      switchMap((reto) => from(resolverReto(reto))),
+      switchMap((captcha) =>
+        this.http.post(
+          `${this.apiUrl}/codigo`,
+          { email, motivo, captcha },
+          { withCredentials: true },
+        ),
+      ),
+    );
+  }
+
+  restablecer(email: string, codigo: string, password: string): Observable<unknown> {
+    return this.http.post(
+      `${this.apiUrl}/restablecer`,
+      { email, codigo, password },
+      { withCredentials: true },
+    );
   }
 
   registrar(usuario: RegistroUsuario): Observable<string> {
-    return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true }).pipe(
+    return this.opciones().pipe(
       switchMap((reto) => from(resolverReto(reto))),
       switchMap((captcha) =>
         this.http.post(

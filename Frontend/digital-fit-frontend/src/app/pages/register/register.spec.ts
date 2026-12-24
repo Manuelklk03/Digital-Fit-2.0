@@ -119,4 +119,35 @@ describe('RegisterComponent', () => {
     expect(component.alerta()?.tipo).toBe('error');
     expect(component.cargando).toBe(false);
   });
+
+  it('con los códigos activos pide el código por correo y lo envía en el alta', () => {
+    const pedir = vi
+      .spyOn(authService, 'pedirCodigo')
+      .mockReturnValueOnce(throwError(() => ({ status: 429 })))
+      .mockReturnValue(of(null));
+    const registrar = vi
+      .spyOn(authService, 'registrar')
+      .mockReturnValue(throwError(() => new Error('no')));
+    component.conCodigo.set(true);
+
+    component.pedirCodigo();
+    expect(pedir).not.toHaveBeenCalled();
+
+    component.email = 'ana@digitalfit.com';
+    component.pedirCodigo();
+    expect(component.alerta()?.texto).toBe(component.i18n.t().auth.errorDemasiadosCodigos);
+    component.pedirCodigo();
+    expect(pedir).toHaveBeenLastCalledWith('ana@digitalfit.com', 'REGISTRO');
+    expect(component.alerta()?.tipo).toBe('exito');
+
+    component.username = 'ana';
+    component.password = 'Atleta2026!';
+    component.registrar();
+    expect(registrar).not.toHaveBeenCalled();
+
+    component.codigo = ' 123456 ';
+    component.registrar();
+    expect(registrar).toHaveBeenCalledWith(expect.objectContaining({ codigo: '123456' }));
+    expect(component.alerta()?.texto).toBe(component.i18n.t().auth.errorRegistroCodigo);
+  });
 });

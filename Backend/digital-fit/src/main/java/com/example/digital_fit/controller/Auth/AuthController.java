@@ -1,5 +1,9 @@
 package com.example.digital_fit.controller.Auth;
 
+import com.example.digital_fit.config.security.CodigoCorreoService.Motivo;
+import com.example.digital_fit.dto.Auth.PedirCodigoDTO;
+import com.example.digital_fit.dto.Auth.RestablecerDTO;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +32,13 @@ public class AuthController {
     private final com.example.digital_fit.config.security.CaptchaService captcha;
     private final com.example.digital_fit.config.security.TurnstileService turnstile;
 
+    private final com.example.digital_fit.config.security.CodigoCorreoService correo;
+    private final com.example.digital_fit.service.Auth.CuentaService cuentas;
+    private final org.springframework.security.core.session.SessionRegistry sesiones;
+
     @GetMapping("/reto")
     public com.example.digital_fit.config.security.CaptchaService.Reto reto() {
-        return captcha.nuevoReto().conTurnstile(turnstile.claveSitio());
+        return captcha.nuevoReto().conOpciones(turnstile.claveSitio(), correo.activo());
     }
 
     @PostMapping("/registro")
@@ -40,9 +48,44 @@ public class AuthController {
         // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
         limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
                 "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
+        if (correo.activo()) {
+            correo.comprobar(Motivo.REGISTRO, usuarioDTO.getEmail(), usuarioDTO.getCodigo());
+        }
         authService.registrar(usuarioDTO);
+        correo.consumir(Motivo.REGISTRO, usuarioDTO.getEmail());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Usuario registrado exitosamente");
+    }
+
+    /** Responde igual exista o no la cuenta, para no revelar qué correos están registrados. */
+    @PostMapping("/codigo")
+    public ResponseEntity<Void> codigo(@Valid @RequestBody PedirCodigoDTO dto) {
+        if (!correo.activo()) {
+            return ResponseEntity.notFound().build();
+        }
+        captcha.verificar(dto.getCaptcha());
+        String aviso = "Demasiados códigos pedidos. Prueba de nuevo más tarde.";
+        limitador.verificarYRegistrar("CODIGO_MINUTO", dto.getEmail(), 1, 60, aviso);
+        limitador.verificarYRegistrar("CODIGO_HORA", dto.getEmail(), 5, 3600, aviso);
+        // Tope de toda la aplicación: protege el cupo de envío del proveedor.
+        limitador.verificarYRegistrar("CODIGO", "global", 50, 3600, aviso);
+        if (dto.getMotivo() == Motivo.REGISTRO) {
+            correo.enviar(Motivo.REGISTRO, dto.getEmail(), null);
+        } else {
+            cuentas.buscarPorEmail(dto.getEmail())
+                    .ifPresent(u -> correo.enviar(Motivo.RECUPERAR, u.getEmail(), u.getUsername()));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/restablecer")
+    public ResponseEntity<Void> restablecer(@Valid @RequestBody RestablecerDTO dto) {
+        correo.comprobar(Motivo.RECUPERAR, dto.getEmail(), dto.getCodigo());
+        String username = cuentas.restablecerPassword(dto.getEmail(), dto.getPassword());
+        correo.consumir(Motivo.RECUPERAR, dto.getEmail());
+        sesiones.getAllSessions(new org.springframework.security.core.userdetails.User(username, "",
+                java.util.List.of()), false).forEach(s -> s.expireNow());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/csrf")

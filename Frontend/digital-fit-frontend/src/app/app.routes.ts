@@ -35,6 +35,12 @@ export const routes: Routes = [
     data: { seo: 'login', migas: ['login'] },
   },
   {
+    path: 'recuperar',
+    loadComponent: () => import('./pages/recuperar/recuperar').then((m) => m.RecuperarComponent),
+    canActivate: [publicGuard],
+  },
+
+  {
     path: 'register',
     component: RegisterComponent,
     canActivate: [publicGuard],

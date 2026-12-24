@@ -58,6 +58,11 @@
 # Páginas privadas: no se indexan aunque el rastreador no ejecute JavaScript (la etiqueta robots solo la pone Angular).
 # Las públicas (/login, /register) no llevan esta cabecera. Comprobar tras un cambio con: curl -sI <url>/mis-centros | grep -i x-robots
 [[headers]]
+  for = "/recuperar"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/entrenar"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

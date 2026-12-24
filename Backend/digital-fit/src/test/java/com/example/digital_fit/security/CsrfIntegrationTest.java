@@ -44,6 +44,12 @@ class CsrfIntegrationTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private com.example.digital_fit.config.security.TurnstileService turnstileService;
 
+    @MockitoBean
+    private com.example.digital_fit.config.security.CodigoCorreoService codigoCorreo;
+
+    @MockitoBean
+    private com.example.digital_fit.service.Auth.CuentaService cuentasCorreo;
+
     @Autowired
     private MockMvc mockMvc;
 

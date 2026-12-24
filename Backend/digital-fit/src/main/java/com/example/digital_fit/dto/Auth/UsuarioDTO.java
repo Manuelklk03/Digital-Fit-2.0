@@ -31,4 +31,7 @@ public class UsuarioDTO {
     /** Token del widget de Cloudflare, si está activo. */
     private String turnstile;
 
+    /** Código recibido por correo, si el envío está activo. */
+    private String codigo;
+
 }

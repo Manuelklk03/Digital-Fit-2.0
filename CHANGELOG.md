@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- Códigos por correo al registrarse y para recuperar la contraseña (apagados hasta configurar Brevo).
 - La puerta del templo pierde el óvalo de luz del centro; conserva el arco.
 - Cabeceras de seguridad: CSP, permisos y aislamiento de origen; nginx no anuncia su versión.
 - Captcha visible de Cloudflare Turnstile en el registro; se activa con `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET`.
