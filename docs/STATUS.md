@@ -2,6 +2,8 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-24 (acceso sin cuenta; rama `fix/acceso-sin-cuenta`):** `/` lleva al acceso, `/inicio` exige sesión (sale del prerender y del sitemap) y la guía es solo para cuentas nuevas. Tests y build en local.
+
 > **2026-12-24 (mapa en producción; rama `fix/overpass-reserva`):** Render no conecta con `overpass-api.de`; se añade `maps.mail.ru` como reserva (`app.osm.overpass-url` admite varias URL separadas por coma) y el aviso de privacidad lo dice.
 > - Comprobado: tests de backend y que la reserva responde desde local. Sin verificar hasta desplegar: que Render conecte con ella.
 
