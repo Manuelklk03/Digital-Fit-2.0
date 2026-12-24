@@ -139,6 +139,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
+}
+
+/* En pantallas estrechas el idioma baja a una segunda línea en lugar de salirse. */
+@media (max-width: 480px) {
+  .barra-login {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px 12px 20px;
+  }
 }
 
 /* Botón de sonido: mismo lenguaje que el selector de idioma (píldora oscura); el icono cambia de forma, no solo de color. */

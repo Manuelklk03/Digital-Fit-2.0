@@ -533,7 +533,7 @@ function crearBraseros(
     llamas.push({ sprite, fase: Math.random() * 9 });
     const lz = new THREE.PointLight(0xff9440, 5, 10, 1.7);
     lz.position.y = 2.4;
-    g.add(lz);
+    if (!ctx.calidadBaja) g.add(lz);
     lucesBrasero.push(lz);
     templo.add(g);
   }
