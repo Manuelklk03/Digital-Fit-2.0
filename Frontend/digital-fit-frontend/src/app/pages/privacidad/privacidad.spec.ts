@@ -18,6 +18,7 @@ describe('PrivacidadComponent', () => {
     const texto = fixture.nativeElement.querySelector('main').textContent as string;
     expect(texto).toContain('routing.openstreetmap.de');
     expect(texto).toContain('borrar tu cuenta');
+    expect(texto).toContain('aepd.es');
     expect(fixture.nativeElement.querySelectorAll('main section')).toHaveLength(
       TEXTOS_PRIVACIDAD.es.secciones.length,
     );
