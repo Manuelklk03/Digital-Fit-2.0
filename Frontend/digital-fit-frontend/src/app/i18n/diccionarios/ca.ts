@@ -148,6 +148,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
     enlaceLogin: 'Iniciar sessió',
     errorUsuarioInvalido:
       "L'usuari només admet lletres sense accent, números, punt, guió i guió baix.",
+    errorCaptcha: 'Marca la verificació anti-robots.',
     errorEmailInvalido: 'Introdueix un format de correu electrònic vàlid.',
     errorContrasenaCorta: 'La contrasenya ha de contindre almenys 6 caràcters.',
     errorRegistro: 'No es va poder completar el registre. Comprova les dades.',

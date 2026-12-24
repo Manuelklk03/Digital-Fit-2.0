@@ -146,6 +146,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
     enlaceLogin: 'Iniciar sesión',
     errorUsuarioInvalido:
       'El usuario solo admite letras sin acento, números, punto, guion y guion bajo.',
+    errorCaptcha: 'Marca la verificación anti-robots.',
     errorEmailInvalido: 'Escribe un correo válido.',
     errorContrasenaCorta: 'La contraseña debe tener al menos 6 caracteres.',
     errorRegistro: 'No se pudo completar el registro. Comprueba los datos.',

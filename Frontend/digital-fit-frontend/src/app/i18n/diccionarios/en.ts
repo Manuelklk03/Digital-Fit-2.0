@@ -148,6 +148,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     enlaceLogin: 'Sign in',
     errorUsuarioInvalido:
       'Usernames only allow unaccented letters, numbers, dot, hyphen and underscore.',
+    errorCaptcha: 'Complete the anti-robot check.',
     errorEmailInvalido: 'Please enter a valid email format.',
     errorContrasenaCorta: 'Password must be at least 6 characters long.',
     errorRegistro: 'Could not complete registration. Check your details.',

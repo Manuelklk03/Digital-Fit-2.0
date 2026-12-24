@@ -122,6 +122,10 @@
             <p class="aviso-mayus">{{ i18n.t().auth.errorContrasenaCorta }}</p>
           </div>
 
+          @if (claveCaptcha()) {
+            <div #cajaCaptcha></div>
+          }
+
           <button type="submit" class="boton-entrar" [disabled]="cargando">
             {{ cargando ? i18n.t().auth.botonRegistrando : i18n.t().auth.botonRegistrar }}
           </button>

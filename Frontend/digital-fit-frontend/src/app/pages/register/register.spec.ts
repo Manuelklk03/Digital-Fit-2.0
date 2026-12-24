@@ -77,6 +77,35 @@ describe('RegisterComponent', () => {
     expect(empezar).toHaveBeenCalledWith('ana');
   });
 
+  it('con el captcha visible exige marcarlo y envía su token', async () => {
+    let marcar: (token: string) => void = () => undefined;
+    const turnstile = {
+      render: vi.fn((_: HTMLElement, o: Record<string, unknown>) => {
+        marcar = o['callback'] as typeof marcar;
+        return 'id';
+      }),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    vi.stubGlobal('turnstile', turnstile);
+    const registrar = vi
+      .spyOn(authService, 'registrar')
+      .mockReturnValue(throwError(() => new Error('no')));
+    await component.montarCaptcha('clave-publica');
+
+    component.username = 'ana';
+    component.email = 'ana@digitalfit.com';
+    component.password = 'Atleta2026!';
+    component.registrar();
+    expect(registrar).not.toHaveBeenCalled();
+
+    marcar('token-1');
+    component.registrar();
+    expect(registrar).toHaveBeenCalledWith(expect.objectContaining({ turnstile: 'token-1' }));
+    expect(turnstile.reset).toHaveBeenCalledWith('id');
+    vi.unstubAllGlobals();
+  });
+
   it('debe mostrar alerta de error cuando el servicio de autenticación falla', () => {
     vi.spyOn(authService, 'registrar').mockReturnValue(
       throwError(() => new Error('Error al registrar')),
