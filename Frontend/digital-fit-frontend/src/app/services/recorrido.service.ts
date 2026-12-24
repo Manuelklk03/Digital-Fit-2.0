@@ -1,7 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
-export type TipoRecorrido = 'invitado' | 'usuario';
 export type ClavePaso =
   | 'bienvenida'
   | 'hoy'
@@ -10,11 +9,7 @@ export type ClavePaso =
   | 'rutinas'
   | 'perfil'
   | 'registro'
-  | 'progreso'
-  | 'portada'
-  | 'asistente'
-  | 'mapa'
-  | 'cuenta';
+  | 'progreso';
 
 export interface PasoRecorrido {
   clave: ClavePaso;
@@ -24,75 +19,55 @@ export interface PasoRecorrido {
   objetivo: string;
 }
 
-export const PASOS: Record<TipoRecorrido, PasoRecorrido[]> = {
-  usuario: [
-    { clave: 'bienvenida', ruta: '/inicio', objetivo: '.anim-hero-cta' },
-    { clave: 'hoy', ruta: '/dashboard', objetivo: '.hoy-acciones' },
-    { clave: 'sitio', ruta: '/explorar', objetivo: '.explorar-barra-superior' },
-    { clave: 'guardar', ruta: '/explorar', objetivo: '.panel-resultados' },
-    { clave: 'rutinas', ruta: '/entrenar', objetivo: '.hornacinas' },
-    {
-      clave: 'registro',
-      ruta: '/historial-entrenamientos',
-      consulta: { nuevo: 1 },
-      objetivo: 'form[aria-labelledby="titulo-registro"]',
-    },
-    { clave: 'progreso', ruta: '/progreso', objetivo: '.progreso-grafico' },
-    { clave: 'perfil', ruta: '/perfil', objetivo: 'main h1' },
-  ],
-  invitado: [
-    { clave: 'portada', ruta: '/inicio', objetivo: '.anim-hero-cta' },
-    { clave: 'asistente', ruta: '/inicio', objetivo: '.hero-section + section' },
-    { clave: 'mapa', ruta: '/inicio', objetivo: '.hero-section + section + section' },
-    { clave: 'cuenta', ruta: '/inicio', objetivo: 'a[href="/register"]' },
-  ],
-};
+export const PASOS: PasoRecorrido[] = [
+  { clave: 'bienvenida', ruta: '/inicio', objetivo: '.anim-hero-cta' },
+  { clave: 'hoy', ruta: '/dashboard', objetivo: '.hoy-acciones' },
+  { clave: 'sitio', ruta: '/explorar', objetivo: '.explorar-barra-superior' },
+  { clave: 'guardar', ruta: '/explorar', objetivo: '.panel-resultados' },
+  { clave: 'rutinas', ruta: '/entrenar', objetivo: '.hornacinas' },
+  {
+    clave: 'registro',
+    ruta: '/historial-entrenamientos',
+    consulta: { nuevo: 1 },
+    objetivo: 'form[aria-labelledby="titulo-registro"]',
+  },
+  { clave: 'progreso', ruta: '/progreso', objetivo: '.progreso-grafico' },
+  { clave: 'perfil', ruta: '/perfil', objetivo: 'main h1' },
+];
 
 const PREFIJO = 'digitalfit_recorrido_v1';
 
-/**
- * Recorrido guiado. Sale solo una vez: al terminarlo o saltarlo queda anotado en este navegador,
- * por cuenta (o como «invitado» sin sesión).
- */
+/** Recorrido guiado. Sale solo una vez por cuenta y navegador: al terminarlo o saltarlo queda anotado. */
 @Injectable({ providedIn: 'root' })
 export class RecorridoService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly actual = signal<{
-    tipo: TipoRecorrido;
     audiencia: string;
     indice: number;
   } | null>(null);
   private readonly hechosEnMemoria = new Set<string>();
 
   readonly indice = computed(() => this.actual()?.indice ?? 0);
-  readonly total = computed(() => {
-    const actual = this.actual();
-    return actual ? PASOS[actual.tipo].length : 0;
-  });
+  readonly total = computed(() => (this.actual() ? PASOS.length : 0));
   readonly paso = computed(() => {
     const actual = this.actual();
-    return actual ? PASOS[actual.tipo][actual.indice] : null;
+    return actual ? PASOS[actual.indice] : null;
   });
-  readonly tipo = computed(() => this.actual()?.tipo ?? null);
 
-  /** `usuario` es `null` para quien no ha iniciado sesión. */
-  iniciarSiEsNuevo(usuario: string | null): void {
+  iniciarSiEsNuevo(usuario: string): void {
     if (this.actual() || !isPlatformBrowser(this.platformId) || this.hecho(usuario)) return;
     this.empezar(usuario);
   }
 
-  empezar(usuario: string | null): void {
+  empezar(usuario: string): void {
     this.actual.set({
-      tipo: usuario === null ? 'invitado' : 'usuario',
       audiencia: this.clave(usuario),
       indice: 0,
     });
   }
 
   ir(indice: number): void {
-    this.actual.update((a) =>
-      a && indice >= 0 && indice < PASOS[a.tipo].length ? { ...a, indice } : a,
-    );
+    this.actual.update((a) => (a && indice >= 0 && indice < PASOS.length ? { ...a, indice } : a));
   }
 
   siguiente(): void {
@@ -118,7 +93,7 @@ export class RecorridoService {
     this.actual.set(null);
   }
 
-  private hecho(usuario: string | null): boolean {
+  private hecho(usuario: string): boolean {
     const clave = this.clave(usuario);
     if (this.hechosEnMemoria.has(clave)) return true;
     try {
@@ -129,9 +104,7 @@ export class RecorridoService {
     }
   }
 
-  private clave(usuario: string | null): string {
-    return usuario === null
-      ? `${PREFIJO}:invitado`
-      : `${PREFIJO}:usuario:${encodeURIComponent(usuario)}`;
+  private clave(usuario: string): string {
+    return `${PREFIJO}:usuario:${encodeURIComponent(usuario)}`;
   }
 }

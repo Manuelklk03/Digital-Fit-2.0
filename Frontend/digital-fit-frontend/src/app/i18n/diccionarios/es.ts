@@ -280,26 +280,6 @@ export const diccionarioEs: DiccionarioTraduccion = {
           'Desde aquí puedes repetir esta guía.',
         ],
       },
-      portada: {
-        titulo: 'Bienvenido a Digital-FIT',
-        texto: 'Sirve para apuntar tus entrenamientos y buscar dónde entrenar.',
-        como: ['Te lo enseño en cuatro pasos.'],
-      },
-      asistente: {
-        titulo: 'Entrenamientos',
-        texto: 'Usa rutinas o crea las tuyas.',
-        como: ['Al terminar, apunta cuánto has entrenado.'],
-      },
-      mapa: {
-        titulo: 'Mapa',
-        texto: 'Gimnasios, parques, piscinas y pistas cerca de ti.',
-        como: ['Filtra por lo que quieras hacer.', 'Guarda los sitios que te gusten.'],
-      },
-      cuenta: {
-        titulo: 'Crea tu cuenta',
-        texto: 'Así no pierdes lo que apuntes ni los sitios que guardes.',
-        como: ['Pulsa «Crear cuenta» para empezar.'],
-      },
     },
   },
   noEncontrado: {
