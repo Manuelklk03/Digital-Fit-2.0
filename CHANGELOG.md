@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+- La entrada 3D sale en cada visita nueva.
+- Privacidad completa (responsable, base, plazos y derechos) y tipografía servida por la propia web, sin Google Fonts.
+- Netlify solo compila producción.
 - El aviso de cookies espera a que termine la entrada 3D.
 - Sin cuenta se entra por el acceso (con su entrada al templo): Inicio exige sesión y se retira la guía de visitante.
 - El mapa usa un segundo servidor de Overpass si el principal no responde.
