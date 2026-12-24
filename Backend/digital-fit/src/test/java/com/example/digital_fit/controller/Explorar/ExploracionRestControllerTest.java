@@ -28,6 +28,9 @@ class ExploracionRestControllerTest {
     @Mock
     private GeocodificacionService geocodificacionService;
 
+    @Mock
+    private com.example.digital_fit.config.security.RateLimiterAccionUsuarioService limitador;
+
     @InjectMocks
     private ExploracionRestController exploracionRestController;
 

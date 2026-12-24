@@ -49,6 +49,9 @@ import jakarta.transaction.Transactional;
 public class ValoracionService {
 
     private static final String CAMPO_FECHA = "fecha";
+    private static final java.util.Set<TipoDeValoracion> PRIVADOS = java.util.Set.of(
+            TipoDeValoracion.ENTRENAMIENTO_USUARIO, TipoDeValoracion.HISTORIAL_ENTRENAMIENTO,
+            TipoDeValoracion.CENTRO_PRIVADO_USUARIO, TipoDeValoracion.LUGAR_PUBLICO_USUARIO);
 
     private final ValoracionRepository valoracionRepository;
 
@@ -276,34 +279,34 @@ public class ValoracionService {
         }
     }
 
+    /** El contenido privado y sus valoraciones solo los ve su dueño. */
+    public void comprobarLectura(TipoDeValoracion tipo, Long contenidoId, String username) {
+        if (PRIVADOS.contains(tipo)) {
+            validarContenidoExisteYPermisos(tipo, contenidoId, usuarioRepository.findByUsername(username)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado")));
+        }
+    }
+
     private List<TipoDeValoracion> obtenerTiposSegunCategoria(String categoria) {
 
         if (categoria == null || categoria.isBlank() || categoria.equalsIgnoreCase("TODOS")) {
             return List.of(
                     TipoDeValoracion.ENTRENAMIENTO_BASE,
-                    TipoDeValoracion.ENTRENAMIENTO_USUARIO,
-                    TipoDeValoracion.HISTORIAL_ENTRENAMIENTO,
                     TipoDeValoracion.ENTRENAMIENTO_COMUNIDAD,
                     TipoDeValoracion.CENTRO_PRIVADO_BASE,
-                    TipoDeValoracion.CENTRO_PRIVADO_USUARIO,
-                    TipoDeValoracion.LUGAR_PUBLICO_BASE,
-                    TipoDeValoracion.LUGAR_PUBLICO_USUARIO);
+                    TipoDeValoracion.LUGAR_PUBLICO_BASE);
         }
 
         return switch (categoria.toUpperCase()) {
             case "ENTRENAMIENTOS" -> List.of(
                     TipoDeValoracion.ENTRENAMIENTO_BASE,
-                    TipoDeValoracion.ENTRENAMIENTO_USUARIO,
-                    TipoDeValoracion.HISTORIAL_ENTRENAMIENTO,
                     TipoDeValoracion.ENTRENAMIENTO_COMUNIDAD);
 
             case "CENTROS_PRIVADOS" -> List.of(
-                    TipoDeValoracion.CENTRO_PRIVADO_BASE,
-                    TipoDeValoracion.CENTRO_PRIVADO_USUARIO);
+                    TipoDeValoracion.CENTRO_PRIVADO_BASE);
 
             case "LUGARES_PUBLICOS" -> List.of(
-                    TipoDeValoracion.LUGAR_PUBLICO_BASE,
-                    TipoDeValoracion.LUGAR_PUBLICO_USUARIO);
+                    TipoDeValoracion.LUGAR_PUBLICO_BASE);
 
             default -> throw new ErrorArgumentoException("Categoría de valoraciones no válida");
         };

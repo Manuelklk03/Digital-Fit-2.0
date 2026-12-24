@@ -19,6 +19,12 @@ public class PedirCodigoDTO {
     @NotNull
     private Motivo motivo;
 
+    /** es, ca, en o fr; cualquier otro valor se trata como es. */
+    @Size(max = 5)
+    private String idioma;
+
     /** Solución del reto de GET /api/auth/reto. */
     private String captcha;
+
+    private String turnstile;
 }

@@ -124,7 +124,7 @@ describe('RegisterComponent', () => {
     const pedir = vi
       .spyOn(authService, 'pedirCodigo')
       .mockReturnValueOnce(throwError(() => ({ status: 429 })))
-      .mockReturnValue(of(null));
+      .mockReturnValue(of({ solicitud: 'id' }));
     const registrar = vi
       .spyOn(authService, 'registrar')
       .mockReturnValue(throwError(() => new Error('no')));
@@ -137,7 +137,7 @@ describe('RegisterComponent', () => {
     component.pedirCodigo();
     expect(component.alerta()?.texto).toBe(component.i18n.t().auth.errorDemasiadosCodigos);
     component.pedirCodigo();
-    expect(pedir).toHaveBeenLastCalledWith('ana@digitalfit.com', 'REGISTRO');
+    expect(pedir).toHaveBeenLastCalledWith('ana@digitalfit.com', 'REGISTRO', '');
     expect(component.alerta()?.tipo).toBe('exito');
 
     component.username = 'ana';

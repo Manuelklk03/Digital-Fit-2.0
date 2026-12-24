@@ -34,4 +34,6 @@ public class UsuarioDTO {
     /** Código recibido por correo, si el envío está activo. */
     private String codigo;
 
+    /** Identificador que devolvió POST /api/auth/codigo. */
+    private String solicitud;
 }

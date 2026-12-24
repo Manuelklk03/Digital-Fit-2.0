@@ -6,9 +6,7 @@ services:
     environment:
       POSTGRES_DB: digital_fit
       POSTGRES_USER: ${DB_USERNAME:-digitalfit}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-digitalfit}
-    ports:
-      - "${DB_PORT:-5433}:5432"
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?define DB_PASSWORD}
     volumes:
       - digital_fit_postgres_prod_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,12 +22,10 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/digital_fit
       DB_USERNAME: ${DB_USERNAME:-digitalfit}
-      DB_PASSWORD: ${DB_PASSWORD:-digitalfit}
+      DB_PASSWORD: ${DB_PASSWORD:?define DB_PASSWORD}
       SPRING_PROFILES_ACTIVE: prod
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://digitalfit.example.com}
-    ports:
-      - "${BACKEND_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy

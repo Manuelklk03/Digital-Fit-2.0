@@ -25,7 +25,8 @@ import com.example.digital_fit.service.Explorar.ExploracionOsmService;
 import com.example.digital_fit.service.Explorar.GeocodificacionService;
 
 @WebMvcTest(controllers = ExploracionRestController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class,
+        com.example.digital_fit.config.security.RateLimiterAccionUsuarioService.class})
 class ExploracionRestControllerWebMvcTest {
 
     @Autowired
@@ -38,7 +39,7 @@ class ExploracionRestControllerWebMvcTest {
     private GeocodificacionService geocodificacionService;
 
     @Test
-    void buscarLugaresPorActividadEsPublicoYDevuelveContratoCompleto() throws Exception {
+    void buscarLugaresPorActividadDevuelveContratoCompleto() throws Exception {
         LugarExploracionDTO lugar = LugarExploracionDTO.builder()
                 .osmId(123L)
                 .osmTipo(TipoElementoOsm.WAY)
@@ -56,7 +57,7 @@ class ExploracionRestControllerWebMvcTest {
         when(exploracionOsmService.explorar(39.47, -0.37, 5.0, "PADEL"))
                 .thenReturn(List.of(lugar));
 
-        mockMvc.perform(get("/api/explorar/lugares")
+        mockMvc.perform(get("/api/explorar/lugares").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "39.47")
                         .param("lon", "-0.37")
                         .param("actividad", "PADEL"))
@@ -73,7 +74,7 @@ class ExploracionRestControllerWebMvcTest {
         when(exploracionOsmService.explorar(39.47, -0.37, 5.0, "GIMNASIO"))
                 .thenReturn(List.of());
 
-        mockMvc.perform(get("/api/explorar/lugares")
+        mockMvc.perform(get("/api/explorar/lugares").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "39.47")
                         .param("lon", "-0.37")
                         .param("categoria", "GIMNASIO"))
@@ -84,7 +85,7 @@ class ExploracionRestControllerWebMvcTest {
 
     @Test
     void faltaParametroObligatorioDevuelve400ProblemDetail() throws Exception {
-        mockMvc.perform(get("/api/explorar/lugares")
+        mockMvc.perform(get("/api/explorar/lugares").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "39.47"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
@@ -93,7 +94,7 @@ class ExploracionRestControllerWebMvcTest {
 
     @Test
     void parametroNoNumericoDevuelve400ProblemDetail() throws Exception {
-        mockMvc.perform(get("/api/explorar/lugares")
+        mockMvc.perform(get("/api/explorar/lugares").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "abc")
                         .param("lon", "-0.37"))
                 .andExpect(status().isBadRequest())
@@ -106,7 +107,7 @@ class ExploracionRestControllerWebMvcTest {
         when(exploracionOsmService.explorar(39.47, -0.37, 5.0, "JUEGOS_MESA"))
                 .thenThrow(new ErrorArgumentoException("Actividad de exploración no admitida: JUEGOS_MESA"));
 
-        mockMvc.perform(get("/api/explorar/lugares")
+        mockMvc.perform(get("/api/explorar/lugares").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "39.47")
                         .param("lon", "-0.37")
                         .param("actividad", "JUEGOS_MESA"))
@@ -117,7 +118,7 @@ class ExploracionRestControllerWebMvcTest {
 
     @Test
     void geocodificarRechazaConsultaMenorDe3CaracteresCon400ProblemDetail() throws Exception {
-        mockMvc.perform(get("/api/explorar/geocodificar")
+        mockMvc.perform(get("/api/explorar/geocodificar").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("q", "va"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
@@ -135,7 +136,7 @@ class ExploracionRestControllerWebMvcTest {
                 .build();
         when(geocodificacionService.buscar("Valencia")).thenReturn(List.of(res));
 
-        mockMvc.perform(get("/api/explorar/geocodificar")
+        mockMvc.perform(get("/api/explorar/geocodificar").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("q", "Valencia"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nombre").value("Valencia"));
@@ -143,16 +144,31 @@ class ExploracionRestControllerWebMvcTest {
 
     @Test
     void geocodificarInversaValidaRangoYResponde204SiVacio() throws Exception {
-        mockMvc.perform(get("/api/explorar/geocodificar/inversa")
+        mockMvc.perform(get("/api/explorar/geocodificar/inversa").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "95.0")
                         .param("lon", "-0.37"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("urn:problem-type:argumento-invalido"));
 
         when(geocodificacionService.reversa(39.47, -0.37)).thenReturn(null);
-        mockMvc.perform(get("/api/explorar/geocodificar/inversa")
+        mockMvc.perform(get("/api/explorar/geocodificar/inversa").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("ana"))
                         .param("lat", "39.47")
                         .param("lon", "-0.37"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void sinSesionNoSePuedeExplorar() throws Exception {
+        mockMvc.perform(get("/api/explorar/lugares").param("lat", "39.47").param("lon", "-0.37"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void laVigesimoprimeraGeocodificacionEnUnMinutoDevuelve429() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            mockMvc.perform(get("/api/explorar/geocodificar").param("q", "Valencia").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("insistente"))).andExpect(status().isOk());
+        }
+        mockMvc.perform(get("/api/explorar/geocodificar").param("q", "Valencia").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("insistente")))
+                .andExpect(status().isTooManyRequests());
     }
 }

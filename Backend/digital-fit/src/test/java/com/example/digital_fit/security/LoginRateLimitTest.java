@@ -203,4 +203,19 @@ class LoginRateLimitTest {
         rateLimiterService.resetAll();
         assertThat(rateLimiterService.isBlocked("10.0.0.1", "usuario1")).isFalse();
     }
+
+    @Test
+    void laIpNoSeEligeConCabecerasAunqueElFiltroDeSpringEsteDelante() throws Exception {
+        MockHttpServletRequest original = new MockHttpServletRequest("POST", "/api/auth/login");
+        original.addHeader("X-Forwarded-For", "1.2.3.4, 203.0.113.7, 198.51.100.9");
+        original.addHeader("CF-Connecting-IP", "198.51.100.9");
+        String[] ip = new String[1];
+
+        new org.springframework.web.filter.ForwardedHeaderFilter().doFilter(original,
+                new org.springframework.mock.web.MockHttpServletResponse(),
+                (peticion, respuesta) -> ip[0] = rateLimiterService
+                        .resolveClientIp((jakarta.servlet.http.HttpServletRequest) peticion));
+
+        org.junit.jupiter.api.Assertions.assertEquals("198.51.100.9", ip[0]);
+    }
 }

@@ -44,7 +44,7 @@ public class AuthService {
             throw new UsernameYaExiste("Nombre de usuario ya existe");
         }
 
-        if (usuarioRepository.findByEmail(usuarioDTO.getEmail()).isPresent()) {
+        if (usuarioRepository.existsByEmailIgnoreCase(usuarioDTO.getEmail())) {
             throw new EmailYaExisteException("Email ya existe");
         }
 
@@ -70,7 +70,7 @@ public class AuthService {
             throw new UsernameYaExiste("Nombre de usuario ya existe");
         }
 
-        if (usuarioRepository.findByEmail(crearAdmin.getEmail()).isPresent()) {
+        if (usuarioRepository.existsByEmailIgnoreCase(crearAdmin.getEmail())) {
             throw new EmailYaExisteException("Email ya existe");
         }
 

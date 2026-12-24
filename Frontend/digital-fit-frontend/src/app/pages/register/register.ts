@@ -50,6 +50,7 @@ export class RegisterComponent {
   readonly conCodigo = signal(false);
   readonly pidiendoCodigo = signal(false);
   codigo = '';
+  private solicitud = '';
 
   constructor() {
     afterNextRender(() =>
@@ -102,13 +103,24 @@ export class RegisterComponent {
       return;
     }
     this.pidiendoCodigo.set(true);
-    this.authService.pedirCodigo(email, 'REGISTRO').subscribe({
-      next: () => {
+    if (this.claveCaptcha() && !this.token) {
+      this.pidiendoCodigo.set(false);
+      this.mostrarAlerta(this.i18n.t().auth.errorCaptcha, 'error');
+      return;
+    }
+    this.authService.pedirCodigo(email, 'REGISTRO', this.token).subscribe({
+      next: (respuesta) => {
+        this.solicitud = respuesta?.solicitud ?? '';
         this.pidiendoCodigo.set(false);
+        // El token ya está gastado: el alta necesita otro.
+        this.token = '';
+        if (this.idCaptcha) this.turnstile?.reset(this.idCaptcha);
         this.mostrarAlerta(this.i18n.t().auth.codigoEnviado, 'exito');
       },
       error: (e: { status?: number }) => {
         this.pidiendoCodigo.set(false);
+        this.token = '';
+        if (this.idCaptcha) this.turnstile?.reset(this.idCaptcha);
         const a = this.i18n.t().auth;
         this.mostrarAlerta(
           e.status === 429 ? a.errorDemasiadosCodigos : a.errorInesperado,
@@ -158,7 +170,7 @@ export class RegisterComponent {
       email: emailLimpio,
       password: passwordLimpia,
       ...(this.token ? { turnstile: this.token } : {}),
-      ...(this.conCodigo() ? { codigo: this.codigo.trim() } : {}),
+      ...(this.conCodigo() ? { codigo: this.codigo.trim(), solicitud: this.solicitud } : {}),
     };
 
     this.cargando = true;

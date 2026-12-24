@@ -22,6 +22,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByNombreVisibleIgnoreCase(String nombreVisible);
 
     boolean existsByUsernameIgnoreCase(String username);
+    boolean existsByEmailIgnoreCase(String email);
 
     long countByRol(com.example.digital_fit.model.Enums.Rol rol);
 }

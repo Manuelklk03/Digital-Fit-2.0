@@ -55,17 +55,18 @@ class AuthControllerCodigoTest {
     @Test
     void recuperarSoloEnviaSiExisteLaCuentaPeroRespondeIgual() {
         when(correo.activo()).thenReturn(true);
+        when(correo.enviar(any(), anyString(), any(), any())).thenReturn("id");
         when(cuentas.buscarPorEmail("ana@b.invalid"))
                 .thenReturn(Optional.of(Usuario.builder().username("ana").email("ana@b.invalid").build()));
         when(cuentas.buscarPorEmail("nadie@b.invalid")).thenReturn(Optional.empty());
 
-        assertEquals(204, controlador.codigo(pedir("ana@b.invalid", Motivo.RECUPERAR)).getStatusCode().value());
-        assertEquals(204, controlador.codigo(pedir("nadie@b.invalid", Motivo.RECUPERAR)).getStatusCode().value());
-        assertEquals(204, controlador.codigo(pedir("nuevo@b.invalid", Motivo.REGISTRO)).getStatusCode().value());
+        assertEquals(200, controlador.codigo(pedir("ana@b.invalid", Motivo.RECUPERAR)).getStatusCode().value());
+        assertEquals(200, controlador.codigo(pedir("nadie@b.invalid", Motivo.RECUPERAR)).getStatusCode().value());
+        assertEquals(200, controlador.codigo(pedir("nuevo@b.invalid", Motivo.REGISTRO)).getStatusCode().value());
 
-        verify(correo).enviar(Motivo.RECUPERAR, "ana@b.invalid", "ana");
-        verify(correo, never()).enviar(Motivo.RECUPERAR, "nadie@b.invalid", null);
-        verify(correo).enviar(Motivo.REGISTRO, "nuevo@b.invalid", null);
+        verify(correo).enviar(Motivo.RECUPERAR, "ana@b.invalid", "ana", null);
+        verify(correo, never()).enviar(Motivo.RECUPERAR, "nadie@b.invalid", null, null);
+        verify(correo).enviar(Motivo.REGISTRO, "nuevo@b.invalid", null, null);
     }
 
     @Test
@@ -74,11 +75,12 @@ class AuthControllerCodigoTest {
         UsuarioDTO dto = new UsuarioDTO();
         dto.setEmail("ana@b.invalid");
         dto.setCodigo("123456");
+        dto.setSolicitud("id");
 
         controlador.registrar(dto);
 
-        verify(correo).comprobar(Motivo.REGISTRO, "ana@b.invalid", "123456");
-        verify(correo).consumir(Motivo.REGISTRO, "ana@b.invalid");
+        verify(correo).comprobar(Motivo.REGISTRO, "ana@b.invalid", "id", "123456");
+        verify(correo).consumir("id");
     }
 
     @Test
@@ -90,11 +92,12 @@ class AuthControllerCodigoTest {
         dto.setEmail("ana@b.invalid");
         dto.setCodigo("123456");
         dto.setPassword("nueva-clave");
+        dto.setSolicitud("id");
 
         controlador.restablecer(dto);
 
         verify(sesion).expireNow();
-        verify(correo).consumir(Motivo.RECUPERAR, "ana@b.invalid");
+        verify(correo).consumir("id");
     }
 
     @Test

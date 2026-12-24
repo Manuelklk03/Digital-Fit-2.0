@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, from, switchMap, tap, throwError } from 'rxjs';
 import { UsuarioSesion } from '../models/entrenamiento';
+import { I18nService } from '../i18n/i18n.service';
 
 /** Cuerpo de `POST /api/auth/registro`. */
 export interface RegistroUsuario {
@@ -12,6 +13,7 @@ export interface RegistroUsuario {
   password: string;
   turnstile?: string;
   codigo?: string;
+  solicitud?: string;
 }
 
 export type MotivoCodigo = 'REGISTRO' | 'RECUPERAR';
@@ -22,6 +24,7 @@ export type MotivoCodigo = 'REGISTRO' | 'RECUPERAR';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(I18nService);
   private apiUrl = '/api/auth';
 
   private usuarioSubject = new BehaviorSubject<UsuarioSesion | null>(null);
@@ -48,24 +51,39 @@ export class AuthService {
     return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true });
   }
 
-  pedirCodigo(email: string, motivo: MotivoCodigo): Observable<unknown> {
+  pedirCodigo(
+    email: string,
+    motivo: MotivoCodigo,
+    turnstile = '',
+  ): Observable<{ solicitud: string }> {
     return this.opciones().pipe(
       switchMap((reto) => from(resolverReto(reto))),
       switchMap((captcha) =>
-        this.http.post(
+        this.http.post<{ solicitud: string }>(
           `${this.apiUrl}/codigo`,
-          { email, motivo, captcha },
+          { email, motivo, captcha, idioma: this.i18n.idiomaActual(), turnstile },
           { withCredentials: true },
         ),
       ),
     );
   }
 
-  restablecer(email: string, codigo: string, password: string): Observable<unknown> {
-    return this.http.post(
-      `${this.apiUrl}/restablecer`,
-      { email, codigo, password },
-      { withCredentials: true },
+  restablecer(
+    email: string,
+    codigo: string,
+    password: string,
+    solicitud = '',
+    turnstile = '',
+  ): Observable<unknown> {
+    return this.opciones().pipe(
+      switchMap((reto) => from(resolverReto(reto))),
+      switchMap((captcha) =>
+        this.http.post(
+          `${this.apiUrl}/restablecer`,
+          { email, codigo, password, solicitud, captcha, turnstile },
+          { withCredentials: true },
+        ),
+      ),
     );
   }
 

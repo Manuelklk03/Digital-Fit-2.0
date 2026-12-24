@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 
 /**
  * Servicio de limitación de tasa de intentos de inicio de sesión (Rate Limiting).
@@ -56,6 +57,7 @@ public class LoginRateLimiterService {
     private static final int MAX_LONGITUD_CLAVE = 254;
     /** Fallos de una cuenta desde cualquier sitio, por si el atacante reparte los intentos entre muchas IP. */
     private static final int FACTOR_CUENTA = 6;
+    private static final Duration VENTANA_FALLOS = Duration.ofMinutes(10);
 
     private final int maxAttemptsUser;
     private final int maxAttemptsIp;
@@ -67,7 +69,7 @@ public class LoginRateLimiterService {
     @org.springframework.beans.factory.annotation.Autowired
     public LoginRateLimiterService(
             @Value("${security.rate-limit.login.max-attempts-user:5}") int maxAttemptsUser,
-            @Value("${security.rate-limit.login.max-attempts-ip:20}") int maxAttemptsIp,
+            @Value("${security.rate-limit.login.max-attempts-ip:60}") int maxAttemptsIp,
             @Value("${security.rate-limit.login.lockout-seconds:60}") int lockoutSeconds) {
         this.maxAttemptsUser = maxAttemptsUser;
         this.maxAttemptsIp = maxAttemptsIp;
@@ -113,32 +115,43 @@ public class LoginRateLimiterService {
         return false;
     }
 
+    /** En la cadena Netlify -> Render, la penúltima es la que vio el proxy de entrada. */
+    private static String ipReenviada(String cabecera) {
+        if (!StringUtils.hasText(cabecera)) {
+            return null;
+        }
+        List<String> validas = new ArrayList<>();
+        for (String parte : cabecera.split(",")) {
+            if (isValidIp(parte.trim())) {
+                validas.add(parte.trim());
+            }
+        }
+        if (validas.isEmpty()) {
+            return null;
+        }
+        return validas.get(Math.max(0, validas.size() - 2));
+    }
+
     /**
      * Resuelve la IP del cliente validando y seleccionando la IP de confianza
      * de la cabecera {@code X-Forwarded-For} en la cadena Netlify &rarr; Render,
      * o recurriendo a {@code request.getRemoteAddr()} si la cabecera está ausente o es inválida.
      */
-    public String resolveClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (StringUtils.hasText(xForwardedFor)) {
-            String[] tokens = xForwardedFor.split(",");
-            List<String> validIps = new ArrayList<>();
-            for (String token : tokens) {
-                String candidate = token.trim();
-                if (isValidIp(candidate)) {
-                    validIps.add(candidate);
-                }
-            }
-            if (!validIps.isEmpty()) {
-                // En la cadena Netlify -> Render:
-                // Si hay >= 2 IPs, la penúltima es la observada por el proxy de entrada (Netlify).
-                // Si hay 1 IP, se toma esa única IP válida.
-                if (validIps.size() >= 2) {
-                    return validIps.get(validIps.size() - 2);
-                } else {
-                    return validIps.get(0);
-                }
-            }
+    public String resolveClientIp(HttpServletRequest peticion) {
+        // El filtro de cabeceras reenviadas oculta X-Forwarded-For y toma su primer valor, que escribe el cliente.
+        HttpServletRequest request = peticion;
+        while (request instanceof HttpServletRequestWrapper envoltorio
+                && envoltorio.getRequest() instanceof HttpServletRequest interior) {
+            request = interior;
+        }
+        // Detrás de Render manda Cloudflare: sobrescribe esta cabecera con quien se conecta de verdad.
+        String cloudflare = request.getHeader("CF-Connecting-IP");
+        if (StringUtils.hasText(cloudflare) && isValidIp(cloudflare.trim())) {
+            return cloudflare.trim();
+        }
+        String reenviada = ipReenviada(request.getHeader("X-Forwarded-For"));
+        if (reenviada != null) {
+            return reenviada;
         }
         String remoteAddr = request.getRemoteAddr();
         if (isValidIp(remoteAddr)) {
@@ -248,7 +261,8 @@ public class LoginRateLimiterService {
             return;
         }
         map.compute(key, (k, existing) -> {
-            if (existing == null || (existing.lockedUntil != null && now.isAfter(existing.lockedUntil))) {
+            if (existing == null || (existing.lockedUntil != null && now.isAfter(existing.lockedUntil))
+                    || (existing.lockedUntil == null && existing.firstAttemptAt.isBefore(now.minus(VENTANA_FALLOS)))) {
                 AttemptTracker tracker = new AttemptTracker();
                 tracker.attempts = 1;
                 tracker.firstAttemptAt = now;

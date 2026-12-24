@@ -49,37 +49,50 @@ class CodigoCorreoServiceTest {
     @Test
     void elCodigoEnviadoValeUnaVezYSinImportarMayusculasDelCorreo() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.REGISTRO, EMAIL, null);
-        String codigo = servicio.codigoPendiente(Motivo.REGISTRO, EMAIL);
+        String id = servicio.enviar(Motivo.REGISTRO, EMAIL, null, "fr");
+        String codigo = servicio.codigoPendiente(id);
 
         verify(cliente).sendAsync(any(), any());
         assertTrue(codigo.matches("\\d{6}"));
-        assertDoesNotThrow(() -> servicio.comprobar(Motivo.REGISTRO, EMAIL.toUpperCase(), codigo));
-        servicio.consumir(Motivo.REGISTRO, EMAIL);
-        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, codigo));
+        assertDoesNotThrow(() -> servicio.comprobar(Motivo.REGISTRO, EMAIL.toUpperCase(), id, codigo));
+        servicio.consumir(id);
+        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, id, codigo));
     }
 
     @Test
     void noSirveParaOtroMotivoNiTrasCincoFallos() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.REGISTRO, EMAIL, null);
-        String codigo = servicio.codigoPendiente(Motivo.REGISTRO, EMAIL);
+        String id = servicio.enviar(Motivo.REGISTRO, EMAIL, null, "es");
+        String codigo = servicio.codigoPendiente(id);
 
-        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, codigo));
+        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, id, codigo));
         for (int i = 0; i < 5; i++) {
-            assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, "x"));
+            assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, id, "x"));
         }
-        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, codigo));
+        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.REGISTRO, EMAIL, id, codigo));
+    }
+
+    @Test
+    void quienSoloConoceElCorreoNoAnulaElCodigoDeOtro() {
+        CodigoCorreoService servicio = servicio();
+        String mio = servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana", null);
+        String codigo = servicio.codigoPendiente(mio);
+        servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana", "xx");
+
+        for (int i = 0; i < 10; i++) {
+            assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, "otro", "000000"));
+        }
+        assertDoesNotThrow(() -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, mio, codigo));
     }
 
     @Test
     void caducaALosDiezMinutos() {
         CodigoCorreoService servicio = servicio();
-        servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana");
-        String codigo = servicio.codigoPendiente(Motivo.RECUPERAR, EMAIL);
+        String id = servicio.enviar(Motivo.RECUPERAR, EMAIL, "ana", "en");
+        String codigo = servicio.codigoPendiente(id);
         Instant despues = reloj.instant().plus(Duration.ofMinutes(11));
         when(reloj.instant()).thenReturn(despues);
 
-        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, codigo));
+        assertThrows(OperacionNoPermitida.class, () -> servicio.comprobar(Motivo.RECUPERAR, EMAIL, id, codigo));
     }
 }

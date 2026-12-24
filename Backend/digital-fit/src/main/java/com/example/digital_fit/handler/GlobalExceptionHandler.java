@@ -205,6 +205,16 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(problem, headers, HttpStatus.METHOD_NOT_ALLOWED);
     }
 
+    /** El mensaje repite lo que escribió el cliente, saltos de línea incluidos: ni se registra ni se devuelve. */
+    @ExceptionHandler({ org.springframework.data.core.PropertyReferenceException.class,
+            org.springframework.dao.InvalidDataAccessApiUsageException.class })
+    public ProblemDetail handleConsultaNoValida(Exception ex) {
+        log.warn("Parámetros de consulta no válidos: {}", ex.getClass().getSimpleName());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Parámetros de consulta no válidos");
+        problem.setType(URI.create("urn:problem-type:consulta-no-valida"));
+        return problem;
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleExcepcionGeneral(Exception ex) {
         log.error("Error no controlado en el servidor: {}", ex.getMessage(), ex);
