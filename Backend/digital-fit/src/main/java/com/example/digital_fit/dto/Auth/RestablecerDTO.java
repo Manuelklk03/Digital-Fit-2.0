@@ -24,4 +24,7 @@ public class RestablecerDTO {
 
     /** Token del widget de Cloudflare, si está activo. */
     private String turnstile;
+
+    /** Identificador que devolvió POST /api/auth/codigo. */
+    private String solicitud;
 }

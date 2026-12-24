@@ -44,7 +44,13 @@ describe('RecuperarComponent', () => {
     pagina.password = 'nueva-clave';
 
     pagina.restablecer();
-    expect(restablecer).toHaveBeenCalledWith('ana@ejemplo.invalid', '123456', 'nueva-clave', '');
+    expect(restablecer).toHaveBeenCalledWith(
+      'ana@ejemplo.invalid',
+      '123456',
+      'nueva-clave',
+      '',
+      '',
+    );
     expect(pagina.alerta()?.texto).toBe(pagina.i18n.t().auth.errorCodigo);
     expect(pagina.cargando()).toBe(false);
 
@@ -64,7 +70,9 @@ describe('RecuperarComponent', () => {
       remove: vi.fn(),
     });
     const { pagina } = crear();
-    const pedir = vi.spyOn(TestBed.inject(AuthService), 'pedirCodigo').mockReturnValue(of(null));
+    const pedir = vi
+      .spyOn(TestBed.inject(AuthService), 'pedirCodigo')
+      .mockReturnValue(of({ solicitud: 'id' }));
     await pagina.montarCaptcha('clave-publica');
     pagina.email = 'ana@ejemplo.invalid';
 

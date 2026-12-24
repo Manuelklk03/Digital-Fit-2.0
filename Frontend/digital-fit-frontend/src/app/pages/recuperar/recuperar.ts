@@ -40,6 +40,7 @@ export class RecuperarComponent {
   private readonly cajaCaptcha = viewChild<ElementRef<HTMLElement>>('cajaCaptcha');
   private captcha: { reiniciar: () => void; quitar: () => void } | null = null;
   private token = '';
+  private solicitud = '';
   private conCaptcha = false;
 
   constructor() {
@@ -84,11 +85,13 @@ export class RecuperarComponent {
     if (this.faltaCaptcha()) return;
     this.cargando.set(true);
     this.authService.pedirCodigo(email, 'RECUPERAR', this.token).subscribe({
-      next: () => {
+      next: (respuesta) => {
+        this.solicitud = respuesta?.solicitud ?? '';
         this.captcha?.reiniciar();
         this.avisar(this.i18n.t().auth.codigoEnviado, 'exito');
       },
       error: (e: { status?: number }) => {
+        this.captcha?.reiniciar();
         const a = this.i18n.t().auth;
         this.avisar(e.status === 429 ? a.errorDemasiadosCodigos : a.errorInesperado, 'error');
       },
@@ -110,7 +113,7 @@ export class RecuperarComponent {
     }
     if (this.faltaCaptcha()) return;
     this.cargando.set(true);
-    this.authService.restablecer(email, codigo, password, this.token).subscribe({
+    this.authService.restablecer(email, codigo, password, this.solicitud, this.token).subscribe({
       next: () => {
         this.codigo = '';
         this.password = '';

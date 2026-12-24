@@ -46,20 +46,20 @@ public class AuthController {
         captcha.verificar(usuarioDTO.getCaptcha());
         turnstile.verificar(usuarioDTO.getTurnstile());
         if (correo.activo()) {
-            correo.comprobar(Motivo.REGISTRO, usuarioDTO.getEmail(), usuarioDTO.getCodigo());
+            correo.comprobar(Motivo.REGISTRO, usuarioDTO.getEmail(), usuarioDTO.getSolicitud(), usuarioDTO.getCodigo());
         }
         // Tope de toda la aplicación: no depende de la IP, que detrás de los proxies se puede falsificar.
         limitador.verificarYRegistrar("REGISTRO", "global", 20, 60,
                 "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
         authService.registrar(usuarioDTO);
-        correo.consumir(Motivo.REGISTRO, usuarioDTO.getEmail());
+        correo.consumir(usuarioDTO.getSolicitud());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Usuario registrado exitosamente");
     }
 
     /** Responde igual exista o no la cuenta, para no revelar qué correos están registrados. */
     @PostMapping("/codigo")
-    public ResponseEntity<Void> codigo(@Valid @RequestBody PedirCodigoDTO dto) {
+    public ResponseEntity<java.util.Map<String, String>> codigo(@Valid @RequestBody PedirCodigoDTO dto) {
         if (!correo.activo()) {
             return ResponseEntity.notFound().build();
         }
@@ -70,22 +70,22 @@ public class AuthController {
         limitador.verificarYRegistrar("CODIGO_HORA", dto.getEmail(), 5, 3600, aviso);
         // Tope de toda la aplicación: protege el cupo de envío del proveedor.
         limitador.verificarYRegistrar("CODIGO", "global", 50, 3600, aviso);
-        if (dto.getMotivo() == Motivo.REGISTRO) {
-            correo.enviar(Motivo.REGISTRO, dto.getEmail(), null, dto.getIdioma());
-        } else {
-            cuentas.buscarPorEmail(dto.getEmail())
-                    .ifPresent(u -> correo.enviar(Motivo.RECUPERAR, u.getEmail(), u.getUsername(), dto.getIdioma()));
-        }
-        return ResponseEntity.noContent().build();
+        // Si no hay cuenta se devuelve un identificador igualmente, que no sirve para nada.
+        String solicitud = dto.getMotivo() == Motivo.REGISTRO
+                ? correo.enviar(Motivo.REGISTRO, dto.getEmail(), null, dto.getIdioma())
+                : cuentas.buscarPorEmail(dto.getEmail())
+                        .map(u -> correo.enviar(Motivo.RECUPERAR, u.getEmail(), u.getUsername(), dto.getIdioma()))
+                        .orElseGet(() -> java.util.UUID.randomUUID().toString());
+        return ResponseEntity.ok(java.util.Map.of("solicitud", solicitud));
     }
 
     @PostMapping("/restablecer")
     public ResponseEntity<Void> restablecer(@Valid @RequestBody RestablecerDTO dto) {
         captcha.verificar(dto.getCaptcha());
         turnstile.verificar(dto.getTurnstile());
-        correo.comprobar(Motivo.RECUPERAR, dto.getEmail(), dto.getCodigo());
+        correo.comprobar(Motivo.RECUPERAR, dto.getEmail(), dto.getSolicitud(), dto.getCodigo());
         String username = cuentas.restablecerPassword(dto.getEmail(), dto.getPassword());
-        correo.consumir(Motivo.RECUPERAR, dto.getEmail());
+        correo.consumir(dto.getSolicitud());
         sesiones.getAllSessions(new org.springframework.security.core.userdetails.User(username, "",
                 java.util.List.of()), false).forEach(s -> s.expireNow());
         return ResponseEntity.noContent().build();

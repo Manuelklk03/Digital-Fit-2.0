@@ -100,4 +100,15 @@ class PaginacionUtilTest {
         PaginaResponse<String> mapped = PaginaResponse.de(springPage, String::valueOf);
         assertEquals(List.of("1", "2", "3"), mapped.content());
     }
+
+    @Test
+    void noSeOrdenaPorDatosDeOtraCuenta() {
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("entrenamientoComunidadOrigen.usuario.email"));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.example.digital_fit.exception.ErrorArgumentoException.class,
+                () -> PaginacionUtil.normalizar(pageable));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.example.digital_fit.exception.ErrorArgumentoException.class,
+                () -> PaginacionUtil.normalizar(pageable, Sort.by("id")));
+    }
 }

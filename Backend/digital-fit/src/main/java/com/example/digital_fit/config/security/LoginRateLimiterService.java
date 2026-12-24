@@ -57,6 +57,7 @@ public class LoginRateLimiterService {
     private static final int MAX_LONGITUD_CLAVE = 254;
     /** Fallos de una cuenta desde cualquier sitio, por si el atacante reparte los intentos entre muchas IP. */
     private static final int FACTOR_CUENTA = 6;
+    private static final Duration VENTANA_FALLOS = Duration.ofMinutes(10);
 
     private final int maxAttemptsUser;
     private final int maxAttemptsIp;
@@ -68,7 +69,7 @@ public class LoginRateLimiterService {
     @org.springframework.beans.factory.annotation.Autowired
     public LoginRateLimiterService(
             @Value("${security.rate-limit.login.max-attempts-user:5}") int maxAttemptsUser,
-            @Value("${security.rate-limit.login.max-attempts-ip:20}") int maxAttemptsIp,
+            @Value("${security.rate-limit.login.max-attempts-ip:60}") int maxAttemptsIp,
             @Value("${security.rate-limit.login.lockout-seconds:60}") int lockoutSeconds) {
         this.maxAttemptsUser = maxAttemptsUser;
         this.maxAttemptsIp = maxAttemptsIp;
@@ -260,7 +261,8 @@ public class LoginRateLimiterService {
             return;
         }
         map.compute(key, (k, existing) -> {
-            if (existing == null || (existing.lockedUntil != null && now.isAfter(existing.lockedUntil))) {
+            if (existing == null || (existing.lockedUntil != null && now.isAfter(existing.lockedUntil))
+                    || (existing.lockedUntil == null && existing.firstAttemptAt.isBefore(now.minus(VENTANA_FALLOS)))) {
                 AttemptTracker tracker = new AttemptTracker();
                 tracker.attempts = 1;
                 tracker.firstAttemptAt = now;

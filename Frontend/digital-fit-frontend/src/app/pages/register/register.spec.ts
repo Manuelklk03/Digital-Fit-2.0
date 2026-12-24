@@ -124,7 +124,7 @@ describe('RegisterComponent', () => {
     const pedir = vi
       .spyOn(authService, 'pedirCodigo')
       .mockReturnValueOnce(throwError(() => ({ status: 429 })))
-      .mockReturnValue(of(null));
+      .mockReturnValue(of({ solicitud: 'id' }));
     const registrar = vi
       .spyOn(authService, 'registrar')
       .mockReturnValue(throwError(() => new Error('no')));

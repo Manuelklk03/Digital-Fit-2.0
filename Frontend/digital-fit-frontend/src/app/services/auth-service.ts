@@ -13,6 +13,7 @@ export interface RegistroUsuario {
   password: string;
   turnstile?: string;
   codigo?: string;
+  solicitud?: string;
 }
 
 export type MotivoCodigo = 'REGISTRO' | 'RECUPERAR';
@@ -50,11 +51,15 @@ export class AuthService {
     return this.http.get<Reto>(`${this.apiUrl}/reto`, { withCredentials: true });
   }
 
-  pedirCodigo(email: string, motivo: MotivoCodigo, turnstile = ''): Observable<unknown> {
+  pedirCodigo(
+    email: string,
+    motivo: MotivoCodigo,
+    turnstile = '',
+  ): Observable<{ solicitud: string }> {
     return this.opciones().pipe(
       switchMap((reto) => from(resolverReto(reto))),
       switchMap((captcha) =>
-        this.http.post(
+        this.http.post<{ solicitud: string }>(
           `${this.apiUrl}/codigo`,
           { email, motivo, captcha, idioma: this.i18n.idiomaActual(), turnstile },
           { withCredentials: true },
@@ -67,6 +72,7 @@ export class AuthService {
     email: string,
     codigo: string,
     password: string,
+    solicitud = '',
     turnstile = '',
   ): Observable<unknown> {
     return this.opciones().pipe(
@@ -74,7 +80,7 @@ export class AuthService {
       switchMap((captcha) =>
         this.http.post(
           `${this.apiUrl}/restablecer`,
-          { email, codigo, password, captcha, turnstile },
+          { email, codigo, password, solicitud, captcha, turnstile },
           { withCredentials: true },
         ),
       ),

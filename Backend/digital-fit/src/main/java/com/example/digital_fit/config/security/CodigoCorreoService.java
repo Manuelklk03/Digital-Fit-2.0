@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
@@ -54,7 +55,7 @@ public class CodigoCorreoService {
                     "Votre code Digital-FIT est %s. Il expire dans 10 minutes.", "Votre identifiant est %s.",
                     "Si vous ne l'avez pas demandé, ignorez cet e-mail." });
 
-    private record Pendiente(String codigo, Instant caduca, int fallos) {
+    private record Pendiente(String destino, String codigo, Instant caduca, int fallos) {
     }
 
     private final Map<String, Pendiente> pendientes = new ConcurrentHashMap<>();
@@ -82,12 +83,13 @@ public class CodigoCorreoService {
         return !clave.isEmpty() && !remitente.isEmpty();
     }
 
-    /** Genera un código nuevo (anula el anterior) y lo envía sin esperar la respuesta. */
-    public void enviar(Motivo motivo, String email, String usuario, String idioma) {
+    /** Envía un código nuevo sin esperar la respuesta y devuelve el identificador que hay que presentar con él. */
+    public String enviar(Motivo motivo, String email, String usuario, String idioma) {
         Instant ahora = reloj.instant();
         pendientes.values().removeIf(p -> p.caduca().isBefore(ahora));
         String codigo = String.format("%06d", azar.nextInt(1_000_000));
-        pendientes.put(indice(motivo, email), new Pendiente(codigo, ahora.plus(VALIDEZ), 0));
+        String solicitud = UUID.randomUUID().toString();
+        pendientes.put(solicitud, new Pendiente(indice(motivo, email), codigo, ahora.plus(VALIDEZ), 0));
 
         String[] t = TEXTOS.getOrDefault(idioma == null ? "es" : idioma, TEXTOS.get("es"));
         String asunto = t[motivo == Motivo.REGISTRO ? 0 : 1];
@@ -112,32 +114,39 @@ public class CodigoCorreoService {
                 log.warn("Brevo rechazó el envío: estado {}", respuesta.statusCode());
             }
         });
+        return solicitud;
     }
 
     /** Lanza si no coincide. No lo gasta: eso lo hace {@link #consumir} cuando la operación termina bien. */
-    public void comprobar(Motivo motivo, String email, String codigo) {
+    public void comprobar(Motivo motivo, String email, String solicitud, String codigo) {
         boolean[] valido = new boolean[1];
-        pendientes.computeIfPresent(indice(motivo, email), (k, p) -> {
+        String destino = indice(motivo, email);
+        pendientes.computeIfPresent(solicitud == null ? "" : solicitud, (k, p) -> {
             if (p.caduca().isBefore(reloj.instant())) {
                 return null;
+            }
+            if (!p.destino().equals(destino)) {
+                return p;
             }
             if (codigo != null && p.codigo().equals(codigo.trim())) {
                 valido[0] = true;
                 return p;
             }
-            return p.fallos() + 1 >= INTENTOS ? null : new Pendiente(p.codigo(), p.caduca(), p.fallos() + 1);
+            return p.fallos() + 1 >= INTENTOS ? null : new Pendiente(p.destino(), p.codigo(), p.caduca(), p.fallos() + 1);
         });
         if (!valido[0]) {
             throw new OperacionNoPermitida("El código no es correcto o ha caducado.");
         }
     }
 
-    public void consumir(Motivo motivo, String email) {
-        pendientes.remove(indice(motivo, email));
+    public void consumir(String solicitud) {
+        if (solicitud != null) {
+            pendientes.remove(solicitud);
+        }
     }
 
-    String codigoPendiente(Motivo motivo, String email) {
-        Pendiente p = pendientes.get(indice(motivo, email));
+    String codigoPendiente(String solicitud) {
+        Pendiente p = pendientes.get(solicitud);
         return p == null ? null : p.codigo();
     }
 
