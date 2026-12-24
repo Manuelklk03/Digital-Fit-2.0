@@ -51,7 +51,9 @@ public class ValoracionRestController {
     public ResponseEntity<PaginaResponse<ValoracionDTO>> verValoracionesPorContenido(
             @PathVariable TipoDeValoracion tipoContenido,
             @PathVariable Long idContenido,
-            @PageableDefault(page = 0, size = 20) Pageable pageable) {
+            @PageableDefault(page = 0, size = 20) Pageable pageable,
+            Authentication authentication) {
+        valoracionService.comprobarLectura(tipoContenido, idContenido, authentication.getName());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(valoracionService.listarPorContenidoPaginado(tipoContenido, idContenido, pageable));
     }
