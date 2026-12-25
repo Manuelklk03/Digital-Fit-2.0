@@ -238,7 +238,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
     pasos: {
       bienvenida: {
         titulo: 'Benvingut a Digital-FIT',
-        texto: 'Ja tens el teu compte. T’ensenye l’aplicació en un moment.',
+        texto: 'Ja tens el teu compte. Prem «Anar al meu espai» i t’ensenye cada pantalla.',
         como: ['Passarem per cada pantalla.', 'Pots saltar-ho i repetir-ho des de Perfil.'],
       },
       hoy: {

@@ -324,6 +324,7 @@
 
 .campo-caja {
   position: relative;
+  --df-ojo-color: #bd9544;
 }
 
 .campo-icono {

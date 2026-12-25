@@ -113,3 +113,13 @@
   border-top: 1px solid var(--df-border);
   padding-top: var(--df-space-md);
 }
+
+.clave-caja {
+  position: relative;
+}
+
+.clave-caja input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 48px;
+}

@@ -77,7 +77,7 @@ class AuthControllerCodigoTest {
         dto.setCodigo("123456");
         dto.setSolicitud("id");
 
-        controlador.registrar(dto);
+        controlador.registrar(dto, org.mockito.Mockito.mock(jakarta.servlet.http.HttpServletRequest.class, org.mockito.Mockito.RETURNS_DEEP_STUBS));
 
         verify(correo).comprobar(Motivo.REGISTRO, "ana@b.invalid", "id", "123456");
         verify(correo).consumir("id");

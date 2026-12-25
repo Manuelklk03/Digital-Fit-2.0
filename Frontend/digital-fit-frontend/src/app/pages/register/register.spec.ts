@@ -60,12 +60,11 @@ describe('RegisterComponent', () => {
     expect(component.alerta()?.tipo).toBe('exito');
   });
 
-  it('entra con la cuenta nueva, va a inicio y arranca el recorrido', async () => {
+  it('entra con la cuenta nueva, va a inicio y deja la guía pendiente', async () => {
     vi.spyOn(authService, 'registrar').mockReturnValue(of('ok'));
-    vi.spyOn(authService, 'login').mockReturnValue(of('ok') as never);
     vi.spyOn(authService, 'me').mockReturnValue(of({ username: 'ana', rol: 'USER' }) as never);
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const empezar = vi.spyOn(TestBed.inject(RecorridoService), 'empezar');
+    const pendiente = vi.spyOn(TestBed.inject(RecorridoService), 'marcarPendiente');
 
     component.username = 'ana';
     component.email = 'ana@digitalfit.com';
@@ -74,7 +73,7 @@ describe('RegisterComponent', () => {
     await fixture.whenStable();
 
     expect(navegar).toHaveBeenCalledWith(['/inicio']);
-    expect(empezar).toHaveBeenCalledWith('ana');
+    expect(pendiente).toHaveBeenCalledWith('ana');
   });
 
   it('con el captcha visible exige marcarlo y envía su token', async () => {

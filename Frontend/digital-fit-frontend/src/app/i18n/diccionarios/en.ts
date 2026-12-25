@@ -238,7 +238,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     pasos: {
       bienvenida: {
         titulo: 'Welcome to Digital-FIT',
-        texto: 'Your account is ready. Here is a quick tour.',
+        texto: 'Your account is ready. Press “Go to my space” and I will show you each screen.',
         como: ['We will visit each screen.', 'You can skip it and replay it from your profile.'],
       },
       hoy: {

@@ -13,13 +13,21 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MarcaComponent } from '../../components/marca/marca';
 import { AlertComponent, InputDirective } from '../../components/ui';
+import { OjoClaveComponent } from '../../components/ojo-clave/ojo-clave';
 import { I18nService } from '../../i18n/i18n.service';
 import { AuthService } from '../../services/auth-service';
 import { pintarCaptcha } from '../../services/turnstile';
 
 @Component({
   selector: 'app-recuperar',
-  imports: [FormsModule, RouterLink, MarcaComponent, InputDirective, AlertComponent],
+  imports: [
+    OjoClaveComponent,
+    FormsModule,
+    RouterLink,
+    MarcaComponent,
+    InputDirective,
+    AlertComponent,
+  ],
   templateUrl: './recuperar.html',
   // La misma placa que el acceso: comparten hoja de estilos.
   styleUrl: '../login/login.css',

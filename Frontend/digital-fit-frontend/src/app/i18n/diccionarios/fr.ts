@@ -239,7 +239,8 @@ export const diccionarioFr: DiccionarioTraduccion = {
     pasos: {
       bienvenida: {
         titulo: 'Bienvenue sur Digital-FIT',
-        texto: 'Votre compte est prêt. Voici une visite rapide.',
+        texto:
+          'Votre compte est prêt. Appuyez sur « Aller à mon espace » et je vous montre chaque écran.',
         como: [
           'Nous passerons par chaque écran.',
           'Vous pouvez passer et la revoir depuis le profil.',

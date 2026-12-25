@@ -741,3 +741,11 @@ select {
     cursor: var(--df-cursor-abajo) !important;
   }
 }
+
+/* Un nombre largo y sin espacios se parte en lugar de salirse de su marco. */
+h1,
+h2,
+.perfil-nombre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

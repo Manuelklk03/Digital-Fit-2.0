@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-25 (alta, guía y ver contraseña; rama `feature/ver-clave`):** el registro abre la sesión en el servidor, la guía queda pendiente hasta terminarla o saltarla y arranca en inicio, ojo en las contraseñas y nombres largos.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend y alta completa a 390 px en local. Sin verificar: el alta en producción con captcha y correo reales.
+> - **Pendiente:** foto de perfil subida por el usuario.
+
 > **2026-12-25 (captcha en el acceso; rama `feature/captcha-acceso`):** Turnstile también al iniciar sesión. En producción Turnstile y Brevo ya están activos.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, y acceso a 390 px en local con las claves de prueba de Cloudflare. Sin verificar: el acceso con las claves reales y la llegada de un correo.
 

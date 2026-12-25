@@ -66,6 +66,30 @@ export class RecorridoService {
     });
   }
 
+  /** Cuenta recién creada: la guía queda pendiente hasta terminarla o saltarla, aunque recargue la página. */
+  marcarPendiente(usuario: string): void {
+    try {
+      localStorage.setItem(this.clave(usuario), 'pendiente');
+    } catch {
+      // Sin almacenamiento no hay guía automática; se puede pedir desde Perfil.
+    }
+  }
+
+  pendiente(usuario: string): boolean {
+    try {
+      return (
+        isPlatformBrowser(this.platformId) &&
+        localStorage.getItem(this.clave(usuario)) === 'pendiente'
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  iniciarSiPendiente(usuario: string): void {
+    if (!this.actual() && this.pendiente(usuario)) this.empezar(usuario);
+  }
+
   ir(indice: number): void {
     this.actual.update((a) => (a && indice >= 0 && indice < PASOS.length ? { ...a, indice } : a));
   }

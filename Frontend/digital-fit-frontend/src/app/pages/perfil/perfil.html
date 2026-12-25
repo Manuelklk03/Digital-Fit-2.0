@@ -133,37 +133,46 @@
           <form class="perfil-form" (ngSubmit)="cambiarClave()">
             <h3>{{ t.cambiarClave }}</h3>
             <label for="perfil-clave-actual">{{ t.claveActual }}</label>
-            <input
-              df-input
-              id="perfil-clave-actual"
-              name="claveActual"
-              type="password"
-              autocomplete="current-password"
-              [(ngModel)]="claveActual"
-            />
+            <div class="clave-caja">
+              <input
+                df-input
+                id="perfil-clave-actual"
+                name="claveActual"
+                type="password"
+                autocomplete="current-password"
+                [(ngModel)]="claveActual"
+              />
+              <app-ojo-clave />
+            </div>
             <label for="perfil-clave-nueva">{{ t.claveNueva }}</label>
-            <input
-              df-input
-              id="perfil-clave-nueva"
-              name="claveNueva"
-              type="password"
-              autocomplete="new-password"
-              [(ngModel)]="claveNueva"
-            />
+            <div class="clave-caja">
+              <input
+                df-input
+                id="perfil-clave-nueva"
+                name="claveNueva"
+                type="password"
+                autocomplete="new-password"
+                [(ngModel)]="claveNueva"
+              />
+              <app-ojo-clave />
+            </div>
             <button type="submit" [disabled]="ocupado()">{{ t.cambiarClave }}</button>
           </form>
           <form class="perfil-form perfil-borrado" (ngSubmit)="borrarCuenta()">
             <h3>{{ t.borrarCuenta }}</h3>
             <p class="vista-intro">{{ t.borrarAviso }}</p>
             <label for="perfil-clave-borrado">{{ t.claveActual }}</label>
-            <input
-              df-input
-              id="perfil-clave-borrado"
-              name="claveBorrado"
-              type="password"
-              autocomplete="current-password"
-              [(ngModel)]="claveBorrado"
-            />
+            <div class="clave-caja">
+              <input
+                df-input
+                id="perfil-clave-borrado"
+                name="claveBorrado"
+                type="password"
+                autocomplete="current-password"
+                [(ngModel)]="claveBorrado"
+              />
+              <app-ojo-clave />
+            </div>
             <button type="submit" [disabled]="ocupado() || !claveBorrado">
               {{ t.borrarCuenta }}
             </button>

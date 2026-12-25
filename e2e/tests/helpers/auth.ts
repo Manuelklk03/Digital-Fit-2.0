@@ -24,7 +24,7 @@ export async function loginViaUI(
 }
 
 /**
- * Crea una cuenta nueva por la API e inicia sesión con ella: no hay cuentas de prueba sembradas.
+ * Crea una cuenta nueva por la API y entra con ella: no hay cuentas de prueba sembradas.
  */
 export async function registrarYEntrar(page: Page): Promise<string> {
   const username = `e2e_${Date.now()}`;
@@ -43,7 +43,11 @@ export async function registrarYEntrar(page: Page): Promise<string> {
     data: { username, email: `${username}@digitalfit.local`, password, captcha },
   });
   expect(respuesta.status()).toBe(201);
-  await loginViaUI(page, username, password);
+  // El alta ya deja la sesión abierta.
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "Salir" }),
+  ).toBeVisible({ timeout: 10000 });
   return username;
 }
 
