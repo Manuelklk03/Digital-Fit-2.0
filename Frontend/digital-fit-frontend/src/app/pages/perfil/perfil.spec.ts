@@ -1,3 +1,4 @@
+import { FotoPerfilService } from '../../services/foto-perfil.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -263,5 +264,24 @@ describe('PerfilComponent', () => {
     http.expectOne({ method: 'DELETE', url: '/api/cuenta/foto' }).flush(null);
     fixture.detectChanges();
     expect(html.querySelector('.perfil-foto')).toBeNull();
+  });
+
+  it('sube la foto elegida y avisa si no se puede leer', async () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const fotos = TestBed.inject(FotoPerfilService);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    const campo = { files: [new File([], 'f.png')], value: 'f.png' };
+    const evento = { target: campo } as unknown as Event;
+
+    vi.spyOn(fotos, 'reducir').mockRejectedValueOnce(new Error('no es una imagen'));
+    await componente.elegirFoto(evento);
+    http.expectNone({ method: 'PUT', url: '/api/cuenta/foto' });
+
+    vi.spyOn(fotos, 'reducir').mockResolvedValueOnce('data:image/jpeg;base64,AAAA');
+    await componente.elegirFoto(evento);
+    http.expectOne({ method: 'PUT', url: '/api/cuenta/foto' }).flush(null);
+    expect(componente.foto()).toBe('data:image/jpeg;base64,AAAA');
   });
 });
