@@ -30,10 +30,11 @@ export class AuthService {
   private usuarioSubject = new BehaviorSubject<UsuarioSesion | null>(null);
   usuario$ = this.usuarioSubject.asObservable();
 
-  login(username: string, password: string): Observable<string> {
+  login(username: string, password: string, turnstile = ''): Observable<string> {
     const body = new URLSearchParams();
     body.set('username', username);
     body.set('password', password);
+    if (turnstile) body.set('turnstile', turnstile);
 
     const headers = new HttpHeaders({
       'Content-Type': 'application/x-www-form-urlencoded',

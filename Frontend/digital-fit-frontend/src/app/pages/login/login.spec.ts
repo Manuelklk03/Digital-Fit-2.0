@@ -159,7 +159,7 @@ describe('LoginComponent', () => {
     component.password = 'Usuario123!';
     component.iniciarSesion();
 
-    expect(authService.login).toHaveBeenCalledWith('usuario1', 'Usuario123!');
+    expect(authService.login).toHaveBeenCalledWith('usuario1', 'Usuario123!', '');
     expect(component.alerta()?.tipo).toBe('exito');
     vi.runAllTimers();
     expect(navegar).toHaveBeenCalledWith('/dashboard');
@@ -219,5 +219,33 @@ describe('LoginComponent', () => {
     component.iniciarSesion();
 
     expect(component.alerta()?.texto).toContain('incorrectos');
+  });
+
+  it('con captcha no envía el acceso hasta tener la verificación', async () => {
+    let entregar: (token: string) => void = () => undefined;
+    (window as unknown as { turnstile: unknown }).turnstile = {
+      render: (_caja: HTMLElement, o: { callback: (t: string) => void }) => {
+        entregar = o.callback;
+        return 'id';
+      },
+      reset: () => undefined,
+      remove: () => undefined,
+    };
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    const login = vi.spyOn(authService, 'login').mockReturnValue(of('ok'));
+    vi.spyOn(authService, 'me').mockReturnValue(of({ rol: 'USER' }) as never);
+    await componente.montarCaptcha('clave');
+    componente.username = 'usuario1';
+    componente.password = 'Usuario123!';
+
+    componente.iniciarSesion();
+    expect(login).not.toHaveBeenCalled();
+
+    entregar('token');
+    componente.iniciarSesion();
+    expect(login).toHaveBeenCalledWith('usuario1', 'Usuario123!', 'token');
+    delete (window as unknown as { turnstile?: unknown }).turnstile;
   });
 });
