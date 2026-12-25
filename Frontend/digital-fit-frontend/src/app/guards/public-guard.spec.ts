@@ -17,6 +17,7 @@ describe('publicGuard', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'inicio', children: [] }]),
