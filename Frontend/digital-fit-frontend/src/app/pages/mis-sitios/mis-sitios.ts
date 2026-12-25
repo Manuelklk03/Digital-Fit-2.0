@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { EncabezadoPaginaComponent } from '../../compartido/encabezado-pagina';
 import { EstadoListadoComponent } from '../../compartido/estado-listado';
 import { Aviso, ejecutarAccion, ListadoPaginado } from '../../compartido/estado';
+import { urlComoLlegar } from '../../compartido/datos-osm';
 import { Footer } from '../../components/footer/footer';
 import { HeaderComponent } from '../../components/header/header';
 import {
@@ -127,6 +128,15 @@ const ESTADOS: EstadoMiSitio[] = ['FAVORITO', 'HABITUAL', 'PENDIENTE'];
                 ></textarea>
 
                 <div class="acciones">
+                  <a
+                    df-button
+                    size="sm"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [href]="urlComoLlegar(sitio.latitud, sitio.longitud)"
+                  >
+                    {{ i18n.t().fichaSitio.abrirGoogle }}
+                  </a>
                   <button
                     df-button
                     variant="secondary"
@@ -174,6 +184,7 @@ export class MisSitiosComponent implements OnInit {
   private readonly servicio = inject(MisSitiosService);
 
   readonly estados = ESTADOS;
+  protected readonly urlComoLlegar = urlComoLlegar;
   readonly opciones: FiltroEstado[] = ['TODOS', ...ESTADOS];
   readonly filtro = signal<FiltroEstado>('TODOS');
   readonly ocupado = signal<number | null>(null);

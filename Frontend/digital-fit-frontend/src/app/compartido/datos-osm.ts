@@ -65,3 +65,7 @@ export function horarioLegible(horario: string | undefined, idioma: Idioma): str
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|closed)\b/g, (c) => DIAS[c][COLUMNA[idioma]])
     .replace(/\s*;\s*/g, ' · ');
 }
+
+export function urlComoLlegar(latitud: number, longitud: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${latitud},${longitud}`;
+}

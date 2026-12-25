@@ -47,11 +47,12 @@ describe('FichaDetalleComponent', () => {
     return fixture.nativeElement.textContent as string;
   };
 
-  it('enseña los datos con su etiqueta y marca lo que falta', () => {
-    expect(texto()).toContain('Teléfono');
-    expect(texto()).toContain('No indicado');
+  it('enseña solo los datos que hay y el botón para llegar', () => {
+    expect(texto()).not.toContain('Teléfono');
+    expect(texto()).not.toContain('No indicado');
     expect(texto()).toContain('Gratis');
-    expect(ficha.urlGoogle()).toContain('destination=39.5,-0.4');
+    const llegar = fixture.nativeElement.querySelector('a.llegar') as HTMLAnchorElement;
+    expect(llegar.href).toContain('destination=39.5,-0.4');
   });
 
   it('calcula la ruta desde la ubicación, la manda al mapa y la quita', () => {

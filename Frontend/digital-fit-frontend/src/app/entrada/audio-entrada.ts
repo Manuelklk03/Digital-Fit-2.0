@@ -31,7 +31,7 @@ interface Efectos {
 
 const GESTOS = ['pointerdown', 'keydown', 'touchstart'] as const;
 
-export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada {
+export function crearAudio(alCambiar: (sonando: boolean) => void, ligero = false): AudioEntrada {
   let ctx: AudioContext | null = null;
   let bus: GainNode;
   let ruidoBuf: AudioBuffer;
@@ -50,21 +50,23 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
     salida = out;
     out.gain.value = 0;
     out.connect(c.destination);
-    const len = c.sampleRate * 2.4;
-    const ir = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-    }
-    const rev = c.createConvolver();
-    rev.buffer = ir;
-    const rg = c.createGain();
-    rg.gain.value = 0.4;
-    rev.connect(rg);
-    rg.connect(out);
     bus = c.createGain();
     bus.connect(out);
-    bus.connect(rev);
+    if (!ligero) {
+      const len = c.sampleRate * 2.4;
+      const ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      const rev = c.createConvolver();
+      rev.buffer = ir;
+      const rg = c.createGain();
+      rg.gain.value = 0.4;
+      rev.connect(rg);
+      rg.connect(out);
+      bus.connect(rev);
+    }
     ruidoBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const nd = ruidoBuf.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -214,7 +216,7 @@ export function crearAudio(alCambiar: (sonando: boolean) => void): AudioEntrada 
       const Ctor =
         window.AudioContext ??
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const c = new Ctor();
+      const c = new Ctor(ligero ? { latencyHint: 'playback' } : undefined);
       ctx = c;
       construir(c);
       /* el navegador solo deja arrancar el sonido tras un gesto: hasta entonces se avisa al componente */
