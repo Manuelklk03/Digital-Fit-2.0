@@ -6,6 +6,7 @@ import { Aviso, Detalle, ejecutarAccion } from '../../compartido/estado';
 import { HeaderComponent } from '../../components/header/header';
 import { Footer } from '../../components/footer/footer';
 import { AlertComponent, InputDirective, SkeletonComponent } from '../../components/ui';
+import { OjoClaveComponent } from '../../components/ojo-clave/ojo-clave';
 import { I18nService } from '../../i18n/i18n.service';
 import { Idioma } from '../../i18n/i18n.types';
 import { UsuarioSesion } from '../../models/entrenamiento';
@@ -22,6 +23,7 @@ const ESTATUAS = ['estatua-cuerpo', 'estatua-mujer', 'estatua-halterofilo', 'atl
 @Component({
   selector: 'app-perfil',
   imports: [
+    OjoClaveComponent,
     FormsModule,
     HeaderComponent,
     Footer,

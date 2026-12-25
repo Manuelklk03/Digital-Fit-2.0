@@ -236,7 +236,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
     pasos: {
       bienvenida: {
         titulo: 'Bienvenido a Digital-FIT',
-        texto: 'Ya tienes tu cuenta. Te enseño la app en un momento.',
+        texto: 'Ya tienes tu cuenta. Pulsa «Ir a mi espacio» y te enseño cada pantalla.',
         como: ['Pasaremos por cada pantalla.', 'Puedes saltarlo y repetirlo luego desde Perfil.'],
       },
       hoy: {

@@ -11,10 +11,10 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 import { AlertComponent, InputDirective } from '../../components/ui';
 import { AuthService } from '../../services/auth-service';
+import { OjoClaveComponent } from '../../components/ojo-clave/ojo-clave';
 import { I18nService } from '../../i18n/i18n.service';
 import { MarcaComponent } from '../../components/marca/marca';
 import { RecorridoService } from '../../services/recorrido.service';
@@ -24,7 +24,14 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, MarcaComponent, RouterLink, InputDirective, AlertComponent],
+  imports: [
+    OjoClaveComponent,
+    FormsModule,
+    MarcaComponent,
+    RouterLink,
+    InputDirective,
+    AlertComponent,
+  ],
   templateUrl: './register.html',
   // La misma placa que el acceso: comparten hoja de estilos.
   styleUrl: '../login/login.css',
@@ -179,7 +186,7 @@ export class RegisterComponent {
     this.authService.registrar(nuevoUsuario).subscribe({
       next: () => {
         this.mostrarAlerta(this.i18n.t().auth.exitoRegistro, 'exito');
-        this.entrar(usuarioLimpio, passwordLimpia);
+        this.entrar();
 
         this.username = '';
         this.email = '';
@@ -198,21 +205,18 @@ export class RegisterComponent {
     });
   }
 
-  /** La cuenta recién creada entra sola: inicio y recorrido. Si falla, se entra a mano. */
-  private entrar(username: string, password: string): void {
-    this.authService
-      .login(username, password)
-      .pipe(switchMap(() => this.authService.me()))
-      .subscribe({
-        next: (usuario) =>
-          void this.router
-            .navigate(['/inicio'])
-            .then(() => this.recorrido.empezar(usuario.username)),
-        error: () =>
-          void this.router.navigate(['/login'], {
-            queryParams: this.retornoSolicitado ? { returnUrl: this.retornoSolicitado } : {},
-          }),
-      });
+  /** El servidor deja la sesión abierta al crear la cuenta: a inicio, con la guía pendiente. */
+  private entrar(): void {
+    this.authService.me().subscribe({
+      next: (usuario) => {
+        this.recorrido.marcarPendiente(usuario.username);
+        void this.router.navigate(['/inicio']);
+      },
+      error: () =>
+        void this.router.navigate(['/login'], {
+          queryParams: this.retornoSolicitado ? { returnUrl: this.retornoSolicitado } : {},
+        }),
+    });
   }
 
   mostrarAlerta(texto: string, tipo: 'exito' | 'error'): void {
