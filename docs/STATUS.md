@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-25 (foto de perfil; rama `feature/foto-perfil`):** foto propia en el perfil, reducida a 256 px en el navegador, privada y borrable; migración `V17` y mención en el aviso de privacidad.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, build y, en Docker a 390 px, subir, recargar y quitar. Sin verificar: móvil real, una foto de cámara y producción.
+
 > **2026-12-25 (alta, guía y ver contraseña; rama `feature/ver-clave`):** el registro abre la sesión en el servidor, la guía queda pendiente hasta terminarla o saltarla y arranca en inicio, ojo en las contraseñas y nombres largos.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend y alta completa a 390 px en local. Sin verificar: el alta en producción con captcha y correo reales.
 > - **Pendiente:** foto de perfil subida por el usuario.

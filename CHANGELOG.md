@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Foto de perfil (2026-12-25)
+
+- En el perfil se puede subir una foto propia, que sustituye a la estatua, y quitarla. Se reduce en el navegador y solo la ve su dueño.
+
 ### Alta, guía y contraseñas (2026-12-25)
 
 - Al crear la cuenta se entra directamente (el captcha del acceso lo impedía) y la guía sale en inicio, también si se recarga la página.
