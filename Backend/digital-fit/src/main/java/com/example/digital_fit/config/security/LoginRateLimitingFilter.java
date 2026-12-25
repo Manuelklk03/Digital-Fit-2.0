@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.example.digital_fit.exception.OperacionNoPermitida;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,10 +28,17 @@ public class LoginRateLimitingFilter extends OncePerRequestFilter {
 
     private final LoginRateLimiterService rateLimiterService;
     private final ObjectMapper objectMapper;
+    private final TurnstileService turnstile;
 
     public LoginRateLimitingFilter(LoginRateLimiterService rateLimiterService, ObjectMapper objectMapper) {
+        this(rateLimiterService, objectMapper, null);
+    }
+
+    public LoginRateLimitingFilter(LoginRateLimiterService rateLimiterService, ObjectMapper objectMapper,
+            TurnstileService turnstile) {
         this.rateLimiterService = rateLimiterService;
         this.objectMapper = objectMapper;
+        this.turnstile = turnstile;
     }
 
     @Override
@@ -60,9 +69,28 @@ public class LoginRateLimitingFilter extends OncePerRequestFilter {
                 response.getWriter().write(objectMapper.writeValueAsString(problem));
                 return;
             }
+
+            // antes de mirar la contraseña: sin captcha válido no se puede ni probar una
+            if (turnstile != null) {
+                try {
+                    turnstile.verificar(request.getParameter("turnstile"));
+                } catch (OperacionNoPermitida e) {
+                    rechazarCaptcha(response, e.getMessage());
+                    return;
+                }
+            }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void rechazarCaptcha(HttpServletResponse response, String mensaje) throws IOException {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, mensaje);
+        problem.setType(URI.create("urn:problem-type:captcha"));
+        response.getWriter().write(objectMapper.writeValueAsString(problem));
     }
 
     private boolean isLoginPath(HttpServletRequest request) {
