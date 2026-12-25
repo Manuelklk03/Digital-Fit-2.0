@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { horarioLegible, nombresDeportes } from '../../../compartido/datos-osm';
+import { horarioLegible, nombresDeportes, urlComoLlegar } from '../../../compartido/datos-osm';
 import { ButtonComponent } from '../../../components/ui';
 import { I18nService } from '../../../i18n/i18n.service';
 import { ModoRuta, Ruta, RutasService } from '../../../services/rutas/rutas-service';
@@ -50,7 +50,7 @@ export class FichaDetalleComponent {
 
   urlGoogle(): string {
     const { latitud, longitud } = this.sitio();
-    return `https://www.google.com/maps/dir/?api=1&destination=${latitud},${longitud}`;
+    return urlComoLlegar(latitud, longitud);
   }
 
   comoLlegar(modo: ModoRuta): void {

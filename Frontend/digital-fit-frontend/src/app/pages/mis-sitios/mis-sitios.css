@@ -18,7 +18,7 @@
 .chip-estado.activo {
   background-color: var(--df-surface-active);
   border-color: var(--df-primary);
-  color: var(--df-primary-contrast);
+  color: var(--df-text);
 }
 
 .chip-estado:focus-visible,

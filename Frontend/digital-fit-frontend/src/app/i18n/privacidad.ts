@@ -61,7 +61,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Servicios de terceros',
         puntos: [
           'El mapa descarga las imágenes de OpenStreetMap, que recibe tu dirección IP.',
-          'Al pulsar «Cómo llegar», tu ubicación y el destino se envían a routing.openstreetmap.de (FOSSGIS). Solo entonces. Google Maps solo se abre si pulsas su enlace.',
+          'Al pedir una ruta en el mapa, tu ubicación y el destino se envían a routing.openstreetmap.de (FOSSGIS). Solo entonces. Google Maps solo se abre si pulsas su enlace.',
           'Las búsquedas de sitios y direcciones las hace nuestro servidor en OpenStreetMap, sin tu identidad. Si su servidor no responde, la zona buscada se consulta en la copia pública maps.mail.ru.',
           'Si el registro o el acceso muestran la verificación de Cloudflare Turnstile, Cloudflare recibe tu dirección IP y datos técnicos del navegador para distinguirte de un robot.',
           'Si el registro o el acceso ofrecen códigos por correo, se envían con Brevo, que recibe tu dirección de correo y el mensaje.',
@@ -121,7 +121,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Serveis de tercers',
         puntos: [
           "El mapa descarrega les imatges d'OpenStreetMap, que rep la teua adreça IP.",
-          'En polsar «Com arribar», la teua ubicació i la destinació s’envien a routing.openstreetmap.de (FOSSGIS). Només llavors. Google Maps només s’obri si polses el seu enllaç.',
+          'En demanar una ruta al mapa, la teua ubicació i la destinació s’envien a routing.openstreetmap.de (FOSSGIS). Només llavors. Google Maps només s’obri si polses el seu enllaç.',
           'Les cerques de llocs i adreces les fa el nostre servidor a OpenStreetMap, sense la teua identitat. Si el seu servidor no respon, la zona buscada es consulta a la còpia pública maps.mail.ru.',
           'Si el registre o l’accés mostren la verificació de Cloudflare Turnstile, Cloudflare rep la teua adreça IP i dades tècniques del navegador per a distingir-te d’un robot.',
           'Si el registre o l’accés ofereixen codis per correu, s’envien amb Brevo, que rep la teua adreça i el missatge.',
@@ -180,7 +180,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Third-party services',
         puntos: [
           'The map downloads images from OpenStreetMap, which receives your IP address.',
-          'When you press “Directions”, your location and destination are sent to routing.openstreetmap.de (FOSSGIS). Only then. Google Maps opens only if you press its link.',
+          'When you ask for a route on the map, your location and destination are sent to routing.openstreetmap.de (FOSSGIS). Only then. Google Maps opens only if you press its link.',
           'Our server searches places and addresses on OpenStreetMap without your identity. If its server does not answer, the searched area is queried on the public mirror maps.mail.ru.',
           'If sign-up or sign-in shows the Cloudflare Turnstile check, Cloudflare receives your IP address and technical browser data to tell you apart from a bot.',
           'If sign-up or sign-in offer emailed codes, they are sent with Brevo, which receives your email address and the message.',
@@ -240,7 +240,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Services tiers',
         puntos: [
           'La carte charge les images d’OpenStreetMap, qui reçoit votre adresse IP.',
-          'Avec « Itinéraire », votre position et la destination sont envoyées à routing.openstreetmap.de (FOSSGIS). Uniquement alors. Google Maps ne s’ouvre que si vous touchez son lien.',
+          'Quand vous demandez un itinéraire sur la carte, votre position et la destination sont envoyées à routing.openstreetmap.de (FOSSGIS). Uniquement alors. Google Maps ne s’ouvre que si vous touchez son lien.',
           'Notre serveur cherche lieux et adresses sur OpenStreetMap sans votre identité. Si son serveur ne répond pas, la zone recherchée est demandée au miroir public maps.mail.ru.',
           'Si l’inscription ou la connexion affiche la vérification Cloudflare Turnstile, Cloudflare reçoit votre adresse IP et des données techniques du navigateur pour vous distinguer d’un robot.',
           'Si l’inscription ou la connexion proposent des codes par e-mail, ils sont envoyés avec Brevo, qui reçoit votre adresse et le message.',

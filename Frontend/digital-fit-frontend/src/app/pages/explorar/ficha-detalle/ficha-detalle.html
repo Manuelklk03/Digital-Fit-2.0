@@ -1,27 +1,31 @@
 @if (i18n.t().fichaSitio; as t) {
+  <p class="direccion">{{ sitio().direccion || t.noIndicado }}</p>
+  <a df-button class="llegar" [href]="urlGoogle()" target="_blank" rel="noopener noreferrer">
+    {{ t.abrirGoogle }}
+  </a>
+
+  <!-- Solo lo que OpenStreetMap sabe: una columna de «No indicado» no informa de nada. -->
   <dl class="datos">
-    <dt>{{ t.direccion }}</dt>
-    <dd>{{ sitio().direccion || t.noIndicado }}</dd>
-    <dt>{{ t.telefono }}</dt>
-    <dd>
-      @if (sitio().telefono; as telefono) {
+    @if (sitio().telefono; as telefono) {
+      <dt>{{ t.telefono }}</dt>
+      <dd>
         <a [href]="'tel:' + telefono">{{ telefono }}</a>
-      } @else {
-        {{ t.noIndicado }}
-      }
-    </dd>
-    <dt>{{ t.horario }}</dt>
-    <dd>{{ horario() || t.noIndicado }}</dd>
-    <dt>{{ t.precio }}</dt>
-    <dd>
-      @if (sitio().precioMensual === undefined) {
-        {{ t.noIndicado }}
-      } @else if (sitio().precioMensual === 0) {
-        {{ i18n.t().comun.gratis }}
-      } @else {
-        {{ sitio().precioMensual }} {{ i18n.t().comun.precioMensualUnidad }}
-      }
-    </dd>
+      </dd>
+    }
+    @if (horario(); as h) {
+      <dt>{{ t.horario }}</dt>
+      <dd>{{ h }}</dd>
+    }
+    @if (sitio().precioMensual !== undefined) {
+      <dt>{{ t.precio }}</dt>
+      <dd>
+        @if (sitio().precioMensual === 0) {
+          {{ i18n.t().comun.gratis }}
+        } @else {
+          {{ sitio().precioMensual }} {{ i18n.t().comun.precioMensualUnidad }}
+        }
+      </dd>
+    }
     @if (queHay(); as contenido) {
       <dt>{{ t.equipamiento }}</dt>
       <dd>{{ contenido }}</dd>
@@ -64,9 +68,5 @@
         }
       }
     </output>
-  </div>
-
-  <div class="fila enlaces">
-    <a [href]="urlGoogle()" target="_blank" rel="noopener noreferrer">{{ t.abrirGoogle }}</a>
   </div>
 }

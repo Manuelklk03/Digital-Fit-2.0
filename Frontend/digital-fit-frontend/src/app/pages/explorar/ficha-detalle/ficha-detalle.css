@@ -1,3 +1,17 @@
+.direccion {
+  margin: 8px 0 12px;
+  color: var(--df-text-muted);
+}
+
+.llegar {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--df-on-primary, #fff);
+}
+
 .datos {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -41,8 +55,4 @@ a {
 
 .ruta-estado:empty {
   display: none;
-}
-
-.enlaces {
-  margin-bottom: 8px;
 }
