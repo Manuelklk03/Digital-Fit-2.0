@@ -38,7 +38,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Qué guardamos',
         puntos: [
           'Tu nombre de usuario, correo y contraseña (cifrada, no se puede leer).',
-          'Lo que tú apuntas: rutinas, entrenos, sitios guardados, valoraciones, avisos, nombre visible y estatua.',
+          'Lo que tú apuntas: rutinas, entrenos, sitios guardados, valoraciones, avisos, nombre visible, estatua y foto de perfil.',
           'El servidor registra las peticiones para detectar fallos y abusos.',
         ],
       },
@@ -98,7 +98,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Què desem',
         puntos: [
           "El teu nom d'usuari, correu i contrasenya (xifrada, no es pot llegir).",
-          'El que tu apuntes: rutines, entrenaments, llocs desats, valoracions, avisos, nom visible i estàtua.',
+          'El que tu apuntes: rutines, entrenaments, llocs desats, valoracions, avisos, nom visible, estàtua i foto de perfil.',
           'El servidor registra les peticions per a detectar errors i abusos.',
         ],
       },
@@ -157,7 +157,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'What we store',
         puntos: [
           'Your username, email and password (hashed, it cannot be read).',
-          'What you enter: routines, workouts, saved places, ratings, reports, display name and statue.',
+          'What you enter: routines, workouts, saved places, ratings, reports, display name, statue and profile photo.',
           'The server logs requests to detect errors and abuse.',
         ],
       },
@@ -217,7 +217,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Ce que nous conservons',
         puntos: [
           'Votre identifiant, e-mail et mot de passe (haché, illisible).',
-          'Ce que vous saisissez : programmes, séances, lieux enregistrés, avis, signalements, nom visible et statue.',
+          'Ce que vous saisissez : programmes, séances, lieux enregistrés, avis, signalements, nom visible, statue et photo de profil.',
           'Le serveur journalise les requêtes pour détecter les erreurs et les abus.',
         ],
       },

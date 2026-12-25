@@ -13,15 +13,19 @@
   <div class="perfil-columnas">
     <section class="pedestal" aria-labelledby="datos-cuenta">
       <h2 id="datos-cuenta" class="sr-only">{{ t.cuenta }}</h2>
-      <div class="perfil-avatar" aria-hidden="true">
-        <img
-          [src]="'/assets/entrada/estatuas/' + estatua() + '.webp'"
-          alt=""
-          width="200"
-          height="300"
-          decoding="async"
-        />
-      </div>
+      @if (foto(); as imagen) {
+        <img class="perfil-foto" [src]="imagen" [alt]="t.foto" width="256" height="256" />
+      } @else {
+        <div class="perfil-avatar" aria-hidden="true">
+          <img
+            [src]="'/assets/entrada/estatuas/' + estatua() + '.webp'"
+            alt=""
+            width="200"
+            height="300"
+            decoding="async"
+          />
+        </div>
+      }
       @switch (cuenta.estado()) {
         @case ('cargando') {
           <div role="status">
@@ -41,6 +45,18 @@
           }
         }
       }
+      <div class="perfil-foto-acciones">
+        <label class="perfil-subir">
+          {{ t.elegirFoto }}
+          <input class="sr-only" type="file" accept="image/*" (change)="elegirFoto($event)" />
+        </label>
+        @if (foto()) {
+          <button type="button" [disabled]="ocupado()" (click)="quitarFoto()">
+            {{ t.quitarFoto }}
+          </button>
+        }
+      </div>
+      <p class="vista-intro">{{ t.fotoAyuda }}</p>
       @if (estadisticas.item(); as e) {
         <p class="perfil-totales">
           {{
