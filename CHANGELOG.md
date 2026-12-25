@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Captcha en el acceso (2026-12-25)
+
+- El inicio de sesión pide la verificación de Cloudflare Turnstile cuando está configurada; el servidor la comprueba antes de mirar la contraseña.
+
 ### Móvil, seguridad y dependencias (2026-12-24)
 
 - La entrada 3D pesa menos en móviles y equipos modestos: sin sombras de luces puntuales, con menos vegetación y sin pájaros ni mariposas pegados a la cámara; dentro del templo ya no se dibuja el exterior.

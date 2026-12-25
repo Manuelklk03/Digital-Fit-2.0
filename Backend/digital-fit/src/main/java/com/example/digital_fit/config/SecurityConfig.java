@@ -39,7 +39,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(
             HttpSecurity http,
             @Autowired(required = false) LoginRateLimiterService rateLimiterService,
-            @Autowired(required = false) ObjectMapper objectMapper) throws Exception {
+            @Autowired(required = false) ObjectMapper objectMapper,
+            @Autowired(required = false) com.example.digital_fit.config.security.TurnstileService turnstile) throws Exception {
 
         CookieCsrfTokenRepository tokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse(); // NOSONAR: Necesario para SPA Angular
         tokenRepository.setCookiePath("/");
@@ -48,7 +49,7 @@ public class SecurityConfig {
                 .sameSite("Lax"));
 
         if (rateLimiterService != null && objectMapper != null) {
-            http.addFilterBefore(new LoginRateLimitingFilter(rateLimiterService, objectMapper), UsernamePasswordAuthenticationFilter.class);
+            http.addFilterBefore(new LoginRateLimitingFilter(rateLimiterService, objectMapper, turnstile), UsernamePasswordAuthenticationFilter.class);
         }
 
         http

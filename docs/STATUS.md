@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-25 (captcha en el acceso; rama `feature/captcha-acceso`):** Turnstile también al iniciar sesión. En producción Turnstile y Brevo ya están activos.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, y acceso a 390 px en local con las claves de prueba de Cloudflare. Sin verificar: el acceso con las claves reales y la llegada de un correo.
+
 > **2026-12-24 (intro en móvil, endurecimiento y dependencias; rama `fix/movil-y-seguridad`):** modo ligero de la entrada en móvil, barra del acceso, validación del catálogo de administración, tope de escrituras, acciones de CI fijadas y Spring Boot 4.1.4.
 > - Comprobado: tests de backend (sin `contextLoads`) y 404 de frontend, lint, imágenes Docker, acceso en local y capturas a 390 px con GPU de escritorio. OSV: 0 vulnerabilidades en las 101 librerías de Java; `npm audit --omit=dev`: 0.
 > - Sin verificar: fluidez en un móvil real. Quedan 10 avisos moderados en herramientas de desarrollo que exigen `npm audit fix --force`.
