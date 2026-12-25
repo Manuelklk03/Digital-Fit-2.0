@@ -365,6 +365,13 @@ export const diccionarioEn: DiccionarioTraduccion = {
       nombreVisibleAyuda:
         'If empty, your username is shown. Your sign-in username does not change.',
       guardar: 'Save',
+      foto: 'Your photo',
+      elegirFoto: 'Upload photo',
+      quitarFoto: 'Remove photo',
+      fotoAyuda: 'Only you can see the photo.',
+      fotoGuardada: 'Photo saved.',
+      fotoQuitada: 'Photo removed.',
+      fotoNoValida: 'That image could not be read.',
       perfilGuardado: 'Profile saved.',
       errorGuardar: 'Could not save.',
       cambiarClave: 'Change password',

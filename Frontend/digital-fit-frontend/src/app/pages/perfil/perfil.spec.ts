@@ -1,3 +1,4 @@
+import { FotoPerfilService } from '../../services/foto-perfil.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -42,6 +43,7 @@ describe('PerfilComponent', () => {
     expect(main.querySelector('h1')?.textContent).toBe('Profile');
     expect(ingles?.getAttribute('aria-pressed')).toBe('true');
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -64,6 +66,7 @@ describe('PerfilComponent', () => {
     expect(recorrido.paso()?.clave).toBe('bienvenida');
     expect(navegar).toHaveBeenCalledWith(['/inicio']);
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -104,6 +107,7 @@ describe('PerfilComponent', () => {
       'true',
     ]);
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -132,6 +136,7 @@ describe('PerfilComponent', () => {
     expect(localStorage.getItem('digitalfit_estatua')).toBe('estatua-mujer');
     expect(fixture.nativeElement.textContent).toContain('Entrenos: 3 · 90 min');
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -157,6 +162,7 @@ describe('PerfilComponent', () => {
     expect(main.querySelector('[role="alert"]')).toBeNull();
     expect(main.textContent).toContain('ana@example.test');
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -173,6 +179,7 @@ describe('PerfilComponent', () => {
     expect(main.textContent).toContain('admin@example.test');
     expect(main.querySelector('#guia-perfil')).toBeNull();
     http.match('/api/estadisticas');
+    http.match('/api/cuenta/foto');
     http.verify();
   });
 
@@ -191,6 +198,7 @@ describe('PerfilComponent', () => {
       fixture.detectChanges();
       for (const peticion of http.match('/api/auth/me')) peticion.flush(sesion);
       http.match('/api/estadisticas');
+      http.match('/api/cuenta/foto');
       return { fixture, http, perfil, sesion };
     }
 
@@ -241,5 +249,39 @@ describe('PerfilComponent', () => {
       borrado.flush(null);
       expect(navegar).toHaveBeenCalledWith(['/inicio']);
     });
+  });
+
+  it('muestra la foto propia y la quita', () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/cuenta/foto').flush({ foto: 'data:image/jpeg;base64,AAAA' });
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.querySelector('.perfil-foto')).not.toBeNull();
+
+    fixture.componentInstance.quitarFoto();
+    http.expectOne({ method: 'DELETE', url: '/api/cuenta/foto' }).flush(null);
+    fixture.detectChanges();
+    expect(html.querySelector('.perfil-foto')).toBeNull();
+  });
+
+  it('sube la foto elegida y avisa si no se puede leer', async () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const fotos = TestBed.inject(FotoPerfilService);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    const campo = { files: [new File([], 'f.png')], value: 'f.png' };
+    const evento = { target: campo } as unknown as Event;
+
+    vi.spyOn(fotos, 'reducir').mockRejectedValueOnce(new Error('no es una imagen'));
+    await componente.elegirFoto(evento);
+    http.expectNone({ method: 'PUT', url: '/api/cuenta/foto' });
+
+    vi.spyOn(fotos, 'reducir').mockResolvedValueOnce('data:image/jpeg;base64,AAAA');
+    await componente.elegirFoto(evento);
+    http.expectOne({ method: 'PUT', url: '/api/cuenta/foto' }).flush(null);
+    expect(componente.foto()).toBe('data:image/jpeg;base64,AAAA');
   });
 });

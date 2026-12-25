@@ -14,6 +14,7 @@ import { AuthService } from '../../services/auth-service';
 import { EstadisticaUsuario } from '../../models/progreso';
 import { EstadisticasService } from '../../services/estadisticas/estadisticas-service';
 import { RecorridoService } from '../../services/recorrido.service';
+import { FotoPerfilService } from '../../services/foto-perfil.service';
 import { PREFERENCIAS_TEMA, PreferenciaTema, TemaService } from '../../services/tema.service';
 
 const CLAVE_ESTATUA = 'digitalfit_estatua';
@@ -48,6 +49,9 @@ export class PerfilComponent implements OnInit {
     this.estadisticasService.getEstadisticas(),
   );
   readonly estatua = signal(leerEstatua());
+  private readonly fotos = inject(FotoPerfilService);
+  /** Sustituye a la estatua en el pedestal. Solo la ve su dueño. */
+  readonly foto = signal<string | null>(null);
   readonly cuenta = new Detalle<UsuarioSesion>(() =>
     this.auth.me().pipe(
       tap((u) => {
@@ -68,6 +72,31 @@ export class PerfilComponent implements OnInit {
   ngOnInit(): void {
     this.cuenta.cargar();
     this.estadisticas.cargar();
+    this.fotos.leer().subscribe({
+      next: (r) => this.foto.set(r.foto),
+      error: () => undefined,
+    });
+  }
+
+  async elegirFoto(evento: Event): Promise<void> {
+    const campo = evento.target as HTMLInputElement;
+    const archivo = campo.files?.[0];
+    campo.value = ''; // para poder volver a elegir la misma
+    if (!archivo) return;
+    const t = this.i18n.t().vistas.perfil;
+    let datos: string;
+    try {
+      datos = await this.fotos.reducir(archivo);
+    } catch {
+      this.aviso.mostrar(t.fotoNoValida, 'error');
+      return;
+    }
+    this.enviar(this.fotos.guardar(datos), t.fotoGuardada, () => this.foto.set(datos));
+  }
+
+  quitarFoto(): void {
+    const t = this.i18n.t().vistas.perfil;
+    this.enviar(this.fotos.quitar(), t.fotoQuitada, () => this.foto.set(null));
   }
 
   elegirEstatua(estatua: string): void {

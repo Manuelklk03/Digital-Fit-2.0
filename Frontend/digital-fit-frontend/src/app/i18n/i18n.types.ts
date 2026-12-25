@@ -300,6 +300,13 @@ export interface DiccionarioTraduccion {
       nombreVisible: string;
       nombreVisibleAyuda: string;
       guardar: string;
+      foto: string;
+      elegirFoto: string;
+      quitarFoto: string;
+      fotoAyuda: string;
+      fotoGuardada: string;
+      fotoQuitada: string;
+      fotoNoValida: string;
       perfilGuardado: string;
       errorGuardar: string;
       cambiarClave: string;

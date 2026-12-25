@@ -374,6 +374,13 @@ export const diccionarioFr: DiccionarioTraduccion = {
       nombreVisibleAyuda:
         "Si vide, votre identifiant s'affiche. L'identifiant de connexion ne change pas.",
       guardar: 'Enregistrer',
+      foto: 'Votre photo',
+      elegirFoto: 'Ajouter une photo',
+      quitarFoto: 'Retirer la photo',
+      fotoAyuda: 'Vous seul voyez la photo.',
+      fotoGuardada: 'Photo enregistrée.',
+      fotoQuitada: 'Photo retirée.',
+      fotoNoValida: 'Impossible de lire cette image.',
       perfilGuardado: 'Profil enregistré.',
       errorGuardar: "Impossible d'enregistrer.",
       cambiarClave: 'Changer le mot de passe',

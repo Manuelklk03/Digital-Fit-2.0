@@ -123,3 +123,42 @@
   box-sizing: border-box;
   padding-right: 48px;
 }
+
+.perfil-foto {
+  width: 11rem;
+  height: 11rem;
+  border: 3px solid var(--df-primary);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.perfil-foto-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--df-space-sm);
+}
+
+.perfil-foto-acciones > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--df-space-md);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-lg);
+  background: transparent;
+  color: var(--df-text);
+  font: inherit;
+  cursor: var(--df-cursor-accion, pointer);
+}
+
+.perfil-subir:focus-within,
+.perfil-foto-acciones button:focus-visible {
+  outline: 2px solid var(--df-border-focus);
+  outline-offset: 2px;
+}
+
+.perfil-foto-acciones button,
+.perfil-subir {
+  border-radius: var(--df-radius-lg);
+}
