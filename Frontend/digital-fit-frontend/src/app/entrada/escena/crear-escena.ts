@@ -49,7 +49,7 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
 
   const ctx = crearContexto(lienzo, rutaAssets);
   const { renderer, scene } = ctx;
-  const audio = crearAudio(alCambiarSonido);
+  const audio = crearAudio(alCambiarSonido, ctx.calidadBaja);
 
   let destruida = false;
   let idRaf = 0;
@@ -114,11 +114,11 @@ export const crearEscena: CrearEscena = async (opciones): Promise<EscenaEntrada>
     let congelado = false;
     let avisado = false;
     let ultimo = performance.now();
-    /* resolución adaptativa: si el promedio de 60 fotogramas (30 en calidad baja) supera 28 ms (menos de ~36 fps) se baja la resolución interna de 0,25 en 0,25 hasta un mínimo de 1 (0,75) */
+    /* resolución adaptativa: si el promedio de 60 fotogramas (30 en calidad baja) supera 28 ms (menos de ~36 fps) se baja la resolución interna de 0,25 en 0,25 hasta un mínimo de 1 */
     let prAct = renderer.getPixelRatio();
     let acF = 0;
     let nF = 0;
-    const prMin = ctx.calidadBaja ? 0.75 : 1;
+    const prMin = 1;
     const muestra = ctx.calidadBaja ? 30 : 60;
 
     /** Avisa al componente del instante actual y, una sola vez por reproducción, del final. */

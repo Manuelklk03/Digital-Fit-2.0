@@ -53,7 +53,7 @@ export function crearContexto(lienzo: HTMLCanvasElement, rutaAssets: string): Co
     (memoria || 8) <= 4 ||
     Math.min(window.innerWidth, window.innerHeight) < 600;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, calidadBaja ? 1.25 : 1.75));
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !calidadBaja;
   renderer.shadowMap.type = calidadBaja ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
