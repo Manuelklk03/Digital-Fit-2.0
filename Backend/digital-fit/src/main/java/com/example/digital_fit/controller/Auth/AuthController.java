@@ -42,7 +42,8 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<String> registrar(@Valid @RequestBody UsuarioDTO usuarioDTO) {
+    public ResponseEntity<String> registrar(@Valid @RequestBody UsuarioDTO usuarioDTO,
+            jakarta.servlet.http.HttpServletRequest peticion) {
         captcha.verificar(usuarioDTO.getCaptcha());
         turnstile.verificar(usuarioDTO.getTurnstile());
         if (correo.activo()) {
@@ -53,8 +54,26 @@ public class AuthController {
                 "Se están creando demasiadas cuentas. Prueba de nuevo en un minuto.");
         authService.registrar(usuarioDTO);
         correo.consumir(usuarioDTO.getSolicitud());
+        abrirSesion(peticion, usuarioDTO);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Usuario registrado exitosamente");
+    }
+
+    /**
+     * La cuenta recién creada entra sin pasar por el acceso: el captcha ya se comprobó y su token vale una sola vez.
+     * La sesión se anota en el registro para que cambiar la contraseña también la cierre.
+     */
+    private void abrirSesion(jakarta.servlet.http.HttpServletRequest peticion, UsuarioDTO usuario) {
+        try {
+            peticion.login(usuario.getUsername(), usuario.getPassword());
+        } catch (jakarta.servlet.ServletException e) {
+            return; // la cuenta ya existe: se entra a mano
+        }
+        peticion.getSession();
+        peticion.changeSessionId();
+        if (peticion.getUserPrincipal() instanceof org.springframework.security.core.Authentication sesion) {
+            sesiones.registerNewSession(peticion.getSession().getId(), sesion.getPrincipal());
+        }
     }
 
     /** Responde igual exista o no la cuenta, para no revelar qué correos están registrados. */
