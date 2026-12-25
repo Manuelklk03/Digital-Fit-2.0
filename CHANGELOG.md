@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Google Search Console (2026-12-25)
+
+- Etiqueta de verificación de Google en la página principal.
+
 ### Foto de perfil (2026-12-25)
 
 - En el perfil se puede subir una foto propia, que sustituye a la estatua, y quitarla. Se reduce en el navegador y solo la ve su dueño.
