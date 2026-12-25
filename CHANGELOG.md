@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Alta, guía y contraseñas (2026-12-25)
+
+- Al crear la cuenta se entra directamente (el captcha del acceso lo impedía) y la guía sale en inicio, también si se recarga la página.
+- Botón para ver la contraseña en el registro, la recuperación y el perfil.
+- Los nombres largos ya no se salen de su marco.
+
 ### Captcha en el acceso (2026-12-25)
 
 - El inicio de sesión pide la verificación de Cloudflare Turnstile cuando está configurada; el servidor la comprueba antes de mirar la contraseña.
