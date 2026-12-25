@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-25 (Search Console; rama `feature/search-console`):** etiqueta de verificación en `index.html` y prueba E2E que la protege.
+> - **Pendiente de Manuel:** pulsar «Verificar», enviar `sitemap.xml` y pedir la indexación.
+
 > **2026-12-25 (foto de perfil; rama `feature/foto-perfil`):** foto propia en el perfil, reducida a 256 px en el navegador, privada y borrable; migración `V17` y mención en el aviso de privacidad.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, build y, en Docker a 390 px, subir, recargar y quitar. Sin verificar: móvil real, una foto de cámara y producción.
 
