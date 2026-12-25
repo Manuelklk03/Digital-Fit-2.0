@@ -2,6 +2,10 @@
 
 Última actualización: **2026-12-21**.
 
+> **2026-12-25 (cómo llegar, ficha y entrada en móvil; rama `fix/movil-intro-y-ficha`):** tras la prueba de Manuel en un Samsung A52: botón en «Mis sitios» y arriba en la ficha, resolución mínima 1 y sin sombras en móvil, sin reverberación y con búfer grande.
+> - Comprobado: tests de frontend, lint, build y ficha a 390 px en Docker. **Sin verificar:** nitidez, fluidez y sonido en el móvil real.
+> - El navegador no deja sonar sin un toque del usuario: no tiene arreglo.
+
 > **2026-12-25 (Search Console; rama `feature/search-console`):** etiqueta de verificación en `index.html` y prueba E2E que la protege.
 > - **Pendiente de Manuel:** pulsar «Verificar», enviar `sitemap.xml` y pedir la indexación.
 

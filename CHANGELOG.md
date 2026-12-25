@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Cómo llegar, ficha del sitio y entrada en móvil (2026-12-25)
+
+- «Mis sitios» tiene botón «Cómo llegar», y en la ficha del mapa sale arriba. La ficha ya no muestra los datos que no se conocen.
+- La entrada 3D en móvil se ve más nítida (sin sombras) y el sonido pesa menos para que no se entrecorte.
+- El filtro activo de «Mis sitios» vuelve a leerse en el tema claro.
+
 ### Google Search Console (2026-12-25)
 
 - Etiqueta de verificación de Google en la página principal.
