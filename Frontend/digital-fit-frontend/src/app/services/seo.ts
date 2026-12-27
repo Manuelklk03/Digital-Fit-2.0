@@ -22,7 +22,7 @@ const MARCA = 'Digital-FIT';
  * Dominio público, igual que en `sitemap.xml` e `index.html`. No se usa `location.origin` porque al
  * prerenderizar en el build no hay dominio real, y la canónica de una vista previa debe señalar a producción.
  */
-export const ORIGEN_PUBLICO = 'https://digital-fit.netlify.app';
+export const ORIGEN_PUBLICO = 'https://digitalfit.manuelcasinos.es';
 
 /**
  * Título, descripción, `robots`, canónica y Open Graph según la ruta activa y el idioma.
