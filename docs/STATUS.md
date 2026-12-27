@@ -1,6 +1,9 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-21**.
+Última actualización: **2026-12-27**.
+
+> **2026-12-27 (dominio propio; rama `feature/dominio-propio`):** subdominio `digitalfit.manuelcasinos.es` (CNAME en OVH), dado de alta en Netlify, Render (CORS) y Turnstile; redirección 301 desde `digital-fit.netlify.app` y SEO actualizado.
+> - Comprobado: certificado y API en el dominio nuevo y acceso de Manuel. **Pendiente de Manuel:** dar de alta la propiedad en Search Console, enviar el sitemap y hacer el cambio de dirección.
 
 > **2026-12-25 (cómo llegar, ficha y entrada en móvil; rama `fix/movil-intro-y-ficha`):** tras la prueba de Manuel en un Samsung A52: botón en «Mis sitios» y arriba en la ficha, resolución mínima 1 y sin sombras en móvil, sin reverberación y con búfer grande.
 > - Comprobado: tests de frontend, lint, build y ficha a 390 px en Docker. **Sin verificar:** nitidez, fluidez y sonido en el móvil real.

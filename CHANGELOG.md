@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Dominio propio (2026-12-27)
+
+- La web pasa a <https://digitalfit.manuelcasinos.es>; la dirección de Netlify redirige a ella.
+
 ### Cómo llegar, ficha del sitio y entrada en móvil (2026-12-25)
 
 - «Mis sitios» tiene botón «Cómo llegar», y en la ficha del mapa sale arriba. La ficha ya no muestra los datos que no se conocen.

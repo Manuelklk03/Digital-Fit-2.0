@@ -10,9 +10,9 @@
 
 Aplicación web para encontrar dónde entrenar, guardar tus sitios y registrar la constancia. La **beta 2.0** sigue una dirección de diseño **estoica** —sobria, clara y sin ruido— y ordena la experiencia en un recorrido principal: **Explorar → Mis sitios → Entrenar → Registrar**.
 
-Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. La beta 2.0 todavía no está desplegada: de momento se prueba en local; la arquitectura de despliegue prevista se describe más abajo.
+Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. La beta 2.0 está publicada; la arquitectura de despliegue se describe más abajo.
 
-🌐 **Despliegue público:** pendiente. La beta 2.0 aún no está desplegada y `digital-fit.netlify.app` todavía no sirve la aplicación.
+🌐 **Web:** <https://digitalfit.manuelcasinos.es>
 
 ---
 
@@ -45,7 +45,7 @@ Para evaluar la beta sin exponer la aplicación, el acceso demo debe ser **conte
 | Evaluación pública | Contenido / solo lectura, pendiente de asegurar | Recorrer la beta y consultar datos de ejemplo sin mutaciones sensibles |
 | Administración | Solo cuentas internas autorizadas | Catálogo y gestión interna fuera del acceso demo |
 
-> No se publican contraseñas demo en este README. Antes de promocionar un acceso directo en [Inicio de Sesión](https://digital-fit.netlify.app/login), debe comprobarse que la cuenta de evaluación no puede crear administradores ni modificar datos reales.
+> No se publican contraseñas demo en este README. Antes de promocionar un acceso directo en [Inicio de Sesión](https://digitalfit.manuelcasinos.es/login), debe comprobarse que la cuenta de evaluación no puede crear administradores ni modificar datos reales.
 
 ---
 
@@ -123,7 +123,7 @@ Cuando se despliegue la beta 2.0, está previsto organizarlo en tres proveedores
 Navegador (Usuario)
        │
        ▼ (HTTPS)
-Netlify CDN (https://digital-fit.netlify.app)
+Netlify CDN (https://digitalfit.manuelcasinos.es)
   ├── Páginas públicas prerenderizadas (/inicio, /login, /register)
   ├── Fallback SPA para rutas privadas (index.csr.html con noindex)
   └── Proxy inverso perimetral: /api/*  ──►  Render Web Service
