@@ -12,6 +12,13 @@
   # Solo se compila producción: las vistas previas gastan créditos y usan el backend real.
   ignore = '[ "$CONTEXT" != "production" ]'
 
+# La dirección antigua redirige al dominio propio. Va la primera: gana la primera regla que coincide.
+[[redirects]]
+  from = "https://digital-fit.netlify.app/*"
+  to = "https://digitalfit.manuelcasinos.es/:splat"
+  status = 301
+  force = true
+
 # Proxy reverso hacia la API en Render (D2, D9)
 # En staging o prod la URL de destino se puede sobrescribir con variables
 # de entorno en el panel de Netlify.
@@ -20,7 +27,7 @@
   to = "https://digital-fit-backend.onrender.com/api/:splat"
   status = 200
   force = true
-  headers = {X-Forwarded-Host = "digital-fit.netlify.app"}
+  headers = {X-Forwarded-Host = "digitalfit.manuelcasinos.es"}
 
 # Páginas prerenderizadas: sin estas reglas Netlify responde 301 de /login a /login/ (es una carpeta),
 # y la URL ya no coincidiría con la canónica ni con sitemap.xml. Comprobar con: curl -sI <url>/login

@@ -31,6 +31,11 @@ class NetlifyConfigTest {
         assertTrue(contenido.contains("publish = \"dist/digital-fit-frontend/browser\""),
                 "Debe publicar la salida de Angular dist");
 
+        // La dirección antigua redirige al dominio propio antes que cualquier otra regla
+        assertTrue(contenido.indexOf("from = \"https://digital-fit.netlify.app/*\"") >= 0
+                        && contenido.indexOf("status = 301") < contenido.indexOf("from = \"/api/*\""),
+                "La redirección 301 al dominio propio debe ir antes del proxy");
+
         // 2. Debe configurar el proxy inverso hacia el backend (D2, D9)
         assertTrue(contenido.contains("from = \"/api/*\""),
                 "Debe definir regla de redirección proxy para /api/*");
