@@ -1,6 +1,9 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-27**.
+Última actualización: **2026-12-28**.
+
+> **2026-12-28 (entrada ligera; rama `feature/entrada-ligera`):** sin aceleración gráfica no se carga la escena 3D; sale la imagen del templo con un fundido.
+> - **Sin publicar:** Netlify rechazó el despliegue por falta de créditos, así que tampoco está publicada la #180 (la dirección antigua aún no redirige y la canónica publicada es la antigua). Search Console espera a ese despliegue.
 
 > **2026-12-27 (dominio propio; rama `feature/dominio-propio`):** subdominio `digitalfit.manuelcasinos.es` (CNAME en OVH), dado de alta en Netlify, Render (CORS) y Turnstile; redirección 301 desde `digital-fit.netlify.app` y SEO actualizado.
 > - Comprobado: certificado y API en el dominio nuevo y acceso de Manuel. **Pendiente de Manuel:** dar de alta la propiedad en Search Console, enviar el sitemap y hacer el cambio de dirección.

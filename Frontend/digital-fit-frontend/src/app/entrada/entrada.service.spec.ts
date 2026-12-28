@@ -51,13 +51,18 @@ describe('EntradaService', () => {
     servicio.reproducirDeNuevo();
     expect(servicio.activa()).toBe(false);
     expect(servicio.puedeMostrar()).toBe(false);
+    expect(servicio.ligera()).toBe(false);
   });
 
-  it('sin WebGL no hay entrada', () => {
+  it('sin aceleración gráfica sale la entrada ligera, una sola vez, y no la 3D', () => {
     webgl(false);
     const servicio = crear();
     servicio.iniciarSiCorresponde();
     expect(servicio.activa()).toBe(false);
+    expect(servicio.ligera()).toBe(true);
+    servicio.terminar();
+    servicio.iniciarSiCorresponde();
+    expect(servicio.ligera()).toBe(false);
   });
 
   it('en el servidor (prerender) no hay entrada', () => {

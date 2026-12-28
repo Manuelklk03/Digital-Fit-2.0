@@ -4,10 +4,10 @@ import { isPlatformBrowser } from '@angular/common';
 const CLAVE_VISTA = 'df_entrada_vista';
 
 /**
- * Decide cuándo se muestra la entrada 3D al templo.
+ * Decide cuándo se muestra la entrada al templo: la 3D, o la ligera si el equipo no la dibuja con la tarjeta gráfica.
  *
  * Solo se ofrece en la pantalla de login, que ya está protegida por `publicGuard`: quien tiene sesión nunca llega aquí.
- * Se reproduce una vez por visita (marca en sessionStorage) y nunca con movimiento reducido o sin WebGL.
+ * Se reproduce una vez por visita (marca en sessionStorage) y nunca con movimiento reducido.
  */
 @Injectable({ providedIn: 'root' })
 export class EntradaService {
@@ -17,10 +17,19 @@ export class EntradaService {
   /** Verdadero mientras la entrada está en pantalla. */
   readonly activa = signal(false);
 
+  /** Verdadero mientras está en pantalla la entrada sin 3D. */
+  readonly ligera = signal(false);
+
   /** Cada visita nueva arranca la entrada; dentro de la misma, el login se ve directamente. */
   iniciarSiCorresponde(): void {
-    if (this.puedeMostrar() && !this.yaVista()) {
+    if (!this.hayMovimiento() || this.yaVista()) {
+      return;
+    }
+    if (this.hayWebgl()) {
       this.activa.set(true);
+    } else {
+      this.ligera.set(true);
+      this.marcarVista();
     }
   }
 
@@ -33,6 +42,7 @@ export class EntradaService {
 
   terminar(): void {
     this.activa.set(false);
+    this.ligera.set(false);
   }
 
   /** Se llama en cuanto la entrada empieza a mostrarse: aunque la cierren a medias, no se vuelve a imponer. */
@@ -44,18 +54,19 @@ export class EntradaService {
     }
   }
 
-  /** Sin WebGL o con «reducir movimiento» no hay entrada: el login se ve igual con el fondo estático. */
+  /** Si se puede ofrecer la entrada 3D (y «volver a verla»). */
   puedeMostrar(): boolean {
+    return this.hayMovimiento() && this.hayWebgl();
+  }
+
+  /** En el prerender y con «reducir movimiento» no hay ninguna entrada. */
+  private hayMovimiento(): boolean {
     if (!this.esNavegador) {
       return false;
     }
-    if (
-      typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return false;
-    }
-    return this.hayWebgl();
+    return !(
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   private yaVista(): boolean {
@@ -70,7 +81,11 @@ export class EntradaService {
     if (this.webgl === null) {
       try {
         const lienzo = document.createElement('canvas');
-        this.webgl = !!(lienzo.getContext('webgl2') ?? lienzo.getContext('webgl'));
+        // Con esta opción el navegador no da contexto si tendría que dibujar con el procesador.
+        const opciones = { failIfMajorPerformanceCaveat: true };
+        this.webgl = !!(
+          lienzo.getContext('webgl2', opciones) ?? lienzo.getContext('webgl', opciones)
+        );
       } catch {
         this.webgl = false;
       }

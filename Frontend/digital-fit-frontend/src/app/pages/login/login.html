@@ -1,6 +1,9 @@
 @if (entrada.activa()) {
   <app-entrada-templo (revelar)="alRevelar($event)" (terminada)="entrada.terminar()" />
 }
+@if (entrada.ligera()) {
+  <app-entrada-ligera />
+}
 
 <!-- Con la entrada, el fondo es la propia escena (queda quieta en su último fotograma); este elemento solo aporta los velos de lectura. Sin entrada, además trae la imagen estática. -->
 <div class="fondo-templo" [class.con-escena]="entrada.activa()" aria-hidden="true"></div>
