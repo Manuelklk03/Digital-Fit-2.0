@@ -25,11 +25,13 @@ import { Idioma } from '../../i18n/i18n.types';
 import { destinoTrasLogin } from '../../guards/retorno-login';
 import { EntradaService } from '../../entrada/entrada.service';
 import { EntradaTemploComponent } from '../../entrada/entrada-templo';
+import { EntradaLigeraComponent } from '../../entrada/entrada-ligera';
 
 @Component({
   selector: 'app-login',
   imports: [
     EntradaTemploComponent,
+    EntradaLigeraComponent,
     FormsModule,
     RouterLink,
     MarcaComponent,

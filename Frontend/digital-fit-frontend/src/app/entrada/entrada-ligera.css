@@ -1,0 +1,60 @@
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/assets/entrada/fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Solo se anima la opacidad: es lo que un equipo sin aceleración mueve sin problemas. */
+.ligera {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  background:
+    linear-gradient(rgb(8 6 4 / 0.2), rgb(8 6 4 / 0.55)),
+    #0f0d0b url('/assets/entrada/fondo-interior-horizontal.webp') center / cover no-repeat;
+  animation: irse 0.7s ease-in 2.3s forwards;
+}
+
+p {
+  margin: 0;
+  text-align: center;
+  font:
+    600 clamp(2rem, 7.4vw, 5.6rem) / 1 'Cinzel',
+    Georgia,
+    serif;
+  letter-spacing: 0.2em;
+  color: #e5c26c;
+  text-shadow: 0 6px 18px rgb(0 0 0 / 0.6);
+  animation: llegar 0.9s ease-out both;
+}
+
+small {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: clamp(0.7rem, 1.5vw, 1rem);
+  letter-spacing: 0.3em;
+  color: #e9d6a1;
+}
+
+@media (orientation: portrait) {
+  .ligera {
+    background-image:
+      linear-gradient(rgb(8 6 4 / 0.2), rgb(8 6 4 / 0.55)),
+      url('/assets/entrada/fondo-interior-vertical.webp');
+  }
+}
+
+@keyframes llegar {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes irse {
+  to {
+    opacity: 0;
+  }
+}
