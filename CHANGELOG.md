@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Entrada sin tarjeta gráfica (2026-12-28)
+
+- En equipos sin aceleración gráfica sale una entrada corta con la imagen del templo en lugar de la escena 3D, que iba a tirones.
+
 ### Dominio propio (2026-12-27)
 
 - La web pasa a <https://digitalfit.manuelcasinos.es>; la dirección de Netlify redirige a ella.
