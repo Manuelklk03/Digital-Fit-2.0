@@ -1,5 +1,7 @@
 package com.example.digital_fit.controller.Entrenamientos;
 
+import com.example.digital_fit.dto.Entrenamientos.ListaEjerciciosDTO;
+import org.springframework.web.bind.annotation.PutMapping;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -95,5 +97,14 @@ public class EntrenamientoUsuarioRestController {
 
                 return ResponseEntity.status(HttpStatus.OK)
                                 .body(entrenamientoUsuarioService.detalle(id, authentication.getName()));
+        }
+
+        @PutMapping("/{id}/ejercicios")
+        public ResponseEntity<EntrenamientoUsuarioDTO> cambiarEjercicios(
+                        @PathVariable Long id,
+                        @Valid @RequestBody ListaEjerciciosDTO dto,
+                        Authentication authentication) {
+                return ResponseEntity.ok(entrenamientoUsuarioService.cambiarEjercicios(id, dto.ejercicios(),
+                                authentication.getName()));
         }
 }

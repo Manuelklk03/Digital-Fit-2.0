@@ -1,5 +1,6 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import com.example.digital_fit.model.Entrenamientos.EjercicioRutina;
 import com.example.digital_fit.dto.Entrenamientos.EjercicioRutinaDTO;
 import lombok.RequiredArgsConstructor;
 import com.example.digital_fit.util.LogSanitizer;
@@ -257,6 +258,30 @@ public class EntrenamientoUsuarioService {
         if (!entrenamientoUsuario.getUsuario().getId().equals(usuario.getId())) {
             throw new OperacionNoPermitida("No tienes permiso para ver este entrenamiento");
         }
+
+        EntrenamientoUsuarioDTO dto = entityToDto(entrenamientoUsuario);
+        dto.setEjercicios(EjercicioRutinaDTO.de(entrenamientoUsuario.getEjercicios()));
+        return dto;
+    }
+
+    @Transactional
+    public EntrenamientoUsuarioDTO cambiarEjercicios(Long id, List<EjercicioRutinaDTO> ejercicios, String username) {
+
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+
+        EntrenamientoUsuario entrenamientoUsuario = entrenamientoUsuarioRepository.findById(id)
+                .filter(e -> Boolean.TRUE.equals(e.getActivo()))
+                .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento usuario no encontrado"));
+
+        if (!entrenamientoUsuario.getUsuario().getId().equals(usuario.getId())) {
+            throw new OperacionNoPermitida("No tienes permiso para cambiar este entrenamiento");
+        }
+
+        entrenamientoUsuario.getEjercicios().clear();
+        ejercicios.forEach(e -> entrenamientoUsuario.getEjercicios()
+                .add(new EjercicioRutina(e.ejercicioId(), e.series(), e.repeticiones())));
+        entrenamientoUsuarioRepository.save(entrenamientoUsuario);
 
         EntrenamientoUsuarioDTO dto = entityToDto(entrenamientoUsuario);
         dto.setEjercicios(EjercicioRutinaDTO.de(entrenamientoUsuario.getEjercicios()));

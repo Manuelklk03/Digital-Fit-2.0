@@ -1,5 +1,9 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
+import com.example.digital_fit.exception.OperacionNoPermitida;
+import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,5 +69,27 @@ class EjerciciosDeRutinaServiceTest {
                 .id(9L).usuario(ana).ejercicios(List.of(sentadilla)).build()));
 
         assertEquals(1, servicio.detalle(9L, "ana").getEjercicios().size());
+    }
+
+    @Test
+    void cambiaLosEjerciciosDeUnaRutinaPropia() {
+        when(usuarios.findByUsername("ana")).thenReturn(Optional.of(ana));
+        when(propios.findById(9L)).thenReturn(Optional.of(EntrenamientoUsuario.builder()
+                .id(9L).usuario(ana).ejercicios(new ArrayList<>(List.of(sentadilla))).build()));
+
+        var nueva = List.of(new EjercicioRutinaDTO("wger-458", 2, "30 s"));
+
+        assertEquals(nueva, servicio.cambiarEjercicios(9L, nueva, "ana").getEjercicios());
+    }
+
+    @Test
+    void nadieCambiaLosEjerciciosDeOtraPersona() {
+        Usuario bea = Usuario.builder().id(2L).username("bea").build();
+        when(usuarios.findByUsername("bea")).thenReturn(Optional.of(bea));
+        when(propios.findById(9L)).thenReturn(Optional.of(EntrenamientoUsuario.builder()
+                .id(9L).usuario(ana).ejercicios(new ArrayList<>(List.of(sentadilla))).build()));
+
+        assertThrows(OperacionNoPermitida.class, () -> servicio.cambiarEjercicios(9L, List.of(), "bea"));
+        verify(propios, never()).save(any());
     }
 }
