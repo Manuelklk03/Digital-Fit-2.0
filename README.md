@@ -1,157 +1,120 @@
 # Digital-Fit 2.0
 
 [![CI](https://github.com/Manuelklk03/Digital-Fit-2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/Manuelklk03/Digital-Fit-2.0/actions/workflows/ci.yml)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-2.0&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-2.0)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-2.0&metric=coverage)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-2.0)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-Proyecto&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-Proyecto)
+[![Cobertura](https://sonarcloud.io/api/project_badges/measure?project=Manuelklk03_Digital-Fit-Proyecto&metric=coverage)](https://sonarcloud.io/dashboard?id=Manuelklk03_Digital-Fit-Proyecto)
 
-![Digital Fit 2.0: Explorar, Mis sitios, entrenar y registrar](docs/assets/readme/hero.svg)
+![Angular](https://img.shields.io/badge/Angular_22-DD0031?style=flat-square&logo=angular&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript_6-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4-6DB33F?style=flat-square&logo=springboot&logoColor=white) ![Java](https://img.shields.io/badge/Java_25-437291?style=flat-square&logo=openjdk&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-![Beta 2.0-estoica](https://img.shields.io/badge/Beta_2.0-estoica-20241D?style=for-the-badge) ![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![Desplegado](https://img.shields.io/badge/Desplegado-2E7D32?style=for-the-badge)
+**Encuentra dónde entrenar, organiza tus rutinas y registra tu constancia.** Digital-Fit reúne un mapa de sitios deportivos, una biblioteca de ejercicios animados y tu historial de entrenos en una sola aplicación web, con estética de templo griego.
 
-Aplicación web para encontrar dónde entrenar, guardar tus sitios y registrar la constancia. La **beta 2.0** sigue una dirección de diseño **estoica** —sobria, clara y sin ruido— y ordena la experiencia en un recorrido principal: **Explorar → Mis sitios → Entrenar → Registrar**.
+**Web:** <https://digitalfit.manuelcasinos.es>
 
-Permite localizar centros privados y espacios públicos en un mapa interactivo, gestionar rutinas, consultar aportaciones de la comunidad, analizar el progreso y valorar sitios y entrenamientos. La beta 2.0 está publicada; la arquitectura de despliegue se describe más abajo.
+> La web publicada puede ir por detrás de `main`. Lo último (biblioteca de ejercicios y ejercicios en las rutinas) se verá con el próximo despliegue.
 
-🌐 **Web:** <https://digitalfit.manuelcasinos.es>
+![Pantalla de acceso, con la puerta del templo de fondo](docs/img/acceso.jpg)
 
----
+## Qué puedes hacer
 
-## Capturas de la Aplicación
+| | |
+|---|---|
+| **Explorar** | Mapa con gimnasios, parques de calistenia, pistas y piscinas de OpenStreetMap, filtros por actividad y distancia, búsqueda por dirección y «Cómo llegar». |
+| **Mis sitios** | Guarda los sitios que usas o añade los tuyos, y avisa de sitios sin verificar. |
+| **Ejercicios** | 546 ejercicios con animación, pasos y músculos trabajados. Busca por nombre, músculo o material. |
+| **Rutinas** | Rutinas base con sus series y repeticiones. Cópialas y cambia sus ejercicios, o comparte y aprovecha las de la comunidad. |
+| **Progreso** | Historial de sesiones, estadísticas y valoraciones. |
+| **Cuenta** | Alta con código por correo, recuperación de contraseña, foto de perfil y borrado de la cuenta. |
 
-### Portada Principal (`/inicio`)
-*Entrada sobria de la beta estoica: qué es Digital Fit, acceso a Explorar y camino directo a Mis sitios.*
-![Portada Digital-Fit 2.0](docs/img/01-portada-inicio.png)
+La interfaz está en castellano, valenciano, inglés y francés, con tema claro y oscuro.
 
-### Exploración y Mapa Deportivo (`/explorar`)
-*Primer paso del recorrido: gimnasios, polideportivos, pistas y parques de calistenia con filtros, distancias y guardado en Mis sitios.*
-![Explorar Mapa](docs/img/02-explorar-mapa.png)
+## La aplicación
 
-### Catálogo y Gestión de Entrenamientos (`/entrenamientos`)
-*Biblioteca por objetivo, nivel y duración, junto a rutinas propias y de la comunidad para pasar de encontrar sitio a entrenar.*
-![Catálogo de Entrenamientos](docs/img/03-catalogo-entrenamientos.png)
+Capturas de una copia local con una cuenta de ejemplo.
 
-### Acceso y Cuentas de Demostración (`/login`)
-*Autenticación con protección CSRF y rate limiting. El acceso de evaluación debe ser contenido y de solo lectura; ver la nota de seguridad siguiente.*
-![Login y Acceso Demo](docs/img/04-login-demo.png)
+### Inicio y espacio personal
 
----
+![Portada](docs/img/inicio.jpg)
+![Mi espacio](docs/img/mi-espacio.jpg)
 
-## Cuentas de Demostración para Evaluación
+### Entrenar
 
-Para evaluar la beta sin exponer la aplicación, el acceso demo debe ser **contenido y de solo lectura**: permitir recorrer Explorar, Mis sitios, entrenamientos y progreso sin publicar credenciales reutilizables ni conceder permisos de administración reales.
+![Entrenar: rutinas base, propias y de la comunidad](docs/img/entrenar.jpg)
 
-| Acceso | Estado seguro buscado | Alcance |
-|---|---|---|
-| Evaluación pública | Contenido / solo lectura, pendiente de asegurar | Recorrer la beta y consultar datos de ejemplo sin mutaciones sensibles |
-| Administración | Solo cuentas internas autorizadas | Catálogo y gestión interna fuera del acceso demo |
+### Biblioteca de ejercicios
 
-> No se publican contraseñas demo en este README. Antes de promocionar un acceso directo en [Inicio de Sesión](https://digitalfit.manuelcasinos.es/login), debe comprobarse que la cuenta de evaluación no puede crear administradores ni modificar datos reales.
+![Lista de ejercicios con buscador y filtros](docs/img/ejercicios.jpg)
+![Ficha de un ejercicio con su animación y sus pasos](docs/img/ficha.jpg)
 
----
+### Rutinas
 
-## Funcionalidades Principales
+![Ejercicios de una rutina con series y repeticiones](docs/img/rutina.jpg)
+![Editor de los ejercicios de una rutina propia](docs/img/editor.jpg)
 
-- **Explorar → Mis sitios:** Mapa interactivo (Leaflet + OpenStreetMap) con geolocalización, búsqueda y filtros entre centros privados y espacios públicos; los sitios guardados forman el punto de partida personal de la beta.
-- **Diseño estoico de beta:** interfaz sobria y legible, centrada en encontrar sitio, entrenar y registrar sin distracciones.
-- **Entrenamientos Estructurados:** Catálogo base estructurado por categorías de fuerza, cardio, calistenia y movilidad; gestión de rutinas propias (`Mis entrenamientos`), espacio de comunidad deportiva e historial cronológico de sesiones realizadas.
-- **Progreso y Estadísticas:** Resumen de volumen de actividad (días activos, minutos acumulados, entrenamientos completados) y valoraciones de 1 a 5 estrellas con comentarios de la comunidad.
-- **Panel de Administración:** Control interno del catálogo maestro de entrenamientos y centros deportivos. No forma parte del acceso demo público, que debe permanecer contenido y de solo lectura.
-- **Seguridad en Profundidad:**
-  - Sesión persistente mediante cookie `HttpOnly` (`JSESSIONID`) aislada de scripts de cliente.
-  - Protección activa contra ataques CSRF (`XSRF-TOKEN` / `X-XSRF-TOKEN`) con integración en Angular HttpClient.
-  - Limitador de tasa (*Rate Limiting*) en intentos de inicio de sesión: tras 5 fallos consecutivos se bloquea temporalmente el intento con `429 Too Many Requests` (RFC 7807) y cabecera `Retry-After`.
-  - Cabeceras perimetrales HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y aislamiento estricto de diagnósticos (`/actuator`).
-- **SEO y Rendimiento:**
-  - Prerenderizado estático con `@angular/ssr` (`outputMode: "static"`) de las páginas públicas (`/inicio`, `/login`, `/register`).
-  - Metadatos semánticos, `robots.txt`, `sitemap.xml`, URL canónica estricta y datos estructurados JSON-LD (`WebApplication` y `BreadcrumbList`).
-  - Resultados Lighthouse móvil en producción: **Rendimiento 87–89**, **Accesibilidad 95–96**, **Buenas prácticas 96**, **SEO 100**, con TBT de 20–40 ms.
+### Explorar y progreso
 
----
+![Mapa de sitios deportivos](docs/img/explorar.jpg)
+![Resumen de progreso](docs/img/progreso.jpg)
 
-## Stack Tecnológico
+### En el móvil
+
+<p>
+  <img src="docs/img/movil-espacio.jpg" alt="Mi espacio en el móvil" width="24%">
+  <img src="docs/img/movil-ejercicios.jpg" alt="Biblioteca de ejercicios en el móvil" width="24%">
+  <img src="docs/img/movil-rutina.jpg" alt="Rutina en el móvil" width="24%">
+  <img src="docs/img/movil-explorar.jpg" alt="Mapa en el móvil" width="24%">
+</p>
+
+## Cómo está montado
+
+```mermaid
+flowchart LR
+  U[Navegador] -->|HTTPS| N[Netlify<br/>Angular]
+  N -->|/api| R[Render<br/>Spring Boot]
+  R --> D[(Neon<br/>PostgreSQL)]
+  R --> O[Overpass y Nominatim<br/>OpenStreetMap]
+  U --> J[jsDelivr<br/>imágenes de ejercicios]
+  U --> T[Teselas de<br/>OpenStreetMap]
+```
 
 | Capa | Tecnologías |
 |---|---|
-| **Frontend** | Angular 22, TypeScript 6.0, Tailwind CSS v4, PostCSS, Leaflet, Vitest |
-| **Backend** | Java 25, Spring Boot 4, Spring Security, Spring Data JPA, Hibernate, Flyway |
-| **Base de Datos** | PostgreSQL 17 (Neon Serverless en producción) |
-| **DevOps y Cloud** | Docker, Docker Compose, GitHub Actions (CI/CD), Netlify (CDN y proxy inverso), Render (Web Service) |
-| **Calidad y Tests** | SonarQube Cloud (Quality Gate *Sonar way*), Playwright (E2E), Prettier, ESLint |
+| Frontend | Angular 22, TypeScript 6, Tailwind CSS 4, Leaflet, Three.js (entrada 3D) |
+| Backend | Java 25, Spring Boot 4, Spring Security, Spring Data JPA, Flyway |
+| Datos | PostgreSQL 17 |
+| Calidad | Vitest, JUnit, Playwright, ESLint, Prettier, SonarQube Cloud |
+| Entrega | Docker, GitHub Actions, Netlify, Render, Neon |
 
-Detalle de decisiones y patrones en [docs/architecture.md](docs/architecture.md).
+Cada cambio entra por una pull request que pasa tests, lint, análisis de SonarQube, pruebas de extremo a extremo y la construcción de las imágenes Docker. Al fusionar, el backend se publica solo.
 
----
+**Seguridad:** sesión en cookie `HttpOnly`, protección CSRF, límite de intentos y de escrituras, captcha (Turnstile), cabeceras CSP y HSTS, y comprobación en el servidor de que cada recurso es de quien lo pide. Política de reporte en [SECURITY.md](SECURITY.md).
 
-## Ejecución en Local con Docker
+**Arranque en frío:** el plan gratuito de Render duerme el backend tras 15 minutos sin uso; la primera petición puede tardar más de un minuto.
 
-Requisitos: **Docker Desktop** iniciado y **Git**.
+## Ejecutarlo en tu equipo
 
-1. Clonar el repositorio:
-   ```bash
-   git clone https://github.com/Manuelklk03/Digital-Fit-2.0.git
-   cd Digital-Fit-2.0
-   ```
+Necesitas Git y Docker Desktop.
 
-2. Arrancar todos los servicios (PostgreSQL 17, Backend Spring Boot y Frontend Angular con nginx):
-   ```bash
-   docker compose up --build
-   ```
-
-3. Acceder a los servicios:
-   - **Frontend (SPA):** [http://localhost:4200](http://localhost:4200)
-   - **Backend API:** [http://localhost:8080](http://localhost:8080)
-   - **Salud del Backend:** [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
-   - **PostgreSQL:** `localhost:5433` (Base: `digital_fit`, Usuario: `digitalfit`, Clave: `digitalfit`)
-
-Para detener los contenedores conservando los datos:
 ```bash
-docker compose down
+git clone https://github.com/Manuelklk03/Digital-Fit-2.0.git
+cd Digital-Fit-2.0
+docker compose up --build
 ```
 
-Para detener y reiniciar la base de datos limpia:
-```bash
-docker compose down -v
-```
+- Aplicación: <http://localhost:4200>
+- API: <http://localhost:8080> (salud en `/actuator/health`)
 
----
+No hay cuentas sembradas: regístrate. Sin claves de correo ni de Turnstile, el alta funciona sin código. `docker compose down` para; con `-v` además borra los datos.
 
-## Arquitectura de Despliegue en la Nube (prevista)
+Más detalle en [arquitectura](docs/architecture.md), [despliegue](docs/deployment.md) y [flujo de Git](docs/git-workflow.md). Los cambios están en el [CHANGELOG](CHANGELOG.md).
 
-Cuando se despliegue la beta 2.0, está previsto organizarlo en tres proveedores bajo planes gratuitos permanentes:
+## Créditos
 
-```text
-Navegador (Usuario)
-       │
-       ▼ (HTTPS)
-Netlify CDN (https://digitalfit.manuelcasinos.es)
-  ├── Páginas públicas prerenderizadas (/inicio, /login, /register)
-  ├── Fallback SPA para rutas privadas (index.csr.html con noindex)
-  └── Proxy inverso perimetral: /api/*  ──►  Render Web Service
-                                                    │
-                                                    ▼ (JDBC SSL)
-                                           Neon Serverless PostgreSQL 17
-```
+- Ejercicios e imágenes: [open-exercises-3d](https://github.com/yupipi93/open-exercises-3d), CC BY-SA 4.0.
+- Mapas y sitios: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL.
+- El resto de recursos, en [docs/recursos-externos.md](docs/recursos-externos.md).
 
-- **Netlify:** Alojamiento estático global y proxy inverso que evita peticiones entre dominios cruzados, permitiendo cookies de primera parte con atributos `Secure` y `SameSite=Lax`.
-- **Render:** Ejecución del contenedor backend compilado y firmado en Docker Hub (`manuelklk03/digital-fit-backend`).
-- **Neon:** Base de datos PostgreSQL 17 gestionada con migraciones versionadas mediante Flyway.
+## Origen y autor
 
-> [!NOTE]
-> **Arranque en frío (*Cold Start*) en el nivel gratuito de Render:**  
-> En el plan gratuito de Render, el contenedor entra en suspensión automática tras 15 minutos sin tráfico para no agotar las 750 horas mensuales de la cuenta. Si el servicio lleva un tiempo inactivo, la primera petición puede tardar entre 30 y 45 segundos en arrancar el backend de Spring Boot (en ocasiones el proxy perimetral de Netlify devuelve un `504` provisional en ese primer contacto); una vez despierto, un reintento a los pocos segundos responde con normalidad y las peticiones subsiguientes operan con fluidez.
-
-Guía completa de configuración de entornos en [docs/deployment.md](docs/deployment.md).
-
----
-
-## Origen y Evolución del Proyecto
-
-Digital-Fit se originó como proyecto final del ciclo formativo de grado superior en Desarrollo de Aplicaciones Web (DAW). Dicha versión académica inicial se encuentra preservada en el tag inmutable [`v1.0.0`](https://github.com/Manuelklk03/Digital-Fit-2.0/tree/v1.0.0).
-
-La versión **2.0** representa una refactorización integral hacia estándares profesionales de la industria y, en su beta actual, una simplificación estoica del recorrido **Explorar → Mis sitios**: migración a PostgreSQL y Flyway, pipeline completo de integración continua con SonarQube Cloud y pruebas E2E en Playwright, sistema de diseño desacoplado con Tailwind CSS y tokens semánticos, estandarización de errores HTTP en RFC 7807 (`ProblemDetail`), seguridad CSRF / rate limiting y prerenderizado estático con `@angular/ssr`. Historial completo de cambios en [CHANGELOG.md](CHANGELOG.md).
-
----
-
-## Autor
+Nació como proyecto final de Desarrollo de Aplicaciones Web ([`v1.0.0`](https://github.com/Manuelklk03/Digital-Fit-2.0/tree/v1.0.0)) y la versión 2.0 lo rehace como aplicación publicada.
 
 **Manuel Casinos Pérez** · [Portfolio](https://manuelcasinos.es/) · [GitHub](https://github.com/Manuelklk03) · [LinkedIn](https://www.linkedin.com/in/manuel-casinos-perez/)
