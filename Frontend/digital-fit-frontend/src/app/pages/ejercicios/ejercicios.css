@@ -44,11 +44,15 @@
   gap: 12px;
 }
 
-.tarjeta {
+.tarjeta a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  height: 100%;
+  box-sizing: border-box;
   padding: 10px;
+  color: inherit;
+  text-decoration: none;
   border: 1px solid var(--df-border);
   border-radius: 10px;
   background: var(--df-surface);

@@ -1,0 +1,60 @@
+.volver {
+  align-self: flex-start;
+  color: var(--df-text-muted);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--df-font-display);
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.figura {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.figura img {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  border: 1px solid var(--df-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.figura .boton {
+  align-self: center;
+}
+
+dl {
+  margin: 0 0 20px;
+}
+
+dt {
+  font-size: 13px;
+  color: var(--df-text-muted);
+}
+
+dd {
+  margin: 0 0 10px;
+}
+
+ol {
+  padding-left: 20px;
+  line-height: 1.6;
+}

@@ -45,16 +45,18 @@
         <ul class="rejilla">
           @for (e of visibles(); track e.id) {
             <li class="tarjeta">
-              <img
-                [src]="servicio.miniatura(e.id)"
-                alt=""
-                width="160"
-                height="200"
-                loading="lazy"
-                decoding="async"
-              />
-              <strong>{{ e.n[idioma()] }}</strong>
-              <span>{{ t().musculos[e.m[0]] }}</span>
+              <a [routerLink]="['/ejercicios', e.id]">
+                <img
+                  [src]="servicio.miniatura(e.id)"
+                  alt=""
+                  width="160"
+                  height="200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <strong>{{ e.n[idioma()] }}</strong>
+                <span>{{ t().musculos[e.m[0]] }}</span>
+              </a>
             </li>
           }
         </ul>

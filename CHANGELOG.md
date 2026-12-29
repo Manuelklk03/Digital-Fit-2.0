@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Biblioteca de ejercicios (2026-12-29)
+
+- 546 ejercicios con animación, pasos y músculos trabajados, con buscador y filtros, desde Entrenar. Datos e imágenes de [open-exercises-3d](https://github.com/yupipi93/open-exercises-3d) (CC BY-SA 4.0).
+
 ### Entrada sin tarjeta gráfica (2026-12-28)
 
 - En equipos sin aceleración gráfica sale una entrada corta con la imagen del templo en lugar de la escena 3D, que iba a tirones.

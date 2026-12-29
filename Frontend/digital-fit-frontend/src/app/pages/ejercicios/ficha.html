@@ -1,0 +1,88 @@
+<app-header />
+<main class="pagina" id="contenido-principal">
+  <a class="volver" routerLink="/ejercicios">← {{ t().volver }}</a>
+
+  @if (vista(); as v) {
+    @if (v.estado === 'cargando') {
+      <output>{{ t().cargando }}</output>
+    } @else if (v.estado === 'error') {
+      <div role="alert">
+        <p>{{ v.motivo === 'no-encontrado' ? t().noExiste : t().error }}</p>
+        @if (v.motivo === 'conexion') {
+          <button type="button" class="boton" (click)="reintentar()">{{ t().reintentar }}</button>
+        }
+      </div>
+    }
+  }
+
+  @if (ficha(); as f) {
+    <h1>{{ f.nombre }}</h1>
+    <div class="ficha">
+      @if (f.imagenes; as img) {
+        <div class="figura">
+          <img
+            [src]="servicio.imagen(animar() && img.animation ? img.animation : img.start)"
+            [alt]="f.nombre"
+            [attr.width]="img.width"
+            [attr.height]="img.height"
+          />
+          @if (img.animation) {
+            <button type="button" class="boton" (click)="alternar()">
+              {{ animar() ? t().pausar : t().reproducir }}
+            </button>
+          }
+        </div>
+      }
+
+      <div>
+        <dl>
+          <dt>{{ t().principales }}</dt>
+          <dd>{{ f.principales }}</dd>
+          @if (f.secundarios) {
+            <dt>{{ t().secundarios }}</dt>
+            <dd>{{ f.secundarios }}</dd>
+          }
+          @if (f.material) {
+            <dt>{{ t().material }}</dt>
+            <dd>{{ f.material }}</dd>
+          }
+        </dl>
+
+        <h2>{{ t().pasos }}</h2>
+        <ol>
+          @for (paso of f.pasos; track $index) {
+            <li>{{ paso }}</li>
+          }
+        </ol>
+      </div>
+    </div>
+
+    @if (f.parecidos.length) {
+      <h2>{{ t().parecidos }}</h2>
+      <ul class="rejilla">
+        @for (e of f.parecidos; track e.id) {
+          <li class="tarjeta">
+            <a [routerLink]="['/ejercicios', e.id]">
+              <img
+                [src]="servicio.miniatura(e.id)"
+                alt=""
+                width="160"
+                height="200"
+                loading="lazy"
+                decoding="async"
+              />
+              <strong>{{ e.n[idioma()] }}</strong>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <p class="atribucion">
+    <a href="https://github.com/yupipi93/open-exercises-3d" target="_blank" rel="noopener">{{
+      t().atribucion
+    }}</a>
+  </p>
+</main>
+<app-footer />

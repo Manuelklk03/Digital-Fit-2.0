@@ -65,6 +65,11 @@ export const routes: Routes = [
     canActivate: [userGuard],
   },
   {
+    path: 'ejercicios/:id',
+    loadComponent: () => import('./pages/ejercicios/ficha').then((m) => m.FichaEjercicioComponent),
+    canActivate: [userGuard],
+  },
+  {
     path: 'progreso',
     loadComponent: () => import('./pages/progreso/progreso').then((m) => m.ProgresoComponent),
     canActivate: [userGuard],

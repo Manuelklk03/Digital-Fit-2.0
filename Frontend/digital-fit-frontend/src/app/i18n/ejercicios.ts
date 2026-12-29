@@ -17,6 +17,14 @@ export interface TextosEjercicios {
   reintentar: string;
   atribucion: string;
   verEjercicios: string;
+  volver: string;
+  pasos: string;
+  principales: string;
+  secundarios: string;
+  parecidos: string;
+  noExiste: string;
+  pausar: string;
+  reproducir: string;
   musculos: Record<string, string>;
   materiales: Record<string, string>;
 }
@@ -39,6 +47,14 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Reintentar',
     atribucion: 'Ejercicios e imágenes de open-exercises-3d, con licencia CC BY-SA 4.0.',
     verEjercicios: 'Ver ejercicios',
+    volver: 'Volver a ejercicios',
+    pasos: 'Cómo se hace',
+    principales: 'Músculos principales',
+    secundarios: 'Músculos secundarios',
+    parecidos: 'Ejercicios parecidos',
+    noExiste: 'Este ejercicio no existe.',
+    pausar: 'Parar animación',
+    reproducir: 'Ver animación',
     musculos: {
       chest: 'Pecho',
       shoulders: 'Hombros',
@@ -90,6 +106,14 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Tornar-ho a provar',
     atribucion: 'Exercicis i imatges d’open-exercises-3d, amb llicència CC BY-SA 4.0.',
     verEjercicios: 'Veure exercicis',
+    volver: 'Tornar als exercicis',
+    pasos: 'Com es fa',
+    principales: 'Músculs principals',
+    secundarios: 'Músculs secundaris',
+    parecidos: 'Exercicis semblants',
+    noExiste: 'Este exercici no existix.',
+    pausar: 'Parar l’animació',
+    reproducir: 'Veure l’animació',
     musculos: {
       chest: 'Pit',
       shoulders: 'Muscles',
@@ -141,6 +165,14 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Retry',
     atribucion: 'Exercises and pictures from open-exercises-3d, licensed CC BY-SA 4.0.',
     verEjercicios: 'See exercises',
+    volver: 'Back to exercises',
+    pasos: 'How to do it',
+    principales: 'Main muscles',
+    secundarios: 'Secondary muscles',
+    parecidos: 'Similar exercises',
+    noExiste: 'This exercise does not exist.',
+    pausar: 'Stop animation',
+    reproducir: 'Play animation',
     musculos: {
       chest: 'Chest',
       shoulders: 'Shoulders',
@@ -192,6 +224,14 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Réessayer',
     atribucion: 'Exercices et images d’open-exercises-3d, sous licence CC BY-SA 4.0.',
     verEjercicios: 'Voir les exercices',
+    volver: 'Retour aux exercices',
+    pasos: 'Comment le faire',
+    principales: 'Muscles principaux',
+    secundarios: 'Muscles secondaires',
+    parecidos: 'Exercices similaires',
+    noExiste: 'Cet exercice n’existe pas.',
+    pausar: 'Arrêter l’animation',
+    reproducir: 'Voir l’animation',
     musculos: {
       chest: 'Poitrine',
       shoulders: 'Épaules',
@@ -227,3 +267,7 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     },
   },
 };
+
+/** El catálogo no tiene valenciano: nombres y pasos en español. */
+export const idiomaCatalogo = (idioma: Idioma): 'es' | 'en' | 'fr' =>
+  idioma === 'ca' ? 'es' : idioma;
