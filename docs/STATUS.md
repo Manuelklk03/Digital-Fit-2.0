@@ -1,6 +1,10 @@
 # Estado actual — Digital-Fit
 
-Última actualización: **2026-12-28**.
+Última actualización: **2026-12-29**.
+
+> **2026-12-29 (biblioteca de ejercicios; #182, #183 y rama `feature/ejercicios-ficha`):** `/ejercicios` y su ficha, enlazadas desde Entrenar; datos e imágenes servidos por jsDelivr.
+> - Comprobado: tests de frontend, lint, build y capturas a 390 y 1280 px con la API simulada. Sin verificar: móvil real, lector de pantalla y las traducciones automáticas.
+> - **Sin publicar** (créditos de Netlify). **Siguiente:** decidir cómo retocar las rutinas base con estos ejercicios.
 
 > **2026-12-28 (entrada ligera; rama `feature/entrada-ligera`):** sin aceleración gráfica no se carga la escena 3D; sale la imagen del templo con un fundido.
 > - **Sin publicar:** Netlify rechazó el despliegue por falta de créditos, así que tampoco está publicada la #180 (la dirección antigua aún no redirige y la canónica publicada es la antigua). Search Console espera a ese despliegue.
