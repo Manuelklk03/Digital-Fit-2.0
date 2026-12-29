@@ -1,0 +1,90 @@
+.volver {
+  color: var(--df-text-muted);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--df-font-display);
+  font-size: clamp(22px, 4vw, 30px);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ayuda {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--df-text-muted);
+}
+
+.taller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .taller {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.figura,
+.panel,
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 10px;
+}
+
+legend {
+  font-size: 14px;
+  color: var(--df-text-muted);
+}
+
+.botonera,
+[role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boton[aria-pressed='true'],
+.boton.principal {
+  border-color: var(--df-primary);
+  box-shadow: inset 0 0 0 1px var(--df-primary);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--df-text-muted);
+}
+
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: var(--df-surface);
+  color: var(--df-text);
+  font: inherit;
+  font-size: 16px;
+}

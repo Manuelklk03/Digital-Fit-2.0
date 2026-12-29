@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { EncabezadoPaginaComponent } from '../../compartido/encabezado-pagina';
 import { Footer } from '../../components/footer/footer';
 import { HeaderComponent } from '../../components/header/header';
@@ -6,6 +8,8 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '../../i18n/i18n.service';
 import { EjercicioResumen } from '../../models/ejercicio';
 import { EjerciciosService } from '../../services/ejercicios.service';
+import { EjerciciosPropiosService } from '../../services/ejercicios-propios.service';
+import { TEXTOS_MANIQUI } from '../../i18n/maniqui';
 import { TEXTOS_EJERCICIOS, idiomaCatalogo } from '../../i18n/ejercicios';
 
 const POR_TANDA = 24;
@@ -29,6 +33,14 @@ export class EjerciciosComponent {
   protected readonly t = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()]);
   protected readonly idioma = computed(() => idiomaCatalogo(this.i18n.idiomaActual()));
 
+  protected readonly tm = computed(() => TEXTOS_MANIQUI[this.i18n.idiomaActual()]);
+  /** Si fallan, la biblioteca se sigue viendo. */
+  protected readonly propios = toSignal(
+    inject(EjerciciosPropiosService)
+      .listar()
+      .pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
   protected readonly todos = signal<EjercicioResumen[]>([]);
   protected readonly estado = signal<'cargando' | 'error' | 'listo'>('cargando');
   protected readonly filtro = this.servicio.filtro;
