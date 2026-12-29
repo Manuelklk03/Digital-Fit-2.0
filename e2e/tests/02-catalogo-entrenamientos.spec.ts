@@ -50,6 +50,17 @@ test.describe("Catálogo y Mis Entrenamientos", () => {
       page.getByRole("heading", { name: "Mis entrenamientos", level: 1 }),
     ).toBeVisible();
 
+    // La rutina copiada se puede editar y el cambio queda guardado.
+    await page.getByRole("main").locator("app-tarjeta-entrenamiento a").first().click();
+    await page.getByRole("button", { name: "Editar ejercicios" }).click();
+    await page.getByLabel("Añadir un ejercicio").fill("flexiones");
+    await page.locator("app-editor-ejercicios .resultado").first().click();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText("Ejercicios guardados.")).toBeVisible({ timeout: 10000 });
+    await page.reload();
+    await expect(page.locator("app-ejercicios-rutina li").first()).toBeVisible();
+    await page.goto("/mis-entrenamientos");
+
     // 6. Verificar que aparece al menos un botón de borrar en mis entrenamientos
     const primerBotonBorrar = page
       .getByRole("button", { name: "Borrar" })

@@ -1,0 +1,84 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+ol li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--df-border);
+}
+
+strong {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--df-text-muted);
+}
+
+input,
+.botones button,
+.resultado {
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: var(--df-surface);
+  color: var(--df-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+input {
+  padding: 0 10px;
+}
+
+label input {
+  width: 110px;
+}
+
+.buscador input {
+  width: 100%;
+}
+
+.botones {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.botones button {
+  min-width: 44px;
+}
+
+.botones button:disabled {
+  opacity: 0.4;
+}
+
+.resultado {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  text-align: left;
+}
+
+.acciones-editor {
+  display: flex;
+  gap: 10px;
+}
