@@ -31,6 +31,27 @@ describe('EjerciciosRutinaComponent', () => {
     expect(enlace.getAttribute('href')).toBe('/ejercicios/uno');
   });
 
+  it('enseña los propios con su nombre, miniatura y enlace', () => {
+    const vista = TestBed.createComponent(EjerciciosRutinaComponent);
+    vista.componentRef.setInput('ejercicios', [
+      { ejercicioId: 'propio-7', series: 4, repeticiones: '8' },
+    ]);
+    vista.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/assets/ejercicios/indice.json').flush({ ejercicios: [] });
+    http
+      .expectOne('/api/mis-ejercicios')
+      .flush([
+        { id: 7, nombre: 'Remo raro', musculo: 'lats', material: null, miniatura: 'data:x' },
+      ]);
+    vista.detectChanges();
+
+    const enlace = (vista.nativeElement as HTMLElement).querySelector('a')!;
+    expect(enlace.textContent).toContain('Remo raro');
+    expect(enlace.getAttribute('href')).toBe('/ejercicios/propios/7');
+    expect(enlace.querySelector('img')!.getAttribute('src')).toBe('data:x');
+  });
+
   it('sin ejercicios no pinta nada', () => {
     const vista = TestBed.createComponent(EjerciciosRutinaComponent);
     vista.detectChanges();
