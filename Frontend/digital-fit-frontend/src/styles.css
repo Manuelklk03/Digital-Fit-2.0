@@ -749,3 +749,20 @@ h2,
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Con el dedo, o en pantallas de móvil, todo lo pulsable mide al menos 44 px de alto. */
+@media (pointer: coarse), (max-width: 600px) {
+  button,
+  select,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  app-migas a {
+    min-height: 44px !important;
+  }
+  app-migas a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .boton-tema {
+    min-width: 44px;
+  }
+}
