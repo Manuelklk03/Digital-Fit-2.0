@@ -1,5 +1,13 @@
 package com.example.digital_fit.model.Entrenamientos;
 
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.JoinColumn;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import com.example.digital_fit.model.Enums.CategoriaEntrenamientoComunidad;
 import com.example.digital_fit.model.Enums.NivelEntrenamiento;
 
@@ -41,4 +49,13 @@ public class EntrenamientoBase {
     private NivelEntrenamiento nivel;
 
     private Integer duracionEnMinutos;
+
+    @ElementCollection
+    @CollectionTable(name = "entrenamiento_base_ejercicios",
+            joinColumns = @JoinColumn(name = "entrenamiento_base_id"))
+    @OrderColumn(name = "orden")
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<EjercicioRutina> ejercicios = new ArrayList<>();
 }
