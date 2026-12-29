@@ -5,7 +5,7 @@ import { HeaderComponent } from '../../components/header/header';
 import { I18nService } from '../../i18n/i18n.service';
 import { EjercicioResumen } from '../../models/ejercicio';
 import { EjerciciosService } from '../../services/ejercicios.service';
-import { TEXTOS_EJERCICIOS } from './textos';
+import { TEXTOS_EJERCICIOS } from '../../i18n/ejercicios';
 
 const POR_TANDA = 24;
 const sinAcentos = (s: string): string =>

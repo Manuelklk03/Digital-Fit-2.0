@@ -8,7 +8,7 @@ import { Detalle } from '../../compartido/estado';
 import { I18nService } from '../../i18n/i18n.service';
 import { fechaLegible, HistorialEntrenamiento } from '../../models/entrenamiento';
 import { HistorialEntrenamientosService } from '../../services/entrenamientos/historial-entrenamientos';
-import { TEXTOS_EJERCICIOS } from '../ejercicios/textos';
+import { TEXTOS_EJERCICIOS } from '../../i18n/ejercicios';
 
 @Component({
   selector: 'app-entrenar',
