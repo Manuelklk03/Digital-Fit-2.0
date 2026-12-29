@@ -38,6 +38,13 @@ import { IconoCategoriaComponent } from './icono-categoria';
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
+    @media (max-width: 420px) {
+      .cabecera-detalle {
+        gap: 10px;
+        font-size: 1.3rem;
+        letter-spacing: 0.01em;
+      }
+    }
     .datos {
       padding-block: 14px;
       border-block: 3px double var(--df-border);

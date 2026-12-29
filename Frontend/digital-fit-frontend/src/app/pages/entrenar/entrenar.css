@@ -133,6 +133,13 @@
   }
 }
 
+@media (max-width: 360px) {
+  .hornacina strong {
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hornacina,
   .hornacina img,
