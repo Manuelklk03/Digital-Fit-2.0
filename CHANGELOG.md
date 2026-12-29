@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Biblioteca de ejercicios (2026-12-29)
 
+- Las rutinas base muestran sus ejercicios con series y repeticiones, y en las tuyas puedes añadirlos, quitarlos, reordenarlos y cambiar las cifras.
 - 546 ejercicios con animación, pasos y músculos trabajados, con buscador y filtros, desde Entrenar. Datos e imágenes de [open-exercises-3d](https://github.com/yupipi93/open-exercises-3d) (CC BY-SA 4.0).
 
 ### Entrada sin tarjeta gráfica (2026-12-28)

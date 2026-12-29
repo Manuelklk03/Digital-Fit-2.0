@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-29 (ejercicios en las rutinas; #185, #186 y rama `feature/rutinas-editar`):** migración `V18` con los ejercicios de ocho rutinas base (desplegada en Render), lista en el detalle y editor en las rutinas propias.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, build y E2E en CI. Sin verificar: móvil real. Las series y repeticiones son orientativas, sin revisión de un entrenador; las rutinas de la comunidad no llevan ejercicios.
+
 > **2026-12-29 (biblioteca de ejercicios; #182, #183 y rama `feature/ejercicios-ficha`):** `/ejercicios` y su ficha, enlazadas desde Entrenar; datos e imágenes servidos por jsDelivr.
 > - Comprobado: tests de frontend, lint, build y capturas a 390 y 1280 px con la API simulada. Sin verificar: móvil real, lector de pantalla y las traducciones automáticas.
 > - **Sin publicar** (créditos de Netlify). **Siguiente:** decidir cómo retocar las rutinas base con estos ejercicios.
