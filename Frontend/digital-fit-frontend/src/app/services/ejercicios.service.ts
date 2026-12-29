@@ -12,6 +12,8 @@ export class EjerciciosService {
   private readonly http = inject(HttpClient);
   /** Búsqueda de la biblioteca: se conserva al ir a una ficha y volver. */
   readonly filtro = signal({ texto: '', musculo: '', material: '' });
+  /** Cuántas tarjetas se ven: también se conserva. */
+  readonly limite = signal(24);
   private indice$: Observable<EjercicioResumen[]> | null = null;
 
   /** El índice se descarga una vez; si falla, el siguiente intento lo vuelve a pedir. */
