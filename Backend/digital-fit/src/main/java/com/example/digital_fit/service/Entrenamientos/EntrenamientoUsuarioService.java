@@ -1,5 +1,6 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import com.example.digital_fit.dto.Entrenamientos.EjercicioRutinaDTO;
 import lombok.RequiredArgsConstructor;
 import com.example.digital_fit.util.LogSanitizer;
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ import com.example.digital_fit.repository.Entrenamientos.EntrenamientoComunidadR
 import com.example.digital_fit.repository.Entrenamientos.EntrenamientoUsuarioRepository;
 import com.example.digital_fit.util.PaginacionUtil;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -172,6 +173,7 @@ public class EntrenamientoUsuarioService {
         entrenamientoUsuario.setDuracionEnMinutos(entrenamientoBase.getDuracionEnMinutos());
         entrenamientoUsuario.setActivo(true);
         entrenamientoUsuario.setEntrenamientoBaseOrigen(entrenamientoBase);
+        entrenamientoUsuario.setEjercicios(new ArrayList<>(entrenamientoBase.getEjercicios()));
         entrenamientoUsuario.setUsuario(usuario);
 
         EntrenamientoUsuario entrenamientoUsuarioGuardado = entrenamientoUsuarioRepository.save(entrenamientoUsuario);
@@ -241,6 +243,7 @@ public class EntrenamientoUsuarioService {
         log.info("Entrenamiento {} ocultado para usuario {}", id, username);
     }
 
+    @Transactional(readOnly = true)
     public EntrenamientoUsuarioDTO detalle(Long id, String username) {
 
         log.debug("Usuario {} consulta entrenamiento {}", username, id);
@@ -255,7 +258,9 @@ public class EntrenamientoUsuarioService {
             throw new OperacionNoPermitida("No tienes permiso para ver este entrenamiento");
         }
 
-        return entityToDto(entrenamientoUsuario);
+        EntrenamientoUsuarioDTO dto = entityToDto(entrenamientoUsuario);
+        dto.setEjercicios(EjercicioRutinaDTO.de(entrenamientoUsuario.getEjercicios()));
+        return dto;
     }
 
     public EntrenamientoUsuarioDTO entityToDto(EntrenamientoUsuario entrenamientoUsuario) {
