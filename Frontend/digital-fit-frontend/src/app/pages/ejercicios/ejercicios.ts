@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { EncabezadoPaginaComponent } from '../../compartido/encabezado-pagina';
 import { Footer } from '../../components/footer/footer';
 import { HeaderComponent } from '../../components/header/header';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../../i18n/i18n.service';
 import { EjercicioResumen } from '../../models/ejercicio';
 import { EjerciciosService } from '../../services/ejercicios.service';
-import { TEXTOS_EJERCICIOS } from '../../i18n/ejercicios';
+import { TEXTOS_EJERCICIOS, idiomaCatalogo } from '../../i18n/ejercicios';
 
 const POR_TANDA = 24;
 const sinAcentos = (s: string): string =>
@@ -16,7 +17,7 @@ const sinAcentos = (s: string): string =>
 
 @Component({
   selector: 'app-ejercicios',
-  imports: [HeaderComponent, Footer, EncabezadoPaginaComponent],
+  imports: [HeaderComponent, Footer, EncabezadoPaginaComponent, RouterLink],
   templateUrl: './ejercicios.html',
   styleUrls: ['../../compartido/pagina.css', './ejercicios.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,16 +27,12 @@ export class EjerciciosComponent {
   protected readonly servicio = inject(EjerciciosService);
 
   protected readonly t = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()]);
-  /** El catálogo no tiene valenciano: nombres en español. */
-  protected readonly idioma = computed(() => {
-    const actual = this.i18n.idiomaActual();
-    return actual === 'ca' ? 'es' : actual;
-  });
+  protected readonly idioma = computed(() => idiomaCatalogo(this.i18n.idiomaActual()));
 
   protected readonly todos = signal<EjercicioResumen[]>([]);
   protected readonly estado = signal<'cargando' | 'error' | 'listo'>('cargando');
   protected readonly filtro = this.servicio.filtro;
-  protected readonly limite = signal(POR_TANDA);
+  protected readonly limite = this.servicio.limite;
 
   protected readonly filtrados = computed(() => {
     const { texto, musculo, material } = this.filtro();
