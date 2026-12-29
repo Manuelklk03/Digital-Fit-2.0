@@ -97,6 +97,7 @@ import { IconoCategoriaComponent } from './icono-categoria';
                 <h2 class="subtitulo">{{ t.campoDescripcion }}</h2>
                 <p class="texto-largo">{{ e.descripcion || t.sinDescripcion }}</p>
               </section>
+              <ng-content select="app-ejercicios-rutina" />
               <div class="acciones"><ng-content /></div>
             </article>
           </app-card>
