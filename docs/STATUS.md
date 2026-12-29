@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-29 (ejercicios propios con maniquí; #189, #190 y rama `feature/propios-en-rutinas`):** crear, editar y borrar, con la migración `V19`, y usarlos en las rutinas propias.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, lint, build y recorrido en Docker a 1280 px. Sin verificar: arrastre con el dedo en móvil real y lector de pantalla.
+
 > **2026-12-29 (ejercicios en las rutinas; #185, #186 y rama `feature/rutinas-editar`):** migración `V18` con los ejercicios de ocho rutinas base (desplegada en Render), lista en el detalle y editor en las rutinas propias.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, build y E2E en CI. Sin verificar: móvil real. Las series y repeticiones son orientativas, sin revisión de un entrenador; las rutinas de la comunidad no llevan ejercicios.
 
