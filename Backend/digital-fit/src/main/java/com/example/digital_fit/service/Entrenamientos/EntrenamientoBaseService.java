@@ -1,5 +1,6 @@
 package com.example.digital_fit.service.Entrenamientos;
 
+import com.example.digital_fit.dto.Entrenamientos.EjercicioRutinaDTO;
 import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ import com.example.digital_fit.repository.Entrenamientos.EntrenamientoBaseReposi
 import com.example.digital_fit.util.LogSanitizer;
 import com.example.digital_fit.util.PaginacionUtil;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -87,14 +88,16 @@ public class EntrenamientoBaseService {
         return entrenamientosBaseDTO;
     }
 
+    @Transactional(readOnly = true)
     public EntrenamientoBaseDTO obtenerPorId(Long id) {
 
         log.debug("Buscando entrenamiento base con id: {}", id);
 
         EntrenamientoBase entrenamientoBase = entrenamientoBaseRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Entrenamiento base no encontrado con ID: " + id));
-
-        return entityToDto(entrenamientoBase);
+        EntrenamientoBaseDTO dto = entityToDto(entrenamientoBase);
+        dto.setEjercicios(EjercicioRutinaDTO.de(entrenamientoBase.getEjercicios()));
+        return dto;
     }
 
     public EntrenamientoBaseDTO entityToDto(EntrenamientoBase entrenamientoBase) {
