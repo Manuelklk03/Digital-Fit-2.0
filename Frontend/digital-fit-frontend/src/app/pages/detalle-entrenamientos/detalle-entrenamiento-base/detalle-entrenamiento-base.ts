@@ -18,10 +18,18 @@ import { AdminEntrenamientosBaseService } from '../../../services/admin/admin-en
 import { AuthService } from '../../../services/auth-service';
 import { Aviso, Detalle, ejecutarAccion } from '../../../compartido/estado';
 import { DetalleVistaComponent } from '../../entrenamientos/compartido/detalle-vista';
+import { EjerciciosRutinaComponent } from '../../entrenamientos/compartido/ejercicios-rutina';
 
 @Component({
   selector: 'app-detalle-entrenamiento-base',
-  imports: [HeaderComponent, Footer, AlertComponent, ButtonComponent, DetalleVistaComponent],
+  imports: [
+    HeaderComponent,
+    Footer,
+    AlertComponent,
+    ButtonComponent,
+    DetalleVistaComponent,
+    EjerciciosRutinaComponent,
+  ],
   templateUrl: './detalle-entrenamiento-base.html',
   styleUrl: '../../../compartido/pagina.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -15,6 +15,14 @@ test.describe("Catálogo y Mis Entrenamientos", () => {
       page.getByRole("heading", { name: "Entrenamientos base", level: 1 }),
     ).toBeVisible({ timeout: 10000 });
 
+    // El detalle de una rutina base lista sus ejercicios (datos de la migración V18).
+    await page.getByRole("link", { name: "Full Body Principiante" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Ejercicios", level: 2 }),
+    ).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("main").getByText("3 × 12")).toBeVisible();
+    await page.goto("/entrenamientos");
+
     // 3. Verificar que existen tarjetas de entrenamiento en el catálogo
     const primerBotonAnadir = page
       .getByRole("button", { name: "Añadir a mis entrenamientos" })

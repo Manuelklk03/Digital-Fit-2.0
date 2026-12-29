@@ -40,6 +40,14 @@ export interface Entrenamiento {
   categoria: Categoria;
   nivel: Nivel;
   duracionEnMinutos: number;
+  /** Solo en el detalle de las rutinas base y propias. */
+  ejercicios?: EjercicioRutina[];
+}
+
+export interface EjercicioRutina {
+  ejercicioId: string;
+  series: number;
+  repeticiones: string;
 }
 
 export type EntrenamientoBase = Entrenamiento;

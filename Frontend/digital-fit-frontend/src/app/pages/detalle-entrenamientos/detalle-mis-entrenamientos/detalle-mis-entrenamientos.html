@@ -14,6 +14,9 @@
       <app-alert [tipo]="a.tipo" (cerrar)="aviso.cerrar()">{{ a.texto }}</app-alert>
     }
     @if (detalle.item(); as e) {
+      <app-ejercicios-rutina [ejercicios]="e.ejercicios" />
+    }
+    @if (detalle.item(); as e) {
       <button
         df-button
         variant="primary"
