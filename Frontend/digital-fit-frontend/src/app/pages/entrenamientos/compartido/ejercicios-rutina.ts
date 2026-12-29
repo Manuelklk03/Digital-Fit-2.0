@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { TEXTOS_EJERCICIOS, idiomaCatalogo } from '../../../i18n/ejercicios';
 import { I18nService } from '../../../i18n/i18n.service';
+import { PREFIJO_PROPIO } from '../../../models/ejercicio-propio';
 import { EjercicioRutina } from '../../../models/entrenamiento';
+import { EjerciciosPropiosService } from '../../../services/ejercicios-propios.service';
 import { EjerciciosService } from '../../../services/ejercicios.service';
 
 /** Los ejercicios de una rutina, en orden, con enlace a la ficha de cada uno. */
@@ -56,8 +58,10 @@ import { EjerciciosService } from '../../../services/ejercicios.service';
         <ol>
           @for (f of filas(); track $index) {
             <li>
-              <a [routerLink]="['/ejercicios', f.id]">
-                <img [src]="f.imagen" alt="" width="48" height="60" loading="lazy" />
+              <a [routerLink]="f.enlace">
+                @if (f.imagen) {
+                  <img [src]="f.imagen" alt="" width="48" height="60" loading="lazy" />
+                }
                 <span class="nombre">{{ f.nombre }}</span>
                 <span class="dosis">{{ f.series }} × {{ f.repeticiones }}</span>
               </a>
@@ -79,16 +83,38 @@ export class EjerciciosRutinaComponent {
     initialValue: [],
   });
 
+  private readonly servicioPropios = inject(EjerciciosPropiosService);
+  /** Los propios solo se piden si la rutina lleva alguno. */
+  private readonly propios = toSignal(
+    toObservable(this.ejercicios).pipe(
+      switchMap((lista) =>
+        lista?.some((e) => e.ejercicioId.startsWith(PREFIJO_PROPIO))
+          ? this.servicioPropios.resumenes()
+          : of([]),
+      ),
+    ),
+    { initialValue: [] },
+  );
+
   protected readonly titulo = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()].titulo);
   protected readonly filas = computed(() => {
     const idioma = idiomaCatalogo(this.i18n.idiomaActual());
     const porId = new Map(this.indice().map((e) => [e.id, e]));
-    return (this.ejercicios() ?? []).map((e) => ({
-      id: e.ejercicioId,
-      nombre: porId.get(e.ejercicioId)?.n[idioma] ?? e.ejercicioId,
-      imagen: this.servicio.miniatura(e.ejercicioId),
-      series: e.series,
-      repeticiones: e.repeticiones,
-    }));
+    const propios = new Map(this.propios().map((e) => [e.id, e]));
+    return (this.ejercicios() ?? []).map((e) => {
+      const esPropio = e.ejercicioId.startsWith(PREFIJO_PROPIO);
+      const datos = esPropio ? propios.get(e.ejercicioId) : porId.get(e.ejercicioId);
+      return {
+        enlace: esPropio
+          ? ['/ejercicios/propios', e.ejercicioId.slice(PREFIJO_PROPIO.length)]
+          : ['/ejercicios', e.ejercicioId],
+        nombre: datos?.n[idioma] ?? e.ejercicioId,
+        imagen: esPropio
+          ? (propios.get(e.ejercicioId)?.miniatura ?? null)
+          : this.servicio.miniatura(e.ejercicioId),
+        series: e.series,
+        repeticiones: e.repeticiones,
+      };
+    });
   });
 }

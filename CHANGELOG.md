@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Ejercicios propios
+
+- Crea tus ejercicios colocando un maniquí en la postura inicial y la final; se ve el movimiento animado.
+- Son privados y se pueden añadir a tus rutinas.
+
 ### Biblioteca de ejercicios (2026-12-29)
 
 - Las rutinas base muestran sus ejercicios con series y repeticiones, y en las tuyas puedes añadirlos, quitarlos, reordenarlos y cambiar las cifras.

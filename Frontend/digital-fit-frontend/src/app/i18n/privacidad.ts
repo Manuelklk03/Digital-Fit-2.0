@@ -38,7 +38,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Qué guardamos',
         puntos: [
           'Tu nombre de usuario, correo y contraseña (cifrada, no se puede leer).',
-          'Lo que tú apuntas: rutinas, entrenos, sitios guardados, valoraciones, avisos, nombre visible, estatua y foto de perfil.',
+          'Lo que tú apuntas: rutinas, ejercicios propios, entrenos, sitios guardados, valoraciones, avisos, nombre visible, estatua y foto de perfil.',
           'El servidor registra las peticiones para detectar fallos y abusos.',
         ],
       },
@@ -99,7 +99,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         titulo: 'Què desem',
         puntos: [
           "El teu nom d'usuari, correu i contrasenya (xifrada, no es pot llegir).",
-          'El que tu apuntes: rutines, entrenaments, llocs desats, valoracions, avisos, nom visible, estàtua i foto de perfil.',
+          'El que tu apuntes: rutines, exercicis propis, entrenaments, llocs desats, valoracions, avisos, nom visible, estàtua i foto de perfil.',
           'El servidor registra les peticions per a detectar errors i abusos.',
         ],
       },
