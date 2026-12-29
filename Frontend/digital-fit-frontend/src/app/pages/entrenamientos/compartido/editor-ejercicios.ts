@@ -11,13 +11,14 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
+import { catchError, combineLatest, map, of, startWith } from 'rxjs';
 import { enfocarTrasRender } from '../../../compartido/estado';
 import { ButtonComponent } from '../../../components/ui';
 import { TEXTOS_EJERCICIOS, idiomaCatalogo } from '../../../i18n/ejercicios';
 import { I18nService } from '../../../i18n/i18n.service';
 import { EjercicioRutina } from '../../../models/entrenamiento';
 import { EjerciciosService } from '../../../services/ejercicios.service';
+import { EjerciciosPropiosService } from '../../../services/ejercicios-propios.service';
 
 const MAXIMO = 30;
 const sinAcentos = (s: string): string =>
@@ -48,10 +49,17 @@ export class EditorEjerciciosComponent implements OnInit {
   readonly guardar = output<EjercicioRutina[]>();
   readonly cancelar = output<void>();
 
+  /** Los propios van primero; ninguna de las dos listas espera a la otra. */
   private readonly indice = toSignal(
-    inject(EjerciciosService)
-      .indice()
-      .pipe(catchError(() => of([]))),
+    combineLatest([
+      inject(EjerciciosPropiosService).resumenes().pipe(startWith([])),
+      inject(EjerciciosService)
+        .indice()
+        .pipe(
+          catchError(() => of([])),
+          startWith([]),
+        ),
+    ]).pipe(map(([propios, biblioteca]) => [...propios, ...biblioteca])),
     { initialValue: [] },
   );
   private siguiente = 0;
