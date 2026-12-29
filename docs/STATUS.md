@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (responsive; rama `fix/responsive`):** revisadas las pantallas a 320, 390, 768, 1024, 1366 y 1920 px y móvil en horizontal; corregidos Explorar en horizontal (lista y mapa a cero de alto), cortes a 320 px y botones pequeños.
+> - Comprobado en Chromium contra Docker, sin scroll horizontal. Sin verificar: móvil real, Safari y lector de pantalla. La página de crear administrador se vio con la sesión simulada.
+
 > **2026-12-29 (ejercicios propios con maniquí; #189, #190 y rama `feature/propios-en-rutinas`):** crear, editar y borrar, con la migración `V19`, y usarlos en las rutinas propias.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, lint, build y recorrido en Docker a 1280 px. Sin verificar: arrastre con el dedo en móvil real y lector de pantalla.
 

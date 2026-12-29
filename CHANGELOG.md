@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Móvil y pantallas pequeñas
+
+- Botones y campos de al menos 44 px con el dedo; títulos y botones ya no se cortan a 320 px.
+- Explorar vuelve a verse en un móvil en horizontal.
+
 ### Ejercicios propios
 
 - Crea tus ejercicios colocando un maniquí en la postura inicial y la final; se ve el movimiento animado.
