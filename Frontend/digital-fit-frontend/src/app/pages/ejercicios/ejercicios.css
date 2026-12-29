@@ -80,3 +80,23 @@
 .atribucion a {
   color: inherit;
 }
+
+.propios {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.propios h2 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--df-text-muted);
+}
+
+a.boton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
