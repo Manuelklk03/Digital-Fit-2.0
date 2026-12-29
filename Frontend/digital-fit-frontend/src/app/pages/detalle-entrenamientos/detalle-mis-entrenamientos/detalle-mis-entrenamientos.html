@@ -14,7 +14,15 @@
       <app-alert [tipo]="a.tipo" (cerrar)="aviso.cerrar()">{{ a.texto }}</app-alert>
     }
     @if (detalle.item(); as e) {
-      <app-ejercicios-rutina [ejercicios]="e.ejercicios" />
+      <app-ejercicios-rutina [ejercicios]="editando() ? [] : e.ejercicios" />
+    }
+    @if (editando() ? detalle.item() : null; as e) {
+      <app-editor-ejercicios
+        [inicial]="e.ejercicios"
+        [ocupado]="guardandoEjercicios()"
+        (guardar)="guardarEjercicios(e, $event)"
+        (cancelar)="editando.set(false)"
+      />
     }
     @if (detalle.item(); as e) {
       <button
@@ -27,6 +35,11 @@
       >
         {{ t.mis.marcarRealizado }}
       </button>
+      @if (!editando()) {
+        <button df-button variant="outline" type="button" (click)="editando.set(true)">
+          {{ textos().editar }}
+        </button>
+      }
       @if (realizado()) {
         <a df-button variant="outline" routerLink="/historial-entrenamientos">{{
           t.mis.verHistorial

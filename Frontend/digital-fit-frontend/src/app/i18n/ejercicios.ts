@@ -17,6 +17,17 @@ export interface TextosEjercicios {
   reintentar: string;
   atribucion: string;
   verEjercicios: string;
+  editar: string;
+  guardar: string;
+  cancelar: string;
+  anadir: string;
+  subir: string;
+  bajar: string;
+  quitar: string;
+  series: string;
+  repeticiones: string;
+  guardado: string;
+  errorGuardar: string;
   volver: string;
   pasos: string;
   principales: string;
@@ -47,6 +58,17 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Reintentar',
     atribucion: 'Ejercicios e imágenes de open-exercises-3d, con licencia CC BY-SA 4.0.',
     verEjercicios: 'Ver ejercicios',
+    editar: 'Editar ejercicios',
+    guardar: 'Guardar',
+    cancelar: 'Cancelar',
+    anadir: 'Añadir un ejercicio',
+    subir: 'Subir',
+    bajar: 'Bajar',
+    quitar: 'Quitar',
+    series: 'Series',
+    repeticiones: 'Repeticiones',
+    guardado: 'Ejercicios guardados.',
+    errorGuardar: 'No se han podido guardar los ejercicios.',
     volver: 'Volver a ejercicios',
     pasos: 'Cómo se hace',
     principales: 'Músculos principales',
@@ -106,6 +128,17 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Tornar-ho a provar',
     atribucion: 'Exercicis i imatges d’open-exercises-3d, amb llicència CC BY-SA 4.0.',
     verEjercicios: 'Veure exercicis',
+    editar: 'Editar exercicis',
+    guardar: 'Guardar',
+    cancelar: 'Cancel·lar',
+    anadir: 'Afegir un exercici',
+    subir: 'Pujar',
+    bajar: 'Baixar',
+    quitar: 'Llevar',
+    series: 'Sèries',
+    repeticiones: 'Repeticions',
+    guardado: 'Exercicis guardats.',
+    errorGuardar: 'No s’han pogut guardar els exercicis.',
     volver: 'Tornar als exercicis',
     pasos: 'Com es fa',
     principales: 'Músculs principals',
@@ -165,6 +198,17 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Retry',
     atribucion: 'Exercises and pictures from open-exercises-3d, licensed CC BY-SA 4.0.',
     verEjercicios: 'See exercises',
+    editar: 'Edit exercises',
+    guardar: 'Save',
+    cancelar: 'Cancel',
+    anadir: 'Add an exercise',
+    subir: 'Move up',
+    bajar: 'Move down',
+    quitar: 'Remove',
+    series: 'Sets',
+    repeticiones: 'Reps',
+    guardado: 'Exercises saved.',
+    errorGuardar: 'The exercises could not be saved.',
     volver: 'Back to exercises',
     pasos: 'How to do it',
     principales: 'Main muscles',
@@ -224,6 +268,17 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     reintentar: 'Réessayer',
     atribucion: 'Exercices et images d’open-exercises-3d, sous licence CC BY-SA 4.0.',
     verEjercicios: 'Voir les exercices',
+    editar: 'Modifier les exercices',
+    guardar: 'Enregistrer',
+    cancelar: 'Annuler',
+    anadir: 'Ajouter un exercice',
+    subir: 'Monter',
+    bajar: 'Descendre',
+    quitar: 'Retirer',
+    series: 'Séries',
+    repeticiones: 'Répétitions',
+    guardado: 'Exercices enregistrés.',
+    errorGuardar: 'Impossible d’enregistrer les exercices.',
     volver: 'Retour aux exercices',
     pasos: 'Comment le faire',
     principales: 'Muscles principaux',

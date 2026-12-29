@@ -1,3 +1,4 @@
+import { EjercicioRutina } from '../../models/entrenamiento';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -63,5 +64,13 @@ export class MisEntrenamientosService {
     return this.http.delete(`${this.apiUrl}/${id}`, {
       withCredentials: true,
     });
+  }
+
+  cambiarEjercicios(id: number, ejercicios: EjercicioRutina[]): Observable<EntrenamientoUsuario> {
+    return this.http.put<EntrenamientoUsuario>(
+      `${this.apiUrl}/${id}/ejercicios`,
+      { ejercicios },
+      { withCredentials: true },
+    );
   }
 }
