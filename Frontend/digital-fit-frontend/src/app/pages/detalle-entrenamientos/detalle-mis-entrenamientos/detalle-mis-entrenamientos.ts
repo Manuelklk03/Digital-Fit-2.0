@@ -9,6 +9,7 @@ import { MisEntrenamientosService } from '../../../services/entrenamientos/mis-e
 import { HistorialEntrenamientosService } from '../../../services/entrenamientos/historial-entrenamientos';
 import { Aviso, Detalle, ejecutarAccion } from '../../../compartido/estado';
 import { DetalleVistaComponent } from '../../entrenamientos/compartido/detalle-vista';
+import { EjerciciosRutinaComponent } from '../../entrenamientos/compartido/ejercicios-rutina';
 
 @Component({
   selector: 'app-detalle-mi-entrenamiento',
@@ -19,6 +20,7 @@ import { DetalleVistaComponent } from '../../entrenamientos/compartido/detalle-v
     AlertComponent,
     ButtonComponent,
     DetalleVistaComponent,
+    EjerciciosRutinaComponent,
   ],
   templateUrl: './detalle-mis-entrenamientos.html',
   styleUrl: '../../../compartido/pagina.css',
