@@ -1,0 +1,77 @@
+<app-header />
+<main class="pagina" id="contenido-principal">
+  <app-encabezado-pagina [badge]="t().badge" [titulo]="t().titulo" [subtitulo]="t().subtitulo" />
+
+  <div class="filtros" role="search">
+    <label>
+      <span>{{ t().buscar }}</span>
+      <input type="search" [value]="filtro().texto" (input)="filtrar('texto', $event)" />
+    </label>
+    <label>
+      <span>{{ t().musculo }}</span>
+      <select (change)="filtrar('musculo', $event)">
+        <option value="">{{ t().todos }}</option>
+        @for (o of musculos(); track o.valor) {
+          <option [value]="o.valor" [selected]="o.valor === filtro().musculo">{{ o.texto }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>{{ t().material }}</span>
+      <select (change)="filtrar('material', $event)">
+        <option value="">{{ t().todos }}</option>
+        @for (o of materiales(); track o.valor) {
+          <option [value]="o.valor" [selected]="o.valor === filtro().material">
+            {{ o.texto }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p role="status">{{ t().cargando }}</p>
+    }
+    @case ('error') {
+      <div role="alert">
+        <p>{{ t().error }}</p>
+        <button type="button" class="boton" (click)="cargar()">{{ t().reintentar }}</button>
+      </div>
+    }
+    @default {
+      <p class="total" aria-live="polite">{{ filtrados().length }} {{ t().encontrados }}</p>
+      @if (visibles().length) {
+        <ul class="rejilla">
+          @for (e of visibles(); track e.id) {
+            <li class="tarjeta">
+              <img
+                [src]="servicio.miniatura(e.id)"
+                alt=""
+                width="160"
+                height="200"
+                loading="lazy"
+                decoding="async"
+              />
+              <strong>{{ e.n[idioma()] }}</strong>
+              <span>{{ t().musculos[e.m[0]] }}</span>
+            </li>
+          }
+        </ul>
+        @if (visibles().length < filtrados().length) {
+          <button type="button" class="boton" (click)="verMas()">{{ t().verMas }}</button>
+        }
+      } @else {
+        <p>{{ t().vacio }}</p>
+        <button type="button" class="boton" (click)="limpiar()">{{ t().limpiar }}</button>
+      }
+    }
+  }
+
+  <p class="atribucion">
+    <a href="https://github.com/yupipi93/open-exercises-3d" target="_blank" rel="noopener">{{
+      t().atribucion
+    }}</a>
+  </p>
+</main>
+<app-footer />
