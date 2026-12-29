@@ -8,6 +8,7 @@ import { Detalle } from '../../compartido/estado';
 import { I18nService } from '../../i18n/i18n.service';
 import { fechaLegible, HistorialEntrenamiento } from '../../models/entrenamiento';
 import { HistorialEntrenamientosService } from '../../services/entrenamientos/historial-entrenamientos';
+import { TEXTOS_EJERCICIOS } from '../../i18n/ejercicios';
 
 @Component({
   selector: 'app-entrenar',
@@ -18,6 +19,9 @@ import { HistorialEntrenamientosService } from '../../services/entrenamientos/hi
 })
 export class EntrenarComponent implements OnInit {
   readonly i18n = inject(I18nService);
+  protected readonly verEjercicios = computed(
+    () => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()].verEjercicios,
+  );
   private readonly historial = inject(HistorialEntrenamientosService);
 
   /** Las tres más recientes: la API devuelve el historial por fecha descendente. */

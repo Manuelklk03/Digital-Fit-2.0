@@ -1,0 +1,78 @@
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.filtros label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--df-text-muted);
+}
+
+.filtros input,
+.filtros select,
+.boton {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: var(--df-surface);
+  color: var(--df-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.boton {
+  align-self: flex-start;
+  cursor: var(--df-cursor-accion, pointer);
+}
+
+.total {
+  margin: 0;
+  color: var(--df-text-muted);
+}
+
+.rejilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--df-border);
+  border-radius: 10px;
+  background: var(--df-surface);
+}
+
+.tarjeta img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+
+.tarjeta strong {
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta span,
+.atribucion {
+  font-size: 13px;
+  color: var(--df-text-muted);
+}
+
+.atribucion a {
+  color: inherit;
+}

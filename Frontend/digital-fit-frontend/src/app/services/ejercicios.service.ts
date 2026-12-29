@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
 import { Ejercicio, EjercicioResumen } from '../models/ejercicio';
 
@@ -10,6 +10,8 @@ const ID_VALIDO = /^[a-z0-9_-]+$/i;
 @Injectable({ providedIn: 'root' })
 export class EjerciciosService {
   private readonly http = inject(HttpClient);
+  /** Búsqueda de la biblioteca: se conserva al ir a una ficha y volver. */
+  readonly filtro = signal({ texto: '', musculo: '', material: '' });
   private indice$: Observable<EjercicioResumen[]> | null = null;
 
   /** El índice se descarga una vez; si falla, el siguiente intento lo vuelve a pedir. */
