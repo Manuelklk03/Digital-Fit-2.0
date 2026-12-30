@@ -1,5 +1,7 @@
 package com.example.digital_fit.service.Auth;
 
+import java.util.Base64;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,7 +12,7 @@ import com.example.digital_fit.repository.Auth.UsuarioRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/** Foto de la propia cuenta: solo la ve su dueño. */
+/** Foto de perfil: la cambia su dueño y la ven los demás usuarios. */
 @Service
 @RequiredArgsConstructor
 public class FotoPerfilService {
@@ -20,6 +22,19 @@ public class FotoPerfilService {
 
     public String leer(String username) {
         return fotos.findById(idDe(username)).map(FotoPerfil::getDatos).orElse(null);
+    }
+
+    /** La imagen de cualquier usuario, ya separada de su {@code data:} URL. */
+    public Imagen imagen(Long usuarioId) {
+        String datos = fotos.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ese usuario no tiene foto"))
+                .getDatos();
+        // El formato ya se validó al guardar: data:image/(jpeg|png|webp);base64,...
+        return new Imagen(datos.substring("data:".length(), datos.indexOf(';')),
+                Base64.getDecoder().decode(datos.substring(datos.indexOf(',') + 1)));
+    }
+
+    public record Imagen(String tipo, byte[] bytes) {
     }
 
     @Transactional
