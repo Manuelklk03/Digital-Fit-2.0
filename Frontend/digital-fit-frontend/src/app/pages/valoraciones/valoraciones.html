@@ -15,7 +15,12 @@
 </ng-template>
 
 <main class="pagina" id="contenido-principal">
-  <app-encabezado-pagina [badge]="v.badge" [titulo]="v.titulo" [subtitulo]="v.subtitulo">
+  <app-encabezado-pagina
+    lamina="estela-marmol"
+    [badge]="v.badge"
+    [titulo]="v.titulo"
+    [subtitulo]="v.subtitulo"
+  >
     @if (enEdicion() === undefined) {
       <button id="boton-nuevo" df-button variant="primary" type="button" (click)="abrirNueva()">
         {{ v.nueva }}

@@ -30,7 +30,12 @@ import { UsuarioModerable, UsuariosService } from '../../../services/usuarios.se
     @let tx = t();
     <app-header />
     <main class="pagina" id="contenido-principal">
-      <app-encabezado-pagina badge="Admin" [titulo]="tx.titulo" [subtitulo]="tx.subtitulo" />
+      <app-encabezado-pagina
+        lamina="estatua-estoica"
+        badge="Admin"
+        [titulo]="tx.titulo"
+        [subtitulo]="tx.subtitulo"
+      />
 
       @if (denunciados().length) {
         <h2>{{ tituloDenunciados() }}</h2>

@@ -23,7 +23,12 @@ import { HistorialEntrenamientosService } from '../../services/entrenamientos/hi
     <app-header />
 
     <main class="pagina" id="contenido-principal">
-      <app-encabezado-pagina [badge]="t.badge" [titulo]="t.titulo" [subtitulo]="t.subtitulo">
+      <app-encabezado-pagina
+        lamina="lamina-progreso"
+        [badge]="t.badge"
+        [titulo]="t.titulo"
+        [subtitulo]="t.subtitulo"
+      >
         <a df-button variant="outline" routerLink="/valoraciones">{{ t.irValoraciones }}</a>
       </app-encabezado-pagina>
 

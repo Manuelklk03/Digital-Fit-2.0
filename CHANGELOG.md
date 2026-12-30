@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Ilustración en cada apartado
+
+- Las cabeceras de página llevan una hornacina con su ilustración; privacidad y términos usan la misma tipografía y greca.
+
 ### Amigos y chat privado
 
 - Solicitudes de amistad desde el chat o por nombre de usuario, y chat privado entre amigos.

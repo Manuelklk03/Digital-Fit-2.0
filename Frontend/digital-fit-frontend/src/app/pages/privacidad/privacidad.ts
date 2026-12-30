@@ -15,6 +15,7 @@ import { TEXTOS_PRIVACIDAD, URL_CONTACTO } from '../../i18n/privacidad';
       <header>
         <h1>{{ t.titulo }}</h1>
         <p class="vista-intro">{{ t.intro }}</p>
+        <div class="df-greca" style="height: 12px" aria-hidden="true"></div>
       </header>
       @for (seccion of t.secciones; track seccion.titulo) {
         <section>

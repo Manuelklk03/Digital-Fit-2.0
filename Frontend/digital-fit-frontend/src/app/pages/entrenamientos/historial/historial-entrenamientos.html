@@ -3,7 +3,12 @@
 <app-header />
 
 <main class="pagina" id="contenido-principal">
-  <app-encabezado-pagina [badge]="h.badge" [titulo]="h.titulo" [subtitulo]="h.subtitulo">
+  <app-encabezado-pagina
+    lamina="lamina-progreso"
+    [badge]="h.badge"
+    [titulo]="h.titulo"
+    [subtitulo]="h.subtitulo"
+  >
     @if (!formAbierto()) {
       <button
         id="boton-nuevo"

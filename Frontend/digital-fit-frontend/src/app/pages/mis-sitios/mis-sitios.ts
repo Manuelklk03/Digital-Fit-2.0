@@ -43,7 +43,12 @@ const ESTADOS: EstadoMiSitio[] = ['FAVORITO', 'HABITUAL', 'PENDIENTE'];
     <app-header />
 
     <main class="pagina" id="contenido-principal">
-      <app-encabezado-pagina [badge]="t.badge" [titulo]="t.titulo" [subtitulo]="t.subtitulo">
+      <app-encabezado-pagina
+        lamina="templo-columnas"
+        [badge]="t.badge"
+        [titulo]="t.titulo"
+        [subtitulo]="t.subtitulo"
+      >
         <a df-button variant="outline" routerLink="/explorar">{{ t.irAExplorar }}</a>
       </app-encabezado-pagina>
 
