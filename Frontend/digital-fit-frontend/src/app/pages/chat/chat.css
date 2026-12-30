@@ -5,6 +5,19 @@
   max-width: 760px;
 }
 
+.enlaces {
+  display: flex;
+  gap: 16px;
+}
+
+.enlaces a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--df-primary);
+}
+
 .aviso,
 .quien time {
   color: var(--df-text-muted);

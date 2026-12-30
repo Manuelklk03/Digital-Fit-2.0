@@ -16,6 +16,14 @@ input {
   font-size: 16px;
 }
 
+h2 {
+  margin: 8px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--df-text-muted);
+}
+
 ul {
   list-style: none;
   margin: 0;

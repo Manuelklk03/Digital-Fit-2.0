@@ -9,12 +9,21 @@ const URL = '/api/chat/mensajes';
 export class ChatService {
   private readonly http = inject(HttpClient);
 
-  listar(): Observable<MensajeChat[]> {
-    return this.http.get<MensajeChat[]>(URL);
+  /** Sin amigo, el chat general. */
+  listar(amigo?: number): Observable<MensajeChat[]> {
+    return this.http.get<MensajeChat[]>(this.destino(amigo));
   }
 
-  enviar(texto: string): Observable<MensajeChat> {
-    return this.http.post<MensajeChat>(URL, { texto });
+  enviar(texto: string, amigo?: number): Observable<MensajeChat> {
+    return this.http.post<MensajeChat>(this.destino(amigo), { texto });
+  }
+
+  denunciados(): Observable<MensajeChat[]> {
+    return this.http.get<MensajeChat[]>('/api/admin/chat/denunciados');
+  }
+
+  private destino(amigo?: number): string {
+    return amigo ? `/api/chat/privados/${amigo}` : URL;
   }
 
   borrar(id: number): Observable<void> {

@@ -1,0 +1,74 @@
+@let tx = t();
+<app-header />
+
+<main class="pagina" id="contenido-principal">
+  <app-encabezado-pagina badge="Chat" [titulo]="tx.titulo" [subtitulo]="tx.subtitulo" />
+  <p>
+    <a routerLink="/chat">← {{ tx.general }}</a>
+  </p>
+
+  <form class="anadir" (submit)="pedir($event)">
+    <input
+      type="text"
+      maxlength="50"
+      autocomplete="off"
+      [attr.aria-label]="tx.nombre"
+      [placeholder]="tx.nombre"
+      [value]="nombre()"
+      (input)="escribir($event)"
+    />
+    <button df-button type="submit" [disabled]="!nombre().trim()">{{ tx.anadir }}</button>
+  </form>
+  <output role="alert">{{ aviso() }}</output>
+
+  @if (datos().recibidas.length) {
+    <h2>{{ tx.recibidas }}</h2>
+    <ul>
+      @for (a of datos().recibidas; track a.id) {
+        <li>
+          <app-avatar [usuarioId]="a.id" [nombre]="a.nombre" />
+          <span class="nombre">{{ a.nombre }}</span>
+          <button df-button size="sm" type="button" (click)="aceptar(a)">{{ tx.aceptar }}</button>
+          <button df-button variant="ghost" size="sm" type="button" (click)="quitar(a)">
+            {{ tx.rechazar }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <h2>{{ tx.tuyos }}</h2>
+  <ul>
+    @for (a of datos().amigos; track a.id) {
+      <li>
+        <app-avatar [usuarioId]="a.id" [nombre]="a.nombre" />
+        <span class="nombre">{{ a.nombre }}</span>
+        <a df-button variant="outline" size="sm" [routerLink]="['/chat', a.id]">{{ tx.chatear }}</a>
+        <button df-button variant="danger" size="sm" type="button" (click)="quitar(a, true)">
+          {{ tx.quitar }}
+        </button>
+      </li>
+    } @empty {
+      @if (cargado()) {
+        <li>{{ tx.vacio }}</li>
+      }
+    }
+  </ul>
+
+  @if (datos().enviadas.length) {
+    <h2>{{ tx.enviadas }}</h2>
+    <ul>
+      @for (a of datos().enviadas; track a.id) {
+        <li>
+          <app-avatar [usuarioId]="a.id" [nombre]="a.nombre" />
+          <span class="nombre">{{ a.nombre }}</span>
+          <button df-button variant="ghost" size="sm" type="button" (click)="quitar(a)">
+            {{ tx.cancelar }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</main>
+
+<app-footer />

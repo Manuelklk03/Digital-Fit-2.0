@@ -1,10 +1,25 @@
 <app-header />
 
 <main class="pagina" id="contenido-principal">
-  <app-encabezado-pagina [badge]="t().badge" [titulo]="t().titulo" [subtitulo]="t().subtitulo" />
+  <app-encabezado-pagina
+    [badge]="t().badge"
+    [titulo]="amigoId ? amigo() || ta().privado : t().titulo"
+    [subtitulo]="amigoId ? ta().privado : t().subtitulo"
+  />
 
   <section class="chat">
-    <p class="aviso">{{ t().aviso }}</p>
+    <p class="enlaces">
+      @if (amigoId) {
+        <a routerLink="/chat">← {{ ta().general }}</a>
+      }
+      <a routerLink="/amigos">
+        {{ ta().titulo }}
+        @if (solicitudes()) {
+          <strong>({{ solicitudes() }})</strong>
+        }
+      </a>
+    </p>
+    <p class="aviso">{{ amigoId ? ta().avisoPrivado : t().aviso }}</p>
 
     @if (fallo()) {
       <p role="alert">
@@ -39,6 +54,9 @@
               }
               @if (m.mio || m.denuncias !== null) {
                 <button type="button" (click)="borrar(m)">{{ t().borrar }}</button>
+              }
+              @if (!m.mio && !amigoId && !pedidos().includes(m.autorId)) {
+                <button type="button" (click)="anadirAmigo(m.autorId)">{{ ta().anadir }}</button>
               }
               @if (!m.mio) {
                 <button type="button" [disabled]="m.denunciado" (click)="denunciar(m)">

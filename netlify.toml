@@ -159,7 +159,12 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
-  for = "/chat"
+  for = "/amigos"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/chat*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
