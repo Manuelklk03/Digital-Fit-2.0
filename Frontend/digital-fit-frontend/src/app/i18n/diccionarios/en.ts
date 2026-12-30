@@ -368,7 +368,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
       foto: 'Your photo',
       elegirFoto: 'Upload photo',
       quitarFoto: 'Remove photo',
-      fotoAyuda: 'Only you can see the photo.',
+      fotoAyuda: 'Other users see it next to what you publish.',
       fotoGuardada: 'Photo saved.',
       fotoQuitada: 'Photo removed.',
       fotoNoValida: 'That image could not be read.',

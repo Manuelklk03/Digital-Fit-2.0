@@ -1,3 +1,4 @@
+import { AvatarComponent } from '../../../compartido/avatar';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -47,6 +48,7 @@ import { TarjetaEntrenamientoComponent } from '../compartido/tarjeta-entrenamien
     FiltroEntrenamientosComponent,
     FormularioEntrenamientoComponent,
     TarjetaEntrenamientoComponent,
+    AvatarComponent,
   ],
   templateUrl: './entrenamientos-comunidad.html',
   styleUrl: '../../../compartido/pagina.css',

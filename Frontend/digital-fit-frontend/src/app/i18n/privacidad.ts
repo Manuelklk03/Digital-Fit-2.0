@@ -39,6 +39,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Tu nombre de usuario, correo y contraseña (cifrada, no se puede leer).',
           'Lo que tú apuntas: rutinas, ejercicios propios, entrenos, sitios guardados, valoraciones, avisos, nombre visible, estatua y foto de perfil.',
+          'Lo que publicas en la comunidad lo ven los demás usuarios junto a tu nombre y tu foto de perfil.',
           'El servidor registra las peticiones para detectar fallos y abusos.',
         ],
       },
@@ -100,6 +101,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           "El teu nom d'usuari, correu i contrasenya (xifrada, no es pot llegir).",
           'El que tu apuntes: rutines, exercicis propis, entrenaments, llocs desats, valoracions, avisos, nom visible, estàtua i foto de perfil.',
+          'El que publiques en la comunitat ho veuen els altres usuaris al costat del teu nom i la teua foto de perfil.',
           'El servidor registra les peticions per a detectar errors i abusos.',
         ],
       },
@@ -160,6 +162,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Your username, email and password (hashed, it cannot be read).',
           'What you enter: routines, workouts, saved places, ratings, reports, display name, statue and profile photo.',
+          'Other users see what you publish in the community next to your name and profile photo.',
           'The server logs requests to detect errors and abuse.',
         ],
       },
@@ -221,6 +224,7 @@ export const TEXTOS_PRIVACIDAD: Record<Idioma, TextosPrivacidad> = {
         puntos: [
           'Votre identifiant, e-mail et mot de passe (haché, illisible).',
           'Ce que vous saisissez : programmes, séances, lieux enregistrés, avis, signalements, nom visible, statue et photo de profil.',
+          'Ce que vous publiez dans la communauté est vu par les autres avec votre nom et votre photo de profil.',
           'Le serveur journalise les requêtes pour détecter les erreurs et les abus.',
         ],
       },

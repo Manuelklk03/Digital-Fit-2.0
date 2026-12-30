@@ -364,7 +364,7 @@ export const diccionarioCa: DiccionarioTraduccion = {
       foto: 'La teua foto',
       elegirFoto: 'Pujar foto',
       quitarFoto: 'Llevar la foto',
-      fotoAyuda: 'La foto només la veus tu.',
+      fotoAyuda: 'La veuen els altres usuaris al costat del que publiques.',
       fotoGuardada: 'Foto guardada.',
       fotoQuitada: 'Foto llevada.',
       fotoNoValida: 'No s’ha pogut llegir eixa imatge.',

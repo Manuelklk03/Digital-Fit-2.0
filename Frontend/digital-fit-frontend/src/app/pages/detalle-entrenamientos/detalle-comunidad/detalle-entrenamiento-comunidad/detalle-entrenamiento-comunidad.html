@@ -18,6 +18,12 @@
       <span chip df-badge variant="accent">{{ t.comunidad.tuyo }}</span>
     }
     @if (detalle.item(); as e) {
+      <span chip class="autor">
+        <app-avatar [usuarioId]="e.usuarioId" [nombre]="e.usuario" />
+        {{ e.usuario }}
+      </span>
+    }
+    @if (detalle.item(); as e) {
       @if (esMio()) {
         <button
           df-button

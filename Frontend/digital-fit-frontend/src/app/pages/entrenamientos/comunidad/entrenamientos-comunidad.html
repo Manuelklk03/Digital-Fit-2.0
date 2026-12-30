@@ -63,7 +63,10 @@
             }
             <dl meta class="meta">
               <dt>{{ t.comunidad.autor }}</dt>
-              <dd>{{ e.usuario }}</dd>
+              <dd class="autor">
+                <app-avatar [usuarioId]="e.usuarioId" [nombre]="e.usuario" />
+                {{ e.usuario }}
+              </dd>
               <dt>{{ t.comunidad.publicado }}</dt>
               <dd>{{ fecha(e) }}</dd>
             </dl>

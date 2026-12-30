@@ -58,6 +58,8 @@ export type EntrenamientoUsuario = Entrenamiento;
 export interface EntrenamientoComunidad extends Entrenamiento {
   /** Nombre de usuario del autor. */
   usuario: string;
+  /** Para pedir su foto de perfil. */
+  usuarioId?: number;
   /** Formato `yyyy-MM-dd HH:mm:ss`. */
   fechaPublicacion: string;
 }
