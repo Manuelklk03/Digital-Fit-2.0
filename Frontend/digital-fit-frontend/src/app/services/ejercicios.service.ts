@@ -45,6 +45,6 @@ export class EjerciciosService {
   }
 
   miniatura(id: string): string {
-    return `${BASE}images/${id}/thumb.webp`;
+    return `${BASE}images/${id}/card.webp`;
   }
 }

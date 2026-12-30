@@ -63,6 +63,12 @@
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: contain;
+  border-radius: 28px 28px 6px 6px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    light-dark(#fffaf0, #57503f),
+    var(--df-surface) 75%
+  );
 }
 
 .tarjeta strong {
