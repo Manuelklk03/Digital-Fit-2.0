@@ -60,6 +60,11 @@ export const routes: Routes = [
     data: { tituloNav: 'entrenar' },
   },
   {
+    path: 'chat',
+    loadComponent: () => import('./pages/chat/chat').then((m) => m.ChatComponent),
+    canActivate: [authGuard],
+  },
+  {
     path: 'ejercicios',
     loadComponent: () => import('./pages/ejercicios/ejercicios').then((m) => m.EjerciciosComponent),
     canActivate: [userGuard],

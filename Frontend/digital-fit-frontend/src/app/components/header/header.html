@@ -71,6 +71,15 @@
         @if (usuarioActual) {
           <li>
             <a
+              routerLink="/chat"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+              (click)="cerrarMenuNavegacion()"
+              >{{ i18n.t().nav.chat }}</a
+            >
+          </li>
+          <li>
+            <a
               routerLink="/perfil"
               routerLinkActive="activo"
               ariaCurrentWhenActive="page"

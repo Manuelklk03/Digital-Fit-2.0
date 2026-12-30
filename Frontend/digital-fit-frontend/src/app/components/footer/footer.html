@@ -29,9 +29,15 @@
             <a routerLink="/progreso">{{ i18n.t().nav.progreso }}</a>
           </li>
           <li>
+            <a routerLink="/chat">{{ i18n.t().nav.chat }}</a>
+          </li>
+          <li>
             <a routerLink="/perfil">{{ i18n.t().nav.perfil }}</a>
           </li>
         } @else if (usuario()?.rol === 'ADMIN') {
+          <li>
+            <a routerLink="/chat">{{ i18n.t().nav.chat }}</a>
+          </li>
           <li>
             <a routerLink="/perfil">{{ i18n.t().nav.perfil }}</a>
           </li>

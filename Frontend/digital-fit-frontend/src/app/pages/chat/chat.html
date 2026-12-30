@@ -1,0 +1,81 @@
+<app-header />
+
+<main class="pagina" id="contenido-principal">
+  <app-encabezado-pagina [badge]="t().badge" [titulo]="t().titulo" [subtitulo]="t().subtitulo" />
+
+  <section class="chat">
+    <p class="aviso">{{ t().aviso }}</p>
+
+    @if (fallo()) {
+      <p role="alert">
+        {{ t().errorCargar }}
+        <button df-button variant="outline" size="sm" type="button" (click)="reintentar()">
+          {{ t().reintentar }}
+        </button>
+      </p>
+    }
+
+    <!-- data-lenis-prevent: la caja desplaza su propio contenido. -->
+    <ol
+      #caja
+      class="mensajes"
+      role="log"
+      tabindex="0"
+      data-lenis-prevent
+      [attr.aria-label]="t().titulo"
+    >
+      @for (m of mensajes(); track m.id) {
+        <li [class.mio]="m.mio">
+          <app-avatar [usuarioId]="m.autorId" [nombre]="m.autor" />
+          <div class="globo">
+            <p class="quien">
+              <strong>{{ m.autor }}</strong>
+              <time [attr.datetime]="m.fecha">{{ hora(m.fecha) }}</time>
+            </p>
+            <p class="texto">{{ m.texto }}</p>
+            <p class="acciones-mensaje">
+              @if (m.denuncias) {
+                <span class="marcado">{{ m.denuncias }} {{ t().denuncias }}</span>
+              }
+              @if (m.mio || m.denuncias !== null) {
+                <button type="button" (click)="borrar(m)">{{ t().borrar }}</button>
+              }
+              @if (!m.mio) {
+                <button type="button" [disabled]="m.denunciado" (click)="denunciar(m)">
+                  {{ m.denunciado ? t().denunciado : t().denunciar }}
+                </button>
+              }
+            </p>
+          </div>
+        </li>
+      } @empty {
+        @if (mensajes()) {
+          <li class="vacio">{{ t().vacio }}</li>
+        }
+      }
+    </ol>
+
+    <form class="redactar" (submit)="enviar($event)">
+      <input
+        type="text"
+        maxlength="500"
+        autocomplete="off"
+        [attr.aria-label]="t().escribe"
+        [placeholder]="t().escribe"
+        [value]="texto()"
+        (input)="escribir($event)"
+      />
+      <button
+        df-button
+        type="submit"
+        [loading]="enviando()"
+        [disabled]="enviando() || !texto().trim()"
+      >
+        {{ t().enviar }}
+      </button>
+    </form>
+    <output role="alert">{{ errorEnvio() }}</output>
+  </section>
+</main>
+
+<app-footer />
