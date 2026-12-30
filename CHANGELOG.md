@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Chat general
+
+- Chat para usuarios con sesión: borrar lo tuyo, denunciar y límite de envío. El administrador puede borrar cualquier mensaje. Caducan a los 30 días.
+
 ### Fotos en la comunidad
 
 - La foto de perfil se ve junto a las rutinas que publicas (antes solo la veías tú). El aviso de privacidad lo explica.

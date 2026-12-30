@@ -15,6 +15,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
     progreso: 'Progreso',
     perfil: 'Perfil',
     crearAdmin: 'Crear admin',
+    chat: 'Chat',
   },
   header: {
     menu: 'Menú',

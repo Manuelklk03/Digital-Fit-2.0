@@ -1,0 +1,100 @@
+package com.example.digital_fit.service.Chat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
+import com.example.digital_fit.exception.DemasiadasPeticionesException;
+import com.example.digital_fit.exception.OperacionNoPermitida;
+import com.example.digital_fit.model.Auth.Usuario;
+import com.example.digital_fit.model.Chat.MensajeChat;
+import com.example.digital_fit.model.Enums.Rol;
+import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Chat.MensajeChatRepository;
+
+class ChatServiceTest {
+
+    private static final Instant AHORA = Instant.parse("2026-12-30T10:00:00Z");
+
+    private final MensajeChatRepository mensajes = mock(MensajeChatRepository.class);
+    private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
+    private final ChatService chat = new ChatService(mensajes, usuarios, new RateLimiterAccionUsuarioService(),
+            Clock.fixed(AHORA, ZoneOffset.UTC));
+    private final Usuario ana = usuario(1L, "ana", Rol.USER);
+    private final Usuario luis = usuario(2L, "luis", Rol.USER);
+    private final Usuario jefa = usuario(3L, "jefa", Rol.ADMIN);
+    private final MensajeChat deAna = new MensajeChat();
+
+    @BeforeEach
+    void preparar() {
+        deAna.setId(10L);
+        deAna.setAutor(ana);
+        deAna.setTexto("hola");
+        deAna.setFecha(AHORA);
+        when(mensajes.findById(10L)).thenReturn(Optional.of(deAna));
+        when(mensajes.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(mensajes.findTop100ByFechaAfterOrderByIdDesc(AHORA.minus(ChatService.CADUCIDAD)))
+                .thenReturn(List.of(deAna));
+    }
+
+    private Usuario usuario(Long id, String nombre, Rol rol) {
+        Usuario u = Usuario.builder().id(id).username(nombre).rol(rol).build();
+        when(usuarios.findByUsername(nombre)).thenReturn(Optional.of(u));
+        return u;
+    }
+
+    @Test
+    void enviaSinEspaciosYBorraLosCaducados() {
+        var enviado = chat.enviar("ana", "  buenas  ");
+
+        assertEquals("buenas", enviado.texto());
+        assertTrue(enviado.mio());
+        verify(mensajes).deleteByFechaBefore(AHORA.minus(ChatService.CADUCIDAD));
+    }
+
+    @Test
+    void frenaAQuienEnviaDemasiado() {
+        for (int i = 0; i < 8; i++) {
+            chat.enviar("ana", "x");
+        }
+
+        assertThrows(DemasiadasPeticionesException.class, () -> chat.enviar("ana", "x"));
+    }
+
+    @Test
+    void soloElAdministradorVeCuantasDenunciasHay() {
+        chat.denunciar("luis", 10L);
+        chat.denunciar("luis", 10L);
+
+        var paraLuis = chat.listar("luis").get(0);
+        assertTrue(paraLuis.denunciado());
+        assertNull(paraLuis.denuncias());
+        assertEquals(1, chat.listar("jefa").get(0).denuncias());
+        assertThrows(OperacionNoPermitida.class, () -> chat.denunciar("ana", 10L));
+    }
+
+    @Test
+    void borraElAutorOElAdministradorPeroNadieMas() {
+        assertThrows(OperacionNoPermitida.class, () -> chat.borrar("luis", 10L));
+        verify(mensajes, never()).delete(any());
+
+        chat.borrar("jefa", 10L);
+        verify(mensajes).delete(deAna);
+    }
+}

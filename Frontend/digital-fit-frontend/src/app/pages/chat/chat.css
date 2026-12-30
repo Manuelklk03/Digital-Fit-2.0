@@ -1,0 +1,116 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.aviso,
+.quien time {
+  color: var(--df-text-muted);
+  font-size: 13px;
+}
+
+p {
+  margin: 0;
+}
+
+.mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(60vh, 560px);
+  margin: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--df-border);
+  border-radius: 12px;
+  background: var(--df-surface);
+}
+
+li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 85%;
+}
+
+/* Pocos mensajes se apoyan abajo, junto a la caja de escribir. */
+li:first-child {
+  margin-top: auto;
+}
+
+li.mio {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+li.vacio {
+  align-self: center;
+  color: var(--df-text-muted);
+}
+
+.globo {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 12px;
+}
+
+li.mio .globo {
+  border-color: var(--df-primary);
+}
+
+.quien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+
+.texto {
+  overflow-wrap: anywhere;
+}
+
+.acciones-mensaje {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.acciones-mensaje button {
+  min-height: 32px;
+  border: 0;
+  background: none;
+  color: var(--df-text-muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.marcado {
+  align-self: center;
+  color: var(--df-primary);
+  font-size: 13px;
+}
+
+.redactar {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: var(--df-surface);
+  color: var(--df-text);
+  font: inherit;
+  font-size: 16px;
+}

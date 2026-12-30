@@ -30,6 +30,7 @@ export interface DiccionarioTraduccion {
     progreso: string;
     perfil: string;
     crearAdmin: string;
+    chat: string;
   };
   header: {
     menu: string;

@@ -62,6 +62,7 @@ describe('Footer', () => {
       '/explorar',
       '/mis-sitios',
       '/progreso',
+      '/chat',
       '/perfil',
     ]);
 
@@ -70,7 +71,7 @@ describe('Footer', () => {
       .expectOne('/api/auth/me')
       .flush({ username: 'admin', email: 'admin@example.test', rol: 'ADMIN' });
     fixture.detectChanges();
-    expect(rutas()).toEqual(['/perfil', '/admin/crear-admin']);
+    expect(rutas()).toEqual(['/chat', '/perfil', '/admin/crear-admin']);
     http.verify();
   });
 

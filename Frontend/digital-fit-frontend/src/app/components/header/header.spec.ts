@@ -170,13 +170,14 @@ describe('HeaderComponent', () => {
       '/explorar',
       '/mis-sitios',
       '/progreso',
+      '/chat',
       '/perfil',
     ]);
 
     component.usuarioActual = { username: 'admin', email: 'admin@example.test', rol: 'ADMIN' };
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges(false);
-    expect(rutas()).toEqual(['/perfil', '/admin/crear-admin']);
+    expect(rutas()).toEqual(['/chat', '/perfil', '/admin/crear-admin']);
   });
 
   describe('selector de tema', () => {

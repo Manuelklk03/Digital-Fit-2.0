@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (chat general; rama `feature/chat`):** `/chat` con consulta cada 5 s, `V22`, denuncias y caducidad de 30 días.
+> - Las denuncias solo las ve el administrador dentro del chat (no hay aviso ni bandeja). El límite de envío es por instancia del servidor.
+
 > **2026-12-30 (fotos en la comunidad; rama `feature/foto-comunidad`):** `GET /api/fotos/{usuarioId}` (con sesión) y avatar en las rutinas de la comunidad. Manuel decidió que se vean también las fotos subidas antes.
 > - Pendiente: el administrador no puede retirar la foto de otra persona.
 
