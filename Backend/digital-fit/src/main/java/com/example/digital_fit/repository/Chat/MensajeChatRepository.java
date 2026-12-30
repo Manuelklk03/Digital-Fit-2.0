@@ -1,5 +1,6 @@
 package com.example.digital_fit.repository.Chat;
 
+import java.util.Set;
 import com.example.digital_fit.dto.Chat.SinLeerDTO;
 import org.springframework.data.jpa.repository.Modifying;
 import java.time.Instant;
@@ -34,6 +35,23 @@ public interface MensajeChatRepository extends JpaRepository<MensajeChat, Long> 
     @Query("update MensajeChat m set m.leido = true "
             + "where m.autor.id = ?1 and m.destinatario.id = ?2 and m.leido = false")
     void marcarLeidos(Long autorId, Long destinatarioId);
+
+    long countByDestinatarioIsNullAndIdGreaterThanAndAutorIdNotAndFechaAfter(Long visto, Long autorId, Instant desde);
+
+    @Query("select coalesce(max(m.id), 0) from MensajeChat m where m.destinatario is null")
+    long ultimoDelGeneral();
+
+    @Query(value = "select amigo_id from chats_silenciados where usuario_id = ?1", nativeQuery = true)
+    Set<Long> silenciados(Long usuarioId);
+
+    @Modifying
+    @Query(value = "insert into chats_silenciados (usuario_id, amigo_id) values (?1, ?2) on conflict do nothing",
+            nativeQuery = true)
+    void silenciar(Long usuarioId, Long amigoId);
+
+    @Modifying
+    @Query(value = "delete from chats_silenciados where usuario_id = ?1 and amigo_id = ?2", nativeQuery = true)
+    void quitarSilencio(Long usuarioId, Long amigoId);
 
     void deleteByFechaBefore(Instant limite);
 }

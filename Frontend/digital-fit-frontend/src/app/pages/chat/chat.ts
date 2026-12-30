@@ -87,6 +87,16 @@ export class ChatComponent implements OnInit {
       .subscribe();
   }
 
+  protected silenciado(): boolean {
+    return this.sinLeer.silenciados().includes(this.amigoId!);
+  }
+
+  /** En el privado silencia al amigo; en el general activa o quita los avisos. */
+  protected alternarAvisos(): void {
+    if (this.amigoId) this.sinLeer.silenciar(this.amigoId, !this.silenciado());
+    else this.sinLeer.activarGeneral(!this.sinLeer.avisaGeneral());
+  }
+
   protected anadirAmigo(id: number): void {
     this.amigos.pedir({ usuarioId: id }).subscribe({
       next: () => this.pedidos.update((ids) => [...ids, id]),
@@ -147,8 +157,11 @@ export class ChatComponent implements OnInit {
   private pedir() {
     return this.servicio.listar(this.amigoId).pipe(
       tap((lista) => {
-        // Abrir el privado lo da por leído: el contador no espera a la siguiente vuelta.
-        if (this.amigoId && this.sinLeer.porAmigo().has(this.amigoId)) this.sinLeer.refrescar();
+        // Abrir un chat lo da por leído: el contador no espera a la siguiente vuelta.
+        const pendiente = this.amigoId
+          ? this.sinLeer.porAmigo().has(this.amigoId)
+          : this.sinLeer.sinLeerGeneral() > 0;
+        if (pendiente) this.sinLeer.refrescar();
         this.mostrar(lista, false);
       }),
       catchError(() => {

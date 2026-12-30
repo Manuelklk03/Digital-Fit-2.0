@@ -18,13 +18,27 @@
         @if (solicitudes()) {
           <strong>({{ solicitudes() }})</strong>
         }
-        @if (sinLeer.total()) {
+        @if (sinLeer.totalPrivados()) {
           <span class="globo-aviso"
-            >{{ sinLeer.total() }} <span class="solo-lector">{{ ta().sinLeer }}</span></span
+            >{{ sinLeer.totalPrivados() }} <span class="solo-lector">{{ ta().sinLeer }}</span></span
           >
         }
       </a>
     </p>
+    <button
+      df-button
+      variant="outline"
+      size="sm"
+      type="button"
+      class="avisos"
+      (click)="alternarAvisos()"
+    >
+      @if (amigoId) {
+        {{ silenciado() ? ta().reactivar : ta().silenciar }}
+      } @else {
+        {{ sinLeer.avisaGeneral() ? ta().quitarAvisos : ta().activarAvisos }}
+      }
+    </button>
     <p class="aviso">{{ amigoId ? ta().avisoPrivado : t().aviso }}</p>
 
     @if (fallo()) {

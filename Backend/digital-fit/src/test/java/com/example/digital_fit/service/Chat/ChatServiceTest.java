@@ -86,7 +86,13 @@ class ChatServiceTest {
         when(mensajes.sinLeer(1L, AHORA.minus(ChatService.CADUCIDAD)))
                 .thenReturn(List.of(new SinLeerDTO(2L, 3), new SinLeerDTO(3L, 1)));
 
-        assertEquals(List.of(new SinLeerDTO(2L, 3)), chat.sinLeer("ana"));
+        assertEquals(List.of(new SinLeerDTO(2L, 3)), chat.avisos("ana").privados());
+        chat.silenciar("ana", 2L, true);
+        verify(mensajes).silenciar(1L, 2L);
+        when(mensajes.silenciados(1L)).thenReturn(java.util.Set.of(2L));
+        assertTrue(chat.avisos("ana").privados().isEmpty());
+        chat.silenciar("ana", 2L, false);
+        verify(mensajes).quitarSilencio(1L, 2L);
         chat.listarPrivados("ana", 2L);
         verify(mensajes).marcarLeidos(2L, 1L);
     }
@@ -147,10 +153,22 @@ class ChatServiceTest {
     }
 
     @Test
-    void elControladorDevuelveLosSinLeerDeQuienPregunta() {
+    void elGeneralSoloAvisaAQuienLoActivaYVerloLoPoneACero() {
         var controlador = new com.example.digital_fit.controller.Chat.ChatPrivadoRestController(chat);
+        when(mensajes.ultimoDelGeneral()).thenReturn(4L);
+        when(mensajes.countByDestinatarioIsNullAndIdGreaterThanAndAutorIdNotAndFechaAfter(4L, 1L,
+                AHORA.minus(ChatService.CADUCIDAD))).thenReturn(6L);
 
-        assertTrue(controlador.sinLeer(() -> "ana").isEmpty());
-        verify(mensajes).sinLeer(1L, AHORA.minus(ChatService.CADUCIDAD));
+        assertEquals(0, controlador.avisos(() -> "ana").sinLeerGeneral());
+        controlador.activarGeneral(() -> "ana");
+        assertEquals(6, controlador.avisos(() -> "ana").sinLeerGeneral());
+        chat.listar("ana");
+        assertEquals(10L, ana.getGeneralVisto());
+        controlador.desactivarGeneral(() -> "ana");
+        assertTrue(!controlador.avisos(() -> "ana").general());
+        controlador.quitarSilencio(2L, () -> "ana");
+        verify(mensajes).quitarSilencio(1L, 2L);
+        assertThrows(OperacionNoPermitida.class, () -> controlador.silenciar(2L, () -> "ana"));
     }
+
 }

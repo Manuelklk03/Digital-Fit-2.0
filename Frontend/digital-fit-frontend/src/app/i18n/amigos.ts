@@ -22,6 +22,10 @@ export interface TextosAmigos {
   general: string;
   denunciados: string;
   sinLeer: string;
+  silenciar: string;
+  reactivar: string;
+  activarAvisos: string;
+  quitarAvisos: string;
 }
 
 export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
@@ -48,6 +52,10 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
     general: 'Chat general',
     denunciados: 'Mensajes denunciados',
     sinLeer: 'sin leer',
+    silenciar: 'Silenciar chat',
+    reactivar: 'Quitar silencio',
+    activarAvisos: 'Activar avisos del general',
+    quitarAvisos: 'Desactivar avisos del general',
   },
   ca: {
     titulo: 'Amics',
@@ -72,6 +80,10 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
     general: 'Xat general',
     denunciados: 'Missatges denunciats',
     sinLeer: 'sense llegir',
+    silenciar: 'Silenciar xat',
+    reactivar: 'Llevar el silenci',
+    activarAvisos: 'Activar avisos del general',
+    quitarAvisos: 'Desactivar avisos del general',
   },
   en: {
     titulo: 'Friends',
@@ -96,6 +108,10 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
     general: 'General chat',
     denunciados: 'Reported messages',
     sinLeer: 'unread',
+    silenciar: 'Mute chat',
+    reactivar: 'Unmute chat',
+    activarAvisos: 'Turn on general chat alerts',
+    quitarAvisos: 'Turn off general chat alerts',
   },
   fr: {
     titulo: 'Amis',
@@ -120,5 +136,9 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
     general: 'Discussion générale',
     denunciados: 'Messages signalés',
     sinLeer: 'non lus',
+    silenciar: 'Mettre en sourdine',
+    reactivar: 'Réactiver les alertes',
+    activarAvisos: 'Activer les alertes du salon',
+    quitarAvisos: 'Désactiver les alertes du salon',
   },
 };
