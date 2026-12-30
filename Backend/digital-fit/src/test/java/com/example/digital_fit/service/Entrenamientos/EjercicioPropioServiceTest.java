@@ -8,7 +8,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.digital_fit.dto.Entrenamientos.EjercicioPropioDTO;
-import com.example.digital_fit.dto.Entrenamientos.PosturasDTO;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.model.Auth.Usuario;
 import com.example.digital_fit.model.Entrenamientos.EjercicioPropio;
@@ -19,7 +18,6 @@ import com.example.digital_fit.repository.Entrenamientos.EjercicioPropioReposito
 import com.example.digital_fit.repository.Entrenamientos.EntrenamientoUsuarioRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,10 +31,8 @@ class EjercicioPropioServiceTest {
 
     private final Usuario ana = Usuario.builder().id(1L).username("ana").build();
     private final Usuario bea = Usuario.builder().id(2L).username("bea").build();
-    private final PosturasDTO.Postura postura =
-            new PosturasDTO.Postura(1.0, Map.of("codoI", List.of(0.0, 0.0, 0.0, 1.0)));
     private final EjercicioPropioDTO dto = new EjercicioPropioDTO(
-            null, " Remo raro ", "lats", null, "Tira.", new PosturasDTO(postura, postura), null);
+            null, " Remo raro ", "lats", null, "Tira.");
 
     @BeforeEach
     void usuarios() {
@@ -54,11 +50,11 @@ class EjercicioPropioServiceTest {
     }
 
     @Test
-    void guardaLasPosturasYLasDevuelveIguales() {
+    void guardaElNombreSinEspaciosSobrantes() {
         EjercicioPropioDTO creado = servicio.crear(dto, "ana");
 
         assertEquals("Remo raro", creado.nombre());
-        assertEquals(dto.posturas(), creado.posturas());
+        assertEquals("Tira.", creado.pasos());
     }
 
     @Test

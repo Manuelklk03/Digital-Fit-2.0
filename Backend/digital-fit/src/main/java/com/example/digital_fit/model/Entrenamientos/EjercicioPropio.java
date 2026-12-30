@@ -38,10 +38,4 @@ public class EjercicioPropio {
 
     @Column(length = 1500)
     private String pasos;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String posturas;
-
-    @Column(columnDefinition = "TEXT")
-    private String miniatura;
 }

@@ -1,7 +1,6 @@
 package com.example.digital_fit.service.Entrenamientos;
 
 import com.example.digital_fit.dto.Entrenamientos.EjercicioPropioDTO;
-import com.example.digital_fit.dto.Entrenamientos.PosturasDTO;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.exception.RecursoNoEncontradoException;
 import com.example.digital_fit.model.Auth.Usuario;
@@ -13,7 +12,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +20,6 @@ public class EjercicioPropioService {
     static final int MAXIMO = 50;
     /** Así apuntan las rutinas a un ejercicio propio. */
     private static final String PREFIJO = "propio-";
-    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final EjercicioPropioRepository ejercicios;
     private final EntrenamientoUsuarioRepository rutinas;
@@ -67,14 +64,11 @@ public class EjercicioPropioService {
         ejercicio.setMusculo(dto.musculo());
         ejercicio.setMaterial(dto.material());
         ejercicio.setPasos(dto.pasos());
-        ejercicio.setPosturas(JSON.writeValueAsString(dto.posturas()));
-        ejercicio.setMiniatura(dto.miniatura());
         return aDto(ejercicios.save(ejercicio));
     }
 
     private EjercicioPropioDTO aDto(EjercicioPropio e) {
-        return new EjercicioPropioDTO(e.getId(), e.getNombre(), e.getMusculo(), e.getMaterial(), e.getPasos(),
-                JSON.readValue(e.getPosturas(), PosturasDTO.class), e.getMiniatura());
+        return new EjercicioPropioDTO(e.getId(), e.getNombre(), e.getMusculo(), e.getMaterial(), e.getPasos());
     }
 
     private EjercicioPropio propio(Long id, String username) {

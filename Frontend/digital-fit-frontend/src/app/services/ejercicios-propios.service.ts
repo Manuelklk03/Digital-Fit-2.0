@@ -15,7 +15,7 @@ export class EjerciciosPropiosService {
   }
 
   /** Los propios con la forma del índice de la biblioteca; si fallan, ninguno. */
-  resumenes(): Observable<(EjercicioResumen & { miniatura: string | null })[]> {
+  resumenes(): Observable<EjercicioResumen[]> {
     return this.listar().pipe(
       map((lista) =>
         lista.map((e) => ({
@@ -23,7 +23,6 @@ export class EjerciciosPropiosService {
           n: { es: e.nombre, en: e.nombre, fr: e.nombre },
           m: [e.musculo],
           e: e.material ? [e.material] : [],
-          miniatura: e.miniatura,
         })),
       ),
       catchError(() => of([])),

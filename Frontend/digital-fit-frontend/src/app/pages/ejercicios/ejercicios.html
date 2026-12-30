@@ -10,9 +10,6 @@
         @for (p of propios(); track p.id) {
           <li class="tarjeta">
             <a [routerLink]="['/ejercicios/propios', p.id]">
-              @if (p.miniatura) {
-                <img [src]="p.miniatura" alt="" width="160" height="200" />
-              }
               <strong>{{ p.nombre }}</strong>
               <span>{{ t().musculos[p.musculo] }}</span>
             </a>
