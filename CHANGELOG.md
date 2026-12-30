@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Imágenes de los ejercicios
+
+- Sin recuadro blanco, más nítidas y con las posturas inicial y final en alta resolución.
+
 ### Móvil y pantallas pequeñas
 
 - Botones y campos de al menos 44 px con el dedo; títulos y botones ya no se cortan a 320 px.

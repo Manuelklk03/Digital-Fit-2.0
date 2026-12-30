@@ -39,7 +39,7 @@ import { EjerciciosService } from '../../../services/ejercicios.service';
     img {
       flex: none;
       border-radius: 6px;
-      background: #fff;
+      background: radial-gradient(light-dark(#fffaf0, #57503f), var(--df-surface) 80%);
       object-fit: contain;
     }
     .nombre {

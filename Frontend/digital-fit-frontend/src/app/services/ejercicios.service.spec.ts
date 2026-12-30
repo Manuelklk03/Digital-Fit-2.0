@@ -40,7 +40,7 @@ describe('EjerciciosService', () => {
     http.expectOne(
       'https://cdn.jsdelivr.net/gh/yupipi93/open-exercises-3d@1.1.0/data/exercises/everkinetic-33.json',
     );
-    expect(servicio.miniatura('a')).toContain('@1.1.0/images/a/thumb.webp');
+    expect(servicio.miniatura('a')).toContain('@1.1.0/images/a/card.webp');
     expect(servicio.imagen('images/a/start.webp')).toContain('@1.1.0/images/a/start.webp');
   });
 

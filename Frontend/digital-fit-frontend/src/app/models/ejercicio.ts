@@ -22,5 +22,5 @@ export interface Ejercicio {
   muscles: { primary: string[]; secondary: string[] };
   equipment: string[];
   similar: string[];
-  images: { width: number; height: number; start: string; animation?: string } | null;
+  images: { width: number; height: number; start: string; end?: string; animation?: string } | null;
 }

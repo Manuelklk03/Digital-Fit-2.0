@@ -15,7 +15,13 @@ const ejercicio = {
   muscles: { primary: ['quads'], secondary: ['glutes'] },
   equipment: ['barbell'],
   similar: ['dos', 'no-esta'],
-  images: { width: 400, height: 500, start: 'a/start.webp', animation: 'a/anim.webp' },
+  images: {
+    width: 400,
+    height: 500,
+    start: 'a/start.webp',
+    end: 'a/end.webp',
+    animation: 'a/anim.webp',
+  },
 };
 
 describe('FichaEjercicioComponent', () => {
@@ -54,6 +60,7 @@ describe('FichaEjercicioComponent', () => {
     expect(html.querySelectorAll('ol li').length).toBe(2);
     expect(html.textContent).toContain('Cuádriceps');
     expect(html.querySelectorAll('.tarjeta').length).toBe(1);
+    expect(html.querySelectorAll('.posturas img').length).toBe(2);
     const imagen = () => html.querySelector<HTMLImageElement>('.figura img')!.src;
     expect(imagen()).toBe(`${CDN}a/anim.webp`);
     html.querySelector<HTMLButtonElement>('.figura button')!.click();

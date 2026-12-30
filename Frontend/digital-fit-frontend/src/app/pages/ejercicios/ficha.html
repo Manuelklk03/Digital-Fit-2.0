@@ -31,6 +31,24 @@
               {{ animar() ? t().pausar : t().reproducir }}
             </button>
           }
+          @if (img.end) {
+            <div class="posturas">
+              <img
+                [src]="servicio.imagen(img.start)"
+                [alt]="t().posturaInicial"
+                width="524"
+                height="614"
+                loading="lazy"
+              />
+              <img
+                [src]="servicio.imagen(img.end)"
+                [alt]="t().posturaFinal"
+                width="524"
+                height="614"
+                loading="lazy"
+              />
+            </div>
+          }
         </div>
       }
 
