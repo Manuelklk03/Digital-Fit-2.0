@@ -18,14 +18,18 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
 import com.example.digital_fit.exception.DemasiadasPeticionesException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
+import com.example.digital_fit.exception.RecursoNoEncontradoException;
 import com.example.digital_fit.model.Auth.Usuario;
+import com.example.digital_fit.model.Chat.Amistad;
 import com.example.digital_fit.model.Chat.MensajeChat;
 import com.example.digital_fit.model.Enums.Rol;
 import com.example.digital_fit.repository.Auth.UsuarioRepository;
+import com.example.digital_fit.repository.Chat.AmistadRepository;
 import com.example.digital_fit.repository.Chat.MensajeChatRepository;
 
 class ChatServiceTest {
@@ -34,7 +38,9 @@ class ChatServiceTest {
 
     private final MensajeChatRepository mensajes = mock(MensajeChatRepository.class);
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
-    private final ChatService chat = new ChatService(mensajes, usuarios, new RateLimiterAccionUsuarioService(),
+    private final AmistadRepository amistades = mock(AmistadRepository.class);
+    private final ChatService chat = new ChatService(mensajes, usuarios, amistades,
+            new RateLimiterAccionUsuarioService(),
             Clock.fixed(AHORA, ZoneOffset.UTC));
     private final Usuario ana = usuario(1L, "ana", Rol.USER);
     private final Usuario luis = usuario(2L, "luis", Rol.USER);
@@ -49,7 +55,7 @@ class ChatServiceTest {
         deAna.setFecha(AHORA);
         when(mensajes.findById(10L)).thenReturn(Optional.of(deAna));
         when(mensajes.save(any())).thenAnswer(i -> i.getArgument(0));
-        when(mensajes.findTop100ByFechaAfterOrderByIdDesc(AHORA.minus(ChatService.CADUCIDAD)))
+        when(mensajes.findTop100ByDestinatarioIsNullAndFechaAfterOrderByIdDesc(AHORA.minus(ChatService.CADUCIDAD)))
                 .thenReturn(List.of(deAna));
     }
 
@@ -87,6 +93,31 @@ class ChatServiceTest {
         assertNull(paraLuis.denuncias());
         assertEquals(1, chat.listar("jefa").get(0).denuncias());
         assertThrows(OperacionNoPermitida.class, () -> chat.denunciar("ana", 10L));
+    }
+
+    @Test
+    void elPrivadoExigeAmistadAceptada() {
+        Amistad pendiente = new Amistad();
+        pendiente.setSolicitante(ana);
+        pendiente.setDestinatario(luis);
+        when(amistades.entre(1L, 2L)).thenReturn(Optional.of(pendiente));
+        assertThrows(OperacionNoPermitida.class, () -> chat.enviarPrivado("ana", 2L, "hola"));
+        assertThrows(OperacionNoPermitida.class, () -> chat.listarPrivados("ana", 2L));
+
+        pendiente.setAceptada(true);
+        chat.enviarPrivado("ana", 2L, "hola");
+        ArgumentCaptor<MensajeChat> guardado = ArgumentCaptor.forClass(MensajeChat.class);
+        verify(mensajes).save(guardado.capture());
+        assertEquals(luis, guardado.getValue().getDestinatario());
+    }
+
+    @Test
+    void unTerceroNoPuedeDenunciarNiSaberDeUnPrivadoAjeno() {
+        deAna.setDestinatario(luis);
+
+        assertThrows(RecursoNoEncontradoException.class, () -> chat.denunciar("jefa", 10L));
+        chat.denunciar("luis", 10L);
+        assertTrue(deAna.getDenunciantes().contains(2L));
     }
 
     @Test

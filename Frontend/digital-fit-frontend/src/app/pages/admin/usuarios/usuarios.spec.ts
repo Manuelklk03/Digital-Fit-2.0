@@ -22,6 +22,15 @@ describe('UsuariosComponent', () => {
     const vista = TestBed.createComponent(UsuariosComponent);
     vista.detectChanges();
     const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne('/api/admin/chat/denunciados')
+      .flush([{ id: 9, texto: 'insulto', autor: 'luis2', denuncias: 1 }]);
+    vista.detectChanges();
+    const denunciado = [...(vista.nativeElement as HTMLElement).querySelectorAll('button')].find(
+      (b) => b.textContent!.trim() === 'Borrar',
+    )!;
+    denunciado.click();
+    http.expectOne({ method: 'DELETE', url: '/api/chat/mensajes/9' }).flush(null);
     http.expectOne(URL).flush([{ ...LUIS, id: 1, username: 'jefa', rol: 'ADMIN' }, LUIS]);
     vista.detectChanges();
     const el = vista.nativeElement as HTMLElement;
