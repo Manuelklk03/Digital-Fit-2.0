@@ -56,6 +56,9 @@ import { IconoCategoriaComponent } from './icono-categoria';
       background: var(--df-surface);
       border-top: 1px solid var(--df-border);
     }
+    .detalle .acciones:empty {
+      display: none;
+    }
   `,
   template: `
     @let t = i18n.t().entrenamientos;

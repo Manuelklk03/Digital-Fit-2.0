@@ -53,7 +53,8 @@ export class DetalleMiEntrenamientoComponent implements OnInit {
   readonly realizado = signal(false);
   readonly aviso = new Aviso();
 
-  readonly editando = signal(false);
+  /** Una rutina recién creada llega con el editor abierto. */
+  readonly editando = signal(this.route.snapshot.queryParamMap?.has('ejercicios') ?? false);
   readonly guardandoEjercicios = signal(false);
   protected readonly textos = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()]);
 

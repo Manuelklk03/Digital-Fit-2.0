@@ -1,6 +1,10 @@
+<h2>{{ t().tuRutina }} ({{ filas().length }})</h2>
 <ol>
   @for (f of filas(); track f.clave; let i = $index, primera = $first, ultima = $last) {
     <li [attr.data-fila]="f.clave">
+      @if (imagen(f.ejercicioId); as src) {
+        <img [src]="src" alt="" width="56" height="70" />
+      }
       <strong>{{ nombre(f.ejercicioId) }}</strong>
       <label>
         {{ t().series }}
@@ -19,6 +23,18 @@
           maxlength="20"
           [value]="f.repeticiones"
           (input)="escribir(f.clave, 'repeticiones', $event)"
+        />
+      </label>
+      <label>
+        {{ t().descanso }}
+        <input
+          type="number"
+          class="descanso"
+          min="0"
+          max="600"
+          step="15"
+          [value]="f.descanso ?? ''"
+          (input)="escribir(f.clave, 'descanso', $event)"
         />
       </label>
       <span class="botones">
@@ -53,18 +69,40 @@
   }
 </ol>
 
+<h2>{{ t().anadir }}</h2>
 <label class="buscador">
-  {{ t().anadir }}
+  {{ t().buscar }}
   <input type="search" [value]="busqueda()" (input)="buscar($event)" />
 </label>
-@if (resultados().length) {
-  <ul>
-    @for (r of resultados(); track r.id) {
-      <li>
-        <button type="button" class="resultado" (click)="anadir(r.id)">+ {{ r.nombre }}</button>
-      </li>
-    }
-  </ul>
+<div class="musculos" role="group" [attr.aria-label]="t().musculo">
+  @for (m of musculos(); track m.valor) {
+    <button
+      type="button"
+      [attr.aria-pressed]="musculo() === m.valor"
+      (click)="elegirMusculo(m.valor)"
+    >
+      {{ m.texto }}
+    </button>
+  }
+</div>
+<ul class="catalogo">
+  @for (r of resultados(); track r.id) {
+    <li>
+      <button type="button" class="resultado" [disabled]="llena()" (click)="anadir(r.id)">
+        @if (r.imagen) {
+          <img [src]="r.imagen" alt="" width="120" height="148" loading="lazy" />
+        }
+        <span>+ {{ r.nombre }}</span>
+      </button>
+    </li>
+  } @empty {
+    <li>{{ t().vacio }}</li>
+  }
+</ul>
+@if (hayMas()) {
+  <button df-button variant="ghost" type="button" class="ver-mas" (click)="verMas()">
+    {{ t().verMas }}
+  </button>
 }
 
 <div class="acciones-editor">

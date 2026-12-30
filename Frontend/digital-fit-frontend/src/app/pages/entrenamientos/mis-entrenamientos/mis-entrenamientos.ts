@@ -6,7 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../../components/header/header';
 import { Footer } from '../../../components/footer/footer';
 import { AlertComponent, ButtonComponent } from '../../../components/ui';
@@ -50,6 +50,7 @@ import { TarjetaEntrenamientoComponent } from '../compartido/tarjeta-entrenamien
 export class MisEntrenamientosComponent implements OnInit {
   readonly i18n = inject(I18nService);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly misEntrenamientosService = inject(MisEntrenamientosService);
 
   private filtro: FiltroEntrenamiento | null = null;
@@ -85,10 +86,10 @@ export class MisEntrenamientosComponent implements OnInit {
       exito: t.exitoCreado,
       error: t.errorGuardar,
       alTerminar: () => this.guardando.set(false),
-      alExito: () => {
-        this.cerrarFormulario();
-        this.listado.cargar(0);
-      },
+      alExito: (creado) =>
+        void this.router.navigate(['/mis-entrenamientos', creado.id], {
+          queryParams: { ejercicios: 1 },
+        }),
     });
   }
 

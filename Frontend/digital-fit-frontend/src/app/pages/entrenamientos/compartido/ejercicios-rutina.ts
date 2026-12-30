@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
@@ -14,57 +14,52 @@ import { EjerciciosService } from '../../../services/ejercicios.service';
   selector: 'app-ejercicios-rutina',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    h2 {
-      margin: 18px 0 4px;
-      font-size: 13px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--df-text-muted);
-    }
-    ol {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--df-border);
-      color: inherit;
-      text-decoration: none;
-    }
-    img {
-      flex: none;
-      border-radius: 6px;
-      background: radial-gradient(light-dark(#fffaf0, #57503f), var(--df-surface) 80%);
-      object-fit: contain;
-    }
-    .nombre {
-      flex: 1;
-      overflow-wrap: anywhere;
-    }
-    .dosis {
-      color: var(--df-text-muted);
-      white-space: nowrap;
-    }
-  `,
+  styleUrl: './ejercicios-rutina.css',
   template: `
     @if (filas().length) {
       <section>
-        <h2 class="subtitulo">{{ titulo() }}</h2>
-        <ol>
+        <h2>{{ t().titulo }}</h2>
+        <p class="resumen">
+          {{ filas().length }} {{ t().encontrados }} · {{ t().estimado }}: ~{{ minutos() }} min
+        </p>
+        @if (musculos().length) {
+          <h3>{{ t().trabajados }}</h3>
+          <ul class="musculos">
+            @for (m of musculos(); track m.nombre) {
+              <li>
+                <span>{{ m.nombre }}</span>
+                <span class="barra" aria-hidden="true"><i [style.width.%]="m.parte"></i></span>
+                <span>{{ m.series }} {{ t().series.toLowerCase() }}</span>
+              </li>
+            }
+          </ul>
+        }
+        <ol class="lista">
           @for (f of filas(); track $index) {
             <li>
               <a [routerLink]="f.enlace">
                 @if (f.imagen) {
-                  <img [src]="f.imagen" alt="" width="48" height="60" loading="lazy" />
+                  <img [src]="f.imagen" alt="" width="132" height="163" loading="lazy" />
                 }
-                <span class="nombre">{{ f.nombre }}</span>
-                <span class="dosis">{{ f.series }} × {{ f.repeticiones }}</span>
+                <span class="datos">
+                  <span class="nombre">{{ f.nombre }}</span>
+                  <span>{{ f.series }} × {{ f.repeticiones }}</span>
+                  @if (f.descanso !== null) {
+                    <span class="apagado">{{ t().descanso }}: {{ f.descanso }}</span>
+                  }
+                  <span class="apagado">{{ f.musculos }}</span>
+                </span>
               </a>
+              <details (toggle)="abrir(f.id, $event)">
+                <summary>{{ t().pasos }}</summary>
+                @if (pasos()[f.id]; as lista) {
+                  <ol class="pasos">
+                    @for (p of lista; track $index) {
+                      <li>{{ p }}</li>
+                    }
+                  </ol>
+                }
+              </details>
             </li>
           }
         </ol>
@@ -96,7 +91,9 @@ export class EjerciciosRutinaComponent {
     { initialValue: [] },
   );
 
-  protected readonly titulo = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()].titulo);
+  protected readonly t = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()]);
+  /** Pasos por identificador; se piden al desplegar cada ejercicio. */
+  protected readonly pasos = signal<Record<string, string[]>>({});
   protected readonly filas = computed(() => {
     const idioma = idiomaCatalogo(this.i18n.idiomaActual());
     const porId = new Map(this.indice().map((e) => [e.id, e]));
@@ -104,7 +101,12 @@ export class EjerciciosRutinaComponent {
     return (this.ejercicios() ?? []).map((e) => {
       const esPropio = e.ejercicioId.startsWith(PREFIJO_PROPIO);
       const datos = esPropio ? propios.get(e.ejercicioId) : porId.get(e.ejercicioId);
+      const claves = datos?.m ?? [];
       return {
+        id: e.ejercicioId,
+        claves,
+        musculos: claves.map((m) => this.t().musculos[m] ?? m).join(', '),
+        descanso: e.descanso ?? null,
         enlace: esPropio
           ? ['/ejercicios/propios', e.ejercicioId.slice(PREFIJO_PROPIO.length)]
           : ['/ejercicios', e.ejercicioId],
@@ -115,4 +117,47 @@ export class EjerciciosRutinaComponent {
       };
     });
   });
+
+  /** Trabajo más descanso de cada serie: 40 s por serie salvo que las repeticiones sean segundos. */
+  protected readonly minutos = computed(() => {
+    const segundos = this.filas().reduce((total, f) => {
+      const trabajo = /^\s*(\d+)\s*s\b/i.exec(f.repeticiones);
+      return total + f.series * ((trabajo ? Number(trabajo[1]) : 40) + (f.descanso ?? 60));
+    }, 0);
+    return Math.max(1, Math.round(segundos / 60));
+  });
+
+  /** Series por músculo principal, de más a menos. */
+  protected readonly musculos = computed(() => {
+    const series = new Map<string, number>();
+    for (const f of this.filas()) {
+      for (const m of f.claves) series.set(m, (series.get(m) ?? 0) + f.series);
+    }
+    const mayor = Math.max(...series.values());
+    return [...series]
+      .sort((a, b) => b[1] - a[1])
+      .map(([m, n]) => ({
+        nombre: this.t().musculos[m] ?? m,
+        series: n,
+        parte: (n / mayor) * 100,
+      }));
+  });
+
+  protected abrir(id: string, evento: Event): void {
+    if (!(evento.target as HTMLDetailsElement).open || this.pasos()[id]) return;
+    const guardar = (lista: string[]) => this.pasos.update((p) => ({ ...p, [id]: lista }));
+    // Sin guardar el fallo: al volver a desplegar se reintenta.
+    const fallo = () => (evento.target as HTMLDetailsElement).removeAttribute('open');
+    if (id.startsWith(PREFIJO_PROPIO)) {
+      this.servicioPropios.detalle(Number(id.slice(PREFIJO_PROPIO.length))).subscribe({
+        next: (e) => guardar(e.pasos?.split('\n').filter((p) => p.trim()) ?? []),
+        error: fallo,
+      });
+      return;
+    }
+    this.servicio.detalle(id).subscribe({
+      next: (e) => guardar(e.steps[idiomaCatalogo(this.i18n.idiomaActual())] ?? []),
+      error: fallo,
+    });
+  }
 }
