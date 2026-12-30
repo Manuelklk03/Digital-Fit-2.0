@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Fotos en la comunidad
+
+- La foto de perfil se ve junto a las rutinas que publicas (antes solo la veías tú). El aviso de privacidad lo explica.
+
 ### Constructor de entrenos
 
 - Elige ejercicios viendo su imagen y filtrando por músculo, con series, repeticiones y descanso.
