@@ -145,4 +145,12 @@ class ChatServiceTest {
         chat.borrar("jefa", 10L);
         verify(mensajes).delete(deAna);
     }
+
+    @Test
+    void elControladorDevuelveLosSinLeerDeQuienPregunta() {
+        var controlador = new com.example.digital_fit.controller.Chat.ChatPrivadoRestController(chat);
+
+        assertTrue(controlador.sinLeer(() -> "ana").isEmpty());
+        verify(mensajes).sinLeer(1L, AHORA.minus(ChatService.CADUCIDAD));
+    }
 }

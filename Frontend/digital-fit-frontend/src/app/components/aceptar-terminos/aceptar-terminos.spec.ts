@@ -13,7 +13,11 @@ describe('AceptarTerminosComponent', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([{ path: 'login', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
   });
 
@@ -35,6 +39,19 @@ describe('AceptarTerminosComponent', () => {
     await vista.whenStable();
     expect(el.querySelector('dialog')!.hasAttribute('open')).toBe(true);
 
+    const [aceptar, salir] = [...el.querySelectorAll<HTMLButtonElement>('button')];
+    aceptar.click();
+    http.expectOne('/api/auth/terminos').flush(null, { status: 500, statusText: 'x' });
+    await vista.whenStable();
+    expect(el.querySelector('output')!.textContent).toContain('No se ha podido guardar');
+
+    salir.click();
+    http.expectOne('/api/auth/logout').flush('');
+    await vista.whenStable();
+    expect(el.querySelector('dialog')).toBeNull();
+
+    entrar(false);
+    await vista.whenStable();
     el.querySelector<HTMLButtonElement>('button')!.click();
     http.expectOne({ method: 'POST', url: '/api/auth/terminos' }).flush(null);
     http.expectOne('/api/auth/me').flush({ ...sesion, terminosAceptados: true });

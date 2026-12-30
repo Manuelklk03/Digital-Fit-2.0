@@ -7,7 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UsuariosComponent } from './usuarios';
 
 const URL = '/api/admin/usuarios';
-const LUIS = { id: 2, username: 'luis', nombreVisible: null, rol: 'USER', bloqueado: false };
+const LUIS = {
+  id: 2,
+  username: 'luis',
+  nombreVisible: null,
+  rol: 'USER',
+  bloqueado: false,
+  foto: true,
+};
 
 describe('UsuariosComponent', () => {
   beforeEach(() => {
@@ -40,6 +47,16 @@ describe('UsuariosComponent', () => {
       );
     expect(botones('Eliminar').length).toBe(1);
 
+    vi.spyOn(globalThis, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    botones('Quitar foto').at(-1)!.click();
+    http.expectNone(`${URL}/2/foto`);
+    botones('Quitar foto').at(-1)!.click();
+    http.expectOne(`${URL}/2/foto`).flush(null, { status: 500, statusText: 'x' });
+    botones('Quitar foto').at(-1)!.click();
+    http.expectOne({ method: 'DELETE', url: `${URL}/2/foto` }).flush(null);
+    vista.detectChanges();
+    expect(botones('Quitar foto').length).toBe(0);
+
     botones('Bloquear')[0].click();
     const bloqueo = http.expectOne(`${URL}/2/bloqueo`);
     expect(bloqueo.request.body).toEqual({ bloqueado: true });
@@ -47,7 +64,6 @@ describe('UsuariosComponent', () => {
     vista.detectChanges();
     expect(botones('Desbloquear').length).toBe(1);
 
-    vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
     botones('Eliminar')[0].click();
     http.expectOne({ method: 'DELETE', url: `${URL}/2` }).flush(null);
     vista.detectChanges();

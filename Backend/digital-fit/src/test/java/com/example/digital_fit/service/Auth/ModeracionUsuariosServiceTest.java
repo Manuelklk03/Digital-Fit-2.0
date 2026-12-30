@@ -89,4 +89,22 @@ class ModeracionUsuariosServiceTest {
 
         assertEquals(false, new CustomUserDetailsService(usuarios).loadUserByUsername("u4").isEnabled());
     }
+
+    @Test
+    void laListaDiceQuienTieneFoto() {
+        Usuario u = Usuario.builder().id(7L).username("eva").rol(Rol.USER).build();
+        when(usuarios.findTop50ByUsernameContainingIgnoreCaseOrNombreVisibleContainingIgnoreCaseOrderByUsername("e", "e"))
+                .thenReturn(List.of(u));
+        when(fotos.conFoto(List.of(7L))).thenReturn(java.util.Set.of(7L));
+
+        assertTrue(moderacion.buscar(" e ").getFirst().foto());
+    }
+
+    @Test
+    void elControladorPasaLaPeticionDeQuitarLaFoto() {
+        usuario(8L, Rol.USER);
+        new com.example.digital_fit.controller.Auth.ModeracionUsuariosRestController(moderacion).quitarFoto(8L);
+
+        verify(fotos).findById(8L);
+    }
 }
