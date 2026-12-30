@@ -22,6 +22,7 @@ describe('RegisterComponent', () => {
 
     fixture = TestBed.createComponent(RegisterComponent);
     component = fixture.componentInstance;
+    component.aceptaTerminos = true;
     authService = TestBed.inject(AuthService);
     await fixture.whenStable();
   });
@@ -56,8 +57,21 @@ describe('RegisterComponent', () => {
       username: 'nuevoAtleta',
       email: 'atleta@digitalfit.com',
       password: 'Atleta2026!',
+      aceptaTerminos: true,
     });
     expect(component.alerta()?.tipo).toBe('exito');
+  });
+
+  it('no crea la cuenta sin aceptar los términos', () => {
+    const registrar = vi.spyOn(authService, 'registrar');
+    component.username = 'ana';
+    component.email = 'ana@digitalfit.com';
+    component.password = 'Atleta2026!';
+    component.aceptaTerminos = false;
+    component.registrar();
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(component.alerta()?.texto).toContain('términos');
   });
 
   it('entra con la cuenta nueva, va a inicio y deja la guía pendiente', async () => {

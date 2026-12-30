@@ -11,6 +11,7 @@ export interface RegistroUsuario {
   username: string;
   email: string;
   password: string;
+  aceptaTerminos: boolean;
   turnstile?: string;
   codigo?: string;
   solicitud?: string;

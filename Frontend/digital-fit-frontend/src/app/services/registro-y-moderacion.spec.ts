@@ -19,7 +19,7 @@ describe('registro y moderación', () => {
 
   it('resuelve el reto antes de registrar', async () => {
     TestBed.inject(AuthService)
-      .registrar({ username: 'ana', email: 'a@e.test', password: 'secreta1' })
+      .registrar({ username: 'ana', email: 'a@e.test', password: 'secreta1', aceptaTerminos: true })
       .subscribe();
     http.expectOne('/api/auth/reto').flush({ reto: '1.ab', firma: 'f', bits: 1 });
 

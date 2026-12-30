@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Términos de uso y moderación de cuentas
+
+- Página `/terminos` y casilla obligatoria al crear la cuenta.
+- El administrador puede bloquear, desbloquear y eliminar cuentas de usuario.
+
 ### Chat general
 
 - Chat para usuarios con sesión: borrar lo tuyo, denunciar y límite de envío. El administrador puede borrar cualquier mensaje. Caducan a los 30 días.

@@ -61,7 +61,7 @@ class CsrfIntegrationTest {
     void testPostSinTokenCsrf_Devuelve403Forbidden() throws Exception {
         mockMvc.perform(post("/api/auth/registro")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"test\",\"password\":\"Pass123!\",\"email\":\"test@test.com\"}"))
+                .content("{\"username\":\"test\",\"password\":\"Pass123!\", \"aceptaTerminos\": true,\"email\":\"test@test.com\"}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -72,7 +72,7 @@ class CsrfIntegrationTest {
                 .header("X-XSRF-TOKEN", "token-falso")
                 .cookie(new Cookie("XSRF-TOKEN", "otro-token"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"test\",\"password\":\"Pass123!\",\"email\":\"test@test.com\"}"))
+                .content("{\"username\":\"test\",\"password\":\"Pass123!\", \"aceptaTerminos\": true,\"email\":\"test@test.com\"}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -97,7 +97,7 @@ class CsrfIntegrationTest {
         mockMvc.perform(post("/api/auth/registro")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"test\",\"password\":\"Pass123!\",\"email\":\"test@test.com\"}"))
+                .content("{\"username\":\"test\",\"password\":\"Pass123!\", \"aceptaTerminos\": true,\"email\":\"test@test.com\"}"))
                 .andExpect(result -> assertThat(result.getResponse().getStatus()).isNotEqualTo(403));
     }
 

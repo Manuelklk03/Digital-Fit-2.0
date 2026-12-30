@@ -108,6 +108,14 @@
               >{{ i18n.t().nav.crearAdmin }}</a
             >
           </li>
+          <li>
+            <a
+              routerLink="/admin/usuarios"
+              routerLinkActive="activo"
+              (click)="cerrarMenuNavegacion()"
+              >{{ i18n.t().nav.usuarios }}</a
+            >
+          </li>
         }
       </ul>
     </nav>

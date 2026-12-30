@@ -1,3 +1,4 @@
+import { TEXTOS_TERMINOS } from '../../i18n/terminos';
 import { Component, inject, ChangeDetectionStrategy, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarcaComponent } from '../marca/marca';
@@ -17,6 +18,8 @@ export class Footer {
   protected readonly i18n = inject(I18nService);
   private readonly auth = inject(AuthService);
   protected readonly usuario = toSignal(this.auth.usuario$, { initialValue: null });
+
+  readonly tituloTerminos = computed(() => TEXTOS_TERMINOS[this.i18n.idiomaActual()].titulo);
   protected readonly enlacePrivacidad = computed(
     () => TEXTOS_PRIVACIDAD[this.i18n.idiomaActual()].enlace,
   );

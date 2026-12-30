@@ -1,0 +1,20 @@
+.terminos-alta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.terminos-alta input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--df-primary);
+}
+
+.terminos-alta a {
+  color: inherit;
+  text-decoration: underline;
+}

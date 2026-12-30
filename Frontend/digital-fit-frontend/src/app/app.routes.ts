@@ -177,6 +177,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'admin/usuarios',
+    loadComponent: () => import('./pages/admin/usuarios/usuarios').then((m) => m.UsuariosComponent),
+    canActivate: [adminGuard],
+    data: { tituloNav: 'usuarios' },
+  },
+  {
     path: 'admin/crear-admin',
     component: CrearAdminComponent,
     canActivate: [adminGuard],
@@ -197,6 +203,11 @@ export const routes: Routes = [
     path: 'privacidad',
     loadComponent: () => import('./pages/privacidad/privacidad').then((m) => m.PrivacidadComponent),
     data: { seo: 'privacidad' },
+  },
+  {
+    path: 'terminos',
+    loadComponent: () => import('./pages/terminos/terminos').then((m) => m.TerminosComponent),
+    data: { seo: 'terminos' },
   },
 
   {

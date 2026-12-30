@@ -1,0 +1,47 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { UsuariosComponent } from './usuarios';
+
+const URL = '/api/admin/usuarios';
+const LUIS = { id: 2, username: 'luis', nombreVisible: null, rol: 'USER', bloqueado: false };
+
+describe('UsuariosComponent', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('bloquea y elimina a un usuario, pero no ofrece tocar a un administrador', () => {
+    const vista = TestBed.createComponent(UsuariosComponent);
+    vista.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(URL).flush([{ ...LUIS, id: 1, username: 'jefa', rol: 'ADMIN' }, LUIS]);
+    vista.detectChanges();
+    const el = vista.nativeElement as HTMLElement;
+    const botones = (texto: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('main button')].filter(
+        (b) => b.textContent!.trim() === texto,
+      );
+    expect(botones('Eliminar').length).toBe(1);
+
+    botones('Bloquear')[0].click();
+    const bloqueo = http.expectOne(`${URL}/2/bloqueo`);
+    expect(bloqueo.request.body).toEqual({ bloqueado: true });
+    bloqueo.flush(null);
+    vista.detectChanges();
+    expect(botones('Desbloquear').length).toBe(1);
+
+    vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    botones('Eliminar')[0].click();
+    http.expectOne({ method: 'DELETE', url: `${URL}/2` }).flush(null);
+    vista.detectChanges();
+    expect(el.textContent).not.toContain('luis');
+  });
+});

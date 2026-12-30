@@ -1,3 +1,4 @@
+import { TEXTOS_TERMINOS } from '../../i18n/terminos';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -207,13 +208,15 @@ export class LoginComponent implements OnInit, OnDestroy {
         // el resto (sin conexión, 403 de CSRF, 5xx) no dice nada de las credenciales.
         const a = this.i18n.t().auth;
         const texto =
-          err.status === 401
-            ? a.errorCredenciales
-            : err.status === 429
-              ? a.errorDemasiadosIntentos
-              : err.status === 400
-                ? a.errorCaptcha
-                : a.errorInesperado;
+          err.status === 423
+            ? TEXTOS_TERMINOS[this.i18n.idiomaActual()].cuentaBloqueada
+            : err.status === 401
+              ? a.errorCredenciales
+              : err.status === 429
+                ? a.errorDemasiadosIntentos
+                : err.status === 400
+                  ? a.errorCaptcha
+                  : a.errorInesperado;
         this.mostrarAlerta(texto, 'error');
         this.cdr.markForCheck();
       },
