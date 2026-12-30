@@ -9,8 +9,9 @@
   base = "Frontend/digital-fit-frontend"
   publish = "dist/digital-fit-frontend/browser"
   command = "npm run build"
-  # Solo se compila producción: las vistas previas gastan créditos y usan el backend real.
-  ignore = '[ "$CONTEXT" != "production" ]'
+  # Sin despliegues automáticos (gastan créditos): con salida 0 Netlify cancela la compilación de cada push y PR.
+  # Se publica a mano: compilar en local y subir con `netlify deploy --prod --no-build`.
+  ignore = "exit 0"
 
 # La dirección antigua redirige al dominio propio. Va la primera: gana la primera regla que coincide.
 [[redirects]]
