@@ -115,4 +115,14 @@ class AuthControllerCodigoTest {
         org.junit.jupiter.api.Assertions.assertThrows(OperacionNoPermitida.class,
                 () -> servicio.restablecerPassword("otra@b.invalid", "nueva-clave"));
     }
+
+    @Test
+    void aceptarLosTerminosExigeSesion() {
+        assertEquals(401, controlador.aceptarTerminos(null).getStatusCode().value());
+        var sesion = org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+                .authenticated("ana", "", java.util.List.of());
+
+        assertEquals(204, controlador.aceptarTerminos(sesion).getStatusCode().value());
+        org.mockito.Mockito.verify(auth).aceptarTerminos("ana");
+    }
 }

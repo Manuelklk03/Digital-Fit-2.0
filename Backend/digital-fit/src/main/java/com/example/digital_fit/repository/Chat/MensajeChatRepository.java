@@ -1,5 +1,7 @@
 package com.example.digital_fit.repository.Chat;
 
+import com.example.digital_fit.dto.Chat.SinLeerDTO;
+import org.springframework.data.jpa.repository.Modifying;
 import java.time.Instant;
 import java.util.List;
 
@@ -23,6 +25,15 @@ public interface MensajeChatRepository extends JpaRepository<MensajeChat, Long> 
 
     @EntityGraph(attributePaths = "autor")
     List<MensajeChat> findTop50ByDenunciantesIsNotEmptyAndFechaAfterOrderByIdDesc(Instant desde);
+
+    @Query("select new com.example.digital_fit.dto.Chat.SinLeerDTO(m.autor.id, count(m)) from MensajeChat m "
+            + "where m.destinatario.id = ?1 and m.leido = false and m.fecha > ?2 group by m.autor.id")
+    List<SinLeerDTO> sinLeer(Long destinatarioId, Instant desde);
+
+    @Modifying
+    @Query("update MensajeChat m set m.leido = true "
+            + "where m.autor.id = ?1 and m.destinatario.id = ?2 and m.leido = false")
+    void marcarLeidos(Long autorId, Long destinatarioId);
 
     void deleteByFechaBefore(Instant limite);
 }

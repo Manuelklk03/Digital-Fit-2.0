@@ -6,6 +6,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Avisos, foto y términos
+
+- Contador de mensajes privados sin leer en el menú, el chat y Amigos (`V25`).
+- El administrador puede quitar la foto de perfil de un usuario.
+- A las cuentas anteriores a los términos se les pide aceptarlos al entrar.
+
 ### Ilustración en cada apartado
 
 - Las cabeceras de página llevan una hornacina con su ilustración; privacidad y términos usan la misma tipografía y greca.

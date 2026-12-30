@@ -8,6 +8,7 @@ export interface UsuarioModerable {
   nombreVisible: string | null;
   rol: 'USER' | 'ADMIN';
   bloqueado: boolean;
+  foto: boolean;
 }
 
 const URL = '/api/admin/usuarios';
@@ -22,6 +23,10 @@ export class UsuariosService {
 
   bloquear(id: number, bloqueado: boolean): Observable<void> {
     return this.http.put<void>(`${URL}/${id}/bloqueo`, { bloqueado });
+  }
+
+  quitarFoto(id: number): Observable<void> {
+    return this.http.delete<void>(`${URL}/${id}/foto`);
   }
 
   eliminar(id: number): Observable<void> {

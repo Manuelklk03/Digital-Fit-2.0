@@ -114,6 +114,7 @@ export interface UsuarioSesion {
   rol: 'USER' | 'ADMIN';
   nombreVisible?: string | null;
   avatar?: string | null;
+  terminosAceptados?: boolean;
 }
 
 /** Lo que ven los demás: el nombre visible si lo hay. */

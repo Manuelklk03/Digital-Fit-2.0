@@ -766,3 +766,25 @@ h2,
     min-width: 44px;
   }
 }
+
+/* Contador de mensajes sin leer. */
+.globo-aviso {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--df-primary);
+  color: var(--df-bg);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5em;
+  text-align: center;
+}
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

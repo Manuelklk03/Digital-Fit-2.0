@@ -1,3 +1,4 @@
+import { SinLeerService } from '../../services/sin-leer.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -52,6 +53,7 @@ export class ChatComponent implements OnInit {
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
 
   private readonly amigos = inject(AmigosService);
+  protected readonly sinLeer = inject(SinLeerService);
   protected readonly amigoId =
     Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || undefined;
 
@@ -144,7 +146,11 @@ export class ChatComponent implements OnInit {
 
   private pedir() {
     return this.servicio.listar(this.amigoId).pipe(
-      tap((lista) => this.mostrar(lista, false)),
+      tap((lista) => {
+        // Abrir el privado lo da por leído: el contador no espera a la siguiente vuelta.
+        if (this.amigoId && this.sinLeer.porAmigo().has(this.amigoId)) this.sinLeer.refrescar();
+        this.mostrar(lista, false);
+      }),
       catchError(() => {
         this.fallo.set(true);
         return EMPTY;

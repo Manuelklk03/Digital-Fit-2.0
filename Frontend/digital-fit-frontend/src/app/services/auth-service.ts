@@ -102,6 +102,10 @@ export class AuthService {
     );
   }
 
+  aceptarTerminos(): Observable<unknown> {
+    return this.http.post('/api/auth/terminos', {}, { withCredentials: true });
+  }
+
   me(): Observable<UsuarioSesion> {
     // Al prerenderizar en el build no hay backend ni cookie: se pinta como visitante anónimo.
     if (!isPlatformBrowser(this.platformId)) {

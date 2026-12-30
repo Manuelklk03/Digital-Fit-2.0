@@ -47,6 +47,10 @@ public class MensajeChat {
     @Column(nullable = false)
     private Instant fecha;
 
+    /** Solo cuenta en los privados: el destinatario ya ha abierto la conversación. */
+    @Column(nullable = false)
+    private boolean leido;
+
     /** Usuarios que lo han denunciado; cada uno cuenta una vez. */
     @ElementCollection
     @CollectionTable(name = "mensajes_chat_denuncias", joinColumns = @JoinColumn(name = "mensaje_id"))

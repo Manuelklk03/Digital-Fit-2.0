@@ -1,0 +1,31 @@
+dialog {
+  width: min(28rem, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  border: 1px solid var(--df-primary);
+  border-radius: 16px;
+  background: var(--df-surface);
+  color: var(--df-text);
+  font-family: var(--df-font-sans);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+h2 {
+  margin: 0 0 12px;
+  font-family: var(--df-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+p {
+  line-height: 1.55;
+}
+.enlaces,
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+a {
+  color: var(--df-primary);
+}

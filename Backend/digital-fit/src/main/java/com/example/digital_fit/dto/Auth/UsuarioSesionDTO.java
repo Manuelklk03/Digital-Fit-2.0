@@ -18,4 +18,5 @@ public class UsuarioSesionDTO {
     private Rol rol;
     private String nombreVisible;
     private String avatar;
+    private boolean terminosAceptados;
 }

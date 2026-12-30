@@ -1,3 +1,4 @@
+import { SinLeerService } from '../../services/sin-leer.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -28,6 +29,7 @@ import { Amigo, Amigos, AmigosService } from '../../services/amigos.service';
 export class AmigosComponent {
   private readonly i18n = inject(I18nService);
   private readonly servicio = inject(AmigosService);
+  protected readonly sinLeer = inject(SinLeerService).porAmigo;
 
   protected readonly t = computed(() => TEXTOS_AMIGOS[this.i18n.idiomaActual()]);
   protected readonly datos = signal<Amigos>({ amigos: [], recibidas: [], enviadas: [] });

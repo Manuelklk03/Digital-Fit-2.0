@@ -1,5 +1,8 @@
 package com.example.digital_fit.service.Chat;
 
+import com.example.digital_fit.dto.Chat.SinLeerDTO;
+import java.util.stream.Collectors;
+import java.util.Set;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -56,11 +59,24 @@ public class ChatService {
         return aLista(mensajes.findTop100ByDestinatarioIsNullAndFechaAfterOrderByIdDesc(desde()), yo);
     }
 
-    @Transactional(readOnly = true)
+    /** Abrir la conversación da por leído lo que ha mandado el amigo. */
+    @Transactional
     public List<MensajeChatDTO> listarPrivados(String username, Long amigoId) {
         Usuario yo = buscar(username);
         amigo(yo, amigoId);
+        mensajes.marcarLeidos(amigoId, yo.getId());
         return aLista(mensajes.privados(yo.getId(), amigoId, desde(), Limit.of(100)), yo);
+    }
+
+    /** Solo cuentan los de quien sigue siendo amigo. */
+    @Transactional(readOnly = true)
+    public List<SinLeerDTO> sinLeer(String username) {
+        Long yo = buscar(username).getId();
+        Set<Long> amigos = amistades.de(yo).stream()
+                .filter(Amistad::isAceptada)
+                .map(a -> a.getSolicitante().getId().equals(yo) ? a.getDestinatario().getId() : a.getSolicitante().getId())
+                .collect(Collectors.toSet());
+        return mensajes.sinLeer(yo, desde()).stream().filter(s -> amigos.contains(s.amigoId())).toList();
     }
 
     @Transactional

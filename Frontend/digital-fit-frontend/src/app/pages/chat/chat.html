@@ -18,6 +18,11 @@
         @if (solicitudes()) {
           <strong>({{ solicitudes() }})</strong>
         }
+        @if (sinLeer.total()) {
+          <span class="globo-aviso"
+            >{{ sinLeer.total() }} <span class="solo-lector">{{ ta().sinLeer }}</span></span
+          >
+        }
       </a>
     </p>
     <p class="aviso">{{ amigoId ? ta().avisoPrivado : t().aviso }}</p>
