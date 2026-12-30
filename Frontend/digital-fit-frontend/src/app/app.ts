@@ -1,3 +1,4 @@
+import { AceptarTerminosComponent } from './components/aceptar-terminos/aceptar-terminos';
 import { AvisoCookiesComponent } from './components/aviso-cookies/aviso-cookies';
 import {
   Component,
@@ -27,7 +28,13 @@ import { TemaService } from './services/tema.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SkeletonComponent, RecorridoComponent, AvisoCookiesComponent],
+  imports: [
+    RouterOutlet,
+    SkeletonComponent,
+    RecorridoComponent,
+    AvisoCookiesComponent,
+    AceptarTerminosComponent,
+  ],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css',

@@ -115,6 +115,15 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/terminos")
+    public ResponseEntity<Void> aceptarTerminos(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        authService.aceptarTerminos(authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/me")
     public ResponseEntity<UsuarioSesionDTO> me(Authentication authentication) {
 

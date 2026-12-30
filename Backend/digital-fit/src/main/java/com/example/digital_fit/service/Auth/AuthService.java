@@ -86,11 +86,22 @@ public class AuthService {
         log.info("Admin creado exitosamente {}", LogSanitizer.sanitize(admin.getUsername()));
     }
 
+    /** Para las cuentas anteriores a los términos. La primera fecha se conserva. */
+    @Transactional
+    public void aceptarTerminos(String username) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encuentra el usuario"));
+        if (usuario.getTerminosAceptados() == null) {
+            usuario.setTerminosAceptados(java.time.Instant.now());
+            usuarioRepository.save(usuario);
+        }
+    }
+
     public UsuarioSesionDTO obtenerSesion(String username) {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encuentra el usuario"));
 
         return new UsuarioSesionDTO(usuario.getUsername(), usuario.getEmail(), usuario.getRol(),
-                usuario.getNombreVisible(), usuario.getAvatar());
+                usuario.getNombreVisible(), usuario.getAvatar(), usuario.getTerminosAceptados() != null);
     }
 }
