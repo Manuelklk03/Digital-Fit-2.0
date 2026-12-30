@@ -48,6 +48,8 @@ export interface EjercicioRutina {
   ejercicioId: string;
   series: number;
   repeticiones: string;
+  /** Segundos entre series. */
+  descanso?: number | null;
 }
 
 export type EntrenamientoBase = Entrenamiento;

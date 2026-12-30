@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (constructor de entrenos; rama `feature/constructor-visual`):** elegir ejercicios por imagen y músculo, descanso por ejercicio (`V21`) y detalle con músculos, tiempo estimado y pasos.
+> - Comprobado: tests de backend (sin `contextLoads`) y frontend, lint, build y recorrido en Docker a 1280 y 390 px. Sin verificar: móvil real y lector de pantalla. El tiempo estimado supone 40 s por serie.
+
 > **2026-12-30 (imágenes y sin maniquí; #193 y rama `feature/sin-maniqui`):** imágenes del catálogo sin fondo blanco y más nítidas; Manuel descarta el maniquí: los ejercicios propios quedan sin animación (`V20`, sin borrar columnas ni datos).
 > - **Siguiente, decidido por Manuel:** constructor visual de entrenos; foto de perfil visible para todos; chat general y chat privado entre amigos; estética de cada página con las ilustraciones que ya hay.
 

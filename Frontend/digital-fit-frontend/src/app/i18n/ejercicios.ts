@@ -26,6 +26,10 @@ export interface TextosEjercicios {
   quitar: string;
   series: string;
   repeticiones: string;
+  descanso: string;
+  tuRutina: string;
+  estimado: string;
+  trabajados: string;
   guardado: string;
   errorGuardar: string;
   volver: string;
@@ -69,6 +73,10 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     quitar: 'Quitar',
     series: 'Series',
     repeticiones: 'Repeticiones',
+    descanso: 'Descanso (s)',
+    tuRutina: 'Tu rutina',
+    estimado: 'Tiempo estimado',
+    trabajados: 'Músculos trabajados',
     guardado: 'Ejercicios guardados.',
     errorGuardar: 'No se han podido guardar los ejercicios.',
     volver: 'Volver a ejercicios',
@@ -141,6 +149,10 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     quitar: 'Llevar',
     series: 'Sèries',
     repeticiones: 'Repeticions',
+    descanso: 'Descans (s)',
+    tuRutina: 'La teua rutina',
+    estimado: 'Temps estimat',
+    trabajados: 'Músculs treballats',
     guardado: 'Exercicis guardats.',
     errorGuardar: 'No s’han pogut guardar els exercicis.',
     volver: 'Tornar als exercicis',
@@ -213,6 +225,10 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     quitar: 'Remove',
     series: 'Sets',
     repeticiones: 'Reps',
+    descanso: 'Rest (s)',
+    tuRutina: 'Your routine',
+    estimado: 'Estimated time',
+    trabajados: 'Muscles worked',
     guardado: 'Exercises saved.',
     errorGuardar: 'The exercises could not be saved.',
     volver: 'Back to exercises',
@@ -285,6 +301,10 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     quitar: 'Retirer',
     series: 'Séries',
     repeticiones: 'Répétitions',
+    descanso: 'Repos (s)',
+    tuRutina: 'Votre routine',
+    estimado: 'Durée estimée',
+    trabajados: 'Muscles travaillés',
     guardado: 'Exercices enregistrés.',
     errorGuardar: 'Impossible d’enregistrer les exercices.',
     volver: 'Retour aux exercices',

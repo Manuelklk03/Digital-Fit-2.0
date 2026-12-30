@@ -24,7 +24,7 @@
         (cancelar)="editando.set(false)"
       />
     }
-    @if (detalle.item(); as e) {
+    @if (editando() ? null : detalle.item(); as e) {
       <button
         df-button
         variant="primary"
@@ -35,11 +35,9 @@
       >
         {{ t.mis.marcarRealizado }}
       </button>
-      @if (!editando()) {
-        <button df-button variant="outline" type="button" (click)="editando.set(true)">
-          {{ textos().editar }}
-        </button>
-      }
+      <button df-button variant="outline" type="button" (click)="editando.set(true)">
+        {{ textos().editar }}
+      </button>
       @if (realizado()) {
         <a df-button variant="outline" routerLink="/historial-entrenamientos">{{
           t.mis.verHistorial

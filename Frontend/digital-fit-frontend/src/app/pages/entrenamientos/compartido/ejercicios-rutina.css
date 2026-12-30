@@ -1,0 +1,105 @@
+h2,
+h3 {
+  margin: 18px 0 4px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--df-text-muted);
+}
+
+ul,
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resumen {
+  margin: 0;
+}
+
+.musculos li {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+
+.barra {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--df-border);
+  overflow: hidden;
+}
+
+.barra i {
+  display: block;
+  height: 100%;
+  background: var(--df-primary);
+}
+
+.lista > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--df-border);
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  flex: none;
+  width: clamp(96px, 30vw, 132px);
+  height: auto;
+  border-radius: 40px 40px 8px 8px;
+  background: radial-gradient(light-dark(#fffaf0, #57503f), var(--df-surface) 80%);
+  object-fit: contain;
+}
+
+.datos {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nombre {
+  font-family: var(--df-font-display);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.apagado {
+  color: var(--df-text-muted);
+  font-size: 14px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+summary::after {
+  content: '▾';
+  margin-left: 8px;
+  color: var(--df-primary);
+}
+
+details[open] summary::after {
+  content: '▴';
+}
+
+.pasos {
+  padding-left: 20px;
+}
+
+.pasos li {
+  margin-bottom: 4px;
+}

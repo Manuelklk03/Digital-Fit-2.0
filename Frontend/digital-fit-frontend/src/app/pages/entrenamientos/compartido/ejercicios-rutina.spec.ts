@@ -50,6 +50,37 @@ describe('EjerciciosRutinaComponent', () => {
     expect(enlace.querySelector('img')).toBeNull();
   });
 
+  it('resume músculos y tiempo, y pide los pasos al desplegar', () => {
+    const vista = TestBed.createComponent(EjerciciosRutinaComponent);
+    vista.componentRef.setInput('ejercicios', [
+      { ejercicioId: 'uno', series: 3, repeticiones: '10', descanso: 80 },
+      { ejercicioId: 'dos', series: 2, repeticiones: '30 s', descanso: null },
+    ]);
+    vista.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/assets/ejercicios/indice.json').flush({
+      ejercicios: [
+        { id: 'uno', n: { es: 'Press' }, m: ['chest'], e: [] },
+        { id: 'dos', n: { es: 'Plancha' }, m: ['abs'], e: [] },
+      ],
+    });
+    vista.detectChanges();
+    const html = vista.nativeElement as HTMLElement;
+
+    // 3 x (40 + 80) + 2 x (30 + 60) = 540 s
+    expect(html.querySelector('.resumen')!.textContent).toContain('~9 min');
+    expect(html.querySelector('.musculos li')!.textContent).toContain('Pecho');
+
+    const detalle = html.querySelector('details')!;
+    detalle.open = true;
+    detalle.dispatchEvent(new Event('toggle'));
+    http
+      .expectOne((r) => r.url.endsWith('/data/exercises/uno.json'))
+      .flush({ steps: { es: ['Baja despacio'] } });
+    vista.detectChanges();
+    expect(detalle.textContent).toContain('Baja despacio');
+  });
+
   it('sin ejercicios no pinta nada', () => {
     const vista = TestBed.createComponent(EjerciciosRutinaComponent);
     vista.detectChanges();

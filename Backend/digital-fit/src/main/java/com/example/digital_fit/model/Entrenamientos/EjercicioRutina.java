@@ -21,4 +21,8 @@ public class EjercicioRutina {
 
     @Column(nullable = false, length = 20)
     private String repeticiones;
+
+    /** Segundos entre series; opcional. */
+    @Column
+    private Integer descanso;
 }
