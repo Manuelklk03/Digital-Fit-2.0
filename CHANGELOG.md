@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Constructor de entrenos
+
+- Elige ejercicios viendo su imagen y filtrando por músculo, con series, repeticiones y descanso.
+- El detalle muestra imágenes grandes, músculos trabajados, tiempo estimado y los pasos.
+
 ### Imágenes de los ejercicios
 
 - Sin recuadro blanco, más nítidas y con las posturas inicial y final en alta resolución.
