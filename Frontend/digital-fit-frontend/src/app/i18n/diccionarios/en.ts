@@ -15,6 +15,7 @@ export const diccionarioEn: DiccionarioTraduccion = {
     progreso: 'Progress',
     perfil: 'Profile',
     crearAdmin: 'Create admin',
+    usuarios: 'Users',
     chat: 'Chat',
   },
   header: {
@@ -38,6 +39,10 @@ export const diccionarioEn: DiccionarioTraduccion = {
     datosMapa: 'Map data: OpenStreetMap',
   },
   seo: {
+    terminos: {
+      titulo: 'Terms of use · Digital-FIT',
+      descripcion: 'The rules for using Digital-FIT. You accept them when you create an account.',
+    },
     privacidad: {
       titulo: 'Privacy and cookies · Digital-FIT',
       descripcion:

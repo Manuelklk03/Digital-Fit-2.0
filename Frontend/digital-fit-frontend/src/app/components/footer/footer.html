@@ -44,6 +44,9 @@
           <li>
             <a routerLink="/admin/crear-admin">{{ i18n.t().nav.crearAdmin }}</a>
           </li>
+          <li>
+            <a routerLink="/admin/usuarios">{{ i18n.t().nav.usuarios }}</a>
+          </li>
         } @else {
           <li>
             <a routerLink="/inicio">{{ i18n.t().nav.inicio }}</a>
@@ -60,6 +63,9 @@
       <ul>
         <li>
           <a routerLink="/privacidad">{{ enlacePrivacidad() }}</a>
+        </li>
+        <li>
+          <a routerLink="/terminos">{{ tituloTerminos() }}</a>
         </li>
         <li>
           <a [href]="urlCodigo" rel="noopener noreferrer">{{ t.codigoFuente }}</a>

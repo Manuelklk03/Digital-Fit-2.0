@@ -30,6 +30,7 @@ export interface DiccionarioTraduccion {
     progreso: string;
     perfil: string;
     crearAdmin: string;
+    usuarios: string;
     chat: string;
   };
   header: {
@@ -53,6 +54,7 @@ export interface DiccionarioTraduccion {
     datosMapa: string;
   };
   seo: {
+    terminos: { titulo: string; descripcion: string };
     inicio: { titulo: string; descripcion: string };
     login: { titulo: string; descripcion: string };
     registro: { titulo: string; descripcion: string };

@@ -1,4 +1,6 @@
+import { TEXTOS_TERMINOS } from '../../i18n/terminos';
 import {
+  computed,
   ChangeDetectionStrategy,
   afterNextRender,
   ChangeDetectorRef,
@@ -34,7 +36,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   ],
   templateUrl: './register.html',
   // La misma placa que el acceso: comparten hoja de estilos.
-  styleUrl: '../login/login.css',
+  styleUrls: ['../login/login.css', './terminos-alta.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
@@ -97,6 +99,8 @@ export class RegisterComponent {
   username = '';
   email = '';
   password = '';
+  aceptaTerminos = false;
+  protected readonly terminos = computed(() => TEXTOS_TERMINOS[this.i18n.idiomaActual()]);
 
   cargando = false;
 
@@ -172,10 +176,16 @@ export class RegisterComponent {
       return;
     }
 
+    if (!this.aceptaTerminos) {
+      this.mostrarAlerta(this.terminos().errorAceptar, 'error');
+      return;
+    }
+
     const nuevoUsuario = {
       username: usuarioLimpio,
       email: emailLimpio,
       password: passwordLimpia,
+      aceptaTerminos: true,
       ...(this.token ? { turnstile: this.token } : {}),
       ...(this.conCodigo() ? { codigo: this.codigo.trim(), solicitud: this.solicitud } : {}),
     };
