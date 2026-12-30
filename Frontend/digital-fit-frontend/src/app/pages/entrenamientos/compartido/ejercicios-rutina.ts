@@ -109,9 +109,7 @@ export class EjerciciosRutinaComponent {
           ? ['/ejercicios/propios', e.ejercicioId.slice(PREFIJO_PROPIO.length)]
           : ['/ejercicios', e.ejercicioId],
         nombre: datos?.n[idioma] ?? e.ejercicioId,
-        imagen: esPropio
-          ? (propios.get(e.ejercicioId)?.miniatura ?? null)
-          : this.servicio.miniatura(e.ejercicioId),
+        imagen: esPropio ? null : this.servicio.miniatura(e.ejercicioId),
         series: e.series,
         repeticiones: e.repeticiones,
       };

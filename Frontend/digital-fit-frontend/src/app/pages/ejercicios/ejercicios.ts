@@ -9,7 +9,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { EjercicioResumen } from '../../models/ejercicio';
 import { EjerciciosService } from '../../services/ejercicios.service';
 import { EjerciciosPropiosService } from '../../services/ejercicios-propios.service';
-import { TEXTOS_MANIQUI } from '../../i18n/maniqui';
+import { TEXTOS_PROPIOS } from '../../i18n/propios';
 import { TEXTOS_EJERCICIOS, idiomaCatalogo } from '../../i18n/ejercicios';
 
 const POR_TANDA = 24;
@@ -33,7 +33,7 @@ export class EjerciciosComponent {
   protected readonly t = computed(() => TEXTOS_EJERCICIOS[this.i18n.idiomaActual()]);
   protected readonly idioma = computed(() => idiomaCatalogo(this.i18n.idiomaActual()));
 
-  protected readonly tm = computed(() => TEXTOS_MANIQUI[this.i18n.idiomaActual()]);
+  protected readonly tm = computed(() => TEXTOS_PROPIOS[this.i18n.idiomaActual()]);
   /** Si fallan, la biblioteca se sigue viendo. */
   protected readonly propios = toSignal(
     inject(EjerciciosPropiosService)

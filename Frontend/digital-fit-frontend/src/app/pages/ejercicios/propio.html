@@ -5,150 +5,60 @@
 
   @if (estado() === 'listo') {
     <p class="ayuda">{{ t().ayuda }}</p>
-    <div class="taller">
-      <div class="figura">
-        <app-maniqui
-          [inicial]="visible()"
-          [fin]="destino()"
-          [musculo]="datos().musculo"
-          [material]="datos().material || null"
-          [vista]="vista()"
-          [editable]="true"
-          [etiqueta]="datos().nombre || t().editarTitulo"
-          [avisoSinGraficos]="t().sinGraficos"
-          (cambio)="animando() || cambiar($event)"
+    <div class="panel">
+      <label>
+        <span>{{ t().nombre }}</span>
+        <input
+          type="text"
+          maxlength="100"
+          required
+          [value]="datos().nombre"
+          (input)="escribir('nombre', $event)"
         />
-        <div class="botonera">
-          <div role="group" [attr.aria-label]="t().vista">
-            @for (v of ['frente', 'lado']; track v) {
-              <button
-                type="button"
-                class="boton"
-                [attr.aria-pressed]="vista() === v"
-                (click)="vista.set($any(v))"
-              >
-                {{ v === 'frente' ? t().frente : t().lado }}
-              </button>
-            }
-          </div>
-          <button
-            type="button"
-            class="boton"
-            [attr.aria-pressed]="animando()"
-            (click)="animando.set(!animando())"
-          >
-            {{ animando() ? t().parar : t().animar }}
-          </button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <fieldset [disabled]="animando()">
-          <legend>{{ t().postura }}</legend>
-          <div class="botonera">
-            <button
-              type="button"
-              class="boton"
-              [attr.aria-pressed]="editando() === 'inicial'"
-              (click)="editando.set('inicial')"
-            >
-              {{ t().inicio }}
-            </button>
-            <button
-              type="button"
-              class="boton"
-              [attr.aria-pressed]="editando() === 'fin'"
-              (click)="editando.set('fin')"
-            >
-              {{ t().final }}
-            </button>
-            <button type="button" class="boton" (click)="copiar()">{{ t().copiar }}</button>
-          </div>
-          <label>
-            <span>{{ t().partirDe }}</span>
-            <select (change)="partirDe($event)">
-              <option value="">—</option>
-              @for (b of bases; track b) {
-                <option [value]="b">{{ t().bases[b] }}</option>
-              }
-            </select>
-          </label>
-          <label>
-            <span>{{ t().articulacion }}</span>
-            <select (change)="elegirArticulacion($event)">
-              @for (a of articulaciones; track a) {
-                <option [value]="a" [selected]="a === articulacion()">
-                  {{ t().articulaciones[a] }}
-                </option>
-              }
-            </select>
-          </label>
-          <div class="botonera">
-            <button type="button" class="boton" (click)="girar(1)">
-              ↺ {{ t().girarIzquierda }}
-            </button>
-            <button type="button" class="boton" (click)="girar(-1)">
-              ↻ {{ t().girarDerecha }}
-            </button>
-            <button type="button" class="boton" (click)="subir(1)">↑ {{ t().subirCadera }}</button>
-            <button type="button" class="boton" (click)="subir(-1)">↓ {{ t().bajarCadera }}</button>
-          </div>
-        </fieldset>
-
-        <label>
-          <span>{{ t().nombre }}</span>
-          <input
-            type="text"
-            maxlength="100"
-            required
-            [value]="datos().nombre"
-            (input)="escribir('nombre', $event)"
-          />
-        </label>
-        <label>
-          <span>{{ etiquetaMusculo() }}</span>
-          <select (change)="escribir('musculo', $event)">
-            @for (o of musculos(); track o[0]) {
-              <option [value]="o[0]" [selected]="o[0] === datos().musculo">{{ o[1] }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          <span>{{ etiquetaMaterial() }}</span>
-          <select (change)="escribir('material', $event)">
-            <option value="">{{ t().sinMaterial }}</option>
-            @for (o of materiales(); track o[0]) {
-              <option [value]="o[0]" [selected]="o[0] === datos().material">{{ o[1] }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          <span>{{ t().pasos }}</span>
-          <textarea
-            rows="4"
-            maxlength="1500"
-            [value]="datos().pasos"
-            (input)="escribir('pasos', $event)"
-          ></textarea>
-        </label>
-
-        <div class="botonera">
-          <button
-            type="button"
-            class="boton principal"
-            [disabled]="guardando() || !datos().nombre.trim()"
-            (click)="guardar()"
-          >
-            {{ t().guardar }}
-          </button>
-          @if (datos().id !== null) {
-            <button type="button" class="boton" (click)="borrar()">{{ t().borrar }}</button>
+      </label>
+      <label>
+        <span>{{ etiquetaMusculo() }}</span>
+        <select (change)="escribir('musculo', $event)">
+          @for (o of musculos(); track o[0]) {
+            <option [value]="o[0]" [selected]="o[0] === datos().musculo">{{ o[1] }}</option>
           }
-        </div>
-        @if (aviso(); as clave) {
-          <output>{{ t()[clave] }}</output>
+        </select>
+      </label>
+      <label>
+        <span>{{ etiquetaMaterial() }}</span>
+        <select (change)="escribir('material', $event)">
+          <option value="">{{ t().sinMaterial }}</option>
+          @for (o of materiales(); track o[0]) {
+            <option [value]="o[0]" [selected]="o[0] === datos().material">{{ o[1] }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>{{ t().pasos }}</span>
+        <textarea
+          rows="4"
+          maxlength="1500"
+          [value]="datos().pasos"
+          (input)="escribir('pasos', $event)"
+        ></textarea>
+      </label>
+
+      <div class="botonera">
+        <button
+          type="button"
+          class="boton principal"
+          [disabled]="guardando() || !datos().nombre.trim()"
+          (click)="guardar()"
+        >
+          {{ t().guardar }}
+        </button>
+        @if (datos().id !== null) {
+          <button type="button" class="boton" (click)="borrar()">{{ t().borrar }}</button>
         }
       </div>
+      @if (aviso(); as clave) {
+        <output>{{ t()[clave] }}</output>
+      }
     </div>
   } @else if (estado() !== 'cargando') {
     <p role="alert">{{ t().errorGuardar }}</p>

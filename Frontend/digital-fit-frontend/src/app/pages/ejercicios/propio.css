@@ -16,48 +16,19 @@ h1 {
   color: var(--df-text-muted);
 }
 
-.taller {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-@media (max-width: 760px) {
-  .taller {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.figura,
-.panel,
-fieldset {
+.panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 0;
+  max-width: 560px;
 }
 
-fieldset {
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--df-border);
-  border-radius: 10px;
-}
-
-legend {
-  font-size: 14px;
-  color: var(--df-text-muted);
-}
-
-.botonera,
-[role='group'] {
+.botonera {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.boton[aria-pressed='true'],
 .boton.principal {
   border-color: var(--df-primary);
   box-shadow: inset 0 0 0 1px var(--df-primary);
