@@ -127,6 +127,7 @@
   position: relative;
   display: grid;
   align-items: end;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 24rem;
   margin-bottom: var(--df-space-md);
   border-radius: var(--df-radius-lg);
@@ -175,6 +176,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--df-space-sm);
+}
+
+.hoy-acciones a {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 
 .hoy-acciones a + a {
