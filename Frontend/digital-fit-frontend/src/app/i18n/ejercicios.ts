@@ -36,6 +36,8 @@ export interface TextosEjercicios {
   noExiste: string;
   pausar: string;
   reproducir: string;
+  posturaInicial: string;
+  posturaFinal: string;
   musculos: Record<string, string>;
   materiales: Record<string, string>;
 }
@@ -77,6 +79,8 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     noExiste: 'Este ejercicio no existe.',
     pausar: 'Parar animación',
     reproducir: 'Ver animación',
+    posturaInicial: 'Postura inicial',
+    posturaFinal: 'Postura final',
     musculos: {
       chest: 'Pecho',
       shoulders: 'Hombros',
@@ -147,6 +151,8 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     noExiste: 'Este exercici no existix.',
     pausar: 'Parar l’animació',
     reproducir: 'Veure l’animació',
+    posturaInicial: 'Postura inicial',
+    posturaFinal: 'Postura final',
     musculos: {
       chest: 'Pit',
       shoulders: 'Muscles',
@@ -217,6 +223,8 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     noExiste: 'This exercise does not exist.',
     pausar: 'Stop animation',
     reproducir: 'Play animation',
+    posturaInicial: 'Start position',
+    posturaFinal: 'End position',
     musculos: {
       chest: 'Chest',
       shoulders: 'Shoulders',
@@ -287,6 +295,8 @@ export const TEXTOS_EJERCICIOS: Record<Idioma, TextosEjercicios> = {
     noExiste: 'Cet exercice n’existe pas.',
     pausar: 'Arrêter l’animation',
     reproducir: 'Voir l’animation',
+    posturaInicial: 'Position de départ',
+    posturaFinal: 'Position finale',
     musculos: {
       chest: 'Poitrine',
       shoulders: 'Épaules',
