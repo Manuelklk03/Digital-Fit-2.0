@@ -44,7 +44,12 @@ type Campo = 'username' | 'email' | 'password';
     <app-header />
 
     <main class="pagina" id="contenido-principal">
-      <app-encabezado-pagina [badge]="t.badge" [titulo]="t.titulo" [subtitulo]="t.subtitulo" />
+      <app-encabezado-pagina
+        lamina="estatua-estoica"
+        [badge]="t.badge"
+        [titulo]="t.titulo"
+        [subtitulo]="t.subtitulo"
+      />
 
       @if (aviso.actual(); as av) {
         <app-alert [tipo]="av.tipo" (cerrar)="aviso.cerrar()">{{ av.texto }}</app-alert>

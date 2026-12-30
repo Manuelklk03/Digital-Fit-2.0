@@ -2,7 +2,12 @@
 <app-header />
 
 <main class="pagina" id="contenido-principal">
-  <app-encabezado-pagina badge="Chat" [titulo]="tx.titulo" [subtitulo]="tx.subtitulo" />
+  <app-encabezado-pagina
+    lamina="estatua-estoica"
+    badge="Chat"
+    [titulo]="tx.titulo"
+    [subtitulo]="tx.subtitulo"
+  />
   <p>
     <a routerLink="/chat">← {{ tx.general }}</a>
   </p>

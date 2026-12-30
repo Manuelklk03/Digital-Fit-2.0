@@ -1,6 +1,11 @@
 <app-header />
 <main class="pagina" id="contenido-principal">
-  <app-encabezado-pagina [badge]="t().badge" [titulo]="t().titulo" [subtitulo]="t().subtitulo" />
+  <app-encabezado-pagina
+    lamina="lamina-entrenar"
+    [badge]="t().badge"
+    [titulo]="t().titulo"
+    [subtitulo]="t().subtitulo"
+  />
 
   <section class="propios" [attr.aria-label]="tm().tuyos">
     <h2>{{ tm().tuyos }}</h2>

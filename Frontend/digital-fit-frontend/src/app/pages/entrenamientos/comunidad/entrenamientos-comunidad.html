@@ -3,6 +3,7 @@
 
 <main class="pagina" id="contenido-principal">
   <app-encabezado-pagina
+    lamina="templo-columnas"
     [badge]="t.comunidad.badge"
     [titulo]="t.comunidad.titulo"
     [subtitulo]="t.comunidad.subtitulo"
@@ -49,7 +50,7 @@
 
     <app-estado-listado
       [listado]="listado"
-      lamina="lamina-explorar"
+      lamina="templo-columnas"
       [vacio]="hayFiltro() ? t.vacioFiltro : t.comunidad.vacio"
     >
       <div class="rejilla" [attr.aria-busy]="listado.recargando()">

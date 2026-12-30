@@ -12,6 +12,10 @@
 }
 .vista h1 {
   margin: 0 0 var(--df-space-sm);
+  font-family: var(--df-font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 /* Titulillos de seccion: serif de capitales y un filete de cobre, como en las placas del acceso. */
 .vista h2 {
