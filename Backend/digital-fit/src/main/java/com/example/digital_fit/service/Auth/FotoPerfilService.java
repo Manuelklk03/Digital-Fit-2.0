@@ -1,7 +1,5 @@
 package com.example.digital_fit.service.Auth;
 
-import java.util.Base64;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,17 +22,11 @@ public class FotoPerfilService {
         return fotos.findById(idDe(username)).map(FotoPerfil::getDatos).orElse(null);
     }
 
-    /** La imagen de cualquier usuario, ya separada de su {@code data:} URL. */
-    public Imagen imagen(Long usuarioId) {
-        String datos = fotos.findById(usuarioId)
+    /** La foto de cualquier usuario, como {@code data:} URL. */
+    public String de(Long usuarioId) {
+        return fotos.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Ese usuario no tiene foto"))
                 .getDatos();
-        // El formato ya se validó al guardar: data:image/(jpeg|png|webp);base64,...
-        return new Imagen(datos.substring("data:".length(), datos.indexOf(';')),
-                Base64.getDecoder().decode(datos.substring(datos.indexOf(',') + 1)));
-    }
-
-    public record Imagen(String tipo, byte[] bytes) {
     }
 
     @Transactional

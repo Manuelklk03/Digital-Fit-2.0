@@ -1,6 +1,7 @@
 package com.example.digital_fit.controller.Auth;
 
 import java.time.Duration;
+import java.util.Base64;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -24,10 +25,11 @@ public class FotoPublicaRestController {
 
     @GetMapping("/{usuarioId}")
     public ResponseEntity<byte[]> foto(@PathVariable Long usuarioId) {
-        var imagen = fotos.imagen(usuarioId);
+        // El formato ya se validó al guardar: data:image/(jpeg|png|webp);base64,...
+        String datos = fotos.de(usuarioId);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_TYPE, imagen.tipo())
+                .header(HttpHeaders.CONTENT_TYPE, datos.substring("data:".length(), datos.indexOf(';')))
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePrivate())
-                .body(imagen.bytes());
+                .body(Base64.getDecoder().decode(datos.substring(datos.indexOf(',') + 1)));
     }
 }
