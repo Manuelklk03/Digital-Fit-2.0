@@ -25,6 +25,9 @@ public class UsuarioDTO {
     @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
     private String password;
 
+    @jakarta.validation.constraints.AssertTrue(message = "Tienes que aceptar los términos de uso")
+    private boolean aceptaTerminos;
+
     /** Solución del reto de GET /api/auth/reto. */
     private String captcha;
 

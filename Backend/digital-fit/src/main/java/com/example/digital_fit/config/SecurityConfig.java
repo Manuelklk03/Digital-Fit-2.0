@@ -108,6 +108,11 @@ public class SecurityConfig {
                                 String username = request.getParameter("username");
                                 rateLimiterService.recordFailure(ip, username);
                             }
+                            if (exception instanceof org.springframework.security.authentication.DisabledException) {
+                                // sendError pasaría por /error, que exige sesión y lo convertiría en 401.
+                                response.setStatus(HttpStatus.LOCKED.value());
+                                return;
+                            }
                             response.sendError(HttpStatus.UNAUTHORIZED.value(), "Credenciales incorrectas");
                         })
                         .permitAll())

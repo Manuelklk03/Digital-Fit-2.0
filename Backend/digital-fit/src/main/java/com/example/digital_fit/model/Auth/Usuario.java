@@ -45,6 +45,14 @@ public class Usuario {
     @Column(length = 30)
     private String avatar;
 
+    /** Lo pone un administrador: la cuenta no puede entrar. */
+    @Column(nullable = false)
+    private boolean bloqueado;
+
+    /** Vacío en las cuentas anteriores a los términos. */
+    @Column(name = "terminos_aceptados")
+    private java.time.Instant terminosAceptados;
+
     /** Lo que ven los demás usuarios. */
     public String getNombrePublico() {
         return nombreVisible != null ? nombreVisible : username;

@@ -53,6 +53,7 @@ public class AuthService {
                 .email(usuarioDTO.getEmail())
                 .password(passwordEncoder.encode(usuarioDTO.getPassword()))
                 .rol(Rol.USER)
+                .terminosAceptados(java.time.Instant.now())
                 .build();
 
         usuarioRepository.save(usuario);
