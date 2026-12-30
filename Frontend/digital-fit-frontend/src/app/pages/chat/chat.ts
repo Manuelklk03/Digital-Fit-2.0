@@ -13,23 +13,33 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, catchError, filter, interval, startWith, switchMap, tap } from 'rxjs';
 import { AvatarComponent } from '../../compartido/avatar';
 import { EncabezadoPaginaComponent } from '../../compartido/encabezado-pagina';
 import { Footer } from '../../components/footer/footer';
 import { HeaderComponent } from '../../components/header/header';
 import { ButtonComponent } from '../../components/ui';
+import { TEXTOS_AMIGOS } from '../../i18n/amigos';
 import { TEXTOS_CHAT } from '../../i18n/chat';
 import { I18nService } from '../../i18n/i18n.service';
 import { MensajeChat } from '../../models/chat';
+import { AmigosService } from '../../services/amigos.service';
 import { ChatService } from '../../services/chat.service';
 
 const CADA_MS = 5000;
 
-/** Chat general. Se consulta cada pocos segundos mientras la pestaña está a la vista. */
+/** Chat general o, con `:id`, privado con un amigo. Se consulta cada pocos segundos mientras la pestaña está a la vista. */
 @Component({
   selector: 'app-chat',
-  imports: [HeaderComponent, Footer, EncabezadoPaginaComponent, ButtonComponent, AvatarComponent],
+  imports: [
+    RouterLink,
+    HeaderComponent,
+    Footer,
+    EncabezadoPaginaComponent,
+    ButtonComponent,
+    AvatarComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chat.html',
   styleUrls: ['../../compartido/pagina.css', './chat.css'],
@@ -41,7 +51,15 @@ export class ChatComponent implements OnInit {
   private readonly injector = inject(Injector);
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
 
+  private readonly amigos = inject(AmigosService);
+  protected readonly amigoId =
+    Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || undefined;
+
   protected readonly t = computed(() => TEXTOS_CHAT[this.i18n.idiomaActual()]);
+  protected readonly ta = computed(() => TEXTOS_AMIGOS[this.i18n.idiomaActual()]);
+  protected readonly amigo = signal('');
+  protected readonly solicitudes = signal(0);
+  protected readonly pedidos = signal<number[]>([]);
   protected readonly mensajes = signal<MensajeChat[] | null>(null);
   protected readonly fallo = signal(false);
   protected readonly texto = signal('');
@@ -49,6 +67,14 @@ export class ChatComponent implements OnInit {
   protected readonly errorEnvio = signal('');
 
   ngOnInit(): void {
+    this.amigos.listar().subscribe({
+      next: (d) => {
+        this.solicitudes.set(d.recibidas.length);
+        this.amigo.set(d.amigos.find((a) => a.id === this.amigoId)?.nombre ?? '');
+        this.pedidos.set([...d.amigos, ...d.enviadas].map((a) => a.id));
+      },
+      error: () => undefined,
+    });
     interval(CADA_MS)
       .pipe(
         startWith(-1),
@@ -57,6 +83,13 @@ export class ChatComponent implements OnInit {
         takeUntilDestroyed(this.destruir),
       )
       .subscribe();
+  }
+
+  protected anadirAmigo(id: number): void {
+    this.amigos.pedir({ usuarioId: id }).subscribe({
+      next: () => this.pedidos.update((ids) => [...ids, id]),
+      error: (e: HttpErrorResponse) => this.errorEnvio.set(e.error?.detail ?? this.ta().error),
+    });
   }
 
   protected reintentar(): void {
@@ -73,7 +106,7 @@ export class ChatComponent implements OnInit {
     if (!texto || this.enviando()) return;
     this.enviando.set(true);
     this.errorEnvio.set('');
-    this.servicio.enviar(texto).subscribe({
+    this.servicio.enviar(texto, this.amigoId).subscribe({
       next: (m) => {
         this.enviando.set(false);
         this.texto.set('');
@@ -110,7 +143,7 @@ export class ChatComponent implements OnInit {
   }
 
   private pedir() {
-    return this.servicio.listar().pipe(
+    return this.servicio.listar(this.amigoId).pipe(
       tap((lista) => this.mostrar(lista, false)),
       catchError(() => {
         this.fallo.set(true);

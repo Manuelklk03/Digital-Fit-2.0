@@ -36,6 +36,7 @@ describe('ChatComponent', () => {
     const vista = TestBed.createComponent(ChatComponent);
     vista.detectChanges();
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/amigos').flush({ amigos: [], recibidas: [], enviadas: [] });
     const el = vista.nativeElement as HTMLElement;
     const boton = (texto: string) =>
       [...el.querySelectorAll<HTMLButtonElement>('main button')].find(
@@ -104,5 +105,18 @@ describe('ChatComponent', () => {
     http.expectOne(URL).flush([]);
     vista.detectChanges();
     expect(el.textContent).toContain('Todavía no hay mensajes.');
+  });
+
+  it('desde un mensaje ajeno se puede añadir como amigo', () => {
+    const { vista, http, el, boton } = montar();
+    http.expectOne(URL).flush([mensaje(1, false)]);
+    vista.detectChanges();
+
+    boton('Añadir amigo').click();
+    const pedida = http.expectOne('/api/amigos');
+    expect(pedida.request.body).toEqual({ usuarioId: 2 });
+    pedida.flush(null);
+    vista.detectChanges();
+    expect(el.textContent).not.toContain('Añadir amigo');
   });
 });

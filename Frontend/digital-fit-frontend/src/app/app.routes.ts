@@ -65,6 +65,16 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'chat/:id',
+    loadComponent: () => import('./pages/chat/chat').then((m) => m.ChatComponent),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'amigos',
+    loadComponent: () => import('./pages/amigos/amigos').then((m) => m.AmigosComponent),
+    canActivate: [authGuard],
+  },
+  {
     path: 'ejercicios',
     loadComponent: () => import('./pages/ejercicios/ejercicios').then((m) => m.EjerciciosComponent),
     canActivate: [userGuard],

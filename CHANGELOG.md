@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Amigos y chat privado
+
+- Solicitudes de amistad desde el chat o por nombre de usuario, y chat privado entre amigos.
+- El administrador ve y borra los mensajes denunciados.
+
 ### Términos de uso y moderación de cuentas
 
 - Página `/terminos` y casilla obligatoria al crear la cuenta.
