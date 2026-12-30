@@ -16,10 +16,21 @@ import { Idioma } from '../../i18n/i18n.types';
 import { AuthService } from '../../services/auth-service';
 import { ButtonComponent } from '../ui';
 
-const TEXTOS: Record<
-  Idioma,
-  Record<'titulo' | 'texto' | 'terminos' | 'privacidad' | 'aceptar' | 'salir' | 'error', string>
-> = {
+type Clave =
+  | 'titulo'
+  | 'texto'
+  | 'terminos'
+  | 'privacidad'
+  | 'aceptar'
+  | 'rechazar'
+  | 'rechazado'
+  | 'volver'
+  | 'borrar'
+  | 'clave'
+  | 'salir'
+  | 'error';
+
+const TEXTOS: Record<Idioma, Record<Clave, string>> = {
   es: {
     titulo: 'Acepta los términos',
     texto:
@@ -27,6 +38,12 @@ const TEXTOS: Record<
     terminos: 'Términos de uso',
     privacidad: 'Privacidad',
     aceptar: 'Acepto los términos',
+    rechazar: 'No acepto',
+    rechazado:
+      'Sin aceptar los términos no puedes usar Digital-FIT. Puedes volver y marcarlo, cerrar sesión o borrar tu cuenta.',
+    volver: 'Volver',
+    borrar: 'Borrar mi cuenta',
+    clave: 'Tu contraseña',
     salir: 'Cerrar sesión',
     error: 'No se ha podido guardar. Inténtalo otra vez.',
   },
@@ -37,6 +54,12 @@ const TEXTOS: Record<
     terminos: 'Termes d’ús',
     privacidad: 'Privacitat',
     aceptar: 'Accepte els termes',
+    rechazar: 'No accepte',
+    rechazado:
+      'Sense acceptar els termes no pots usar Digital-FIT. Pots tornar i marcar-ho, tancar la sessió o esborrar el compte.',
+    volver: 'Tornar',
+    borrar: 'Esborrar el meu compte',
+    clave: 'La teua contrasenya',
     salir: 'Tancar la sessió',
     error: 'No s’ha pogut guardar. Torna-ho a provar.',
   },
@@ -47,6 +70,12 @@ const TEXTOS: Record<
     terminos: 'Terms of use',
     privacidad: 'Privacy',
     aceptar: 'I accept the terms',
+    rechazar: 'I do not accept',
+    rechazado:
+      'You cannot use Digital-FIT without accepting the terms. Go back and accept, log out or delete your account.',
+    volver: 'Go back',
+    borrar: 'Delete my account',
+    clave: 'Your password',
     salir: 'Log out',
     error: 'Could not save. Try again.',
   },
@@ -57,6 +86,12 @@ const TEXTOS: Record<
     terminos: 'Conditions d’utilisation',
     privacidad: 'Confidentialité',
     aceptar: 'J’accepte les conditions',
+    rechazar: 'Je refuse',
+    rechazado:
+      'Sans accepter les conditions, vous ne pouvez pas utiliser Digital-FIT. Revenez les accepter, déconnectez-vous ou supprimez votre compte.',
+    volver: 'Retour',
+    borrar: 'Supprimer mon compte',
+    clave: 'Votre mot de passe',
     salir: 'Se déconnecter',
     error: 'Enregistrement impossible. Réessayez.',
   },
@@ -79,16 +114,37 @@ const TEXTOS: Record<
         (close)="abrir()"
       >
         <h2 id="titulo-aceptar">{{ tx.titulo }}</h2>
-        <p>{{ tx.texto }}</p>
+        <p>{{ rechazado() ? tx.rechazado : tx.texto }}</p>
         <p class="enlaces">
           <a routerLink="/terminos">{{ tx.terminos }}</a>
           <a routerLink="/privacidad">{{ tx.privacidad }}</a>
         </p>
         <output role="alert">{{ fallo() ? tx.error : '' }}</output>
-        <div class="botones">
-          <button df-button type="button" (click)="aceptar()">{{ tx.aceptar }}</button>
-          <button df-button variant="ghost" type="button" (click)="salir()">{{ tx.salir }}</button>
-        </div>
+        @if (rechazado()) {
+          <div class="botones">
+            <button df-button type="button" (click)="rechazado.set(false)">{{ tx.volver }}</button>
+            <button df-button variant="ghost" type="button" (click)="salir()">
+              {{ tx.salir }}
+            </button>
+          </div>
+          <form class="botones" (submit)="borrar($event, clave.value)">
+            <input
+              #clave
+              type="password"
+              autocomplete="current-password"
+              [attr.aria-label]="tx.clave"
+              [placeholder]="tx.clave"
+            />
+            <button df-button variant="danger" type="submit">{{ tx.borrar }}</button>
+          </form>
+        } @else {
+          <div class="botones">
+            <button df-button type="button" (click)="aceptar()">{{ tx.aceptar }}</button>
+            <button df-button variant="ghost" type="button" (click)="rechazado.set(true)">
+              {{ tx.rechazar }}
+            </button>
+          </div>
+        }
       </dialog>
     }
   `,
@@ -109,6 +165,7 @@ export class AceptarTerminosComponent {
 
   protected readonly t = computed(() => TEXTOS[this.i18n.idiomaActual()]);
   protected readonly fallo = signal(false);
+  protected readonly rechazado = signal(false);
   protected readonly pendiente = computed(
     () =>
       this.usuario()?.terminosAceptados === false && !/^\/(terminos|privacidad)/.test(this.url()),
@@ -130,12 +187,36 @@ export class AceptarTerminosComponent {
   protected aceptar(): void {
     this.fallo.set(false);
     this.auth.aceptarTerminos().subscribe({
-      next: () => this.auth.me().subscribe(),
+      // Se recarga para que la página pida los datos que el servidor negaba.
+      next: () => this.auth.me().subscribe(() => this.recargar()),
+      error: () => this.fallo.set(true),
+    });
+  }
+
+  protected recargar(): void {
+    const url = this.router.url;
+    this.router
+      .navigateByUrl('/terminos', { skipLocationChange: true })
+      .then(() => this.router.navigateByUrl(url));
+  }
+
+  protected borrar(evento: Event, password: string): void {
+    evento.preventDefault();
+    this.fallo.set(false);
+    this.auth.borrarCuenta(password).subscribe({
+      next: () => this.volverAlAcceso(),
       error: () => this.fallo.set(true),
     });
   }
 
   protected salir(): void {
-    this.auth.logout().subscribe(() => this.router.navigate(['/login']));
+    this.auth.logout().subscribe(() => this.volverAlAcceso());
+  }
+
+  /** La próxima cuenta que entre empieza por la pregunta, no por el rechazo. */
+  private volverAlAcceso(): void {
+    this.rechazado.set(false);
+    this.fallo.set(false);
+    this.router.navigate(['/login']);
   }
 }

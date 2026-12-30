@@ -1,6 +1,8 @@
 package com.example.digital_fit.controller.Chat;
 
-import com.example.digital_fit.dto.Chat.SinLeerDTO;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import com.example.digital_fit.dto.Chat.AvisosChatDTO;
 import java.security.Principal;
 import java.util.List;
 
@@ -26,9 +28,33 @@ public class ChatPrivadoRestController {
 
     private final ChatService chat;
 
-    @GetMapping("/api/chat/privados/sin-leer")
-    public List<SinLeerDTO> sinLeer(Principal yo) {
-        return chat.sinLeer(yo.getName());
+    @GetMapping("/api/chat/avisos")
+    public AvisosChatDTO avisos(Principal yo) {
+        return chat.avisos(yo.getName());
+    }
+
+    @PutMapping("/api/chat/avisos/general")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activarGeneral(Principal yo) {
+        chat.avisarDelGeneral(yo.getName(), true);
+    }
+
+    @DeleteMapping("/api/chat/avisos/general")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void desactivarGeneral(Principal yo) {
+        chat.avisarDelGeneral(yo.getName(), false);
+    }
+
+    @PutMapping("/api/chat/avisos/silenciados/{amigoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void silenciar(@PathVariable Long amigoId, Principal yo) {
+        chat.silenciar(yo.getName(), amigoId, true);
+    }
+
+    @DeleteMapping("/api/chat/avisos/silenciados/{amigoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void quitarSilencio(@PathVariable Long amigoId, Principal yo) {
+        chat.silenciar(yo.getName(), amigoId, false);
     }
 
     @GetMapping("/api/chat/privados/{amigoId}")

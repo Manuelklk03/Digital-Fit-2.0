@@ -44,7 +44,7 @@ describe('PerfilComponent', () => {
     expect(ingles?.getAttribute('aria-pressed')).toBe('true');
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 
@@ -68,7 +68,7 @@ describe('PerfilComponent', () => {
     expect(navegar).toHaveBeenCalledWith(['/inicio']);
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 
@@ -110,7 +110,7 @@ describe('PerfilComponent', () => {
     ]);
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 
@@ -140,7 +140,7 @@ describe('PerfilComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Entrenos: 3 · 90 min');
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 
@@ -167,7 +167,7 @@ describe('PerfilComponent', () => {
     expect(main.textContent).toContain('ana@example.test');
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 
@@ -185,7 +185,7 @@ describe('PerfilComponent', () => {
     expect(main.querySelector('#guia-perfil')).toBeNull();
     http.match('/api/estadisticas');
     http.match('/api/cuenta/foto');
-    http.match('/api/chat/privados/sin-leer');
+    http.match('/api/chat/avisos');
     http.verify();
   });
 

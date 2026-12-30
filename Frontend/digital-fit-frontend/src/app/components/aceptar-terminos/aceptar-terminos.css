@@ -26,6 +26,18 @@ p {
   flex-wrap: wrap;
   gap: 12px;
 }
+input {
+  min-width: 0;
+  flex: 1 1 10rem;
+  padding: 8px 12px;
+  border: 1px solid var(--df-border);
+  border-radius: 8px;
+  background: var(--df-bg);
+  color: var(--df-text);
+}
+form {
+  margin-top: 16px;
+}
 a {
   color: var(--df-primary);
 }

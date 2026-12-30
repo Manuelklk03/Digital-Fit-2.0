@@ -49,6 +49,14 @@ public class Usuario {
     @Column(nullable = false)
     private boolean bloqueado;
 
+    /** El chat general solo avisa a quien lo activa. */
+    @Column(name = "avisos_general", nullable = false)
+    private boolean avisosGeneral;
+
+    /** Último mensaje del general que ha visto, para contar los nuevos. */
+    @Column(name = "general_visto", nullable = false)
+    private long generalVisto;
+
     /** Vacío en las cuentas anteriores a los términos. */
     @Column(name = "terminos_aceptados")
     private java.time.Instant terminosAceptados;

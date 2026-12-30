@@ -14,7 +14,10 @@ describe('AceptarTerminosComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'login', children: [] }]),
+        provideRouter([
+          { path: 'login', children: [] },
+          { path: 'terminos', children: [] },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -45,7 +48,29 @@ describe('AceptarTerminosComponent', () => {
     await vista.whenStable();
     expect(el.querySelector('output')!.textContent).toContain('No se ha podido guardar');
 
-    salir.click();
+    salir.click(); // «No acepto»
+    await vista.whenStable();
+    expect(el.textContent).toContain('no puedes usar Digital-FIT');
+    const pulsar = (texto: string) =>
+      [...el.querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!.click();
+    el.querySelector('input')!.value = 'mala';
+    pulsar('Borrar mi cuenta');
+    http.expectOne('/api/cuenta').flush(null, { status: 403, statusText: 'x' });
+    pulsar('Volver');
+    await vista.whenStable();
+    pulsar('No acepto');
+    await vista.whenStable();
+    pulsar('Borrar mi cuenta');
+    http.expectOne('/api/cuenta').flush(null);
+    await vista.whenStable();
+    expect(el.querySelector('dialog')).toBeNull();
+
+    // La siguiente cuenta vuelve a ver la pregunta, no el rechazo anterior.
+    entrar(false);
+    await vista.whenStable();
+    pulsar('No acepto');
+    await vista.whenStable();
+    pulsar('Cerrar sesión');
     http.expectOne('/api/auth/logout').flush('');
     await vista.whenStable();
     expect(el.querySelector('dialog')).toBeNull();

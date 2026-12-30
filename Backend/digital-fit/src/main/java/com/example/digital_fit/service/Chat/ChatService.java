@@ -1,5 +1,6 @@
 package com.example.digital_fit.service.Chat;
 
+import com.example.digital_fit.dto.Chat.AvisosChatDTO;
 import com.example.digital_fit.dto.Chat.SinLeerDTO;
 import java.util.stream.Collectors;
 import java.util.Set;
@@ -52,11 +53,15 @@ public class ChatService {
         this.reloj = reloj;
     }
 
-    /** Los últimos 100 sin caducar del chat general, del más antiguo al más nuevo. */
-    @Transactional(readOnly = true)
+    /** Los últimos 100 sin caducar del chat general, del más antiguo al más nuevo. Verlos los da por leídos. */
+    @Transactional
     public List<MensajeChatDTO> listar(String username) {
         Usuario yo = buscar(username);
-        return aLista(mensajes.findTop100ByDestinatarioIsNullAndFechaAfterOrderByIdDesc(desde()), yo);
+        List<MensajeChat> lista = mensajes.findTop100ByDestinatarioIsNullAndFechaAfterOrderByIdDesc(desde());
+        if (yo.isAvisosGeneral() && !lista.isEmpty()) {
+            yo.setGeneralVisto(lista.getFirst().getId());
+        }
+        return aLista(lista, yo);
     }
 
     /** Abrir la conversación da por leído lo que ha mandado el amigo. */
@@ -68,15 +73,44 @@ public class ChatService {
         return aLista(mensajes.privados(yo.getId(), amigoId, desde(), Limit.of(100)), yo);
     }
 
-    /** Solo cuentan los de quien sigue siendo amigo. */
+    /** Solo cuentan los de quien sigue siendo amigo y no está silenciado; el general, si se ha activado. */
     @Transactional(readOnly = true)
-    public List<SinLeerDTO> sinLeer(String username) {
-        Long yo = buscar(username).getId();
+    public AvisosChatDTO avisos(String username) {
+        Usuario usuario = buscar(username);
+        Long yo = usuario.getId();
         Set<Long> amigos = amistades.de(yo).stream()
                 .filter(Amistad::isAceptada)
                 .map(a -> a.getSolicitante().getId().equals(yo) ? a.getDestinatario().getId() : a.getSolicitante().getId())
                 .collect(Collectors.toSet());
-        return mensajes.sinLeer(yo, desde()).stream().filter(s -> amigos.contains(s.amigoId())).toList();
+        Set<Long> silenciados = mensajes.silenciados(yo);
+        long general = usuario.isAvisosGeneral()
+                ? mensajes.countByDestinatarioIsNullAndIdGreaterThanAndAutorIdNotAndFechaAfter(
+                        usuario.getGeneralVisto(), yo, desde())
+                : 0;
+        return new AvisosChatDTO(usuario.isAvisosGeneral(), general, silenciados, mensajes.sinLeer(yo, desde()).stream()
+                .filter(s -> amigos.contains(s.amigoId()) && !silenciados.contains(s.amigoId()))
+                .toList());
+    }
+
+    /** Al activarlos se empieza a contar desde ahora. */
+    @Transactional
+    public void avisarDelGeneral(String username, boolean activado) {
+        Usuario yo = buscar(username);
+        yo.setAvisosGeneral(activado);
+        if (activado) {
+            yo.setGeneralVisto(mensajes.ultimoDelGeneral());
+        }
+    }
+
+    @Transactional
+    public void silenciar(String username, Long amigoId, boolean silenciado) {
+        Usuario yo = buscar(username);
+        if (silenciado) {
+            amigo(yo, amigoId);
+            mensajes.silenciar(yo.getId(), amigoId);
+        } else {
+            mensajes.quitarSilencio(yo.getId(), amigoId);
+        }
     }
 
     @Transactional
