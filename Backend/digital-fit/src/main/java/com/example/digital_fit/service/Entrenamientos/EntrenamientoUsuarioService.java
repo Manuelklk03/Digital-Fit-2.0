@@ -280,7 +280,7 @@ public class EntrenamientoUsuarioService {
 
         entrenamientoUsuario.getEjercicios().clear();
         ejercicios.forEach(e -> entrenamientoUsuario.getEjercicios()
-                .add(new EjercicioRutina(e.ejercicioId(), e.series(), e.repeticiones())));
+                .add(new EjercicioRutina(e.ejercicioId(), e.series(), e.repeticiones(), e.descanso())));
         entrenamientoUsuarioRepository.save(entrenamientoUsuario);
 
         EntrenamientoUsuarioDTO dto = entityToDto(entrenamientoUsuario);
