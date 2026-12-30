@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (amigos y chat privado; rama `feature/amigos`):** `/amigos`, `/chat/:id` y mensajes denunciados en `/admin/usuarios` (`V24`).
+> - No hay avisos de mensajes nuevos: se ven al abrir el chat.
+
 > **2026-12-30 (términos y moderación; rama `feature/terminos`):** `/terminos`, casilla en el alta (validada en el servidor, `V23`) y `/admin/usuarios` para bloquear o eliminar.
 > - Los términos no los ha revisado un abogado. A las cuentas anteriores no se les pide aceptarlos.
 
