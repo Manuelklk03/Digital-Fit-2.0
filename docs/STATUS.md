@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (imágenes y sin maniquí; #193 y rama `feature/sin-maniqui`):** imágenes del catálogo sin fondo blanco y más nítidas; Manuel descarta el maniquí: los ejercicios propios quedan sin animación (`V20`, sin borrar columnas ni datos).
+> - **Siguiente, decidido por Manuel:** constructor visual de entrenos; foto de perfil visible para todos; chat general y chat privado entre amigos; estética de cada página con las ilustraciones que ya hay.
+
 > **2026-12-30 (responsive; rama `fix/responsive`):** revisadas las pantallas a 320, 390, 768, 1024, 1366 y 1920 px y móvil en horizontal; corregidos Explorar en horizontal (lista y mapa a cero de alto), cortes a 320 px y botones pequeños.
 > - Comprobado en Chromium contra Docker, sin scroll horizontal. Sin verificar: móvil real, Safari y lector de pantalla. La página de crear administrador se vio con la sesión simulada.
 

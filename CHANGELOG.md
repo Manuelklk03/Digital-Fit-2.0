@@ -17,7 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Ejercicios propios
 
-- Crea tus ejercicios colocando un maniquí en la postura inicial y la final; se ve el movimiento animado.
+- Apunta ejercicios que no estén en la biblioteca: nombre, músculo, material y pasos.
 - Son privados y se pueden añadir a tus rutinas.
 
 ### Biblioteca de ejercicios (2026-12-29)
