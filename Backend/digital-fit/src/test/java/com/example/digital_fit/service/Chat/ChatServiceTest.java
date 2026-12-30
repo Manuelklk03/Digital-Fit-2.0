@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.example.digital_fit.config.security.RateLimiterAccionUsuarioService;
+import com.example.digital_fit.dto.Chat.SinLeerDTO;
 import com.example.digital_fit.exception.DemasiadasPeticionesException;
 import com.example.digital_fit.exception.OperacionNoPermitida;
 import com.example.digital_fit.exception.RecursoNoEncontradoException;
@@ -72,6 +73,22 @@ class ChatServiceTest {
         assertEquals("buenas", enviado.texto());
         assertTrue(enviado.mio());
         verify(mensajes).deleteByFechaBefore(AHORA.minus(ChatService.CADUCIDAD));
+    }
+
+    @Test
+    void abrirElPrivadoLoMarcaLeidoYSoloCuentanLosDeAmigos() {
+        Amistad amistad = new Amistad();
+        amistad.setSolicitante(ana);
+        amistad.setDestinatario(luis);
+        amistad.setAceptada(true);
+        when(amistades.entre(1L, 2L)).thenReturn(Optional.of(amistad));
+        when(amistades.de(1L)).thenReturn(List.of(amistad));
+        when(mensajes.sinLeer(1L, AHORA.minus(ChatService.CADUCIDAD)))
+                .thenReturn(List.of(new SinLeerDTO(2L, 3), new SinLeerDTO(3L, 1)));
+
+        assertEquals(List.of(new SinLeerDTO(2L, 3)), chat.sinLeer("ana"));
+        chat.listarPrivados("ana", 2L);
+        verify(mensajes).marcarLeidos(2L, 1L);
     }
 
     @Test

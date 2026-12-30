@@ -1,5 +1,6 @@
 package com.example.digital_fit.controller.Chat;
 
+import com.example.digital_fit.dto.Chat.SinLeerDTO;
 import java.security.Principal;
 import java.util.List;
 
@@ -24,6 +25,11 @@ import lombok.RequiredArgsConstructor;
 public class ChatPrivadoRestController {
 
     private final ChatService chat;
+
+    @GetMapping("/api/chat/privados/sin-leer")
+    public List<SinLeerDTO> sinLeer(Principal yo) {
+        return chat.sinLeer(yo.getName());
+    }
 
     @GetMapping("/api/chat/privados/{amigoId}")
     public List<MensajeChatDTO> listar(@PathVariable Long amigoId, Principal yo) {

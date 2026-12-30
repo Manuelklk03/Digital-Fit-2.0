@@ -1,3 +1,6 @@
+import { TEXTOS_AMIGOS } from '../../i18n/amigos';
+import { SinLeerService } from '../../services/sin-leer.service';
+import { filter, interval } from 'rxjs';
 import {
   Component,
   inject,
@@ -31,6 +34,8 @@ export class HeaderComponent implements OnInit {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18nService);
   readonly tema = inject(TemaService);
+  protected readonly sinLeer = inject(SinLeerService);
+  protected readonly textos = TEXTOS_AMIGOS;
   readonly opcionesTema = PREFERENCIAS_TEMA;
 
   usuarioActual: UsuarioSesion | null = null;
@@ -46,11 +51,23 @@ export class HeaderComponent implements OnInit {
     this.authService.me().subscribe({
       next: (usuario) => {
         this.usuarioActual = usuario;
+        this.avisarMensajes();
       },
       error: () => {
         this.usuarioActual = null;
       },
     });
+  }
+
+  /** Solo en el navegador: se llama cuando `me()` ha respondido. */
+  private avisarMensajes(): void {
+    this.sinLeer.refrescar();
+    interval(30000)
+      .pipe(
+        filter(() => !document.hidden && !!this.usuarioActual),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.sinLeer.refrescar());
   }
 
   alternarDesplegableIdioma(): void {

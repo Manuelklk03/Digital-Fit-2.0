@@ -12,6 +12,12 @@
       (click)="alternarMenuNavegacion()"
     >
       {{ i18n.t().header.menu }}
+      @if (usuarioActual && sinLeer.total()) {
+        <span class="globo-aviso"
+          >{{ sinLeer.total() }}
+          <span class="solo-lector">{{ textos[i18n.idiomaActual()].sinLeer }}</span></span
+        >
+      }
     </button>
 
     <nav
@@ -75,8 +81,14 @@
               routerLinkActive="activo"
               ariaCurrentWhenActive="page"
               (click)="cerrarMenuNavegacion()"
-              >{{ i18n.t().nav.chat }}</a
-            >
+              >{{ i18n.t().nav.chat }}
+              @if (usuarioActual && sinLeer.total()) {
+                <span class="globo-aviso"
+                  >{{ sinLeer.total() }}
+                  <span class="solo-lector">{{ textos[i18n.idiomaActual()].sinLeer }}</span></span
+                >
+              }
+            </a>
           </li>
           <li>
             <a

@@ -21,6 +21,7 @@ export interface TextosAmigos {
   avisoPrivado: string;
   general: string;
   denunciados: string;
+  sinLeer: string;
 }
 
 export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
@@ -46,6 +47,7 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
       'Solo lo veis vosotros dos y se borra a los 30 días. Si denuncias un mensaje, lo verá un administrador.',
     general: 'Chat general',
     denunciados: 'Mensajes denunciados',
+    sinLeer: 'sin leer',
   },
   ca: {
     titulo: 'Amics',
@@ -69,6 +71,7 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
       'Només el veieu vosaltres dos i s’esborra als 30 dies. Si denuncies un missatge, el veurà un administrador.',
     general: 'Xat general',
     denunciados: 'Missatges denunciats',
+    sinLeer: 'sense llegir',
   },
   en: {
     titulo: 'Friends',
@@ -92,6 +95,7 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
       'Only the two of you can see it and it is deleted after 30 days. If you report a message, an administrator will see it.',
     general: 'General chat',
     denunciados: 'Reported messages',
+    sinLeer: 'unread',
   },
   fr: {
     titulo: 'Amis',
@@ -115,5 +119,6 @@ export const TEXTOS_AMIGOS: Record<Idioma, TextosAmigos> = {
       'Visible par vous deux seulement, supprimée après 30 jours. Un message signalé sera vu par un administrateur.',
     general: 'Discussion générale',
     denunciados: 'Messages signalés',
+    sinLeer: 'non lus',
   },
 };
