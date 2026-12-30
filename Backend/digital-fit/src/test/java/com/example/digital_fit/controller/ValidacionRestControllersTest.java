@@ -124,7 +124,7 @@ class ValidacionRestControllersTest {
         String bodyJson = """
                 {
                     "username": "nuevoAdmin",
-                    "password": "12345",
+                    "password": "12345", "aceptaTerminos": true,
                     "email": "nuevo@admin.com"
                 }
                 """;
@@ -146,7 +146,7 @@ class ValidacionRestControllersTest {
         String bodyJson = """
                 {
                     "username": "nuevoUsuario",
-                    "password": "12345",
+                    "password": "12345", "aceptaTerminos": true,
                     "email": "nuevo@usuario.com"
                 }
                 """;

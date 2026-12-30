@@ -24,6 +24,8 @@ test.describe("Flujo de Autenticación", () => {
     await page.getByLabel("Correo electrónico").fill(testEmail);
     await page.getByLabel("Contraseña").fill(testPassword);
 
+    await page.getByRole("checkbox", { name: /términos de uso/ }).check();
+
     // 3. Enviar registro
     await page.getByRole("button", { name: "Registrarse" }).click();
 

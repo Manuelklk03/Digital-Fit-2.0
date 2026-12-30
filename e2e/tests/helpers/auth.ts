@@ -40,7 +40,7 @@ export async function registrarYEntrar(page: Page): Promise<string> {
   const captcha = `${reto.reto}:${reto.firma}:${n}`;
   const respuesta = await page.request.post("/api/auth/registro", {
     headers: { "X-XSRF-TOKEN": token },
-    data: { username, email: `${username}@digitalfit.local`, password, captcha },
+    data: { username, email: `${username}@digitalfit.local`, password, captcha, aceptaTerminos: true },
   });
   expect(respuesta.status()).toBe(201);
   // El alta ya deja la sesión abierta.
