@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (términos y moderación; rama `feature/terminos`):** `/terminos`, casilla en el alta (validada en el servidor, `V23`) y `/admin/usuarios` para bloquear o eliminar.
+> - Los términos no los ha revisado un abogado. A las cuentas anteriores no se les pide aceptarlos.
+
 > **2026-12-30 (chat general; rama `feature/chat`):** `/chat` con consulta cada 5 s, `V22`, denuncias y caducidad de 30 días.
 > - Las denuncias solo las ve el administrador dentro del chat (no hay aviso ni bandeja). El límite de envío es por instancia del servidor.
 
