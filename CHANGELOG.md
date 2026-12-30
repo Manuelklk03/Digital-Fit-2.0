@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Despliegue del frontend
+
+- Netlify ya no compila en cada push ni PR; la web se publica a mano.
+
 ### Silenciar chats y términos obligatorios
 
 - El chat general solo avisa si se activa y cada chat privado se puede silenciar (`V26`).

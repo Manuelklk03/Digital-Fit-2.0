@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (Netlify manual; rama `chore/netlify-despliegue-manual`):** sin despliegue automático. El intento de publicar falló por falta de créditos: la web sigue en #179, anterior a los términos.
+> - **Pendiente:** publicar cuando haya créditos. Con el backend nuevo y la web antigua, el registro y las cuentas sin términos aceptados fallan (según el código, sin probar en producción).
+
 > **2026-12-30 (silenciar y términos obligatorios; rama `feature/avisos-silencio`):** general con avisos opcionales, privados silenciables (`V26`) y bloqueo en el servidor sin términos aceptados.
 > - Los avisos son el contador de la app, no notificaciones del navegador.
 
