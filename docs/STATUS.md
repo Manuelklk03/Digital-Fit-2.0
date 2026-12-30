@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (avisos, foto y términos; rama `feature/pendientes-chat-moderacion`):** mensajes privados sin leer (`V25`), quitar la foto desde `/admin/usuarios` y diálogo de términos para cuentas antiguas.
+> - El chat general no avisa. La aceptación de términos se pide en la web; el servidor no bloquea al que no la haya dado.
+
 > **2026-12-30 (estética de los apartados; rama `feature/estetica`):** hornacina ilustrada en las cabeceras, con las imágenes que ya había.
 > - Pendiente: que Manuel lo vea en móvil real y publicar en Netlify cuando haya créditos.
 
