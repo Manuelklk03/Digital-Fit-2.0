@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (estética de los apartados; rama `feature/estetica`):** hornacina ilustrada en las cabeceras, con las imágenes que ya había.
+> - Pendiente: que Manuel lo vea en móvil real y publicar en Netlify cuando haya créditos.
+
 > **2026-12-30 (amigos y chat privado; rama `feature/amigos`):** `/amigos`, `/chat/:id` y mensajes denunciados en `/admin/usuarios` (`V24`).
 > - No hay avisos de mensajes nuevos: se ven al abrir el chat.
 
