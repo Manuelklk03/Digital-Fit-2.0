@@ -172,6 +172,18 @@ El frontend en Netlify reenvía las llamadas `/api/*` mediante las reglas de red
 
 **Límite conocido (revisión de Codex, 2026-11-11):** `netlify.toml` reenvía `/api/*` siempre al backend de **producción** en Render (`digital-fit-backend.onrender.com`). Mientras no exista un backend de staging, los *deploy previews* y *branch deploys* de Netlify usarían los datos de producción: no los actives para este sitio. Un staging real exigiría un sitio de Netlify propio con su `netlify.toml` y su destino de proxy. **Comprobado en la documentación de Netlify (2026-12-18):** las reglas `[[redirects]]` y `[[headers]]` de `netlify.toml` son globales y no se pueden limitar a un contexto de despliegue (a diferencia de `[build]`). Para que las vistas previas apunten a otro backend hay que generar un archivo `_redirects` por despliegue a partir de la variable `CONTEXT` durante la construcción, o usar un sitio de Netlify separado. Mientras no exista ese staging, lo más simple es desactivar las vistas previas y los *branch deploys* del sitio en su configuración de despliegue continuo (revisar el nombre exacto del menú en Netlify). Esto no está probado: no se ha ejecutado nada contra Netlify.
 
+### Publicar el frontend a mano
+
+Netlify no compila al hacer push ni al abrir una PR (`ignore = "exit 0"` en `netlify.toml`). Para publicar, desde la raíz del repositorio y con `main` actualizado:
+
+```powershell
+npx netlify-cli login
+Set-Location Frontend/digital-fit-frontend; npm ci; npm run build; Set-Location ../..
+npx netlify-cli deploy --prod --no-build --site 2dbd8e63-57b0-4e63-a392-a8a88a4bb009 --dir Frontend/digital-fit-frontend/dist/digital-fit-frontend/browser
+```
+
+El `login` solo hace falta la primera vez. Estos pasos aún no se han ejecutado. Cada publicación en producción sigue consumiendo créditos.
+
 ### 4.2 Volver a publicar el frontend
 
 El backend se despliega solo en cada fusión a `main` (deploy hook de Render). El frontend, al tener las construcciones paradas en Netlify, no.
