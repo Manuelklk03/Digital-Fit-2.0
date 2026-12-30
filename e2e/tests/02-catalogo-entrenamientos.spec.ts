@@ -53,7 +53,7 @@ test.describe("Catálogo y Mis Entrenamientos", () => {
     // La rutina copiada se puede editar y el cambio queda guardado.
     await page.getByRole("main").locator("app-tarjeta-entrenamiento a").first().click();
     await page.getByRole("button", { name: "Editar ejercicios" }).click();
-    await page.getByLabel("Añadir un ejercicio").fill("flexiones");
+    await page.getByLabel("Buscar por nombre").fill("flexiones");
     await page.locator("app-editor-ejercicios .resultado").first().click();
     await page.getByRole("button", { name: "Guardar" }).click();
     await expect(page.getByText("Ejercicios guardados.")).toBeVisible({ timeout: 10000 });
