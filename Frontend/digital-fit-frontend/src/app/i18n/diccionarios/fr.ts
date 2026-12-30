@@ -377,7 +377,7 @@ export const diccionarioFr: DiccionarioTraduccion = {
       foto: 'Votre photo',
       elegirFoto: 'Ajouter une photo',
       quitarFoto: 'Retirer la photo',
-      fotoAyuda: 'Vous seul voyez la photo.',
+      fotoAyuda: 'Les autres utilisateurs la voient à côté de vos publications.',
       fotoGuardada: 'Photo enregistrée.',
       fotoQuitada: 'Photo retirée.',
       fotoNoValida: 'Impossible de lire cette image.',

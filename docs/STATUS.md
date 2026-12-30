@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (fotos en la comunidad; rama `feature/foto-comunidad`):** `GET /api/fotos/{usuarioId}` (con sesión) y avatar en las rutinas de la comunidad. Manuel decidió que se vean también las fotos subidas antes.
+> - Pendiente: el administrador no puede retirar la foto de otra persona.
+
 > **2026-12-30 (constructor de entrenos; rama `feature/constructor-visual`):** elegir ejercicios por imagen y músculo, descanso por ejercicio (`V21`) y detalle con músculos, tiempo estimado y pasos.
 > - Comprobado: tests de backend (sin `contextLoads`) y frontend, lint, build y recorrido en Docker a 1280 y 390 px. Sin verificar: móvil real y lector de pantalla. El tiempo estimado supone 40 s por serie.
 

@@ -368,7 +368,7 @@ export const diccionarioEs: DiccionarioTraduccion = {
       foto: 'Tu foto',
       elegirFoto: 'Subir foto',
       quitarFoto: 'Quitar foto',
-      fotoAyuda: 'La foto solo la ves tú.',
+      fotoAyuda: 'La ven los demás usuarios junto a lo que publicas.',
       fotoGuardada: 'Foto guardada.',
       fotoQuitada: 'Foto quitada.',
       fotoNoValida: 'No se pudo leer esa imagen.',

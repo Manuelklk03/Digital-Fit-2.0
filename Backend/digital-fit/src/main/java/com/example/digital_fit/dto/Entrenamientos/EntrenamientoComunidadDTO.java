@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-@JsonPropertyOrder({ "id", "nombre", "descripcion", "categoria", "nivel", "duracionEnMinutos", "usuario", "fechaPublicacion" })
+@JsonPropertyOrder({ "id", "nombre", "descripcion", "categoria", "nivel", "duracionEnMinutos", "usuario", "usuarioId", "fechaPublicacion" })
 public class EntrenamientoComunidadDTO {
 
     private Long id;
@@ -28,6 +28,9 @@ public class EntrenamientoComunidadDTO {
     private Integer duracionEnMinutos;
 
     private String usuario;
+
+    /** Para pedir su foto de perfil. */
+    private Long usuarioId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime fechaPublicacion;

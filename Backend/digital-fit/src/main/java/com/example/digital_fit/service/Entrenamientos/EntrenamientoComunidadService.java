@@ -207,6 +207,7 @@ public class EntrenamientoComunidadService {
         dto.setDuracionEnMinutos(entrenamiento.getDuracionEnMinutos());
         dto.setFechaPublicacion(entrenamiento.getFechaPublicacion());
         dto.setUsuario(entrenamiento.getUsuario().getNombrePublico());
+        dto.setUsuarioId(entrenamiento.getUsuario().getId());
 
         return dto;
     }

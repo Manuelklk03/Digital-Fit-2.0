@@ -22,6 +22,7 @@ import { EntrenamientosComunidadService } from '../../../../services/entrenamien
 import { MisEntrenamientosService } from '../../../../services/entrenamientos/mis-entrenamientos-service';
 import { Aviso, Detalle, ejecutarAccion } from '../../../../compartido/estado';
 import { DetalleVistaComponent } from '../../../entrenamientos/compartido/detalle-vista';
+import { AvatarComponent } from '../../../../compartido/avatar';
 
 @Component({
   selector: 'app-detalle-entrenamiento-comunidad',
@@ -32,6 +33,7 @@ import { DetalleVistaComponent } from '../../../entrenamientos/compartido/detall
     BadgeComponent,
     ButtonComponent,
     DetalleVistaComponent,
+    AvatarComponent,
   ],
   templateUrl: './detalle-entrenamiento-comunidad.html',
   styleUrl: '../../../../compartido/pagina.css',

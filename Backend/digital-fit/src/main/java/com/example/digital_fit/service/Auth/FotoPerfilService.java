@@ -10,7 +10,7 @@ import com.example.digital_fit.repository.Auth.UsuarioRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/** Foto de la propia cuenta: solo la ve su dueño. */
+/** Foto de perfil: la cambia su dueño y la ven los demás usuarios. */
 @Service
 @RequiredArgsConstructor
 public class FotoPerfilService {
@@ -20,6 +20,13 @@ public class FotoPerfilService {
 
     public String leer(String username) {
         return fotos.findById(idDe(username)).map(FotoPerfil::getDatos).orElse(null);
+    }
+
+    /** La foto de cualquier usuario, como {@code data:} URL. */
+    public String de(Long usuarioId) {
+        return fotos.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ese usuario no tiene foto"))
+                .getDatos();
     }
 
     @Transactional
