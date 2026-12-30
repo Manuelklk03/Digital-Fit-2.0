@@ -6,6 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## Sin publicar
 
+### Silenciar chats y términos obligatorios
+
+- El chat general solo avisa si se activa y cada chat privado se puede silenciar (`V26`).
+- El servidor rechaza las peticiones de quien no ha aceptado los términos; puede aceptarlos, salir o borrar su cuenta.
+
 ### Avisos, foto y términos
 
 - Contador de mensajes privados sin leer en el menú, el chat y Amigos (`V25`).

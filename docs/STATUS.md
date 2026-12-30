@@ -2,6 +2,9 @@
 
 Última actualización: **2026-12-29**.
 
+> **2026-12-30 (silenciar y términos obligatorios; rama `feature/avisos-silencio`):** general con avisos opcionales, privados silenciables (`V26`) y bloqueo en el servidor sin términos aceptados.
+> - Los avisos son el contador de la app, no notificaciones del navegador.
+
 > **2026-12-30 (avisos, foto y términos; rama `feature/pendientes-chat-moderacion`):** mensajes privados sin leer (`V25`), quitar la foto desde `/admin/usuarios` y diálogo de términos para cuentas antiguas.
 > - El chat general no avisa. La aceptación de términos se pide en la web; el servidor no bloquea al que no la haya dado.
 
