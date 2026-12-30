@@ -14,8 +14,10 @@ describe('AceptarTerminosComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'login', children: [] },
-        { path: 'terminos', children: [] },]),
+        provideRouter([
+          { path: 'login', children: [] },
+          { path: 'terminos', children: [] },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
