@@ -33,7 +33,7 @@ class EjerciciosDeRutinaServiceTest {
     private final EntrenamientoUsuarioService servicio = new EntrenamientoUsuarioService(
             propios, base, mock(EntrenamientoComunidadRepository.class), usuarios);
 
-    private final EjercicioRutina sentadilla = new EjercicioRutina("wger-977", 3, "12");
+    private final EjercicioRutina sentadilla = new EjercicioRutina("wger-977", 3, "12", 90);
     private final Usuario ana = Usuario.builder().id(1L).username("ana").build();
 
     @Test
@@ -43,7 +43,7 @@ class EjerciciosDeRutinaServiceTest {
 
         var dto = new EntrenamientoBaseService(base).obtenerPorId(5L);
 
-        assertEquals(List.of(new EjercicioRutinaDTO("wger-977", 3, "12")), dto.getEjercicios());
+        assertEquals(List.of(new EjercicioRutinaDTO("wger-977", 3, "12", 90)), dto.getEjercicios());
     }
 
     @Test
@@ -77,7 +77,7 @@ class EjerciciosDeRutinaServiceTest {
         when(propios.findById(9L)).thenReturn(Optional.of(EntrenamientoUsuario.builder()
                 .id(9L).usuario(ana).ejercicios(new ArrayList<>(List.of(sentadilla))).build()));
 
-        var nueva = List.of(new EjercicioRutinaDTO("wger-458", 2, "30 s"));
+        var nueva = List.of(new EjercicioRutinaDTO("wger-458", 2, "30 s", 90));
 
         assertEquals(nueva, servicio.cambiarEjercicios(9L, nueva, "ana").getEjercicios());
     }

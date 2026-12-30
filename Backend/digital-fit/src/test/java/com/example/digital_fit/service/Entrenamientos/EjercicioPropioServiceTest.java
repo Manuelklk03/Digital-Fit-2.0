@@ -78,13 +78,13 @@ class EjercicioPropioServiceTest {
         EjercicioPropio e = deAna();
         EntrenamientoUsuario rutina = EntrenamientoUsuario.builder()
                 .ejercicios(new ArrayList<>(List.of(
-                        new EjercicioRutina("propio-7", 3, "10"), new EjercicioRutina("wger-1", 3, "10"))))
+                        new EjercicioRutina("propio-7", 3, "10", 90), new EjercicioRutina("wger-1", 3, "10", 90))))
                 .build();
         when(rutinas.findVisiblesByUsuario(ana)).thenReturn(List.of(rutina));
 
         servicio.borrar(7L, "ana");
 
-        assertEquals(List.of(new EjercicioRutina("wger-1", 3, "10")), rutina.getEjercicios());
+        assertEquals(List.of(new EjercicioRutina("wger-1", 3, "10", 90)), rutina.getEjercicios());
         verify(ejercicios).delete(e);
     }
 }

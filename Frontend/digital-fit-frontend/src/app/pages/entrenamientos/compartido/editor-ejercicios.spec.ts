@@ -46,6 +46,9 @@ describe('EditorEjerciciosComponent', () => {
     pulsar('[aria-label="Quitar: uno"]');
     escribir('input[type="search"]', 'tr');
     pulsar('.resultado');
+    escribir('.descanso', '900');
+    expect(html.querySelector<HTMLButtonElement>('.acciones-editor button')!.disabled).toBe(true);
+    escribir('.descanso', '');
     escribir('input[type="number"]', '0');
     expect(html.querySelector<HTMLButtonElement>('.acciones-editor button')!.disabled).toBe(true);
     escribir('input[type="number"]', '5');
@@ -53,9 +56,35 @@ describe('EditorEjerciciosComponent', () => {
 
     expect(emitidas).toEqual([
       [
-        { ejercicioId: 'dos', series: 5, repeticiones: '8' },
-        { ejercicioId: 'tres', series: 3, repeticiones: '10' },
+        { ejercicioId: 'dos', series: 5, repeticiones: '8', descanso: null },
+        { ejercicioId: 'tres', series: 3, repeticiones: '10', descanso: 60 },
       ],
     ]);
+  });
+
+  it('filtra por músculo y enseña más resultados por tandas', () => {
+    const vista = TestBed.createComponent(EditorEjerciciosComponent);
+    vista.detectChanges();
+    const ids = Array.from({ length: 14 }, (_, i) => `e${i}`);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/assets/ejercicios/indice.json')
+      .flush({
+        ejercicios: ids.map((id, i) => ({ id, n: { es: id }, m: [i ? 'chest' : 'lats'], e: [] })),
+      });
+    vista.detectChanges();
+    const html = vista.nativeElement as HTMLElement;
+    const tarjetas = () => html.querySelectorAll('.resultado').length;
+    const pulsar = (texto: string) => {
+      [...html.querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!.click();
+      vista.detectChanges();
+    };
+
+    expect(tarjetas()).toBe(12);
+    pulsar('Ver más');
+    expect(tarjetas()).toBe(14);
+    pulsar('Dorsales');
+    expect(tarjetas()).toBe(1);
+    pulsar('Dorsales');
+    expect(tarjetas()).toBe(12);
   });
 });

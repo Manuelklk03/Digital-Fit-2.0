@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { vi } from 'vitest';
@@ -45,11 +45,10 @@ describe('MisEntrenamientosComponent', () => {
     expect(fixture.nativeElement.querySelector('a[href="/entrenamientos"]')).toBeTruthy();
   });
 
-  it('crea un entrenamiento, cierra el formulario y recarga', () => {
+  it('crea un entrenamiento y abre su detalle para elegir ejercicios', () => {
     listado().flush(pagina([]));
-    const c = fixture.componentInstance;
-    c.formAbierto.set(true);
-    c.crear({
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.componentInstance.crear({
       nombre: 'Nuevo',
       descripcion: 'd',
       categoria: 'HIIT',
@@ -58,12 +57,10 @@ describe('MisEntrenamientosComponent', () => {
     });
 
     http.expectOne((r) => r.method === 'POST').flush(E);
-    listado().flush(pagina([E]));
-    fixture.detectChanges();
 
-    expect(c.formAbierto()).toBe(false);
-    expect(c.aviso.actual()?.tipo).toBe('exito');
-    expect(fixture.nativeElement.textContent).toContain('Core');
+    expect(navegar).toHaveBeenCalledWith(['/mis-entrenamientos', 3], {
+      queryParams: { ejercicios: 1 },
+    });
   });
 
   it('borra tras confirmar y muestra el error del backend si falla', () => {
