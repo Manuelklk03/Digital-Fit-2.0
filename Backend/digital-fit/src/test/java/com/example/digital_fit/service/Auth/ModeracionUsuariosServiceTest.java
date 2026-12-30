@@ -1,5 +1,7 @@
 package com.example.digital_fit.service.Auth;
 
+import com.example.digital_fit.repository.FotoPerfilRepository;
+import com.example.digital_fit.model.Auth.FotoPerfil;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,7 +31,9 @@ class ModeracionUsuariosServiceTest {
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
     private final MiSitioOsmRepository misSitios = mock(MiSitioOsmRepository.class);
     private final SessionRegistry sesiones = mock(SessionRegistry.class);
-    private final ModeracionUsuariosService moderacion = new ModeracionUsuariosService(usuarios, misSitios, sesiones);
+    private final FotoPerfilRepository fotos = mock(FotoPerfilRepository.class);
+    private final ModeracionUsuariosService moderacion = new ModeracionUsuariosService(usuarios, misSitios, sesiones,
+            fotos);
 
     private Usuario usuario(Long id, Rol rol) {
         Usuario u = Usuario.builder().id(id).username("u" + id).password("x").rol(rol).build();
@@ -62,6 +66,19 @@ class ModeracionUsuariosServiceTest {
         assertThrows(OperacionNoPermitida.class, () -> moderacion.eliminar(3L));
         assertThrows(OperacionNoPermitida.class, () -> moderacion.bloquear(3L, true));
         verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void quitaLaFotoDeUnUsuarioPeroNoLaDeUnAdministrador() {
+        usuario(5L, Rol.USER);
+        usuario(6L, Rol.ADMIN);
+        FotoPerfil foto = new FotoPerfil(5L, "data:");
+        when(fotos.findById(5L)).thenReturn(Optional.of(foto));
+
+        moderacion.quitarFoto(5L);
+        verify(fotos).delete(foto);
+
+        assertThrows(OperacionNoPermitida.class, () -> moderacion.quitarFoto(6L));
     }
 
     @Test

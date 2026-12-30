@@ -39,6 +39,12 @@ public class ModeracionUsuariosRestController {
         moderacion.bloquear(id, dto.bloqueado());
     }
 
+    @DeleteMapping("/{id}/foto")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void quitarFoto(@PathVariable Long id) {
+        moderacion.quitarFoto(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {

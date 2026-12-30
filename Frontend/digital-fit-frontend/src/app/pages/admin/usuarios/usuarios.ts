@@ -63,7 +63,10 @@ import { UsuarioModerable, UsuariosService } from '../../../services/usuarios.se
       <ul>
         @for (u of usuarios(); track u.id) {
           <li>
-            <app-avatar [usuarioId]="u.id" [nombre]="u.nombreVisible || u.username" />
+            <app-avatar
+              [usuarioId]="u.foto ? u.id : undefined"
+              [nombre]="u.nombreVisible || u.username"
+            />
             <span class="nombre">
               {{ u.nombreVisible || u.username }}
               <small>&#64;{{ u.username }}</small>
@@ -73,6 +76,11 @@ import { UsuarioModerable, UsuariosService } from '../../../services/usuarios.se
             } @else {
               @if (u.bloqueado) {
                 <span df-badge variant="danger">{{ tx.bloqueado }}</span>
+              }
+              @if (u.foto) {
+                <button df-button variant="outline" size="sm" type="button" (click)="quitarFoto(u)">
+                  {{ tx.quitarFoto }}
+                </button>
               }
               <button df-button variant="outline" size="sm" type="button" (click)="bloquear(u)">
                 {{ u.bloqueado ? tx.desbloquear : tx.bloquear }}
@@ -146,6 +154,19 @@ export class UsuariosComponent {
         this.fallo.set(false);
         this.usuarios.update((lista) =>
           lista.map((x) => (x.id === u.id ? { ...x, bloqueado: !u.bloqueado } : x)),
+        );
+      },
+      error: () => this.fallo.set(true),
+    });
+  }
+
+  protected quitarFoto(u: UsuarioModerable): void {
+    if (!confirm(`${this.t().confirmarFoto} ${u.username}?`)) return;
+    this.servicio.quitarFoto(u.id).subscribe({
+      next: () => {
+        this.fallo.set(false);
+        this.usuarios.update((lista) =>
+          lista.map((x) => (x.id === u.id ? { ...x, foto: false } : x)),
         );
       },
       error: () => this.fallo.set(true),

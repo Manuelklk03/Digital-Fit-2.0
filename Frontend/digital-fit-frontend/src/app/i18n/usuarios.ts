@@ -12,6 +12,8 @@ export interface TextosUsuarios {
   vacio: string;
   error: string;
   admin: string;
+  quitarFoto: string;
+  confirmarFoto: string;
 }
 
 export const TEXTOS_USUARIOS: Record<Idioma, TextosUsuarios> = {
@@ -28,6 +30,8 @@ export const TEXTOS_USUARIOS: Record<Idioma, TextosUsuarios> = {
     vacio: 'No hay usuarios con ese nombre.',
     error: 'No se ha podido completar.',
     admin: 'Administrador',
+    quitarFoto: 'Quitar foto',
+    confirmarFoto: '¿Quitar la foto de',
   },
   ca: {
     titulo: 'Usuaris',
@@ -41,6 +45,8 @@ export const TEXTOS_USUARIOS: Record<Idioma, TextosUsuarios> = {
     vacio: 'No hi ha usuaris amb eixe nom.',
     error: 'No s’ha pogut completar.',
     admin: 'Administrador',
+    quitarFoto: 'Llevar foto',
+    confirmarFoto: 'Llevar la foto de',
   },
   en: {
     titulo: 'Users',
@@ -55,6 +61,8 @@ export const TEXTOS_USUARIOS: Record<Idioma, TextosUsuarios> = {
     vacio: 'No user with that name.',
     error: 'Could not complete.',
     admin: 'Administrator',
+    quitarFoto: 'Remove photo',
+    confirmarFoto: 'Remove the photo of',
   },
   fr: {
     titulo: 'Utilisateurs',
@@ -69,5 +77,7 @@ export const TEXTOS_USUARIOS: Record<Idioma, TextosUsuarios> = {
     vacio: 'Aucun utilisateur à ce nom.',
     error: 'Opération impossible.',
     admin: 'Administrateur',
+    quitarFoto: 'Retirer la photo',
+    confirmarFoto: 'Retirer la photo de',
   },
 };

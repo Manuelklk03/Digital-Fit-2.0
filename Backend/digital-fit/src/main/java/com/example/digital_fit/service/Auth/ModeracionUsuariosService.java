@@ -1,5 +1,7 @@
 package com.example.digital_fit.service.Auth;
 
+import com.example.digital_fit.repository.FotoPerfilRepository;
+import java.util.Set;
 import java.util.List;
 
 import org.springframework.security.core.session.SessionInformation;
@@ -26,15 +28,17 @@ public class ModeracionUsuariosService {
     private final UsuarioRepository usuarios;
     private final MiSitioOsmRepository misSitios;
     private final SessionRegistry sesiones;
+    private final FotoPerfilRepository fotos;
 
     @Transactional(readOnly = true)
     public List<UsuarioAdminDTO> buscar(String texto) {
         String buscado = texto == null ? "" : texto.strip();
-        return usuarios
-                .findTop50ByUsernameContainingIgnoreCaseOrNombreVisibleContainingIgnoreCaseOrderByUsername(buscado, buscado)
-                .stream()
+        List<Usuario> lista = usuarios
+                .findTop50ByUsernameContainingIgnoreCaseOrNombreVisibleContainingIgnoreCaseOrderByUsername(buscado, buscado);
+        Set<Long> conFoto = fotos.conFoto(lista.stream().map(Usuario::getId).toList());
+        return lista.stream()
                 .map(u -> new UsuarioAdminDTO(u.getId(), u.getUsername(), u.getNombreVisible(), u.getRol(),
-                        u.isBloqueado()))
+                        u.isBloqueado(), conFoto.contains(u.getId())))
                 .toList();
     }
 
@@ -46,6 +50,12 @@ public class ModeracionUsuariosService {
         if (bloqueado) {
             cerrarSesiones(usuario);
         }
+    }
+
+    @Transactional
+    public void quitarFoto(Long id) {
+        moderable(id);
+        fotos.findById(id).ifPresent(fotos::delete);
     }
 
     /** El contenido del usuario se borra en cascada en la base de datos. */
@@ -62,7 +72,7 @@ public class ModeracionUsuariosService {
         Usuario usuario = usuarios.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
         if (usuario.getRol() == Rol.ADMIN) {
-            throw new OperacionNoPermitida("No se puede bloquear ni eliminar a un administrador.");
+            throw new OperacionNoPermitida("No se puede moderar a un administrador.");
         }
         return usuario;
     }
