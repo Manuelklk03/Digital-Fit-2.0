@@ -36,6 +36,11 @@ public class MensajeChat {
     @JoinColumn(name = "autor_id", nullable = false)
     private Usuario autor;
 
+    /** Vacío en el chat general. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "destinatario_id")
+    private Usuario destinatario;
+
     @Column(nullable = false, length = 500)
     private String texto;
 
